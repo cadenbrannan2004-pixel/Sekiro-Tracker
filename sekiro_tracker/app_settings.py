@@ -11,6 +11,7 @@ SETTINGS_PATH = PROJECT_ROOT / "settings.json"
 
 # Allowed values per setting; anything else sent from the page is ignored
 CHOICES = {
+    "bannerPosition": tuple(map(str, range(101))),
     "theme": ("light", "dark"),
     "petals": ("on", "off"),
     "hideCollected": ("on", "off"),

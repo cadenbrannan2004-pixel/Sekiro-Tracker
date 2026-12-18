@@ -10,6 +10,7 @@
 <body>
   <!-- Section icons, drawn once and reused with <use href="#icon-..."> -->
   <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="icon-overview" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
     <symbol id="icon-bosses" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20M14 18l4-4M6 14l4 4"/></symbol>
     <symbol id="icon-beads" viewBox="0 0 24 24"><circle cx="20" cy="5" r="1.6"/><circle cx="18.9" cy="9" r="1.6"/><circle cx="16" cy="11.9" r="1.6"/><circle cx="12" cy="13" r="1.6"/><circle cx="8" cy="11.9" r="1.6"/><circle cx="5.1" cy="9" r="1.6"/><circle cx="4" cy="5" r="1.6"/><path d="M12 14.6v3.4M10.5 22l1.5-4 1.5 4"/></symbol>
     <symbol id="icon-gourds" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><circle cx="12" cy="16" r="5.5"/><path d="M12 4V2M12 2h2"/></symbol>
@@ -22,25 +23,48 @@
   <div id="backdrop" class="backdrop" aria-hidden="true"></div>
 
   <div class="page">
-    <header>
-      <div class="title-block">
-        <h1>Sekiro Tracker</h1>
-        <p class="subtitle">Prayer beads, gourd seeds, prosthetics, materials, bosses and endings, read automatically from your save.</p>
-        <span id="status" class="status">Connecting…</span>
-        <div id="update" class="update" hidden>
-          <span class="update-text" aria-live="polite"></span>
-          <button type="button" class="button">Update now</button>
-        </div>
-      </div>
-    </header>
-
-    <nav class="tabs" aria-label="Save slots">
-      <div id="slot-tabs" class="slot-tabs"></div>
+    <nav class="sidebar" aria-label="Tracker">
+      <div class="brand"><img src="DeathKanji.ico" width="38" height="38" alt="">Sekiro Tracker</div>
+      <button data-section="overview"><svg class="section-icon" aria-hidden="true"><use href="#icon-overview"/></svg>Overview</button>
+      <span class="nav-label">Save file</span>
+      <button data-section="beads"><svg class="section-icon" aria-hidden="true"><use href="#icon-beads"/></svg>Prayer Beads</button>
+      <button data-section="gourds"><svg class="section-icon" aria-hidden="true"><use href="#icon-gourds"/></svg>Gourd Seeds</button>
+      <button data-section="tools"><svg class="section-icon" aria-hidden="true"><use href="#icon-tools"/></svg>Prosthetic Tools</button>
+      <button data-section="materials"><svg class="section-icon" aria-hidden="true"><use href="#icon-materials"/></svg>Materials & Texts</button>
+      <span class="nav-label">Steam & manual</span>
+      <button data-section="bosses"><svg class="section-icon" aria-hidden="true"><use href="#icon-bosses"/></svg>Bosses</button>
+      <span class="nav-label">Manual</span>
+      <button data-section="endings"><svg class="section-icon" aria-hidden="true"><use href="#icon-endings"/></svg>Ending routes</button>
       <button id="settings-tab" class="tab settings-tab" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
         Settings
       </button>
     </nav>
+    <main>
+      <header>
+        <nav id="slot-tabs" class="tabs" aria-label="Save slots"></nav>
+        <span id="status" class="status" role="status">Connecting…</span>
+      </header>
+        <div id="update" class="update" hidden>
+          <span class="update-text" aria-live="polite"></span>
+          <button type="button" class="button">Update now</button>
+        </div>
+      <div class="hero">
+        <img id="banner" alt="" hidden>
+        <div>
+          <span class="eyebrow" id="source">Sekiro Tracker</span>
+          <h1 id="title">Journey overview</h1>
+          <div id="description"></div>
+        </div>
+        <button id="edit-banner" class="tab" aria-expanded="false" aria-controls="banner-controls">＋ Add banner</button>
+      </div>
+      <div id="banner-controls" hidden>
+        <input type="file" id="banner-file" accept="image/gif,image/jpeg,image/png,image/webp" aria-label="Banner image">
+        <label>Position <input id="position" type="range" min="0" max="100"></label>
+        <button class="tab" id="remove-banner">Remove</button>
+        <button class="button" id="done-banner">Done</button>
+        <span id="banner-message" role="status">GIF, JPEG, PNG or WebP up to 20 MB</span>
+      </div>
 
     <section id="settings-view" class="panel settings" hidden>
       <div class="panel-head">
@@ -117,38 +141,52 @@
       <div class="panel-head sub-head">
         <h2>Reset</h2>
       </div>
-      <p class="panel-note">Puts every setting on this page back to its default. Save names and checklists are kept.</p>
+      <p class="panel-note">Puts every setting on this page back to its default. Save names, checklists and the banner image are kept.</p>
       <button id="reset-settings" type="button" class="button danger">Reset all settings</button>
     </section>
 
     <div id="tracker-view">
+    <div id="overview">
     <section class="summary" aria-label="Totals">
-      <div class="stat" data-section="beads">
+      <button class="stat" data-section="beads">
         <span class="stat-label"><svg class="section-icon" aria-hidden="true"><use href="#icon-beads"/></svg>Prayer Beads</span>
         <span id="beads-total" class="stat-value">–</span>
-        <div class="bar-track"><div id="beads-bar" class="bar-fill"></div></div>
-      </div>
-      <div class="stat" data-section="gourds">
+        <span class="bar-track"><span id="beads-bar" class="bar-fill"></span></span>
+      </button>
+      <button class="stat" data-section="gourds">
         <span class="stat-label"><svg class="section-icon" aria-hidden="true"><use href="#icon-gourds"/></svg>Gourd Seeds</span>
         <span id="gourds-total" class="stat-value">–</span>
-        <div class="bar-track"><div id="gourds-bar" class="bar-fill"></div></div>
-      </div>
-      <div class="stat" data-section="tools">
+        <span class="bar-track"><span id="gourds-bar" class="bar-fill"></span></span>
+      </button>
+      <button class="stat" data-section="tools">
         <span class="stat-label"><svg class="section-icon" aria-hidden="true"><use href="#icon-tools"/></svg>Prosthetic Tools</span>
         <span id="tools-total" class="stat-value">–</span>
-        <div class="bar-track"><div id="tools-bar" class="bar-fill"></div></div>
-      </div>
-      <div class="stat" data-section="endings">
+        <span class="bar-track"><span id="tools-bar" class="bar-fill"></span></span>
+      </button>
+      <button class="stat" data-section="endings">
         <span class="stat-label"><svg class="section-icon" aria-hidden="true"><use href="#icon-endings"/></svg>Endings</span>
         <span id="endings-total" class="stat-value">–</span>
-        <div class="bar-track"><div id="endings-bar" class="bar-fill"></div></div>
-      </div>
-      <div class="stat" data-section="bosses">
+        <span class="bar-track"><span id="endings-bar" class="bar-fill"></span></span>
+      </button>
+      <button class="stat" data-section="bosses">
         <span class="stat-label"><svg class="section-icon" aria-hidden="true"><use href="#icon-bosses"/></svg>Bosses</span>
         <span id="bosses-total" class="stat-value">–</span>
-        <div class="bar-track"><div id="bosses-bar" class="bar-fill"></div></div>
-      </div>
+        <span class="bar-track"><span id="bosses-bar" class="bar-fill"></span></span>
+      </button>
     </section>
+
+    <div class="focus-grid">
+      <section class="panel" id="missing-panel">
+        <div class="panel-head"><h2>Still missing</h2><span class="count">From save file</span></div>
+        <ul class="checklist" id="missing"></ul>
+      </section>
+      <section class="panel" data-section="endings">
+        <div class="panel-head"><h2>Ending progress</h2><span class="count">Manual</span></div>
+        <div id="next-ending"></div>
+        <button class="tab" id="open-endings">View routes →</button>
+      </section>
+    </div>
+    </div>
 
     <section class="panel" data-section="beads">
       <div class="panel-head">
@@ -229,8 +267,10 @@
       <span>Read-only: this tool never writes to your save file.</span>
       <span>Fan-made tool, not affiliated with FromSoftware or Activision</span>
     </footer>
+    </main>
   </div>
 
+  <script src="banner.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
