@@ -481,6 +481,7 @@ function renderTabs(slots) {
     btn.innerHTML = esc(slotLabel(id)) + (ng ? `<span class="ng">${ng}</span>` : "");
     btn.addEventListener("click", () => {
       selectedSlot = id;
+      if (showingSettings) section = "overview";
       showingSettings = false;
       saveSetting("selectedSlot", id);
       renderAll();
@@ -494,11 +495,70 @@ function renderTabs(slots) {
 let showingSettings = false;
 let settingsKey = null;  // which slots the fields were built for, so polling doesn't wipe typing
 
-document.getElementById("settings-tab").addEventListener("click", () => {
-  showingSettings = true;
+let section = "overview";
+const sections = document.querySelectorAll(".sidebar [data-section]");
+const panels = document.querySelectorAll("#tracker-view > [data-section], .lower > [data-section]");
+
+function navigate(key) {
+  section = key;
+  showingSettings = key === "settings";
   settingsKey = null;
   renderAll();
-});
+  window.scrollTo(0, 0);
+}
+
+for (const button of document.querySelectorAll(".sidebar [data-section], .stat")) {
+  button.onclick = () => navigate(button.dataset.section);
+}
+document.getElementById("settings-tab").onclick = () => navigate("settings");
+document.getElementById("open-endings").onclick = () => navigate("endings");
+
+function showSection(slots) {
+  const overview = section === "overview";
+  const slot = slots[selectedSlot];
+  const title = document.getElementById("title");
+  const source = document.getElementById("source");
+  title.textContent = showingSettings ? "Settings" : "Journey overview";
+  source.textContent = overview && slot ? [slotLabel(selectedSlot), ngLabel(slot)].filter(Boolean).join(" / ") : "Sekiro Tracker";
+  for (const item of sections) {
+    if (item.dataset.section === section) {
+      item.setAttribute("aria-current", "page");
+      if (!overview) {
+        title.textContent = item.textContent;
+        source.textContent = section === "bosses" ? "Steam & manual" : section === "endings" ? "Manual checklist" : "Save file";
+      }
+    } else item.removeAttribute("aria-current");
+  }
+  for (const panel of panels) panel.hidden = panel.dataset.section !== section;
+  document.getElementById("overview").hidden = !overview;
+  document.getElementById("settings-view").hidden = !showingSettings;
+  document.getElementById("tracker-view").hidden = showingSettings || (!slot && section !== "endings");
+  document.getElementById("description").textContent = "";
+}
+
+function renderOverview(report) {
+  const hidden = setting("hiddenSections", "").split(" ");
+  const rows = [];
+  const totals = [];
+  for (const [key, label, entries] of [
+    ["beads", "Prayer Beads", report.prayer_beads],
+    ["gourds", "Gourd Seeds", report.gourd_seeds],
+  ]) {
+    if (hidden.includes(key)) continue;
+    const missing = entries.filter(entry => entry.collected === false);
+    totals.push(label + " · " + countText(entries.filter(entry => entry.collected).length, entries));
+    rows.push(...missing.map(row => ({ ...row, region: (key === "beads" ? "Prayer Bead" : "Gourd Seed") + " · " + row.region })));
+  }
+  document.getElementById("description").textContent = totals.join("　 /　 ");
+  document.getElementById("missing-panel").hidden = !totals.length;
+  const list = document.getElementById("missing");
+  renderChecklist(list, rows.slice(0, 5), { tag: "region", videos: true });
+  if (!rows.length) {
+    const empty = document.createElement("li");
+    empty.textContent = "No confirmed missing beads or seeds.";
+    list.appendChild(empty);
+  }
+}
 
 async function saveSlotName(id, name, savedEl) {
   const res = await fetch("/api/slot-names", {
@@ -528,7 +588,7 @@ function renderSettings(slots) {
     list.innerHTML = `<li class="settings-empty">No saves found yet.</li>`;
     return;
   }
-  const names = lastData.names || {};
+  const names = lastData?.names || {};
   for (const id of ids) {
     const li = document.createElement("li");
     const inputId = `slot-name-${id}`;
@@ -550,20 +610,18 @@ function renderAll() {
 }
 
 function renderView() {
-  if (!lastData) return;
-  const slots = lastData.slots || {};
+  const slots = lastData?.slots || {};
   const ids = Object.keys(slots);
-  if (!(selectedSlot in slots)) selectedSlot = ids[0] ?? null;  // saved choice vanished -> fall back
+  if (lastData && !(selectedSlot in slots)) selectedSlot = ids[0] ?? null;  // saved choice vanished -> fall back
   renderTabs(slots);
 
-  document.getElementById("settings-view").hidden = !showingSettings;
-  document.getElementById("tracker-view").hidden = showingSettings;
+  showSection(slots);
   if (showingSettings) {
     renderSettings(slots);
     return;
   }
   if (ids.length === 0) {
-    setStatus("no active save slots found", "error");
+    if (lastData) setStatus("no active save slots found", "error");
     return;
   }
 
@@ -571,6 +629,7 @@ function renderView() {
   seen = seenBySlot[selectedSlot] ??= new Set();
 
   const report = slots[selectedSlot].report;
+  if (section === "overview") renderOverview(report);
 
   const beads = renderRegions(document.getElementById("beads-regions"), report.prayer_beads);
   renderTotal("beads", beads, report.prayer_beads.length);
@@ -646,6 +705,15 @@ async function loadEndings() {
   const container = document.getElementById("endings");
   container.innerHTML = "";
 
+  const next = document.getElementById("next-ending");
+  const routes = data.endings.filter(e => e.requirements.some(r => !r.checked));
+  const route = routes.find(e => e.requirements.some(r => r.checked));
+  if (route) {
+    const step = route.requirements.find(r => !r.checked);
+    const done = route.requirements.filter(r => r.checked).length;
+    next.innerHTML = `<h3>${esc(route.name)}</h3><span class="count">${done} / ${route.requirements.length} steps</span><p>${esc(step.text)}</p>`;
+  } else next.textContent = routes.length ? "Check a step in any route to see your next objective here." : "All routes complete.";
+
   let completeCount = 0;
   for (const ending of data.endings) {
     const doneCount = ending.requirements.filter((r) => r.checked).length;
@@ -715,6 +783,7 @@ function startPolling() {
   pollTimer = setInterval(refreshState, Number(setting("refresh", "3")) * 1000);
 }
 
+renderAll();
 refreshState();
 loadEndings();
 startPolling();

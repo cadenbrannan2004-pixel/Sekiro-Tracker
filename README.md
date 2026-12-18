@@ -17,6 +17,10 @@ Sekiro doesn't have a built-in completion tracker, and many collectibles (like P
 3. Play the game. The dashboard updates every time Sekiro saves (resting at an idol, picking things up, quitting to the menu).
 **To close it:** close the window.
 
+The overview shows progress for the selected slot, missing beads and seeds, and the next unchecked step in the first ending route you have started. Select a total or use the sidebar to open its checklist. Bosses combine Steam account progress with manual checks. Ending routes are manual and shared across slots.
+
+Choose **Add banner** to use a GIF, JPEG, PNG or WebP up to 20 MB. The tracker stores a local copy beside your settings. Use **Edit banner** to adjust its vertical position, replace it or remove it. The original image stays untouched.
+
 **Updates:** when a new version is released, the app shows an **Update now** button under the status bar. It downloads the new exe, checks it against GitHub's checksum, and restarts itself. Your progress is kept.
 
 Your checklists and settings are saved in `%APPDATA% and in the Sekiro Tracker folder`, so moving or replacing the exe never loses your progress.

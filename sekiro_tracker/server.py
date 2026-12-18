@@ -2,6 +2,7 @@
 import json
 import os
 import threading
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 from . import PROJECT_ROOT, save_json
@@ -36,9 +37,59 @@ def index():
     # Settings go on the <html> tag so the saved theme applies before first paint.
     # They live in a file, not localStorage, because the exe gets a new port (origin) every launch.
     attrs = app_settings.html_attrs(app_settings.load())
+    if banner_path().is_file():
+        attrs += ' data-banner="on"'
     page = (WEB_DIR / "index.html").read_text(encoding="utf-8")
     page = page.replace('<html lang="en">', f'<html lang="en"{attrs}>', 1)
     return Response(page, mimetype="text/html")
+
+
+def banner_path() -> Path:
+    return app_settings.SETTINGS_PATH.with_name("banner.image")
+
+
+def image_type(data: bytes) -> str | None:
+    if data.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith(b"RIFF") and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+@app.route("/api/banner", methods=["GET", "PUT", "DELETE"])
+def banner():
+    path = banner_path()
+    if request.method == "DELETE":
+        path.unlink(missing_ok=True)
+        return "", 204
+    if request.method == "PUT":
+        request.max_content_length = 20 * 1024 * 1024
+        data = request.get_data()
+        if not request.mimetype or request.mimetype != image_type(data):
+            return jsonify(error="Unsupported banner format"), 415
+        with NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+            temp = Path(tmp.name)
+        try:
+            temp.write_bytes(data)
+            temp.replace(path)
+        finally:
+            temp.unlink(missing_ok=True)
+        return "", 204
+
+    try:
+        data = path.read_bytes()
+    except FileNotFoundError:
+        return "", 404
+    mime = image_type(data)
+    if not mime:
+        return "", 415
+    return Response(data, mimetype=mime, headers={
+        "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+    })
 
 
 # Only the save file location, since everything else is already on the <html> tag

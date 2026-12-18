@@ -19,3 +19,6 @@ dist/
 *.spec
 # Impeccable
 .impeccable/
+
+# Personal dashboard image
+/banner.image
