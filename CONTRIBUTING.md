@@ -4,7 +4,7 @@ Read the [handbook](docs/handbook/README.md) and [current handoff](docs/handbook
 
 ## Run the pull request checks
 
-Install Python 3.12 and Node.js 22 on your PATH. From the repository root, use the same uv version and commands as [CI](.github/workflows/checks.yml). Skip the first command if uv 0.14.0 is already available.
+Install Python 3.12 and Node.js 22 on your PATH. From the repository root, use the same uv version and commands as [CI](.github/workflows/checks.yml). Skip the first command if uv 0.14.0 is already available. If your Python installation is externally managed, replace the first command with `pipx install uv==0.14.0`.
 
 ```sh
 python -m pip install uv==0.14.0
@@ -16,7 +16,7 @@ The first run needs network access for dependencies and Pyright. No desktop sess
 
 ## Make a change
 
-- Work on a focused branch. Add synthetic tests under `tests/` and redirect filesystem writes to pytest's temporary directory. Use `uv run --locked python -m pytest` for a quick test run. The full check also runs the mocked updater script and Node syntax validation for `web/app.js`.
+- Work on a focused branch. Add synthetic tests under `tests/` and redirect filesystem writes to pytest's temporary directory. Use `uv run --locked pytest` for a quick test run. The full check also runs the mocked updater script and Node syntax validation for `web/app.js`.
 - H01 is a strict expected failure for name loss. When fixing it, remove the marker and keep the preservation assertions. An unexpected pass fails CI.
 - Use `uv run --locked ruff format tests tools/check.py`. Ruff lint and Pyright start with the new code and selected parser modules listed in [pyproject.toml](pyproject.toml). Expand coverage as modules are cleaned up. Avoid unrelated formatting changes.
 - Use `uv add --dev` for development dependencies and commit the updated lockfile. Update affected handbook pages. In the PR, describe player impact, tests run, and remaining Windows or Steam checks.
