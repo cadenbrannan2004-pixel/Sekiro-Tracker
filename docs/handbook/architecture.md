@@ -1,0 +1,29 @@
+# Architecture
+
+The current target is Windows with Steam. The source uses Python 3.12+, Flask, pywebview, and plain HTML, CSS, and JavaScript. Dependencies live in [pyproject.toml](../../pyproject.toml) and the uv lockfile.
+
+## Follow a save change
+
+1. [SekiroApp.py](../../SekiroApp.py) starts the watcher and a threaded local server on a dynamically assigned loopback port. A desktop webview opens the local page.
+2. [tracker.py](../../sekiro_tracker/tracker.py) checks the configured path and modification time. [save_reader.py](../../sekiro_tracker/save_reader.py) prefers the signed-in account during automatic discovery and falls back to the most recently modified save.
+3. For each active slot, [achievements.py](../../sekiro_tracker/achievements.py) builds the collectible, prosthetic, and quantity report. The watcher adds character stats and writes the snapshot.
+4. [server.py](../../sekiro_tracker/server.py) serves the snapshot through `GET /api/state`, adding names and account boss progress from [Steam's local cache](../../sekiro_tracker/steam_achievements.py) and manual checks. Endings have a separate endpoint.
+5. [app.js](../../web/app.js) polls for state, renders the selected slot, and sends edits to Flask. [index.html](../../web/index.html) and [style.css](../../web/style.css) define the existing layout.
+
+## Where state lives
+
+Source runs use the repository root. The packaged executable redirects persistent files to `%APPDATA%\SekiroTracker` and loads bundled web assets from the extraction directory.
+
+| File | Current scope |
+| --- | --- |
+| `achievement_state.json` | Latest generated snapshot with slots from one save |
+| `slot_names.json` | Slot number across all saves |
+| `boss_state.json` | Manual checks per Steam account |
+| `ending_state.json` | Shared requirement IDs |
+| `settings.json` | Application preferences and optional save path |
+
+The [updater](../../sekiro_tracker/updater.py) checks GitHub releases in packaged builds, verifies the asset digest, replaces the executable, and launches the replacement.
+
+## Quick checks from the repository root
+
+With Python and dependencies available, run `python -B -m tools.test_updater` and `node --check web/app.js`. The latter requires Node. For a desktop smoke test on Windows with uv, use `uv run python SekiroApp.py`. The connection diagnostic reads a real local save and is unsuitable for unattended CI.
