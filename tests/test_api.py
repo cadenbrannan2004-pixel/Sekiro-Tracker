@@ -12,6 +12,7 @@ from sekiro_tracker import server
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FlaskClient:
     for key in ("STATE_PATH", "SLOT_NAMES_PATH", "BOSS_STATE_PATH", "ENDING_STATE_PATH"):
         monkeypatch.setattr(server, key, tmp_path / getattr(server, key).name)
+    monkeypatch.setattr(server.app_settings, "SETTINGS_PATH", tmp_path / "settings.json")
     monkeypatch.setattr(server.app_settings, "save_path", lambda: None)
     monkeypatch.setattr(server, "read_achievements", Mock(side_effect=RuntimeError("Steam access")))
     monkeypatch.setitem(server.app.config, "TESTING", True)
@@ -32,7 +33,9 @@ class NameLost(AssertionError):
 
 
 @pytest.mark.xfail(strict=True, raises=NameLost, reason="H01: GET prunes temporarily absent slots")
-def test_name_survives_missing_slot(client: FlaskClient) -> None:
+def test_name_survives_missing_slot(client: FlaskClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    save_json = Mock(wraps=server.save_json)
+    monkeypatch.setattr(server, "save_json", save_json)
     names = {"0": "Wolf"}
     server.SLOT_NAMES_PATH.write_text(json.dumps(names))
     server.STATE_PATH.write_text('{"slots":{}}')
@@ -43,4 +46,5 @@ def test_name_survives_missing_slot(client: FlaskClient) -> None:
     assert restored.status_code == 200
     if saved == {} and restored.get_json()["names"] == {}:
         raise NameLost("The empty snapshot erased slot 0's name")
+    save_json.assert_not_called()
     assert saved == restored.get_json()["names"] == names
