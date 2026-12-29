@@ -1,10 +1,9 @@
 
 import html
-import json
 import re
 from pathlib import Path
 
-from . import PROJECT_ROOT, STATE_LOCK, save_json
+from . import PROJECT_ROOT, STATE_LOCK, StateFileError, load_json, save_json
 from .save_reader import default_save_path
 
 SETTINGS_PATH = PROJECT_ROOT / "settings.json"
@@ -23,11 +22,9 @@ DEFAULT_REFRESH_SECONDS = 3
 
 def load() -> dict:
     try:
-        with STATE_LOCK, open(SETTINGS_PATH) as f:
-            data = json.load(f)
-    except (OSError, ValueError):
+        return load_json(SETTINGS_PATH, {})
+    except StateFileError:
         return {}
-    return data if isinstance(data, dict) else {}
 
 
 def reset() -> None:
@@ -45,7 +42,10 @@ def update(payload: dict) -> str | None:
             return f"No file found at {path}"
 
     with STATE_LOCK:
-        settings = load()
+        try:
+            settings = load_json(SETTINGS_PATH, {})
+        except StateFileError as exc:
+            raise StateFileError(f"{exc}. If this keeps happening, use Reset all settings") from exc
         if path:
             settings["savePath"] = path
         elif "savePath" in payload:
@@ -63,12 +63,19 @@ def update(payload: dict) -> str | None:
     return None
 
 
-def html_attrs(settings: dict) -> str:
+def valid_values(settings: dict) -> dict:
     values = {key: settings[key] for key, allowed in CHOICES.items() if settings.get(key) in allowed}
     if isinstance(settings.get("hiddenSections"), list):
-        values["hiddenSections"] = " ".join(s for s in SECTIONS if s in settings["hiddenSections"])
+        values["hiddenSections"] = [s for s in SECTIONS if s in settings["hiddenSections"]]
     if isinstance(settings.get("selectedSlot"), str):
         values["selectedSlot"] = settings["selectedSlot"]
+    return values
+
+
+def html_attrs(settings: dict) -> str:
+    values = valid_values(settings)
+    if "hiddenSections" in values:
+        values["hiddenSections"] = " ".join(values["hiddenSections"])
 
     attrs = ""
     for key, value in values.items():
