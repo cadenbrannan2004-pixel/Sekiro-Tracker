@@ -61,8 +61,8 @@ def test_details_and_layout() -> None:
         "Slot 4: occupied in both",
         "  Checksum valid: before yes, after yes",
         "  Owner matches menu: before yes, after yes",
-        "  Play time change: +60 seconds",
         "  Play time matches menu: before yes, after yes",
+        "  Play time change: +60 seconds",
         "  NG cycle: 0 -> 1",
         "  Changed player fields: 0xE0, 0x12C, 0x130",
         "  Reading: possible new playthrough",
@@ -70,10 +70,26 @@ def test_details_and_layout() -> None:
 
 
 def test_occupancy_changes() -> None:
-    text = report(make_save((0, 100, 0)), make_save((9, 5, 0)))
-    assert "Slot 1: became empty" in text
-    assert "Slot 10: became occupied" in text
+    text = report(make_save((0, 100, 0)), make_save((9, 5, 0), owner=OTHER_OWNER))
+    details = [
+        "  Checksum valid: yes",
+        "  Owner matches menu: yes",
+        "  Play time matches menu: yes",
+    ]
+    assert text.splitlines()[2:] == [
+        "Slot 1: became empty",
+        *details,
+        "Slot 10: became occupied",
+        *details,
+    ]
     assert "No occupied slots" in report(make_save(), make_save())
+
+
+def test_one_sided_owner_mismatch_is_reported() -> None:
+    save = make_save((0, 100, 0))
+    struct.pack_into("<Q", save, 0x310 + 0x33E54, OTHER_OWNER)
+    seal(save, 0x310, 0x100000)
+    assert "Owner matches menu: no" in report(make_save(), save)
 
 
 def test_changed_account() -> None:
@@ -87,16 +103,36 @@ def test_half_written_slot_is_inconclusive() -> None:
     damaged[0x310 + 0x80000] ^= 1
     text = report(make_save((0, 100, 0)), damaged)
     assert "Checksum valid: before yes, after no" in text
+    assert "Owner matches menu: before yes, after unknown" in text
     assert "Reading: inconclusive" in text
+    for unreliable in ("Play time change", "NG cycle", "Changed player fields"):
+        assert unreliable not in text
 
 
-def test_damaged_menu_is_reported() -> None:
-    damaged = make_save((0, 100, 0))
-    damaged[MENU + 0x108] ^= 1
-    text = report(make_save((0, 100, 0)), damaged)
-    assert "Menu checksum valid: before yes, after no" in text
-    assert "Play time matches menu: before yes, after no" in text
-    assert "Slot occupancy may be wrong" in text
+@pytest.mark.parametrize("offset", [0x24, 0xD4, 0xD5, 0x108])
+@pytest.mark.parametrize("damaged_side", ["before", "after"])
+def test_damaged_menu_makes_menu_conclusions_unknown(offset: int, damaged_side: str) -> None:
+    saves = {side: make_save((0, 100, 0)) for side in ("before", "after")}
+    saves[damaged_side][MENU + offset] ^= 1
+    text = report(saves["before"], saves["after"])
+    assert "Menu owner: unknown" in text
+    assert "Slot occupancy is unknown" in text
+    assert "Slot 1: occupancy unknown" in text
+    for claim in ("became", "occupied in both", "No occupied slots", "Menu owner: changed"):
+        assert claim not in text
+    if offset not in (0xD4, 0xD5):
+        yes, unknown = ("after", "before") if damaged_side == "before" else ("before", "after")
+        for line in text.splitlines():
+            if "matches menu" in line:
+                assert f"{yes} yes" in line and f"{unknown} unknown" in line
+
+
+def test_damaged_empty_menu_does_not_claim_no_slots() -> None:
+    damaged = make_save()
+    damaged[MENU + 0x24] ^= 1
+    text = report(damaged, damaged)
+    assert "Slot occupancy is unknown" in text
+    assert "No occupied slots" not in text
 
 
 def test_unrecognized_section_layout() -> None:

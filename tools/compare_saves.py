@@ -105,8 +105,20 @@ def interpret(before: Slot, after: Slot) -> str:
     return "no sign of slot reuse, which does not prove it is the same character"
 
 
-def _yes_no(before: bool, after: bool) -> str:
-    return f"before {'yes' if before else 'no'}, after {'yes' if after else 'no'}"
+def _answer(value: bool | None) -> str:
+    return "unknown" if value is None else "yes" if value else "no"
+
+
+def _answers(before: bool | None, after: bool | None) -> str:
+    return f"before {_answer(before)}, after {_answer(after)}"
+
+
+def _owner_matches(slot: Slot, save: Save) -> bool | None:
+    return slot.owner == save.owner if slot.checksum_ok and save.menu_ok else None
+
+
+def _play_time_matches(slot: Slot, save: Save) -> bool | None:
+    return slot.play_time == slot.menu_play_time if slot.checksum_ok and save.menu_ok else None
 
 
 def _changed_fields(before: Slot, after: Slot) -> str:
@@ -117,37 +129,55 @@ def _changed_fields(before: Slot, after: Slot) -> str:
     return ", ".join(changed) or "none"
 
 
-def _compare_slot(before: Slot, after: Slot, old: Save, new: Save) -> list[str]:
-    owner_matches = _yes_no(before.owner == old.owner, after.owner == new.owner)
-    menu_agrees = _yes_no(
-        before.play_time == before.menu_play_time, after.play_time == after.menu_play_time
-    )
+def _describe_slot(slot: Slot, save: Save) -> list[str]:
     return [
-        f"  Checksum valid: {_yes_no(before.checksum_ok, after.checksum_ok)}",
-        f"  Owner matches menu: {owner_matches}",
-        f"  Play time change: {after.play_time - before.play_time:+d} seconds",
-        f"  Play time matches menu: {menu_agrees}",
-        f"  NG cycle: {before.ng_cycle} -> {after.ng_cycle}",
-        f"  Changed player fields: {_changed_fields(before, after)}",
-        f"  Reading: {interpret(before, after)}",
+        f"  Checksum valid: {_answer(slot.checksum_ok)}",
+        f"  Owner matches menu: {_answer(_owner_matches(slot, save))}",
+        f"  Play time matches menu: {_answer(_play_time_matches(slot, save))}",
     ]
+
+
+def _compare_slot(before: Slot, after: Slot, old: Save, new: Save) -> list[str]:
+    owners = _answers(_owner_matches(before, old), _owner_matches(after, new))
+    play_times = _answers(_play_time_matches(before, old), _play_time_matches(after, new))
+    lines = [
+        f"  Checksum valid: {_answers(before.checksum_ok, after.checksum_ok)}",
+        f"  Owner matches menu: {owners}",
+        f"  Play time matches menu: {play_times}",
+    ]
+    if before.checksum_ok and after.checksum_ok:
+        lines += [
+            f"  Play time change: {after.play_time - before.play_time:+d} seconds",
+            f"  NG cycle: {before.ng_cycle} -> {after.ng_cycle}",
+            f"  Changed player fields: {_changed_fields(before, after)}",
+        ]
+    return [*lines, f"  Reading: {interpret(before, after)}"]
 
 
 def compare(before: Save, after: Save) -> list[str]:
+    menus_ok = before.menu_ok and after.menu_ok
+    owner = "unchanged" if before.owner == after.owner else "changed"
     lines = [
-        f"Menu checksum valid: {_yes_no(before.menu_ok, after.menu_ok)}",
-        f"Menu owner: {'unchanged' if before.owner == after.owner else 'changed'}",
+        f"Menu checksum valid: {_answers(before.menu_ok, after.menu_ok)}",
+        f"Menu owner: {owner if menus_ok else 'unknown'}",
     ]
-    if not before.menu_ok or not after.menu_ok:
-        lines.append("Slot occupancy may be wrong, because a menu checksum does not match")
+    if not menus_ok:
+        lines.append("Slot occupancy is unknown, because a menu checksum does not match")
     for index in range(NUM_SLOTS):
         old, new = before.slots.get(index), after.slots.get(index)
         if old and new:
-            lines.append(f"Slot {index + 1}: occupied in both")
-            lines += _compare_slot(old, new, before, after)
-        elif old or new:
-            lines.append(f"Slot {index + 1}: {'became empty' if old else 'became occupied'}")
-    if not before.slots and not after.slots:
+            state = "occupied in both"
+            details = _compare_slot(old, new, before, after)
+        elif old:
+            state = "became empty"
+            details = _describe_slot(old, before)
+        elif new:
+            state = "became occupied"
+            details = _describe_slot(new, after)
+        else:
+            continue
+        lines += [f"Slot {index + 1}: {state if menus_ok else 'occupancy unknown'}", *details]
+    if menus_ok and not before.slots and not after.slots:
         lines.append("No occupied slots in either save")
     return lines
 

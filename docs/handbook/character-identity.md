@@ -46,7 +46,7 @@ The [comparison tool](../../tools/compare_saves.py) opens two files read-only an
 uv run --locked python -m tools.compare_saves saves/before.sl2 saves/after.sl2
 ```
 
-Its reading is a hint based on the hypotheses above. "No sign of slot reuse" does not mean the character is the same.
+If a checksum does not match, anything that depends on that block is reported as unknown. The reading is a hint based on the hypotheses above. "No sign of slot reuse" does not mean the character is the same.
 
 ## Live Windows checks
 
@@ -69,7 +69,7 @@ Its reading is a hint based on the hypotheses above. "No sign of slot reuse" doe
 | 6. Slow reuse | Keep playing the new character past the deleted one's play time, then compare again. | No sign of slot reuse. This confirms the ambiguity. |
 | 7. NG+ | Snapshot before the final choice, after the credits, and after starting the next journey. | The cycle rises once and play time never drops. Note which step changed it, and whether beads and seeds still show in the tracker. |
 | 8. Restored backup | Compare a newer snapshot with an older one of the same character, newer first. | Possible slot reuse or restored backup. No live restore is needed. |
-| 9. Second account, if available | Snapshot each account while it is signed in, then compare. | The menu owner changes, and each slot's owner matches its menu. |
+| 9. Second account, if available | Snapshot each account while it is signed in, then compare. | The menu owner changes. Every slot listed, including one occupied in only one save, says its owner matches its menu. |
 
 **Look for an ID** — From checks 2, 3, and 7, list the player fields that never changed. From checks 5 and 6, list the fields that did. A field on both lists is a candidate. Repeat with a second spare character before trusting it. The tool only lists fields in the player section, so finding nothing there does not rule out an ID elsewhere.
 
