@@ -28,11 +28,6 @@ def test_slot_names(client: FlaskClient) -> None:
     assert client.get("/api/state").get_json()["names"] == {"0": "Wolf"}
 
 
-class NameLost(AssertionError):
-    pass
-
-
-@pytest.mark.xfail(strict=True, raises=NameLost, reason="H01: GET prunes temporarily absent slots")
 def test_name_survives_missing_slot(client: FlaskClient, monkeypatch: pytest.MonkeyPatch) -> None:
     save_json = Mock(wraps=server.save_json)
     monkeypatch.setattr(server, "save_json", save_json)
@@ -44,7 +39,5 @@ def test_name_survives_missing_slot(client: FlaskClient, monkeypatch: pytest.Mon
     server.STATE_PATH.write_text('{"slots":{"0":{}}}')
     restored = client.get("/api/state")
     assert restored.status_code == 200
-    if saved == {} and restored.get_json()["names"] == {}:
-        raise NameLost("The empty snapshot erased slot 0's name")
     save_json.assert_not_called()
     assert saved == restored.get_json()["names"] == names

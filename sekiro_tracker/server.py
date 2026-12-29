@@ -103,11 +103,7 @@ def api_state():
         return jsonify({"error": "achievement_state.json not found yet -- "
                                   "is tracker.py running?"}), 404
 
-    names = _load_json(SLOT_NAMES_PATH, {})
-    kept = {slot: name for slot, name in names.items() if slot in state.get("slots", {})}
-    if kept != names:
-        save_json(SLOT_NAMES_PATH, kept)
-    state["names"] = kept
+    state["names"] = _load_json(SLOT_NAMES_PATH, {})
     account = _current_account()
     achievements = read_achievements(int(account)) if account else None
     checked = _load_json(BOSS_STATE_PATH, {}).get(account, {}) if account else {}

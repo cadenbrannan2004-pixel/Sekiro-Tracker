@@ -5,7 +5,7 @@ The current target is Windows with Steam. The source uses Python 3.12+, Flask, p
 ## Follow a save change
 
 1. [SekiroApp.py](../../SekiroApp.py) starts the watcher and a threaded local server on a dynamically assigned loopback port. A desktop webview opens the local page.
-2. [tracker.py](../../sekiro_tracker/tracker.py) checks the configured path and modification time. [save_reader.py](../../sekiro_tracker/save_reader.py) prefers the signed-in account during automatic discovery and falls back to the most recently modified save.
+2. [tracker.py](../../sekiro_tracker/tracker.py) checks the configured path, modification time, and size. It retries any failed or incomplete read on the next poll and keeps the previous snapshot until every active slot is read. [save_reader.py](../../sekiro_tracker/save_reader.py) prefers the signed-in account during automatic discovery and falls back to the most recently modified save.
 3. For each active slot, [achievements.py](../../sekiro_tracker/achievements.py) builds the collectible, prosthetic, and quantity report. The watcher adds character stats and writes the snapshot.
 4. [server.py](../../sekiro_tracker/server.py) serves the snapshot through `GET /api/state`, adding names and account boss progress from [Steam's local cache](../../sekiro_tracker/steam_achievements.py) and manual checks. Endings have a separate endpoint.
 5. [app.js](../../web/app.js) polls for state, renders the selected slot, and sends edits to Flask. [index.html](../../web/index.html) and [style.css](../../web/style.css) define the existing layout.

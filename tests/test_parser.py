@@ -5,16 +5,6 @@ from sekiro_tracker.event_flags import read_flag
 from sekiro_tracker.save_reader import extract_slot, find_active_slots
 
 
-@pytest.fixture
-def synthetic_save() -> bytes:
-    data = bytearray(0xA00484 + 10)
-    data[0xA00484 + 1] = 1
-    data[0x310] = 1
-    start = 0x310 + 0x100010
-    data[start + 0x334 : start + 0x33C] = bytes.fromhex("01000080 00000080")
-    return bytes(data)
-
-
 def test_summary_takes_precedence_over_leftover_bytes(synthetic_save: bytes) -> None:
     assert find_active_slots(synthetic_save) == [1]
     slot = extract_slot(synthetic_save, 1)
@@ -30,6 +20,16 @@ def test_summary_takes_precedence_over_leftover_bytes(synthetic_save: bytes) -> 
 def test_invalid_slot(index: int) -> None:
     with pytest.raises(ValueError):
         extract_slot(b"", index)
+
+
+def test_incomplete_save_is_rejected(synthetic_save: bytes) -> None:
+    for data in (b"", synthetic_save[:-1], bytes(len(synthetic_save))):
+        with pytest.raises(ValueError, match="incomplete"):
+            find_active_slots(data)
+
+
+def test_complete_save_can_have_no_characters(synthetic_save: bytes) -> None:
+    assert find_active_slots(synthetic_save[:-10] + bytes(10)) == []
 
 
 def test_empty_slot_report() -> None:
