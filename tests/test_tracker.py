@@ -6,7 +6,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from sekiro_tracker import tracker
+from sekiro_tracker import save_reader, tracker
 
 TIMESTAMP = 1_700_000_000_000_000_000
 PREVIOUS = '{"updated": 1, "slots": {"0": {}}}'
@@ -133,3 +133,33 @@ def test_repeated_error_is_logged_once(
     watch(monkeypatch, lambda: None, lambda: None)
     assert capsys.readouterr().out.count("Could not update") == 1
     assert_previous_snapshot()
+
+
+def test_save_vanishing_during_discovery_is_retried(
+    tmp_path: Path, synthetic_save: bytes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "Sekiro" / "1" / "S0000.sl2"
+    path.parent.mkdir(parents=True)
+    write_save(path, synthetic_save)
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setattr(save_reader, "active_steam_id64", lambda: None)
+    monkeypatch.setattr(tracker.app_settings, "SETTINGS_PATH", tmp_path / "settings.json")
+    monkeypatch.setattr(tracker, "OUTPUT_PATH", tmp_path / "achievement_state.json")
+    tracker.OUTPUT_PATH.write_text(PREVIOUS)
+    exists = Path.exists
+
+    def vanish_after_check(self: Path) -> bool:
+        found = exists(self)
+        if self == path:
+            path.unlink()
+        return found
+
+    monkeypatch.setattr(Path, "exists", vanish_after_check)
+
+    def restore_save() -> None:
+        assert_previous_snapshot()
+        monkeypatch.setattr(Path, "exists", exists)
+        write_save(path, synthetic_save)
+
+    watch(monkeypatch, restore_save)
+    assert_new_snapshot()

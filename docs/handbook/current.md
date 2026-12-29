@@ -23,4 +23,4 @@ Full achievement coverage, skill tracking, route planning, and progress-aware ad
 
 ## Verification boundary
 
-The [PR checks](../../CONTRIBUTING.md) passed in a clean macOS checkout with Python 3.12 and Node 22. All 17 tests passed, including regressions for H01 and H02. The suite uses synthetic bytes, temporary state, and mocked updates. Check PR #15 for its hosted CI result. Gameplay accuracy, live Windows and Steam cache behavior, NG+ transitions, and packaged updates still need testing.
+The [PR checks](../../CONTRIBUTING.md) passed in a clean macOS checkout with Python 3.12 and Node 22. All 18 tests passed, including regressions for H01 and H02. The suite uses synthetic bytes, temporary state, and mocked updates. Check PR #15 for its hosted CI result. Gameplay accuracy, live Windows and Steam cache behavior, NG+ transitions, and packaged updates still need testing.

@@ -49,20 +49,19 @@ def run():
 
     while True:
         interval = app_settings.refresh_seconds()
-        current = app_settings.save_path()
-        if current != save_path:
-            save_path, last_version, last_error = current, None, None
-            print(f"Watching: {save_path}" if save_path else
-                  "Could not auto-locate S0000.sl2. Set its location in the dashboard's Settings tab.")
-
-        if save_path is not None:
-            try:
+        try:
+            current = app_settings.save_path()
+            if current != save_path:
+                save_path, last_version, last_error = current, None, None
+                print(f"Watching: {save_path}" if save_path else
+                      "Could not auto-locate S0000.sl2. Set its location in the dashboard's Settings tab.")
+            if save_path is not None:
                 last_version = update_snapshot(save_path, last_version)
-                last_error = None
-            except Exception as exc:
-                if str(exc) != last_error:
-                    last_error = str(exc)
-                    print(f"Could not update from {save_path}, will retry: {exc}")
+            last_error = None
+        except Exception as exc:
+            if str(exc) != last_error:
+                last_error = str(exc)
+                print(f"Could not update progress, will retry: {exc}")
 
         time.sleep(interval)
 
