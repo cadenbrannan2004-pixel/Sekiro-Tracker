@@ -17,7 +17,7 @@ Findings from the initial audit. H01 and H02 were reproduced in automated tests.
 | ID | Fix | Verification |
 | --- | --- | --- |
 | H01 | [State reads](../../sekiro_tracker/server.py) return saved names without pruning or writing. | A name survives a snapshot that omits its slot, and GET performs no writes. |
-| H02 | The [watcher](../../sekiro_tracker/tracker.py) marks a save as processed only after writing its snapshot. The [save reader](../../sekiro_tracker/save_reader.py) rejects short files and blank headers. | Truncated, blank, locked, missing, and mid-write saves keep the previous snapshot and are retried, including when the timestamp is unchanged. Report and snapshot write failures behave the same way. |
+| H02 | The [watcher](../../sekiro_tracker/tracker.py) marks a save as processed only after writing its snapshot. The [save reader](../../sekiro_tracker/save_reader.py) rejects short files and blank headers. | Truncated, blank, locked, missing, and mid-write saves keep the previous snapshot and are retried, including when the timestamp is unchanged. A save that vanishes during automatic discovery is also retried. Report and snapshot write failures behave the same way. |
 
 ## Maintenance backlog
 
