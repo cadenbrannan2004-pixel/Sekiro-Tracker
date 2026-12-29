@@ -22,7 +22,7 @@ Source runs use the repository root. The packaged executable redirects persisten
 | `ending_state.json` | Shared requirement IDs |
 | `settings.json` | Application preferences and optional save path |
 
-The [updater](../../sekiro_tracker/updater.py) checks GitHub releases in packaged builds, verifies the asset digest, replaces the executable, and launches the replacement.
+The [updater](../../sekiro_tracker/updater.py) checks GitHub releases in packaged builds, verifies the asset digest, replaces the executable, and launches the replacement. [The Windows workflow](../../.github/workflows/windows.yml) builds the executable.
 
 ## Quick checks from the repository root
 

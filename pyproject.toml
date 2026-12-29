@@ -1,6 +1,6 @@
 [project]
 name = "sekiro-trackerfiles"
-version = "0.1.0"
+version = "1.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "flask>=3.1.3",
@@ -23,7 +23,7 @@ xfail_strict = true
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-include = ["tests/**/*.py", "tools/check.py", "tools/compare_saves.py", "sekiro_tracker/event_flags.py", "sekiro_tracker/achievements.py", "sekiro_tracker/achievement_catalog.py"]
+include = ["tests/**/*.py", "tools/check.py", "tools/compare_saves.py", "tools/check_version.py", "sekiro_tracker/event_flags.py", "sekiro_tracker/achievements.py", "sekiro_tracker/achievement_catalog.py"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F"]
@@ -31,4 +31,4 @@ select = ["E4", "E7", "E9", "F"]
 [tool.pyright]
 pythonVersion = "3.12"
 typeCheckingMode = "basic"
-include = ["tests", "tools/check.py", "tools/compare_saves.py", "sekiro_tracker/event_flags.py", "sekiro_tracker/save_reader.py", "sekiro_tracker/achievements.py", "sekiro_tracker/achievement_catalog.py"]
+include = ["tests", "tools/check.py", "tools/compare_saves.py", "tools/check_version.py", "sekiro_tracker/event_flags.py", "sekiro_tracker/save_reader.py", "sekiro_tracker/achievements.py", "sekiro_tracker/achievement_catalog.py"]

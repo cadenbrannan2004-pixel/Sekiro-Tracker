@@ -6,11 +6,10 @@ Findings from the initial audit. H01, H02, and H05 were reproduced in automated 
 | --- | --- | --- |
 | H03 | [Storage scopes](architecture.md) allow names and ending checks to carry across unrelated saves. A cached snapshot can be paired with the newly selected account. Until the next save read, the Achievements section can show one account's unlocks beside another account's character counts. | Switch accounts with matching slot numbers and simulate slot reuse. Verify the agreed migration and reset rules. See the [identity research](character-identity.md). |
 | H04 | [Quantity targets](../../sekiro_tracker/quantity_targets.py) compare current holdings against fixed thresholds. Spending can reverse an apparent milestone. | Spend materials on a mapped upgrade. Show inventory separately from upgrade completion. |
-| H07 | [Package metadata](../../pyproject.toml) says 0.1.0 while the [updater](../../sekiro_tracker/updater.py) says 1.1.0. | Compare package, executable, and tag versions during release checks. |
 
 ## Fixed
 
-[PR #15](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/15) fixed H01 and H02. The `fix/reliable-edits` branch fixes H05 and H06 and is awaiting review. All were tested with synthetic data. Live Windows behavior is unverified.
+[PR #15](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/15) fixed H01 and H02. The `fix/reliable-edits` branch fixes H05 and H06, and `chore/windows-build` fixes H07. Both are awaiting review. The H01, H02, H05, and H06 fixes were tested with synthetic data. Live Windows behavior is unverified.
 
 | ID | Fix | Verification |
 | --- | --- | --- |
@@ -18,10 +17,11 @@ Findings from the initial audit. H01, H02, and H05 were reproduced in automated 
 | H02 | The [watcher](../../sekiro_tracker/tracker.py) marks a save as processed only after writing its snapshot. The [save reader](../../sekiro_tracker/save_reader.py) rejects short files and blank headers. | Truncated, blank, locked, missing, and mid-write saves keep the previous snapshot and are retried, including when the timestamp is unchanged. A save that vanishes during automatic discovery is also retried. Report and snapshot write failures behave the same way. |
 | H05 | [Reads and writes of the tracker's own files](../../sekiro_tracker/__init__.py) share one lock within the app, and each edit holds it from load to save. A failed write keeps the previous file and removes its temporary file. Two copies of the app running at once are not covered. | Overlapping HTTP requests to the endings, bosses, names, and settings endpoints both survive. A reset during an edit is not undone. All of these tests failed before the fix. |
 | H06 | The [page](../../web/app.js) sends edits one at a time. If one fails, it shows a message until the player dismisses it, retries successfully, or another edit fails, and puts the control back to its saved value. The save path field keeps the typed text and names the location still in use. | Checked in a browser with simulated failures: error responses and lost connections for every kind of control, a state poll while the message is showing, and a successful retry. There is no automated frontend test. |
+| H07 | Package metadata, the lockfile, and the [updater](../../sekiro_tracker/updater.py) all say 1.1.0, the next unreleased version. | [The version check](../../tools/check_version.py) fails when any of them differ, and also compares the tag in a release build. The Windows smoke test confirms the built exe reports the same version. |
 
 ## Maintenance backlog
 
 - Profile repeated inventory scans before changing the parser.
 - Separate frontend API calls, state, rendering, and video playback as the interface evolves.
-- Document packaged release steps. Reconcile the public README with tested coverage.
+- Reconcile the public README with tested coverage.
 - Review old experimental branches for unique work before considering cleanup.
