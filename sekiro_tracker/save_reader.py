@@ -50,12 +50,6 @@ def extract_slot(full_save_data: bytes, slot_index: int) -> bytes:
 
 def find_active_slots(full_save_data: bytes) -> list[int]:
     flags = full_save_data[ACTIVE_FLAGS_OFFSET : ACTIVE_FLAGS_OFFSET + NUM_SLOTS]
-    if len(flags) == NUM_SLOTS:
-        return [i for i, flag in enumerate(flags) if flag == 1]
-
-    active = []
-    for i in range(NUM_SLOTS):
-        slot = extract_slot(full_save_data, i)
-        if any(slot[:0x1000]):
-            active.append(i)
-    return active
+    if len(flags) != NUM_SLOTS or not any(full_save_data[:HEADER_SIZE]):
+        raise ValueError("save file is incomplete")
+    return [i for i, flag in enumerate(flags) if flag == 1]

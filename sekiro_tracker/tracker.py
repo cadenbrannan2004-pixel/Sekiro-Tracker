@@ -11,60 +11,61 @@ from .stats_reader import read_stats
 OUTPUT_PATH = PROJECT_ROOT / "achievement_state.json"
 
 
+def _file_version(path: Path) -> tuple[int, int]:
+    stat = path.stat()
+    return stat.st_mtime_ns, stat.st_size
+
+
+def update_snapshot(save_path: Path, last_version: tuple[int, int] | None) -> tuple[int, int]:
+    version = _file_version(save_path)
+    if version == last_version:
+        return version
+
+    data = read_save_file(save_path)
+    if _file_version(save_path) != version:
+        raise ValueError("save file changed while it was being read")
+
+    slots = {}
+    for idx in find_active_slots(data):
+        slot = extract_slot(data, idx)
+        slots[str(idx)] = {"stats": read_stats(slot), "report": build_report(slot)}
+
+    save_json(OUTPUT_PATH, {"updated": time.time(), "save_file": save_path.name, "slots": slots})
+
+    for idx, slot in slots.items():
+        r = slot["report"]
+        beads = sum(1 for b in r["prayer_beads"] if b["collected"])
+        targets = r["quantity_targets"]
+        complete = sum(1 for t in targets.values() if t["complete"])
+        print(f"Slot {idx}: {beads} prayer beads collected, "
+              f"{complete} / {len(targets)} quantity targets complete")
+    return version
+
 
 def run():
     save_path = None
-    last_mtime = None
+    last_version = None
+    last_error = None
 
     while True:
         interval = app_settings.refresh_seconds()
         current = app_settings.save_path()
         if current != save_path:
-            save_path, last_mtime = current, None
+            save_path, last_version, last_error = current, None, None
             print(f"Watching: {save_path}" if save_path else
                   "Could not auto-locate S0000.sl2. Set its location in the dashboard's Settings tab.")
-        if save_path is None:
-            time.sleep(interval)
-            continue
 
-        try:
-            mtime = save_path.stat().st_mtime
-        except FileNotFoundError:
-            time.sleep(interval)
-            continue
-
-        if mtime != last_mtime:
-            last_mtime = mtime
+        if save_path is not None:
             try:
-                data = read_save_file(save_path)
-                active = find_active_slots(data)
+                last_version = update_snapshot(save_path, last_version)
+                last_error = None
             except Exception as exc:
-                print(f"Could not read {save_path}: {exc}")
-                time.sleep(interval)
-                continue
-            slots = {}
-            for idx in active:
-                slot = extract_slot(data, idx)
-                try:
-                    report = build_report(slot)
-                except Exception as exc:
-                    print(f"Slot {idx}: failed to build report: {exc}")
-                    continue
-                slots[str(idx)] = {"stats": read_stats(slot), "report": report}
-
-            save_json(OUTPUT_PATH, {"updated": time.time(), "save_file": save_path.name, "slots": slots})
-
-            for idx, slot in slots.items():
-                r = slot["report"]
-                beads = sum(1 for b in r["prayer_beads"] if b["collected"])
-                targets = r["quantity_targets"]
-                complete = sum(1 for t in targets.values() if t["complete"])
-                print(f"Slot {idx}: {beads} prayer beads collected, "
-                      f"{complete} / {len(targets)} quantity targets complete")
+                if str(exc) != last_error:
+                    last_error = str(exc)
+                    print(f"Could not update from {save_path}, will retry: {exc}")
 
         time.sleep(interval)
 
 
 if __name__ == "__main__":
     run()
-        
