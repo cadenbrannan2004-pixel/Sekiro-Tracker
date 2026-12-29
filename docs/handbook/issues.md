@@ -4,7 +4,7 @@ Findings from the initial audit. H01 and H02 were reproduced in automated tests.
 
 | ID | Finding and evidence | Suggested verification for a fix |
 | --- | --- | --- |
-| H03 | [Storage scopes](architecture.md) allow names and ending checks to carry across unrelated saves. A cached snapshot can be paired with the newly selected account. | Switch accounts with matching slot numbers and simulate slot reuse. Verify the agreed migration and reset rules. See the [identity research](character-identity.md). |
+| H03 | [Storage scopes](architecture.md) allow names and ending checks to carry across unrelated saves. A cached snapshot can be paired with the newly selected account. Until the next save read, the Achievements section can show one account's unlocks beside another account's character counts. | Switch accounts with matching slot numbers and simulate slot reuse. Verify the agreed migration and reset rules. See the [identity research](character-identity.md). |
 | H04 | [Quantity targets](../../sekiro_tracker/quantity_targets.py) compare current holdings against fixed thresholds. Spending can reverse an apparent milestone. | Spend materials on a mapped upgrade. Show inventory separately from upgrade completion. |
 | H05 | [JSON writes](../../sekiro_tracker/__init__.py) share one temporary path per file. Threaded requests can overwrite each other's edits. | Submit simultaneous checklist edits and verify both survive reload. |
 | H06 | [Frontend](../../web/app.js) ignores some failed writes. | Simulate a rejected edit and verify the player sees the failure and can retry. |

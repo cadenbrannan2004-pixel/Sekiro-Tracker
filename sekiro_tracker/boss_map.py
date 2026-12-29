@@ -48,7 +48,7 @@ MAN_WITHOUT_EQUAL = "Man Without Equal"
 MANUAL_IDS = {boss.id for boss in REQUIRED_BOSSES + HIDDEN_BOSSES if not boss.achievement}
 
 
-def _rows(bosses: list[Boss], achievements: dict[str, bool] | None, checked: dict[str, bool]) -> list[dict]:
+def _rows(bosses: list[Boss], achievements: dict[str, bool | None] | None, checked: dict[str, bool]) -> list[dict]:
     rows = []
     for boss in bosses:
         manual = not boss.achievement
@@ -69,7 +69,7 @@ def _rows(bosses: list[Boss], achievements: dict[str, bool] | None, checked: dic
     return rows
 
 
-def get_account_bosses(achievements: dict[str, bool] | None, checked: dict[str, bool]) -> dict:
+def get_account_bosses(achievements: dict[str, bool | None] | None, checked: dict[str, bool]) -> dict:
     return {
         "steam_available": achievements is not None,
         "man_without_equal": None if achievements is None else achievements.get(MAN_WITHOUT_EQUAL),

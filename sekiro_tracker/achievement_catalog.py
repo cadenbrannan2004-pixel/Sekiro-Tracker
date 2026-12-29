@@ -42,7 +42,7 @@ PIECES = {
 }
 
 
-def get_achievement_list(unlocked: dict[str, bool] | None) -> list[dict]:
+def get_achievement_list(unlocked: dict[str, bool | None] | None) -> list[dict]:
     unlocked = unlocked or {}
     extra = {name: "" for name in unlocked if name and name not in ACHIEVEMENTS}
     rows = [

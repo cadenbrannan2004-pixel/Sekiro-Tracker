@@ -6,7 +6,12 @@ import pytest
 
 from sekiro_tracker import server, steam_achievements
 from sekiro_tracker.achievement_catalog import ACHIEVEMENTS, PIECES, get_achievement_list
-from sekiro_tracker.boss_map import HIDDEN_BOSSES, MAN_WITHOUT_EQUAL, REQUIRED_BOSSES
+from sekiro_tracker.boss_map import (
+    HIDDEN_BOSSES,
+    MAN_WITHOUT_EQUAL,
+    REQUIRED_BOSSES,
+    get_account_bosses,
+)
 
 ACCOUNT = 1
 
@@ -41,7 +46,7 @@ def write_steam(stats_dir: Path, names: list[str], unlocked: int) -> None:
     (stats_dir / f"UserGameStats_{ACCOUNT}_{app}.bin").write_bytes(kv(user))
 
 
-def read() -> dict[str, bool] | None:
+def read() -> dict[str, bool | None] | None:
     return steam_achievements.read_achievements(steam_achievements.STEAM_ID64_BASE + ACCOUNT)
 
 
@@ -60,8 +65,14 @@ def test_missing_steam_files_list_everything_as_unknown(stats_dir: Path) -> None
 
 @pytest.mark.parametrize(
     "content",
-    [b"", b"\0" * 5000, kv({"cache": "bad"}), kv({"cache": {"1": {"data": "bad"}}})],
-    ids=["empty", "zero-filled", "bad-cache", "bad-data"],
+    [
+        b"",
+        b"\0" * 5000,
+        kv({"other": 1}),
+        kv({"cache": "bad"}),
+        kv({"cache": {"1": {"data": "bad"}}}),
+    ],
+    ids=["empty", "zero-filled", "missing-cache", "bad-cache", "bad-data"],
 )
 def test_damaged_steam_file_is_unknown(stats_dir: Path, content: bytes) -> None:
     write_steam(stats_dir, ["Sekiro"], 1)
@@ -79,6 +90,41 @@ def test_mixed_missing_and_extra_names(stats_dir: Path) -> None:
     assert status["New Achievement"] is False
     assert status["Purification"] is None
     assert rows[-1]["name"] == "Shura"
+
+
+@pytest.mark.parametrize("second", [{}, {"2": {"other": 1}}], ids=["no-stat", "no-data"])
+def test_missing_stat_is_unknown_only_for_its_achievements(stats_dir: Path, second: dict) -> None:
+    write_steam(stats_dir, [], 0)
+    app = str(steam_achievements.APP_ID)
+    stats = {
+        stat: {"bits": {str(i): {"display": {"name": {"english": n}}} for i, n in enumerate(names)}}
+        for stat, names in {
+            "1": ["Shura", "Genichiro Ashina"],
+            "2": ["Guardian Ape", MAN_WITHOUT_EQUAL, "New Achievement"],
+        }.items()
+    }
+    (stats_dir / f"UserGameStatsSchema_{app}.bin").write_bytes(kv({app: {"stats": stats}}))
+    user = {"cache": {"1": {"data": 0b10}, **second}}
+    (stats_dir / f"UserGameStats_{ACCOUNT}_{app}.bin").write_bytes(kv(user))
+
+    unlocked = read()
+    status = {row["name"]: row["complete"] for row in get_achievement_list(unlocked)}
+    assert status["Shura"] is False
+    assert status["Genichiro Ashina"] is True
+    assert status["Guardian Ape"] is None
+    assert "New Achievement" in status
+    assert status["New Achievement"] is None
+
+    account = get_account_bosses(unlocked, {})
+    defeated = {boss["id"]: boss["defeated"] for boss in account["required"]}
+    assert defeated["genichiro"] is True
+    assert defeated["guardian_ape"] is None
+    assert account["man_without_equal"] is None
+
+
+def test_explicit_zero_is_not_yet(stats_dir: Path) -> None:
+    write_steam(stats_dir, ["Sekiro", "Shura"], 0)
+    assert read() == {"Sekiro": False, "Shura": False}
 
 
 @pytest.mark.parametrize("state", [None, {"slots": {}}, {"slots": {"0": {}}}])
