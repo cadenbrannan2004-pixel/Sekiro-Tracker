@@ -19,12 +19,20 @@ function clearNotice() {
   noticeLabel = null;
 }
 
-function showNotice(label, reason) {
+function showNotice(label, { unknown, reason }) {
+  const text = unknown
+    ? `Couldn't confirm that ${label} was saved. ${reason} Please check it before trying again.`
+    : `Couldn't save ${label}. ${reason} Please try again.`;
   noticeLabel = label;
-  noticeEl.innerHTML = `<div class="status error"><span>Couldn't save ${esc(label)}. ${esc(reason)} Please try again.</span>` +
+  noticeEl.innerHTML = `<div class="status error"><span>${esc(text)}</span>` +
                        `<button type="button" class="video-close" aria-label="Dismiss message">×</button></div>`;
   noticeEl.querySelector("button").addEventListener("click", clearNotice);
 }
+
+const REQUEST_TIMEOUT_MS = 10_000;
+let syncAfterPoll = false;
+let postsStarted = 0;
+let postsPending = 0;
 
 async function sendPost(url, payload) {
   try {
@@ -32,37 +40,43 @@ async function sendPost(url, payload) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     const body = await res.json().catch(() => ({}));
     return { ok: res.ok, body, reason: body.error ? `Reason: ${body.error}.` : `The tracker reported error ${res.status}.` };
   } catch (e) {
-    return { ok: false, body: {}, reason: "The tracker isn't responding." };
+    syncAfterPoll = true;
+    const reason = e.name === "TimeoutError" ? "The tracker took too long to respond." : "The tracker isn't responding.";
+    return { ok: false, unknown: true, body: {}, reason };
   }
 }
 
 let lastPost = Promise.resolve();
 
 function post(url, payload) {
-  lastPost = lastPost.then(() => sendPost(url, payload));
+  postsStarted++;
+  postsPending++;
+  lastPost = lastPost.then(() => sendPost(url, payload)).finally(() => { postsPending--; });
   return lastPost;
 }
 
 async function save(label, url, payload) {
   const result = await post(url, payload);
-  if (!result.ok) showNotice(label, result.reason);
+  if (!result.ok) showNotice(label, result);
   else if (noticeLabel === label) clearNotice();
   return result;
 }
 
 const savedSettings = { ...root.dataset };
 const latestEdit = {};
+const applySetting = { selectedSlot: () => {} };
 
-async function saveSetting(label, key, value, apply) {
+async function saveSetting(label, key, value) {
   const edit = latestEdit[key] = {};
-  apply(value);
+  applySetting[key](value);
   const { ok } = await save(label, "/api/settings", { [key]: value });
   if (ok) savedSettings[key] = value;
-  if (latestEdit[key] === edit) apply(savedSettings[key]);
+  if (latestEdit[key] === edit) applySetting[key](savedSettings[key]);
 }
 
 function setData(key, value) {
@@ -82,61 +96,81 @@ for (const input of document.querySelectorAll("[data-setting]")) {
     else input.value = current;
   };
   show();
+  applySetting[key] = (value) => {
+    if (value === root.dataset[key]) return;
+    setData(key, value);
+    show();
+    if (key === "refresh") startPolling();
+    if (key === "newHighlight" || key === "hideCollected") renderAll();
+  };
   input.addEventListener("change", () => {
-    const value = input.type === "checkbox" ? (input.checked ? "on" : "off") : input.value;
-    saveSetting(rowLabel(input), key, value, (applied) => {
-      if (applied === root.dataset[key]) return;
-      setData(key, applied);
-      show();
-      if (key === "refresh") startPolling();
-      if (key === "newHighlight" || key === "hideCollected") renderAll();
-    });
+    saveSetting(rowLabel(input), key, input.type === "checkbox" ? (input.checked ? "on" : "off") : input.value);
   });
 }
 
 const sectionToggles = [...document.querySelectorAll("[data-section-toggle]")];
 savedSettings.hiddenSections = (root.dataset.hiddenSections || "").split(" ");
 
-function showSections(hidden) {
+function showSections(hidden = []) {
   root.dataset.hiddenSections = hidden.join(" ");
   for (const input of sectionToggles) input.checked = !hidden.includes(input.dataset.sectionToggle);
 }
 
 showSections(savedSettings.hiddenSections);
+applySetting.hiddenSections = (hidden) => {
+  showSections(hidden);
+  placeVideo();
+};
 for (const input of sectionToggles) {
   input.addEventListener("change", () => {
     const hidden = sectionToggles.filter((i) => !i.checked).map((i) => i.dataset.sectionToggle);
-    saveSetting("which sections are shown", "hiddenSections", hidden, (applied) => {
-      showSections(applied);
-      placeVideo();
-    });
+    saveSetting("the choice of visible sections", "hiddenSections", hidden);
   });
 }
 
 const pathInput = document.getElementById("save-path");
 const pathMessage = document.getElementById("save-path-message");
 let savedPath = null;
+let shownPath = "";
+let pathUnconfirmed = false;
+let latestPathEdit = null;
 
 function showPathMessage(text, cls) {
   pathMessage.textContent = text;
   pathMessage.className = `path-message ${cls || ""}`;
 }
 
-fetch("/api/settings").then((res) => res.json()).then((info) => {
-  pathInput.value = savedPath = info.savePath;
+const pathName = () => savedPath || "the automatic location";
+
+function showSavedPath(info) {
+  savedPath = info.savePath;
+  if (pathInput.value === shownPath) pathInput.value = shownPath = savedPath;
   pathInput.placeholder = info.detectedSavePath || "No save found automatically";
-}).catch(() => {});
+  if (pathUnconfirmed) showPathMessage(`The tracker is using ${pathName()}.`);
+}
+
+fetch("/api/settings").then((res) => res.json()).then(showSavedPath).catch(() => {});
 
 document.getElementById("save-path-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const { ok, body, reason } = await post("/api/settings", { savePath: pathInput.value });
+  const submitted = pathInput.value;
+  const edit = latestPathEdit = {};
+  const { ok, unknown, body, reason } = await post("/api/settings", { savePath: submitted });
+  if (ok) savedPath = submitted.trim().replace(/^"|"$/g, "");
+  if (latestPathEdit !== edit) return;
+  pathUnconfirmed = Boolean(unknown);
+  if (unknown) {
+    shownPath = submitted;
+    showPathMessage(`Couldn't confirm that ${submitted.trim() || "the automatic location"} was saved. ${reason} Checking which file is in use…`, "error");
+    return;
+  }
   if (!ok) {
-    const current = savedPath === null ? "" : ` Still using ${savedPath || "the automatic location"}.`;
+    const current = savedPath === null ? "" : ` Still using ${pathName()}.`;
     showPathMessage(`Not saved. ${body.error ? `${body.error}.` : reason}${current}`, "error");
     return;
   }
-  pathInput.value = savedPath = pathInput.value.trim().replace(/^"|"$/g, "");
-  showPathMessage(pathInput.value ? "Saved. Switching to this file…" : "Saved. Finding your save automatically…", "ok");
+  if (pathInput.value === submitted) pathInput.value = shownPath = savedPath;
+  showPathMessage(savedPath ? `Saved. Switching to ${savedPath}…` : "Saved. Finding your save automatically…", "ok");
   setTimeout(refreshState, 1500);
 });
 
@@ -160,12 +194,12 @@ function syncThemeSwitch() {
   themeSwitch.checked = dark;
 }
 
+applySetting.theme = (theme) => {
+  setData("theme", theme);
+  syncThemeSwitch();
+};
 themeSwitch.addEventListener("change", () => {
-  const next = themeSwitch.checked ? "dark" : "light";
-  saveSetting(rowLabel(themeSwitch), "theme", next, (applied) => {
-    setData("theme", applied);
-    syncThemeSwitch();
-  });
+  saveSetting(rowLabel(themeSwitch), "theme", themeSwitch.checked ? "dark" : "light");
 });
 darkQuery.addEventListener("change", syncThemeSwitch);
 syncThemeSwitch();
@@ -542,7 +576,7 @@ function renderTabs(slots) {
     btn.addEventListener("click", () => {
       selectedSlot = id;
       showingSettings = false;
-      saveSetting("your selected character for next time", "selectedSlot", id, () => {});
+      saveSetting("your selected character for next time", "selectedSlot", id);
       renderAll();
     });
     nav.appendChild(btn);
@@ -560,15 +594,18 @@ document.getElementById("settings-tab").addEventListener("click", () => {
 });
 
 async function saveSlotName(id, input, savedEl) {
-  const { ok, body } = await save(`the name for Slot ${Number(id) + 1}`, "/api/slot-names", { slot: id, name: input.value });
+  const submitted = input.value;
+  const { ok, body } = await save(`the name for Slot ${Number(id) + 1}`, "/api/slot-names", { slot: id, name: submitted });
   if (!ok) {
-    input.value = (lastData.names || {})[id] || "";
+    if (input.value === submitted) input.value = (lastData.names || {})[id] || "";
     return;
   }
   lastData.names = { ...lastData.names };
   if (body.name) lastData.names[id] = body.name;
   else delete lastData.names[id];
   renderTabs(lastData.slots || {});
+  if (input.value !== submitted) return;
+  input.value = body.name;
   savedEl.classList.add("show");
   setTimeout(() => savedEl.classList.remove("show"), 1200);
 }
@@ -678,7 +715,8 @@ function renderConnected() {
 
 async function refreshState() {
   try {
-    const res = await fetch("/api/state");
+    const res = await fetch("/api/state", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    if (syncAfterPoll) syncSaved();
     if (!res.ok) {
       connected = false;
       const body = await res.json().catch(() => ({}));
@@ -694,6 +732,25 @@ async function refreshState() {
     connected = false;
     setStatus("server unreachable, is server.py running?", "error");
   }
+}
+
+async function syncSaved() {
+  if (postsPending) return;
+  const started = postsStarted;
+  const read = (url) => fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+    .then((res) => (res.ok ? res.json() : Promise.reject(res.status)));
+  try {
+    const [info, saved] = await Promise.all([read("/api/settings"), read("/api/endings")]);
+    if (postsStarted !== started) return;
+    showSavedPath(info);
+    for (const [key, apply] of Object.entries(applySetting)) apply(savedSettings[key] = info.settings[key]);
+    if (JSON.stringify(saved.endings) !== JSON.stringify(endings)) {
+      endings = saved.endings;
+      renderEndings();
+    }
+    settingsKey = null;
+    renderAll();
+  } catch (err) {}
 }
 
 async function toggleRequirement(ending, req, checked) {

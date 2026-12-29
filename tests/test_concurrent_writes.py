@@ -1,8 +1,10 @@
 import json
 import os
 import threading
+import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -28,7 +30,7 @@ def post(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Post]:
     monkeypatch.setattr(app_settings, "save_path", lambda: tmp_path / ACCOUNT / "S0000.sl2")
     server.STATE_PATH.write_text('{"slots": {"0": {}, "1": {}}}')
     httpd = make_server("127.0.0.1", 0, server.app, threaded=True)
-    thread = threading.Thread(target=httpd.serve_forever)
+    thread = threading.Thread(target=httpd.serve_forever, args=(0.01,))
     thread.start()
 
     def send(url: str, payload: dict) -> int:
@@ -44,22 +46,43 @@ def post(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Post]:
     httpd.server_close()
 
 
+class WatchedLock:
+    def __init__(self) -> None:
+        self.lock = threading.RLock()
+        self.second_waiting_or_done = threading.Event()
+
+    def __enter__(self) -> None:
+        if not self.lock.acquire(blocking=False):
+            self.second_waiting_or_done.set()
+            self.lock.acquire()
+
+    def __exit__(self, *args) -> None:
+        self.lock.release()
+
+
 def overlap(monkeypatch: pytest.MonkeyPatch, module, name: str, second: Callable) -> Callable:
+    lock = WatchedLock()
+    for locked in (sekiro_tracker, server, app_settings):
+        monkeypatch.setattr(locked, "STATE_LOCK", lock)
     original = getattr(module, name)
-    thread = threading.Thread(target=second)
-    started = threading.Event()
+    executor = ThreadPoolExecutor(1)
+    futures: list[Future] = []
+
+    def run_second() -> None:
+        try:
+            second()
+        finally:
+            lock.second_waiting_or_done.set()
 
     def interrupted(*args, **kwargs):
-        if not started.is_set():
-            started.set()
-            thread.start()
-            thread.join(0.5)
+        if not futures:
+            futures.append(executor.submit(run_second))
+            assert lock.second_waiting_or_done.wait(10)
         return original(*args, **kwargs)
 
     def finish() -> None:
-        assert started.is_set()
-        thread.join(10)
-        assert not thread.is_alive()
+        futures[0].result(10)
+        executor.shutdown()
 
     monkeypatch.setattr(module, name, interrupted)
     return finish
@@ -159,3 +182,69 @@ def test_failed_write_keeps_the_previous_file(
         sekiro_tracker.save_json(path, data)
     assert path.read_text() == '{"saved": true}'
     assert list(tmp_path.iterdir()) == [path]
+
+
+EDITS = [
+    (server, "ENDING_STATE_PATH", "/api/endings", {"id": REQ_A, "checked": True}),
+    (server, "BOSS_STATE_PATH", "/api/bosses", {"id": BOSS_A, "checked": True}),
+    (server, "SLOT_NAMES_PATH", "/api/slot-names", {"slot": "0", "name": "Wolf"}),
+    (app_settings, "SETTINGS_PATH", "/api/settings", {"theme": "dark"}),
+]
+
+
+def post_error(post: Post, url: str, payload: dict) -> str:
+    with pytest.raises(urllib.error.HTTPError) as caught:
+        post(url, payload)
+    assert caught.value.code == 500
+    return json.load(caught.value)["error"]
+
+
+@pytest.mark.parametrize("content", ['{"kept": tr', "[]", ""], ids=["cut-off", "list", "empty"])
+@pytest.mark.parametrize(("module", "path", "url", "payload"), EDITS)
+def test_damaged_file_is_left_alone(
+    post: Post, module, path: str, url: str, payload: dict, content: str
+) -> None:
+    file = getattr(module, path)
+    file.write_text(content)
+    assert file.name in post_error(post, url, payload)
+    assert file.read_text() == content
+
+
+@pytest.mark.parametrize("step", ["read", "write"])
+@pytest.mark.parametrize(("module", "path", "url", "payload"), EDITS)
+def test_locked_file_is_left_alone(
+    post: Post,
+    monkeypatch: pytest.MonkeyPatch,
+    module,
+    path: str,
+    url: str,
+    payload: dict,
+    step: str,
+) -> None:
+    file = getattr(module, path)
+    file.write_text('{"kept": true}')
+
+    def guarded_open(name, mode="r", *args, **kwargs):
+        if Path(name) == file and step == "read":
+            raise PermissionError(13, "in use", str(name))
+        return open(name, mode, *args, **kwargs)
+
+    def guarded_replace(source, target) -> None:
+        raise PermissionError(13, "in use", str(target))
+
+    monkeypatch.setattr(sekiro_tracker, "open", guarded_open, raising=False)
+    if step == "write":
+        monkeypatch.setattr(os, "replace", guarded_replace)
+    error = post_error(post, url, payload)
+    assert "read" in error
+    assert str(file.parent) not in error
+    assert file.read_text() == '{"kept": true}'
+
+
+def test_reset_recovers_damaged_settings(post: Post) -> None:
+    app_settings.SETTINGS_PATH.write_text("{")
+    assert app_settings.load() == {}
+    assert "Reset all settings" in post_error(post, "/api/settings", {"theme": "dark"})
+    assert post("/api/settings/reset", {}) == 200
+    assert post("/api/settings", {"theme": "dark"}) == 200
+    assert app_settings.load() == {"theme": "dark"}

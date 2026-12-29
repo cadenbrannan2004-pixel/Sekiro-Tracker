@@ -1,10 +1,8 @@
 
-import json
 import os
 import threading
-from pathlib import Path
 
-from . import PROJECT_ROOT, STATE_LOCK, save_json
+from . import PROJECT_ROOT, STATE_LOCK, StateFileError, load_json, save_json
 from flask import Flask, Response, jsonify, request, send_from_directory
 
 from . import app_settings, updater
@@ -25,12 +23,14 @@ MAX_NAME_LENGTH = 32
 app = Flask(__name__, static_folder=None)
 
 
-def _load_json(path: Path, default):
-    with STATE_LOCK:
-        if not path.exists():
-            return default
-        with open(path) as f:
-            return json.load(f)
+@app.errorhandler(StateFileError)
+def state_file_error(exc):
+    return jsonify({"error": str(exc)}), 500
+
+
+@app.errorhandler(OSError)
+def file_error(exc):
+    return jsonify({"error": "A file the tracker needs couldn't be read or written"}), 500
 
 
 @app.route("/")
@@ -43,9 +43,11 @@ def index():
 
 @app.route("/api/settings", methods=["GET"])
 def api_settings_get():
+    settings = app_settings.load()
     detected = default_save_path()
     return jsonify({
-        "savePath": app_settings.load().get("savePath", ""),
+        "savePath": settings.get("savePath", ""),
+        "settings": app_settings.valid_values(settings),
         "detectedSavePath": str(detected) if detected else "",
     })
 
@@ -104,15 +106,15 @@ def api_state():
     achievements = read_achievements(int(account)) if account else None
     achievement_list = get_achievement_list(achievements)
 
-    state = _load_json(STATE_PATH, None)
+    state = load_json(STATE_PATH, None)
     if state is None:
         return jsonify({"error": "achievement_state.json not found yet -- "
                                   "is tracker.py running?",
                         "achievements": achievement_list}), 404
 
-    state["names"] = _load_json(SLOT_NAMES_PATH, {})
+    state["names"] = load_json(SLOT_NAMES_PATH, {})
     state["achievements"] = achievement_list
-    checked = _load_json(BOSS_STATE_PATH, {}).get(account, {}) if account else {}
+    checked = load_json(BOSS_STATE_PATH, {}).get(account, {}) if account else {}
     state["bosses"] = get_account_bosses(achievements, checked)
     return jsonify(state)
 
@@ -123,13 +125,13 @@ def api_slot_names_post():
     slot = payload.get("slot")
     name = payload.get("name")
 
-    state = _load_json(STATE_PATH, {}) or {}
+    state = load_json(STATE_PATH, {}) or {}
     if slot not in state.get("slots", {}) or not isinstance(name, str):
         return jsonify({"error": "expected {slot: <active slot id>, name: <string>}"}), 400
 
     name = name.strip()[:MAX_NAME_LENGTH]
     with STATE_LOCK:
-        names = _load_json(SLOT_NAMES_PATH, {})
+        names = load_json(SLOT_NAMES_PATH, {})
         if name:
             names[slot] = name
         else:
@@ -140,7 +142,7 @@ def api_slot_names_post():
 
 @app.route("/api/endings", methods=["GET"])
 def api_endings_get():
-    checked = _load_json(ENDING_STATE_PATH, {})
+    checked = load_json(ENDING_STATE_PATH, {})
     return jsonify({
         "endings": [
             {
@@ -168,7 +170,7 @@ def api_endings_post():
         return jsonify({"error": "expected {id: <known requirement id>, checked: <bool>}"}), 400
 
     with STATE_LOCK:
-        state = _load_json(ENDING_STATE_PATH, {})
+        state = load_json(ENDING_STATE_PATH, {})
         state[req_id] = checked_value
         save_json(ENDING_STATE_PATH, state)
     return jsonify({"ok": True})
@@ -187,7 +189,7 @@ def api_bosses_post():
     if account is None:
         return jsonify({"error": "no Steam account save found"}), 409
     with STATE_LOCK:
-        state = _load_json(BOSS_STATE_PATH, {})
+        state = load_json(BOSS_STATE_PATH, {})
         state.setdefault(account, {})[boss_id] = checked_value
         save_json(BOSS_STATE_PATH, state)
     return jsonify({"ok": True})
