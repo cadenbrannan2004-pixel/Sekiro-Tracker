@@ -1,6 +1,6 @@
 # Milestone roadmap
 
-M0, M1, M2.1, and M2.2a have been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
+M0, M1, M2.1, M2.2a, and the first piece of M3 have been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
 
 ## M0 · Project handbook — Complete
 
@@ -26,10 +26,12 @@ M0, M1, M2.1, and M2.2a have been approved. The order below is a recommendation.
 
 **Done when** regression tests cover interrupted reads, slot reuse, account switches, concurrent updates, and NG+ behavior.
 
-## M3 · Achievement coverage — Proposed
+## M3 · Achievement coverage — First piece in review, rest proposed
 
-- [ ] Inventory every Steam achievement and its requirements. Record the source, scope, confidence, and missing evidence for each.
-- [ ] Investigate skills, upgrade paths, bosses, and ending prerequisites using the [research protocol](research.md).
+- [ ] Approved. List every achievement with its account-wide Steam status, and show the selected character's beads, seeds, and base tools where they match an achievement. Built and in review. Live Windows and Steam behavior is untested.
+- [ ] Proposed. Map the hidden requirements behind every Steam achievement, including pieces, missables, and prerequisites. Record the source, scope, confidence, and missing evidence for each.
+- [ ] Proposed. Show missing-piece details for the remaining achievements from the selected character's save, as set out in the [accepted direction](decisions.md).
+- [ ] Proposed. Investigate skills, upgrade paths, bosses, and ending prerequisites using the [research protocol](research.md).
 
 **Done when** every achievement has a verified tracking method or a clearly labeled fallback. Unavailable evidence must remain distinguishable from incomplete progress.
 

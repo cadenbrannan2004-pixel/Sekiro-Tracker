@@ -69,15 +69,14 @@ def read_achievements(steam_id64: int) -> dict[str, bool] | None:
     try:
         schema = _read_kv(schema_path)[str(APP_ID)]["stats"]
         user = _read_kv(user_path).get("cache", {})
-    except (OSError, KeyError, ValueError, IndexError, struct.error):
+        result = {}
+        for stat_id, stat in schema.items():
+            bits = user.get(stat_id, {}).get("data", 0)
+            for bit, ach in stat.get("bits", {}).items():
+                name = ach.get("display", {}).get("name", {})
+                if isinstance(name, dict):
+                    name = name.get("english", ach.get("name", ""))
+                result[name] = bool(bits & (1 << int(bit)))
+    except (OSError, KeyError, ValueError, IndexError, AttributeError, TypeError, RecursionError, struct.error):
         return None
-
-    result = {}
-    for stat_id, stat in schema.items():
-        bits = user.get(stat_id, {}).get("data", 0)
-        for bit, ach in stat.get("bits", {}).items():
-            name = ach.get("display", {}).get("name", {})
-            if isinstance(name, dict):
-                name = name.get("english", ach.get("name", ""))
-            result[name] = bool(bits & (1 << int(bit)))
     return result

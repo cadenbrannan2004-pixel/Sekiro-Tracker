@@ -13,6 +13,18 @@ These are the current parser assumptions. Record the game version and evidence w
 
 [Character identity and NG+ research](character-identity.md) covers account ownership, play time, checksums, and slot reuse.
 
+## Achievement catalog
+
+[The catalog](../../sekiro_tracker/achievement_catalog.py) holds the 34 English names and descriptions from [Steam's public achievement page for app 814380](https://steamcommunity.com/stats/814380/achievements/?l=english), read on 2026-12-29. The page's embedded data includes the 23 hidden achievements. Status is matched by name against the English names in Steam's local schema. A live schema has not been compared yet.
+
+Three achievements show the selected character's pieces. The set sizes were checked against published guides, not in game.
+
+| Achievement | Pieces | What the count does not show |
+| --- | --- | --- |
+| Peak Physical Strength | [40 prayer beads](https://www.powerpyx.com/sekiro-shadows-die-twice-all-prayer-bead-locations/) | Whether the beads were used at an idol |
+| Ultimate Healing Gourd | [9 gourd seeds](https://www.powerpyx.com/sekiro-shadows-die-twice-all-gourd-seed-locations/) | Whether the seeds were given to Emma |
+| All Prosthetic Tools | [10 base tools](https://www.powerpyx.com/sekiro-shadows-die-twice-all-prosthetic-tool-locations/) | Tools picked up but not yet fitted |
+
 ## Verify a candidate mapping
 
 1. Record the game build, NG cycle, slot index, objective, and expected change. Keep identifying information private.

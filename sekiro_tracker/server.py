@@ -8,6 +8,7 @@ from . import PROJECT_ROOT, save_json
 from flask import Flask, Response, jsonify, request, send_from_directory
 
 from . import app_settings, updater
+from .achievement_catalog import get_achievement_list
 from .boss_map import MANUAL_IDS, get_account_bosses
 from .endings import ENDINGS
 from .save_reader import default_save_path, save_owner_steam_id64
@@ -98,14 +99,18 @@ def _current_account() -> str | None:
 
 @app.route("/api/state")
 def api_state():
+    account = _current_account()
+    achievements = read_achievements(int(account)) if account else None
+    achievement_list = get_achievement_list(achievements)
+
     state = _load_json(STATE_PATH, None)
     if state is None:
         return jsonify({"error": "achievement_state.json not found yet -- "
-                                  "is tracker.py running?"}), 404
+                                  "is tracker.py running?",
+                        "achievements": achievement_list}), 404
 
     state["names"] = _load_json(SLOT_NAMES_PATH, {})
-    account = _current_account()
-    achievements = read_achievements(int(account)) if account else None
+    state["achievements"] = achievement_list
     checked = _load_json(BOSS_STATE_PATH, {}).get(account, {}) if account else {}
     state["bosses"] = get_account_bosses(achievements, checked)
     return jsonify(state)

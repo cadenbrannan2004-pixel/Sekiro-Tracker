@@ -8,6 +8,14 @@
 
 **Repository handbook.** Keep project knowledge in versioned Markdown so contributors and new coding chats share the same context. M0 covers development context only.
 
+## Accepted direction · 2026-12-29
+
+**Show what Steam doesn't.** The tracker should show which pieces are missing, what can be missed or locked out, ending progress, scarce resources, and how to get each thing. It should not just repeat achievement names and status. Steam holds only one account-wide unlock per achievement, while the save holds the detail for each character.
+
+**Achievements stay listed.** Every achievement should always stay listed and mark itself complete when the player's Steam account has it. It should never disappear, including on a new character or slot.
+
+**Missing pieces come from the save.** Details should follow the selected character. A Steam unlock does not prove that the current run has those items or kills.
+
 ## Proposed design test
 
 Imagine a player missing one gourd seed. Can they find the location, read directions from the nearest idol, open a timestamped video if needed, and see the pickup reflected after the next save? Use this scenario to compare mockups before committing to a layout.
