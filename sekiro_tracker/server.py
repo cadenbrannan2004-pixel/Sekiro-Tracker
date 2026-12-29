@@ -33,15 +33,12 @@ def _load_json(path: Path, default):
 
 @app.route("/")
 def index():
-    # Settings go on the <html> tag so the saved theme applies before first paint.
-    # They live in a file, not localStorage, because the exe gets a new port (origin) every launch.
     attrs = app_settings.html_attrs(app_settings.load())
     page = (WEB_DIR / "index.html").read_text(encoding="utf-8")
     page = page.replace('<html lang="en">', f'<html lang="en"{attrs}>', 1)
     return Response(page, mimetype="text/html")
 
 
-# Only the save file location, since everything else is already on the <html> tag
 @app.route("/api/settings", methods=["GET"])
 def api_settings_get():
     detected = default_save_path()
@@ -66,7 +63,6 @@ def api_settings_reset():
     return jsonify({"ok": True})
 
 
-# Set by the GET below, so the POST only ever installs what GitHub reported, never a URL from the page
 _update = None
 
 
@@ -85,7 +81,6 @@ def api_update_post():
         updater.install(_update)
     except Exception as exc:
         return jsonify({"error": f"Update failed: {exc}"}), 500
-    # The new version is already starting; quit once this response is sent so the window closes
     threading.Timer(0.5, os._exit, [0]).start()
     return jsonify({"ok": True})
 
@@ -96,7 +91,6 @@ def static_files(filename):
 
 
 def _current_account() -> str | None:
-    """steamid64 (as a string) of the account whose save is being tracked."""
     save_path = app_settings.save_path()
     steam_id = save_owner_steam_id64(save_path) if save_path else None
     return None if steam_id is None else str(steam_id)
@@ -109,7 +103,6 @@ def api_state():
         return jsonify({"error": "achievement_state.json not found yet -- "
                                   "is tracker.py running?"}), 404
 
-    # A name belongs to the character in that slot, so drop it once the save is deleted
     names = _load_json(SLOT_NAMES_PATH, {})
     kept = {slot: name for slot, name in names.items() if slot in state.get("slots", {})}
     if kept != names:
@@ -137,7 +130,7 @@ def api_slot_names_post():
     if name:
         names[slot] = name
     else:
-        names.pop(slot, None)  # blank = back to the default "Slot N"
+        names.pop(slot, None)
     save_json(SLOT_NAMES_PATH, names)
     return jsonify({"ok": True, "name": name})
 
@@ -178,7 +171,6 @@ def api_endings_post():
 
 
 
-# Manual checks for bosses Steam has no achievement for, kept per Steam account
 @app.route("/api/bosses", methods=["POST"])
 def api_bosses_post():
     payload = request.get_json(force=True, silent=True) or {}

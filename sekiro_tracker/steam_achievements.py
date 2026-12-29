@@ -4,7 +4,7 @@ import struct
 from pathlib import Path
 
 APP_ID = 814380
-STEAM_ID64_BASE = 76561197960265728  # steamid64 - this = the account id in file names
+STEAM_ID64_BASE = 76561197960265728
 DEFAULT_STEAM_PATH = Path("C:/Program Files (x86)/Steam")
 
 
@@ -23,13 +23,11 @@ def steam_path() -> Path:
 
 
 def active_steam_id64() -> int | None:
-    """steamid64 of whoever is signed in to Steam on this PC, or None if nobody is."""
     account_id = _steam_registry(r"\ActiveProcess", "ActiveUser")
     return STEAM_ID64_BASE + account_id if account_id else None
 
 
 def _parse_kv(data: bytes, i: int = 0) -> tuple[dict, int]:
-    """Binary KeyValues: type byte, null-terminated key, value; 0x08 ends a block."""
     out = {}
     while True:
         kind = data[i]
@@ -65,7 +63,6 @@ def _read_kv(path: Path) -> dict:
 
 
 def read_achievements(steam_id64: int) -> dict[str, bool] | None:
-    """English achievement name -> unlocked, or None if Steam's cache isn't there."""
     stats_dir = steam_path() / "appcache" / "stats"
     schema_path = stats_dir / f"UserGameStatsSchema_{APP_ID}.bin"
     user_path = stats_dir / f"UserGameStats_{steam_id64 - STEAM_ID64_BASE}_{APP_ID}.bin"
@@ -77,7 +74,6 @@ def read_achievements(steam_id64: int) -> dict[str, bool] | None:
 
     result = {}
     for stat_id, stat in schema.items():
-        # A stat with nothing unlocked yet may be missing from the user file
         bits = user.get(stat_id, {}).get("data", 0)
         for bit, ach in stat.get("bits", {}).items():
             name = ach.get("display", {}).get("name", {})

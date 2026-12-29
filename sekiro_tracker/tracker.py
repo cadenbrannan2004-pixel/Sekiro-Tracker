@@ -8,7 +8,6 @@ from .save_reader import read_save_file, extract_slot, find_active_slots
 from .achievements import build_report
 from .stats_reader import read_stats
 
-# Anchored to the repo root so server.py finds it no matter where tracker is launched from
 OUTPUT_PATH = PROJECT_ROOT / "achievement_state.json"
 
 
@@ -18,7 +17,6 @@ def run():
     last_mtime = None
 
     while True:
-        # Re-read every pass so a save location or refresh rate changed in Settings applies right away
         interval = app_settings.refresh_seconds()
         current = app_settings.save_path()
         if current != save_path:
@@ -40,7 +38,7 @@ def run():
             try:
                 data = read_save_file(save_path)
                 active = find_active_slots(data)
-            except Exception as exc:  # e.g. a file picked in Settings that isn't a Sekiro save
+            except Exception as exc:
                 print(f"Could not read {save_path}: {exc}")
                 time.sleep(interval)
                 continue
@@ -49,12 +47,11 @@ def run():
                 slot = extract_slot(data, idx)
                 try:
                     report = build_report(slot)
-                except Exception as exc: # a bad slot read will not effect the others
+                except Exception as exc:
                     print(f"Slot {idx}: failed to build report: {exc}")
                     continue
                 slots[str(idx)] = {"stats": read_stats(slot), "report": report}
 
-            # Atomic, so the web app never reads a half-written file
             save_json(OUTPUT_PATH, {"updated": time.time(), "save_file": save_path.name, "slots": slots})
 
             for idx, slot in slots.items():
@@ -65,7 +62,6 @@ def run():
                 print(f"Slot {idx}: {beads} prayer beads collected, "
                       f"{complete} / {len(targets)} quantity targets complete")
 
-        # Sleep every pass, not just when the save changed, so the loop doesn't spin at 100% CPU
         time.sleep(interval)
 
 

@@ -12,9 +12,6 @@ SOULS_OFFSET = 0x344D0
 
 
 def read_stats(slot_data: bytes) -> dict:
-    """Returns basic stats for a quick human sanity-check. Wrapped in
-    try/except per-field since an empty/unused slot may not have valid
-    data at these offsets."""
     stats = {}
     try:
         stats["steam_id"] = struct.unpack_from("<Q", slot_data, STEAM_ID_OFFSET)[0]
