@@ -11,6 +11,8 @@ These are the current parser assumptions. Record the game version and evidence w
 | What does the character own? | [Inventory reader](../../sekiro_tracker/inventory_reader.py) uses 16-byte records across carried inventory, key items, and storage. See [prosthetics](../../sekiro_tracker/prosthetic_map.py) and [quantity targets](../../sekiro_tracker/quantity_targets.py). |
 | Was an achievement unlocked? | [Steam reader](../../sekiro_tracker/steam_achievements.py) associates local schema entries with account stats using English names. [Boss mappings](../../sekiro_tracker/boss_map.py) combine these with manual checks. Account unlocks do not establish current-run kills. |
 
+[Character identity and NG+ research](character-identity.md) covers account ownership, play time, checksums, and slot reuse.
+
 ## Verify a candidate mapping
 
 1. Record the game build, NG cycle, slot index, objective, and expected change. Keep identifying information private.

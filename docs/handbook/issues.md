@@ -4,15 +4,15 @@ Findings from the initial audit. H01 and H02 were reproduced in automated tests.
 
 | ID | Finding and evidence | Suggested verification for a fix |
 | --- | --- | --- |
-| H03 | [Storage scopes](architecture.md) allow names and ending checks to carry across unrelated saves. A cached snapshot can be paired with the newly selected account. | Switch accounts with matching slot numbers and simulate slot reuse. Verify the agreed migration and reset rules. |
+| H03 | [Storage scopes](architecture.md) allow names and ending checks to carry across unrelated saves. A cached snapshot can be paired with the newly selected account. | Switch accounts with matching slot numbers and simulate slot reuse. Verify the agreed migration and reset rules. See the [identity research](character-identity.md). |
 | H04 | [Quantity targets](../../sekiro_tracker/quantity_targets.py) compare current holdings against fixed thresholds. Spending can reverse an apparent milestone. | Spend materials on a mapped upgrade. Show inventory separately from upgrade completion. |
 | H05 | [JSON writes](../../sekiro_tracker/__init__.py) share one temporary path per file. Threaded requests can overwrite each other's edits. | Submit simultaneous checklist edits and verify both survive reload. |
 | H06 | [Frontend](../../web/app.js) ignores some failed writes. | Simulate a rejected edit and verify the player sees the failure and can retry. |
 | H07 | [Package metadata](../../pyproject.toml) says 0.1.0 while the [updater](../../sekiro_tracker/updater.py) says 1.1.0. | Compare package, executable, and tag versions during release checks. |
 
-## Fixed, pending merge
+## Fixed
 
-[PR #15](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/15) covers both findings with synthetic data. Live Windows behavior is unverified.
+[PR #15](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/15) fixed both findings and tests them with synthetic data. Live Windows behavior is unverified.
 
 | ID | Fix | Verification |
 | --- | --- | --- |
