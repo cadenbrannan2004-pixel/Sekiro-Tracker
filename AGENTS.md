@@ -7,3 +7,11 @@ Start with the [project handbook](docs/handbook/README.md) and [current handoff]
 - Treat proposed milestones as options for the owner. A roadmap entry alone does not authorize implementation.
 - Report what you verified and what still needs live Windows or Steam testing.
 - When behavior, decisions, or priorities change, update the relevant handbook page in the same change. Refresh the handoff when the next step changes.
+
+## Standing project roles
+
+Use the [project workflow](docs/handbook/README.md#project-workflow) for every change and decision. Reuse the designated T3 chats. Each chat performs its own role. If a chat or model is unavailable, tell the owner before substituting.
+
+## Attribution
+
+For every future change, use the configured human Git identity. Never add co-author trailers or credit AI tools or agents as authors, committers, co-authors or contributors in Git history, pull requests, release notes or contributor lists. Check the final metadata and message for automatic attribution, including on squash and merge commits.
