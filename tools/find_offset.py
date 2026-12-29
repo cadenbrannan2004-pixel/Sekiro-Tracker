@@ -83,13 +83,9 @@ def _load_slot(label: str, slot_index: int) -> bytes:
 
 
 def _zero_to_one_flips(before: bytes, after: bytes) -> list[tuple[int, int]]:
-    """(byte_offset, bit_pos) for every bit that went 0 -> 1.
-
-    bit_pos is MSB-first (0 = 0x80 ... 7 = 0x01), matching event_flags.read_flag.
-    """
     out = []
     for off, (b, a) in enumerate(zip(before, after)):
-        newly_set = a & ~b  # bits that are 1 in 'after' but were 0 in 'before'
+        newly_set = a & ~b
         if not newly_set:
             continue
         for bit in range(8):
@@ -99,8 +95,6 @@ def _zero_to_one_flips(before: bytes, after: bytes) -> list[tuple[int, int]]:
 
 
 def _implied_offsets(before: bytes, after: bytes, flag_id: int) -> dict[str, set[int]]:
-    """For each bit-ordering convention, the set of FLAG_TABLE_OFFSET values
-    that would make some observed 0->1 flip == this flag_id."""
     byte_in_table = flag_id // 8
     want_msb = 7 - (flag_id % 8)
     want_lsb = flag_id % 8
@@ -146,7 +140,6 @@ def cmd_diff(args: argparse.Namespace) -> None:
 
 
 def cmd_tail(args: argparse.Namespace) -> None:
-    """Diff the bytes after the last character slot (the summary block)."""
     paths = [SNAP_DIR / f"{label}.sl2" for label in (args.before, args.after)]
     for path in paths:
         if not path.exists():

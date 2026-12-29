@@ -1,5 +1,3 @@
-"""Run the same checks locally and in CI from the repository root."""
-
 import subprocess
 import sys
 

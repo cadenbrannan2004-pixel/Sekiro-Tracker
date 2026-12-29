@@ -29,7 +29,7 @@ def test_slot_names(client: FlaskClient) -> None:
 
 
 class NameLost(AssertionError):
-    """Only the known H01 failure should be expected."""
+    pass
 
 
 @pytest.mark.xfail(strict=True, raises=NameLost, reason="H01: GET prunes temporarily absent slots")

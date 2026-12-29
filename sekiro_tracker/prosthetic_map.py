@@ -10,8 +10,8 @@ UPGRADE_ID_STEP = 100
 class ProstheticTool:
     name: str
     item_id: int
-    upgrades: int  # how many upgraded versions the Sculptor can make
-    video: str = ""  # YouTube links
+    upgrades: int
+    video: str = ""
 
     @property
     def upgrade_ids(self) -> list[int]:

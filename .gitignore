@@ -1,4 +1,3 @@
-# Python / uv
 __pycache__/
 *.pyc
 .venv/
@@ -13,9 +12,7 @@ ending_state.json
 boss_state.json
 slot_names.json
 settings.json
-# PyInstaller
 build/
 dist/
 *.spec
-# Impeccable
 .impeccable/
