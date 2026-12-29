@@ -1,6 +1,5 @@
 const root = document.documentElement;
 
-// Bead regions show in this order; anything not listed goes after, in data order
 const REGION_ORDER = [
   "Ashina Outskirts", "Hirata Estate", "Ashina Castle",
   "Sunken Valley", "Senpou Temple", "Ashina Depths",
@@ -12,20 +11,16 @@ const statusEl = document.getElementById("status");
 
 const PLAY_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4L10 6z"/></svg>`;
 
-// Saved to settings.json beside the app; server.py puts the values back on <html> on load
 function saveSetting(key, value) {
   return fetch("/api/settings", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ [key]: value }),
-  }).catch(() => null);  // server gone; the choice still applies until reload
+  }).catch(() => null);
 }
 
-// A data-* value from <html>, or the fallback when it was never set
 const setting = (key, fallback) => root.dataset[key] ?? fallback;
 
-// Switches and dropdowns marked data-setting: switches store "on"/"off", dropdowns their value.
-// CSS reads most of these straight off <html>; the rest re-render below.
 for (const input of document.querySelectorAll("[data-setting]")) {
   const key = input.dataset.setting;
   const current = setting(key, input.dataset.default);
@@ -40,7 +35,6 @@ for (const input of document.querySelectorAll("[data-setting]")) {
   });
 }
 
-// Section switches: on = shown. Hidden ones are a space-separated list CSS matches with ~=
 const sectionToggles = [...document.querySelectorAll("[data-section-toggle]")];
 const hiddenSections = (root.dataset.hiddenSections || "").split(" ");
 for (const input of sectionToggles) {
@@ -49,11 +43,10 @@ for (const input of sectionToggles) {
     const hidden = sectionToggles.filter((i) => !i.checked).map((i) => i.dataset.sectionToggle);
     root.dataset.hiddenSections = hidden.join(" ");
     saveSetting("hiddenSections", hidden);
-    placeVideo();  // closes the player if its section was just hidden
+    placeVideo();
   });
 }
 
-// Save file location: blank = auto-detect, which shows as the placeholder
 const pathInput = document.getElementById("save-path");
 const pathMessage = document.getElementById("save-path-message");
 
@@ -75,7 +68,7 @@ document.getElementById("save-path-form").addEventListener("submit", async (even
   if (!res.ok) { showPathMessage(body.error || `error ${res.status}`, "error"); return; }
   pathInput.value = pathInput.value.trim().replace(/^"|"$/g, "");
   showPathMessage(pathInput.value ? "Saved. Switching to this file…" : "Saved. Finding your save automatically…", "ok");
-  setTimeout(refreshState, 1500);  // the tracker picks it up on its next check
+  setTimeout(refreshState, 1500);
 });
 
 document.getElementById("reset-settings").addEventListener("click", async () => {
@@ -84,7 +77,6 @@ document.getElementById("reset-settings").addEventListener("click", async () => 
   location.reload();
 });
 
-// Theme: follows the system until the settings switch pins one
 const themeSwitch = document.getElementById("theme-toggle");
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 
@@ -108,7 +100,6 @@ themeSwitch.addEventListener("change", () => {
 darkQuery.addEventListener("change", syncThemeSwitch);
 syncThemeSwitch();
 
-// Backdrop: the user's background.gif if present, otherwise a few drawn petals
 const PETAL_COUNT = 10;
 const backdrop = document.getElementById("backdrop");
 const bgImage = new Image();
@@ -120,13 +111,12 @@ bgImage.onerror = () => {
   for (let i = 0; i < PETAL_COUNT; i++) {
     const petal = document.createElement("span");
     petal.className = "petal";
-    // Alternate between the left and right gutters so petals aren't hidden behind the panels
     petal.style.left = `${i % 2 ? 88 + Math.random() * 10 : Math.random() * 10}%`;
     petal.style.setProperty("--size", `${14 + Math.random() * 6}px`);
-    petal.style.setProperty("--y", `${10 + Math.random() * 80}%`);       // resting spot under reduced motion
+    petal.style.setProperty("--y", `${10 + Math.random() * 80}%`);
     petal.style.setProperty("--r", `${Math.random() * 360}deg`);
     petal.style.animationDuration = `${16 + Math.random() * 12}s`;
-    petal.style.animationDelay = `${-Math.random() * 28}s`;  // negative = already mid-fall on load
+    petal.style.animationDelay = `${-Math.random() * 28}s`;
     backdrop.appendChild(petal);
   }
 };
@@ -142,7 +132,6 @@ function esc(text) {
 }
 
 function markFor(value) {
-  // true = collected/owned, false = not yet, null = flag not mapped yet
   if (value === true) return "yes";
   if (value === false) return "no";
   return "unknown";
@@ -150,9 +139,6 @@ function markFor(value) {
 
 const MARK_LABELS = { yes: "Collected", no: "Not yet", unknown: "Flag not mapped" };
 
-// Only https links, so a bad paste can't become a javascript: URL.
-// keepSpace leaves an invisible slot so rows without a video still line up.
-// key names the row so the inline player can find it again after a re-render.
 function videoLink(url, keepSpace, key) {
   if (!url || !url.startsWith("https://")) {
     return keepSpace ? `<span class="video placeholder" aria-hidden="true"></span>` : "";
@@ -160,10 +146,6 @@ function videoLink(url, keepSpace, key) {
   return `<a class="video" href="${esc(url)}" target="_blank" rel="noopener" data-video-key="${esc(key)}" title="Watch video" aria-label="Watch video">${PLAY_ICON}</a>`;
 }
 
-// Inline player: a video arrow opens the video in a slot under its row, and opening
-// another (or clicking the same arrow) closes it. The lists rebuild on every poll and
-// moving an iframe reloads it, so the player lives outside them and sits over an
-// empty slot that each render puts back in place.
 const player = document.createElement("div");
 player.id = "video-player";
 player.hidden = true;
@@ -174,7 +156,6 @@ document.body.appendChild(player);
 const playerFrame = player.querySelector("iframe");
 let openVideoKey = null;
 
-// youtu.be/ID?t=72 -> embed URL; null for anything else (which then opens in a new tab)
 function embedUrl(url) {
   let u;
   try { u = new URL(url); } catch (e) { return null; }
@@ -184,8 +165,6 @@ function embedUrl(url) {
   return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` + (start ? `&start=${start}` : "");
 }
 
-// Grows (or shrinks) the slot so the rows below glide out of the way, while the player
-// is revealed top-down over it. Returns the slot's animation, or null if motion is off.
 function slideVideo(slot, closing) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   const open = { height: `${slot.scrollHeight}px`, marginTop: "6px", marginBottom: "12px" };
@@ -205,8 +184,8 @@ function closeVideo(animate = false) {
   openVideoKey = null;
   document.querySelector("a.playing")?.classList.remove("playing");
   const finish = () => {
-    if (openVideoKey) return;  // another video opened mid-slide
-    playerFrame.src = "about:blank";  // stops playback
+    if (openVideoKey) return;
+    playerFrame.src = "about:blank";
     player.hidden = true;
     placeVideo();
   };
@@ -219,18 +198,16 @@ function positionPlayer() {
   const slot = document.querySelector(".video-slot");
   if (!slot) return;
   const r = slot.getBoundingClientRect();
-  // scrollHeight is the slot's full size even while it is sliding open or shut
   Object.assign(player.style, {
     top: `${r.top + scrollY}px`, left: `${r.left + scrollX}px`, width: `${r.width}px`, height: `${slot.scrollHeight}px`,
   });
 }
 
-// Puts the empty slot under the open video's row (under the whole strip for boss cards)
 function placeVideo(animate = false) {
   document.querySelector(".video-slot")?.remove();
   if (!openVideoKey) return;
   const link = document.querySelector(`a[data-video-key="${CSS.escape(openVideoKey)}"]`);
-  if (!link || !link.getClientRects().length) { closeVideo(); return; }  // row gone or view hidden
+  if (!link || !link.getClientRects().length) { closeVideo(); return; }
   link.classList.add("playing");
   const after = link.closest(".boss-scroller") || link.closest("li") || link;
   const slot = document.createElement(after.tagName === "LI" ? "li" : "div");
@@ -244,9 +221,9 @@ function placeVideo(animate = false) {
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[data-video-key]");
   if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  if (setting("videos", "inline") === "youtube") return;  // the link's own new-tab behaviour
+  if (setting("videos", "inline") === "youtube") return;
   const src = embedUrl(link.href);
-  if (!src) return;  // not YouTube: let it open in a new tab as before
+  if (!src) return;
   event.preventDefault();
   if (link.dataset.videoKey === openVideoKey) { closeVideo(true); return; }
   document.querySelector("a.playing")?.classList.remove("playing");
@@ -260,13 +237,10 @@ player.querySelector(".video-close").addEventListener("click", () => closeVideo(
 new ResizeObserver(positionPlayer).observe(document.body);
 addEventListener("resize", positionPlayer);
 
-// Per slot: keys of items already collected when that slot was first shown.
-// Anything collected later counts as new until the row is hovered or focused,
-// or until the timed highlight setting runs out.
 const seenBySlot = {};
 let seen = null;
 let firstLook = false;
-const newSince = {};  // "slot:key" -> when it first showed as new
+const newSince = {};
 const HIGHLIGHT_MS = { "1m": 60_000, "5m": 300_000 };
 
 function markNew(li, key) {
@@ -274,14 +248,13 @@ function markNew(li, key) {
   if (firstLook || mode === "off") { seen.add(key); return; }
   if (seen.has(key)) return;
   const since = newSince[`${selectedSlot}:${key}`] ??= Date.now();
-  if (Date.now() - since > HIGHLIGHT_MS[mode]) { seen.add(key); return; }  // undefined limit -> false
+  if (Date.now() - since > HIGHLIGHT_MS[mode]) { seen.add(key); return; }
   li.classList.add("new");
   const clear = () => { seen.add(key); li.classList.replace("new", "just-seen"); };
   li.addEventListener("pointerenter", clear, { once: true });
   li.addEventListener("focusin", clear, { once: true });
 }
 
-// Small meter for a prosthetic tool's Sculptor upgrades
 function upgradeMeter({ have, total }) {
   const pct = total ? (have / total) * 100 : 0;
   return `<span class="upgrade${have === total ? " done" : ""}" title="${have} of ${total} upgrades">` +
@@ -289,15 +262,12 @@ function upgradeMeter({ have, total }) {
          `<span class="upgrade-count">${have}/${total}</span></span>`;
 }
 
-// rows: [{name, collected, region?, source?, video?, upgrades?}] -- collected null = flag not mapped yet
-// tag: "source" shows BOSS/CHEST/..., "region" shows the area name on the right
 function renderChecklist(listEl, rows, { tag, videos, group = listEl.id } = {}) {
   listEl.innerHTML = "";
   for (const row of rows) {
     const li = document.createElement("li");
     const mark = markFor(row.collected);
     li.className = mark;
-    // Owned but not fully upgraded still counts as something to do for "Hide collected items"
     if (row.upgrades && row.upgrades.have < row.upgrades.total) li.classList.add("upgrading");
     let tagHtml = "";
     if (tag === "source" && row.source) tagHtml = `<span class="source">${esc(row.source)}</span>`;
@@ -313,7 +283,6 @@ function renderChecklist(listEl, rows, { tag, videos, group = listEl.id } = {}) 
   return rows.filter((r) => r.collected === true).length;
 }
 
-// Leads with what's left, since that's what the player is hunting for
 function countText(done, rows) {
   const left = rows.length - done;
   if (left === 0) return "Complete";
@@ -349,16 +318,13 @@ function renderRegions(container, beads) {
     block.innerHTML = `<h3><span>${esc(region)}</span><span class="count"></span></h3><ul class="checklist"></ul>`;
     const regionDone = renderChecklist(block.querySelector("ul"), rows, { tag: "source", videos: true, group: `beads:${region}` });
     block.querySelector(".count").textContent = countText(regionDone, rows);
-    block.classList.toggle("complete", regionDone === rows.length);  // hidden by "Hide collected items"
+    block.classList.toggle("complete", regionDone === rows.length);
     done += regionDone;
     container.appendChild(block);
   }
   return done;
 }
 
-// Checkbox targets (the esoteric texts) render as collected/not-yet rows;
-// counted ones (Lapis Lazuli, Treasure Carp Scale) keep progress bars below them,
-// and the ninjutsu get their own list under those
 function renderQuantities(textsEl, listEl, ninjutsuEl, quantities) {
   const entries = Object.entries(quantities);
   const checkRows = (group) => entries
@@ -400,7 +366,6 @@ async function toggleBoss(bossId, checked) {
   refreshState();
 }
 
-// One card per boss: a Steam achievement marks it automatically, bosses without one get a checkbox
 function renderBossCards(listEl, bosses) {
   listEl.innerHTML = "";
   for (const boss of bosses) {
@@ -429,7 +394,6 @@ function renderBossCards(listEl, bosses) {
   return bosses.filter((b) => b.defeated === true).length;
 }
 
-// Account-wide, so this is the same whichever slot tab is open
 function renderBosses(account) {
   const countFor = (done, rows) => countText(done, rows.map((b) => ({ collected: b.defeated })));
   const required = account.required || [];
@@ -446,7 +410,6 @@ function renderBosses(account) {
   document.getElementById("hidden-bosses-count").textContent = countFor(hiddenDone, hidden);
 }
 
-// Arrow buttons page the strip by most of its visible width
 for (const btn of document.querySelectorAll(".scroll-btn")) {
   btn.addEventListener("click", () => {
     const strip = document.getElementById(btn.dataset.target);
@@ -464,7 +427,6 @@ function ngLabel(entry) {
   return ng === 0 ? "NG" : `NG+${ng}`;
 }
 
-// Custom name from settings, or the default "Slot N"
 function slotLabel(id) {
   const names = (lastData && lastData.names) || {};
   return names[id] || `Slot ${Number(id) + 1}`;
@@ -490,9 +452,8 @@ function renderTabs(slots) {
   document.getElementById("settings-tab").classList.toggle("active", showingSettings);
 }
 
-// Settings view: one name field per save
 let showingSettings = false;
-let settingsKey = null;  // which slots the fields were built for, so polling doesn't wipe typing
+let settingsKey = null;
 
 document.getElementById("settings-tab").addEventListener("click", () => {
   showingSettings = true;
@@ -553,7 +514,7 @@ function renderView() {
   if (!lastData) return;
   const slots = lastData.slots || {};
   const ids = Object.keys(slots);
-  if (!(selectedSlot in slots)) selectedSlot = ids[0] ?? null;  // saved choice vanished -> fall back
+  if (!(selectedSlot in slots)) selectedSlot = ids[0] ?? null;
   renderTabs(slots);
 
   document.getElementById("settings-view").hidden = !showingSettings;
@@ -581,7 +542,7 @@ function renderView() {
   renderTotal("gourds", gourds, gourdRows.length);
 
   const toolVideos = report.prosthetic_tools.videos || {};
-  const toolUpgrades = report.prosthetic_tools.upgrades || {};  // missing until the tracker re-reads the save
+  const toolUpgrades = report.prosthetic_tools.upgrades || {};
   const toolRows = Object.entries(report.prosthetic_tools.owned)
     .map(([name, collected]) => ({ name, collected, video: toolVideos[name], upgrades: toolUpgrades[name] }));
   const tools = renderChecklist(document.getElementById("tools-list"), toolRows, { videos: true });
@@ -672,7 +633,7 @@ async function loadEndings() {
 
       li.querySelector("input").addEventListener("change", async (event) => {
         await toggleRequirement(req.id, event.target.checked);
-        loadEndings(); // refresh counts
+        loadEndings();
       });
     }
     block.appendChild(ul);
@@ -682,7 +643,6 @@ async function loadEndings() {
   placeVideo();
 }
 
-// Update banner: the server asks GitHub once per launch, and only the built exe gets an answer
 const updateBox = document.getElementById("update");
 const updateText = updateBox.querySelector(".update-text");
 const updateButton = updateBox.querySelector("button");
@@ -698,7 +658,7 @@ updateButton.addEventListener("click", async () => {
   updateButton.textContent = "Updating…";
   const res = await fetch("/api/update", { method: "POST" }).catch(() => null);
   if (res && res.ok) {
-    updateText.textContent = "Updated. Restarting…";  // this window closes and the new version opens
+    updateText.textContent = "Updated. Restarting…";
     updateButton.hidden = true;
     return;
   }
@@ -708,7 +668,6 @@ updateButton.addEventListener("click", async () => {
   updateButton.textContent = "Try again";
 });
 
-// Restarted when the refresh setting changes
 let pollTimer = null;
 function startPolling() {
   clearInterval(pollTimer);
@@ -718,4 +677,4 @@ function startPolling() {
 refreshState();
 loadEndings();
 startPolling();
-setInterval(renderConnected, 1000);  // keeps "updated Xs ago" ticking between polls
+setInterval(renderConnected, 1000);

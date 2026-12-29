@@ -11,7 +11,7 @@ LATEST_RELEASE = (
     "https://api.github.com/repos/cadenbrannan2004-pixel/Sekiro-Tracker/releases/latest"
 )
 ASSET_NAME = "SekiroTracker.exe"
-FROZEN = getattr(sys, "frozen", False)  # only the built exe can replace itself
+FROZEN = getattr(sys, "frozen", False)
 
 
 def _parse(tag: str) -> tuple[int, ...]:
@@ -19,7 +19,6 @@ def _parse(tag: str) -> tuple[int, ...]:
 
 
 def check() -> dict | None:
-    """The latest release if it's newer than this build, otherwise None. Never raises."""
     if not FROZEN:
         return None
     try:
@@ -31,17 +30,15 @@ def check() -> dict | None:
         return {
             "version": release["tag_name"],
             "url": asset["browser_download_url"],
-            # No checksum published = no update, rather than running an unverified file
             "sha256": asset["digest"].removeprefix("sha256:"),
         }
     except (
         Exception
-    ):  # offline, rate-limited, odd tag like v2.0-beta: just skip this launch
+    ):
         return None
 
 
 def install(update: dict) -> None:
-    """Downloads and verifies the new exe, swaps it in and starts it. The caller then exits."""
     exe = Path(sys.executable)
     new = exe.with_name(exe.name + ".new")
     old = exe.with_name(exe.name + ".old")
@@ -57,23 +54,20 @@ def install(update: dict) -> None:
             "The download didn't match GitHub's checksum, so it was discarded"
         )
 
-    # Windows won't overwrite a running exe but will rename it
     old.unlink(missing_ok=True)
     exe.rename(old)
     try:
         new.rename(exe)
     except OSError:
-        old.rename(exe)  # put the working exe back
+        old.rename(exe)
         raise
 
-    # Without this the new onefile exe reuses this process's temp folder, which is deleted when we exit
     subprocess.Popen(
         [str(exe)], env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}
     )
 
 
 def remove_leftover() -> None:
-    """Deletes the previous exe after an update. It may still be closing, so retry next launch."""
     try:
         Path(sys.executable + ".old").unlink(missing_ok=True)
     except OSError:

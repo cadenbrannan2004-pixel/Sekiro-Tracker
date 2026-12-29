@@ -10,4 +10,25 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pyinstaller>=6.22.3",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+xfail_strict = true
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+include = ["tests/**/*.py", "tools/check.py", "sekiro_tracker/event_flags.py", "sekiro_tracker/achievements.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
+include = ["tests", "tools/check.py", "sekiro_tracker/event_flags.py", "sekiro_tracker/save_reader.py", "sekiro_tracker/achievements.py"]

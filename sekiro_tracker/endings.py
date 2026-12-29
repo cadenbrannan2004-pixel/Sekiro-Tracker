@@ -20,7 +20,7 @@ class Ending:
     id: str
     name: str
     requirements: list[EndingRequirement]
-    video: str = ""  # YouTube guide for the endings
+    video: str = ""
 
 
 ENDINGS: list[Ending] = [

@@ -1,24 +1,22 @@
 :root {
   color-scheme: dark;
-  --bg: #0D1015;          /* midnight sky: page background */
-  --card: #16171C;        /* night haze: cards and panels */
-  --border: #252529;      /* shadow slate: borders, dividers, empty bar tracks */
-  --muted: #4D4644;       /* ash brown: decorative lines and inactive icons, never text */
-  --dim: #9A8D82;         /* dried reed: secondary text, labels, not-yet icons */
-  --text: #D0C6B6;        /* pampas silver: body text */
-  --heading: #ECEAE0;     /* moonlight: headings and important numbers */
-  --highlight: #FBFBFB;   /* blade white: focus rings, sparingly */
-  --accent: #931E32;      /* wolf's crimson: fills only (about 2.2:1 as text, too dark) */
-  --accent-text: #D25A6B; /* lighter crimson: any red text */
+  --bg: #0D1015;
+  --card: #16171C;
+  --border: #252529;
+  --muted: #4D4644;
+  --dim: #9A8D82;
+  --text: #D0C6B6;
+  --heading: #ECEAE0;
+  --highlight: #FBFBFB;
+  --accent: #931E32;
+  --accent-text: #D25A6B;
 
-  /* Derived from the palette above, so no new colors */
-  --on-accent: var(--heading);  /* text and check marks on a crimson fill (about 7:1) */
-  --accent-soft: color-mix(in srgb, var(--accent) 22%, transparent);  /* "new this session" row tint */
+  --on-accent: var(--heading);
+  --accent-soft: color-mix(in srgb, var(--accent) 22%, transparent);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3);
   --radius: 10px;
 }
 
-/* Light theme: the same roles on warm paper, crimson unchanged (dark enough to be text on light) */
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #F2EFE8;
@@ -70,7 +68,6 @@ html { scrollbar-color: var(--border) var(--bg); }
 a { color: var(--accent-text); text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--highlight); outline-offset: 2px; }
 
-/* Background layer: the user's background.gif, or a few drawn petals when it's missing */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -90,7 +87,7 @@ a { color: var(--accent-text); text-underline-offset: 3px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .backdrop.has-gif { display: none; }   /* a GIF can't be paused from CSS, so hide it */
+  .backdrop.has-gif { display: none; }
   .petal { animation: none; top: var(--y); transform: rotate(var(--r)); }
 }
 
@@ -102,7 +99,6 @@ a { color: var(--accent-text); text-underline-offset: 3px; }
   padding: 36px 40px 28px;
 }
 
-/* Header */
 header {
   position: relative;
   display: flex;
@@ -141,12 +137,10 @@ h1 {
 .status.ok::before { background: var(--heading); }
 .status.error { color: var(--accent-text); }
 
-/* New-version banner under the status pill; the built exe only */
 .update { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--text); }
 .update[hidden] { display: none; }
 
 
-/* Slot tabs */
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -185,7 +179,6 @@ h1 {
 .settings-tab { margin-left: auto; }
 .settings-tab svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Settings: one row per switch or dropdown */
 .switch-row {
   display: flex;
   align-items: center;
@@ -262,7 +255,6 @@ h1 {
 .switch:checked::before { transform: translateX(18px); background: var(--on-accent); }
 .switch:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 
-/* Settings: one name field per save */
 .name-list { list-style: none; margin: 0; padding: 0; max-width: 520px; }
 .name-list li {
   display: flex;
@@ -292,7 +284,6 @@ h1 {
 .name-list .saved.show { opacity: 1; }
 .settings-empty { margin: 0; font-size: 13px; color: var(--dim); }
 
-/* Totals strip */
 .summary {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -313,7 +304,6 @@ h1 {
 .stat-value small { font-size: 16px; font-weight: 500; color: var(--dim); letter-spacing: 0; }
 .stat .bar-track { margin-top: 10px; }
 
-/* Panels */
 .panel { padding: 22px 24px 24px; margin-top: 20px; }
 
 .panel-head, .section-head {
@@ -328,7 +318,6 @@ h1 {
 h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
 h2, h3 { color: var(--heading); }
 
-/* Section icons: same drawing beside a section's title and its total up top */
 .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .section-icon {
   flex-shrink: 0;
@@ -348,10 +337,8 @@ h2, h3 { color: var(--heading); }
 .count { font-size: 12px; color: var(--dim); white-space: nowrap; }
 .hint { font-size: 12px; color: var(--dim); }
 
-/* Small explanatory line tucked right under a panel title */
 .panel-note { margin: -8px 0 12px; font-size: 12px; line-height: 1.45; color: var(--dim); }
 
-/* Materials panel: text checkboxes on top, counted materials below */
 #texts-list:not(:empty) + .bars { margin-top: 12px; }
 
 .legend {
@@ -367,8 +354,6 @@ h2, h3 { color: var(--heading); }
 .legend li { display: flex; align-items: center; gap: 6px; }
 .swatch-new { width: 14px; height: 14px; border-radius: 4px; background: var(--accent-soft); border: 1px solid var(--accent-text); }
 
-/* Prayer bead regions */
-/* Columns instead of grid rows, so short regions don't leave gaps beside long ones */
 .regions { columns: 3; column-gap: 32px; }
 .regions { margin-bottom: -28px; }
 .region { break-inside: avoid; padding-bottom: 28px; }
@@ -387,7 +372,6 @@ h2, h3 { color: var(--heading); }
 .region.complete h3 .count { color: var(--heading); }
 .stat-left { margin-left: 6px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--dim); }
 
-/* Checklist rows */
 .checklist { list-style: none; margin: 0; padding: 0; }
 
 .checklist li {
@@ -424,7 +408,6 @@ h2, h3 { color: var(--heading); }
 }
 .region-tag { flex-shrink: 0; font-size: 11px; color: var(--dim); }
 
-/* Prosthetic tool upgrade meter */
 .upgrade { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; }
 .upgrade-track { width: 56px; height: 5px; border-radius: 999px; background: var(--border); overflow: hidden; }
 .upgrade-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width 400ms cubic-bezier(0.16, 1, 0.3, 1); }
@@ -448,7 +431,6 @@ h2, h3 { color: var(--heading); }
 .video svg, .guide svg { transition: transform 150ms ease-out; }
 .video.playing svg, .guide.playing svg { transform: rotate(90deg); }
 
-/* Inline video: an empty slot pushes the rows down and the player sits over it */
 .video-slot,
 .checklist li.video-slot,
 .bars li.video-slot {
@@ -501,7 +483,6 @@ h2, h3 { color: var(--heading); }
 }
 .video-close:hover { background: var(--accent); color: var(--on-accent); }
 
-/* Status marks: crimson seal with a light check = collected, reed ring = not yet, ash dashed ring with "?" = flag not mapped */
 .check-icon, .mark.yes::after, .ending input[type="checkbox"]:checked::after, .boss-card input[type="checkbox"]:checked::after {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6l4.5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6l4.5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
@@ -521,7 +502,6 @@ h2, h3 { color: var(--heading); }
 .mark.unknown { border: 1.5px dashed var(--muted); }
 .mark.unknown::after { content: "?"; font-size: 10px; font-weight: 700; line-height: 1; color: var(--dim); }
 
-/* Lower row: gourds, tools, materials */
 .lower {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -549,7 +529,6 @@ h2, h3 { color: var(--heading); }
   transition: width 400ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Bosses: side-scrolling strips of cards, Man Without Equal on top, hidden achievements below */
 .sub-head { margin: 24px 0 12px; }
 .sub-head h3 { margin: 0; font-size: 15px; font-weight: 650; }
 
@@ -627,7 +606,6 @@ h2, h3 { color: var(--heading); }
 .scroll-btn.prev { left: -14px; }
 .scroll-btn.next { right: -14px; }
 
-/* Endings */
 .endings-section { margin-top: 40px; }
 
 .endings {
@@ -711,7 +689,6 @@ footer {
   color: var(--dim);
 }
 
-/* Settings that CSS reads straight off <html> (see app_settings.py) */
 :root[data-new-highlight="off"] .legend-new { display: none; }
 
 :root[data-hidden-sections~="bosses"] [data-section="bosses"],
@@ -721,13 +698,10 @@ footer {
 :root[data-hidden-sections~="materials"] [data-section="materials"],
 :root[data-hidden-sections~="endings"] [data-section="endings"] { display: none; }
 
-/* Hide collected: a row just collected stays until the next refresh so it doesn't vanish under the cursor.
-   Boss cards checked by hand stay so they can be unchecked. */
 :root[data-hide-collected="on"] .checklist li.yes:not(.new, .just-seen, .upgrading),
 :root[data-hide-collected="on"] .boss-card.yes:not(.manual, .new, .just-seen),
 :root[data-hide-collected="on"] .region.complete:not(:has(.new, .just-seen)) { display: none; }
 
-/* Narrower screens */
 @media (max-width: 1000px) {
   .summary { grid-template-columns: repeat(3, 1fr); }
   .regions { columns: 2; }
@@ -745,6 +719,6 @@ footer {
   .stat-left { font-size: 11px; }
   .regions { columns: 1; }
   .panel { padding: 18px 16px; }
-  .scroll-btn { display: none; }   /* swipe instead on touch-sized screens */
+  .scroll-btn { display: none; }
   .boss-card { flex-basis: 170px; }
 }

@@ -17,8 +17,6 @@ SNAP_DIR = Path("saves")
 
 
 def _block_msb(f):
-    # SoulSplitter SoulMemory/Sekiro/Sekiro.cs ReadEventFlag: blocks of 1000 flags;
-    # read the u32 at ((id%1000)>>5)*4 and test bit 31 - (id%1000 & 31).
     m = f % 1000
     return (m // 32) * 4 + 3 - (m % 32) // 8, 7 - m % 8
 
@@ -89,11 +87,11 @@ def main() -> None:
         rows = []
         for o in hits:
             if bit(before, o, pos[fid]) or not bit(after, o, pos[fid]):
-                continue  # the picked-up flag must go 0 -> 1
+                continue
             n_before = sum(bit(before, o, pos[f]) for f in flags)
             n_after = sum(bit(after, o, pos[f]) for f in flags)
             rows.append((n_after - n_before, n_before, o, n_after))
-        rows.sort()  # best first: only 1 flag changed, then fewest set early
+        rows.sort()
         print(line + f"; {len(rows)} where {fid} flipped 0 -> 1")
         for changed, n_before, o, n_after in rows:
             found = True
