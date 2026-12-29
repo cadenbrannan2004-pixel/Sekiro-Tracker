@@ -1,10 +1,10 @@
 # Current handoff
 
-**2026-12-28 · M1 complete locally · Application baseline `1a08525` on main**
+**2026-12-29 · M0 merged · M1 in PR review · Application code unchanged since `1a08525`**
 
-The owner approved the handbook. [PR #12](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/12) was closed unmerged and its dashboard branch was deleted. The original interface remains. Future design work starts fresh.
+The owner approved the handbook, and [PR #13](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/13) merged it into main. The M1 pull request from `chore/m1-development-standards` adds regression tests, scoped checks, and contributor setup. [PR #12](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/12) was closed unmerged and its dashboard branch was deleted. The original interface remains. Future design work starts fresh.
 
-**Next decision** — Review [M2](roadmap.md) with the owner. No later milestone has been approved. [H01](issues.md) remains open and has a strict expected failure in the API suite.
+**Next step** — Review the M1 pull request and its hosted checks, then ask the owner to approve the merge. After that, review [M2](roadmap.md) with the owner. No later milestone has been approved. [H01](issues.md) remains open and has a strict expected failure in the API suite.
 
 ## What players have today
 
@@ -21,4 +21,4 @@ Full achievement coverage, skill tracking, route planning, and progress-aware ad
 
 ## Verification boundary
 
-The [PR checks](../../CONTRIBUTING.md) passed in a clean macOS checkout with Python 3.12 and Node 22. Five tests passed and H01 failed as expected. The suite uses synthetic bytes, temporary API state, and mocked updates. Hosted CI has yet to run. Gameplay accuracy, live Windows and Steam cache behavior, NG+ transitions, and packaged updates still need testing.
+The [PR checks](../../CONTRIBUTING.md) passed in a clean macOS checkout with Python 3.12 and Node 22. Five tests passed and H01 failed as expected. The suite uses synthetic bytes, temporary API state, and mocked updates. Check the pull request for the hosted CI result. Gameplay accuracy, live Windows and Steam cache behavior, NG+ transitions, and packaged updates still need testing.
