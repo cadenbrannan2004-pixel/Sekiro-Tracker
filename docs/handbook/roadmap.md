@@ -1,6 +1,6 @@
 # Milestone roadmap
 
-M0, M1, and M2.1 have been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
+M0, M1, M2.1, and M2.2a have been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
 
 ## M0 · Project handbook — Complete
 
@@ -16,10 +16,12 @@ M0, M1, and M2.1 have been approved. The order below is a recommendation. Each c
 
 **Done when** a clean checkout can run the same checks as CI without a personal save or Steam account.
 
-## M2 · Reliable progress — M2.1 in review
+## M2 · Reliable progress — M2.2a in review
 
-- [ ] M2.1 · Save reliability. Fix name loss and incomplete reads (H01 and H02). In review as [PR #15](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/15).
-- [ ] M2.2 · Proposed. Define account, character, and playthrough ownership, including deleted characters and reused slots. Preserve existing checklists during migration.
+- [x] M2.1 · Save reliability. Fix name loss and incomplete reads (H01 and H02). Merged in [PR #15](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/15).
+- [ ] M2.2a · Research [character identity, slot reuse, and NG+ detection](character-identity.md). In review as [PR #16](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/16). Live Windows checks remain.
+- [ ] M2.2b · Proposed. Separate accounts and characters, including deleted characters and reused slots.
+- [ ] M2.2c · Proposed. Define playthrough ownership and migrate existing checklists without losing them.
 - [ ] M2.3 · Proposed. Address the remaining findings in the [issue register](issues.md).
 
 **Done when** regression tests cover interrupted reads, slot reuse, account switches, concurrent updates, and NG+ behavior.
