@@ -1,6 +1,6 @@
 # Milestone roadmap
 
-Only M0 has been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
+M0 and M1 have been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
 
 ## M0 · Project handbook — Complete
 
@@ -8,11 +8,11 @@ Only M0 has been approved. The order below is a recommendation. Each card descri
 - [x] Record the product direction, architecture, research, and audit findings.
 - [x] Separate decisions from proposed milestones and document how to update them.
 
-## M1 · Development standards — Proposed
+## M1 · Development standards — Complete
 
-- [ ] Add synthetic save fixtures, parser tests, and a temporary-directory API test. Include the existing updater checks.
-- [ ] Agree on formatting, linting, and typing tools. Start with pytest and Ruff, then evaluate Pyright and frontend checks.
-- [ ] Run checks on pull requests and document local setup, contributions, and versioning.
+- [x] Add synthetic save fixtures, parser tests, and a temporary-directory API test. Include the existing updater checks.
+- [x] Adopt scoped Ruff formatting and linting, basic Pyright checks, and Node syntax validation.
+- [x] Run checks on pull requests and document [local setup, contributions, and versioning](../../CONTRIBUTING.md).
 
 **Done when** a clean checkout can run the same checks as CI without a personal save or Steam account.
 

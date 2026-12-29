@@ -12,9 +12,6 @@ from dataclasses import dataclass
 INVENTORY_START = 0x8F70C
 INVENTORY_LENGTH = 0x7000
 
-# Confirmed from the full GUI editor (sekiro_save_editor_gui.py): goods can
-# also live in the Storage box or the Key Items section, not just the
-# carried-inventory block above. Same 16-byte record format in all three.
 STORAGE_START = 0x987A0
 STORAGE_LENGTH = 0x9000
 
@@ -28,7 +25,7 @@ ITEM_TYPE_WEAPON = 0x80000000
 ITEM_TYPE_ARMOR = 0x90000000
 ITEM_TYPE_GOOD = 0xB0000000
 
-ID_MASK = 0x00FFFFFF  # item_id's top byte carries other bits, mask it off
+ID_MASK = 0x00FFFFFF
 
 
 @dataclass
@@ -62,14 +59,10 @@ def parse_region(slot_data: bytes, start: int, length: int) -> list[InventoryRec
 
 
 def parse_inventory(slot_data: bytes) -> list[InventoryRecord]:
-    """Carried inventory only. Use parse_all_goods_regions() for goods,
-    which can also sit in storage or key items."""
     return parse_region(slot_data, INVENTORY_START, INVENTORY_LENGTH)
 
 
 def parse_all_goods_regions(slot_data: bytes) -> list[InventoryRecord]:
-    """Every good/key-item across carried inventory, storage, and the
-    key items section combined."""
     return (
         parse_region(slot_data, INVENTORY_START, INVENTORY_LENGTH)
         + parse_region(slot_data, STORAGE_START, STORAGE_LENGTH)
@@ -78,9 +71,6 @@ def parse_all_goods_regions(slot_data: bytes) -> list[InventoryRecord]:
 
 
 def get_good_quantity(slot_data: bytes, item_id: int) -> int:
-    """Total quantity owned of a stackable good
-    summed across carried inventory + storage + key items, since
-    a player may have banked some in storage."""
     total = 0
     for record in parse_all_goods_regions(slot_data):
         if record.type_bits == ITEM_TYPE_GOOD and record.clean_item_id == item_id:
@@ -89,15 +79,11 @@ def get_good_quantity(slot_data: bytes, item_id: int) -> int:
 
 
 def owned_weapon_ids(slot_data: bytes) -> set[int]:
-    """Every weapon-type item_id in carried inventory, for checking many at once."""
     return {record.clean_item_id for record in parse_inventory(slot_data)
             if record.type_bits == ITEM_TYPE_WEAPON}
 
 
 def owns_weapon(slot_data: bytes, item_id: int) -> bool:
-    """Whether a weapon-type item (includes prosthetic tools) with this
-    item_id exists in carried inventory. Prosthetic tools aren't storable,
-    so the main inventory block alone is sufficient here."""
     for record in parse_inventory(slot_data):
         if record.type_bits == ITEM_TYPE_WEAPON and record.clean_item_id == item_id:
             return True

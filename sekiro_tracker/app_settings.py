@@ -9,7 +9,6 @@ from .save_reader import default_save_path
 
 SETTINGS_PATH = PROJECT_ROOT / "settings.json"
 
-# Allowed values per setting; anything else sent from the page is ignored
 CHOICES = {
     "theme": ("light", "dark"),
     "petals": ("on", "off"),
@@ -23,7 +22,6 @@ DEFAULT_REFRESH_SECONDS = 3
 
 
 def load() -> dict:
-    # tracker.py reads this from another thread, so a missing or half-written file just means defaults
     try:
         with open(SETTINGS_PATH) as f:
             data = json.load(f)
@@ -37,20 +35,19 @@ def reset() -> None:
 
 
 def update(payload: dict) -> str | None:
-    """Merges the valid keys of payload into settings.json. Returns an error message, or None."""
     settings = load()
 
     if "savePath" in payload:
         path = payload["savePath"]
         if not isinstance(path, str):
             return "expected savePath to be a string"
-        path = path.strip().strip('"')  # Explorer's "Copy as path" wraps it in quotes
+        path = path.strip().strip('"')
         if path and not Path(path).is_file():
             return f"No file found at {path}"
         if path:
             settings["savePath"] = path
         else:
-            settings.pop("savePath", None)  # blank = find it automatically again
+            settings.pop("savePath", None)
 
     for key, allowed in CHOICES.items():
         if payload.get(key) in allowed:
@@ -65,7 +62,6 @@ def update(payload: dict) -> str | None:
 
 
 def html_attrs(settings: dict) -> str:
-    """data-* attributes for the page's <html> tag, e.g. hideCollected -> data-hide-collected="on"."""
     values = {key: settings[key] for key, allowed in CHOICES.items() if settings.get(key) in allowed}
     if isinstance(settings.get("hiddenSections"), list):
         values["hiddenSections"] = " ".join(s for s in SECTIONS if s in settings["hiddenSections"])
@@ -80,7 +76,6 @@ def html_attrs(settings: dict) -> str:
 
 
 def save_path() -> Path | None:
-    """The save the user picked in Settings, otherwise the auto-detected one."""
     custom = load().get("savePath")
     return Path(custom) if isinstance(custom, str) and custom else default_save_path()
 

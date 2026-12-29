@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from .event_flags import flag_state
 
 
-# How the item is obtained, shown next to it in the UI
 BOSS = "Boss drop"
 CHEST = "Chest"
 PICKUP = "Pickup"
@@ -13,21 +12,16 @@ SHOP = "Shop"
 
 @dataclass
 class BeadLocation:
-    name: str  # display name for tracker UI
-    region: str  # in-game area
-    source: str  # BOSS / CHEST / PICKUP / SHOP
-    event_flag_id: int | None = (
-        None  # filled in once discovered empirically and needed for tracker
-    )
+    name: str
+    region: str
+    source: str
+    event_flag_id: int | None = None
     notes: str = ""
-    video: str = ""  # YouTube links
+    video: str = ""
 
 
 # fmt: off
 PRAYER_BEADS: list[BeadLocation] = [
-    # --------------------------
-    # Pickups / Chests
-    # --------------------------
     BeadLocation("Attic Chest, Ashina Castle Gate", "Ashina Outskirts", CHEST, 6788, notes="#4", video="https://youtu.be/TfuiIJTFjg8?si=WV9M4S24Z1lc7P8u&t=72"),
     BeadLocation("Hidden Wall - Main Hall", "Hirata Estate", PICKUP, 6789, notes="#8", video="https://youtu.be/TfuiIJTFjg8?si=o3IlKC-PNLow5TPa&t=118"),
     BeadLocation("Hidden Wall - Map Room", "Ashina Castle", PICKUP, 6790, notes="#12", video="https://youtu.be/TfuiIJTFjg8?si=xSerpeGbx3OsV1yG&t=183"),
@@ -39,9 +33,6 @@ PRAYER_BEADS: list[BeadLocation] = [
     BeadLocation("Mibu Village River Chest", "Ashina Depths", CHEST, 6796, notes="#29", video="https://youtu.be/TfuiIJTFjg8?si=Q1H42swRfKpvR6w7&t=424"),
     BeadLocation("Underwater Chest - Carp Skeleton", "Fountainhead Palace", CHEST, 6797, notes="#37", video="https://youtu.be/TfuiIJTFjg8?si=ICRatf5X05SaEluN&t=584"),
 
-    # --------------------------
-    # Boss Drops
-    # --------------------------
     BeadLocation("Samurai general Naomori Kawaradi", "Ashina Outskirts", BOSS, 6723, notes="#1", video="https://youtu.be/TfuiIJTFjg8?si=_LSw6CT0rkca-alO&t=40"),
     BeadLocation("Chained Ogre", "Ashina Outskirts", BOSS, 6710, notes="#2", video="https://youtu.be/TfuiIJTFjg8?si=WjqL_d12jkJEM6eI&t=52"),
     BeadLocation("Samurai General Tenzen Yamauchi", "Ashina Outskirts", BOSS, 6762, notes="#3", video="https://youtu.be/TfuiIJTFjg8?si=C7v2f78NM9Ej2sHw&t=61"),
@@ -72,9 +63,6 @@ PRAYER_BEADS: list[BeadLocation] = [
     BeadLocation("Shigekichi of the Red Guard - Drunkard", "Ashina Castle  (Night)", BOSS, 6787, notes="#39", video="https://youtu.be/TfuiIJTFjg8?si=Vc1v-o96AGy1dpXE&t=622"),
     BeadLocation("Seven Ashina Spears - Ashina Reservoir", "Ashina Castle (Night)", BOSS, 6786, notes="#40", video="https://youtu.be/TfuiIJTFjg8?si=t6Ncu6rjqHX58P_u&t=646"),
 
-    # --------------------------
-    # Vendors
-    # --------------------------
     BeadLocation("Dungeon Entrance Merchent", "Ashina Castle", SHOP, 6768, notes="#14", video="https://youtu.be/TfuiIJTFjg8?si=DN2-FxRuILKLaZ_Q&t=213"),
 ]
 # fmt: on

@@ -16,5 +16,5 @@ Open findings from the initial audit. Only H01 was reproduced in an isolated API
 
 - Profile repeated inventory scans before changing the parser.
 - Separate frontend API calls, state, rendering, and video playback as the interface evolves.
-- Document development setup and release steps. Reconcile the public README with tested coverage.
+- Document packaged release steps. Reconcile the public README with tested coverage.
 - Review old experimental branches for unique work before considering cleanup.

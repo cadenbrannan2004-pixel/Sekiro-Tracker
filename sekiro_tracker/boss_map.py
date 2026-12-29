@@ -4,12 +4,12 @@ from dataclasses import dataclass
 
 @dataclass
 class Boss:
-    id: str  # key in boss_state.json for manual bosses
+    id: str
     name: str
     region: str
-    achievement: str = ""  # Steam achievement this boss unlocks; blank = manual checkbox
-    note: str = ""  # route requirement shown under the name
-    video: str = ""  # YouTube links
+    achievement: str = ""
+    note: str = ""
+    video: str = ""
 
 
 SHURA_ONLY = "Shura ending only"
@@ -70,8 +70,6 @@ def _rows(bosses: list[Boss], achievements: dict[str, bool] | None, checked: dic
 
 
 def get_account_bosses(achievements: dict[str, bool] | None, checked: dict[str, bool]) -> dict:
-    """achievements: from steam_achievements.read_achievements (None = unavailable).
-    checked: this account's manual checkboxes from boss_state.json."""
     return {
         "steam_available": achievements is not None,
         "man_without_equal": None if achievements is None else achievements.get(MAN_WITHOUT_EQUAL),

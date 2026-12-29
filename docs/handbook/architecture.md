@@ -26,4 +26,4 @@ The [updater](../../sekiro_tracker/updater.py) checks GitHub releases in package
 
 ## Quick checks from the repository root
 
-With Python and dependencies available, run `python -B -m tools.test_updater` and `node --check web/app.js`. The latter requires Node. For a desktop smoke test on Windows with uv, use `uv run python SekiroApp.py`. The connection diagnostic reads a real local save and is unsuitable for unattended CI.
+Follow the [contributor setup](../../CONTRIBUTING.md) and run `uv run --locked python -m tools.check`. For a desktop smoke test on Windows, use `uv run --locked python SekiroApp.py`. The connection diagnostic reads a real local save and is unsuitable for unattended CI.
