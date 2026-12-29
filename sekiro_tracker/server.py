@@ -4,7 +4,7 @@ import os
 import threading
 from pathlib import Path
 
-from . import PROJECT_ROOT, save_json
+from . import PROJECT_ROOT, STATE_LOCK, save_json
 from flask import Flask, Response, jsonify, request, send_from_directory
 
 from . import app_settings, updater
@@ -26,10 +26,11 @@ app = Flask(__name__, static_folder=None)
 
 
 def _load_json(path: Path, default):
-    if not path.exists():
-        return default
-    with open(path) as f:
-        return json.load(f)
+    with STATE_LOCK:
+        if not path.exists():
+            return default
+        with open(path) as f:
+            return json.load(f)
 
 
 @app.route("/")
@@ -126,13 +127,14 @@ def api_slot_names_post():
     if slot not in state.get("slots", {}) or not isinstance(name, str):
         return jsonify({"error": "expected {slot: <active slot id>, name: <string>}"}), 400
 
-    names = _load_json(SLOT_NAMES_PATH, {})
     name = name.strip()[:MAX_NAME_LENGTH]
-    if name:
-        names[slot] = name
-    else:
-        names.pop(slot, None)
-    save_json(SLOT_NAMES_PATH, names)
+    with STATE_LOCK:
+        names = _load_json(SLOT_NAMES_PATH, {})
+        if name:
+            names[slot] = name
+        else:
+            names.pop(slot, None)
+        save_json(SLOT_NAMES_PATH, names)
     return jsonify({"ok": True, "name": name})
 
 
@@ -165,9 +167,10 @@ def api_endings_post():
     if req_id not in valid_ids or not isinstance(checked_value, bool):
         return jsonify({"error": "expected {id: <known requirement id>, checked: <bool>}"}), 400
 
-    state = _load_json(ENDING_STATE_PATH, {})
-    state[req_id] = checked_value
-    save_json(ENDING_STATE_PATH, state)
+    with STATE_LOCK:
+        state = _load_json(ENDING_STATE_PATH, {})
+        state[req_id] = checked_value
+        save_json(ENDING_STATE_PATH, state)
     return jsonify({"ok": True})
 
 
@@ -183,9 +186,10 @@ def api_bosses_post():
     account = _current_account()
     if account is None:
         return jsonify({"error": "no Steam account save found"}), 409
-    state = _load_json(BOSS_STATE_PATH, {})
-    state.setdefault(account, {})[boss_id] = checked_value
-    save_json(BOSS_STATE_PATH, state)
+    with STATE_LOCK:
+        state = _load_json(BOSS_STATE_PATH, {})
+        state.setdefault(account, {})[boss_id] = checked_value
+        save_json(BOSS_STATE_PATH, state)
     return jsonify({"ok": True})
 
 

@@ -11,44 +11,111 @@ const statusEl = document.getElementById("status");
 
 const PLAY_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4L10 6z"/></svg>`;
 
-function saveSetting(key, value) {
-  return fetch("/api/settings", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ [key]: value }),
-  }).catch(() => null);
+const noticeEl = document.getElementById("notice");
+let noticeLabel = null;
+
+function clearNotice() {
+  noticeEl.innerHTML = "";
+  noticeLabel = null;
 }
+
+function showNotice(label, reason) {
+  noticeLabel = label;
+  noticeEl.innerHTML = `<div class="status error"><span>Couldn't save ${esc(label)}. ${esc(reason)} Please try again.</span>` +
+                       `<button type="button" class="video-close" aria-label="Dismiss message">×</button></div>`;
+  noticeEl.querySelector("button").addEventListener("click", clearNotice);
+}
+
+async function sendPost(url, payload) {
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const body = await res.json().catch(() => ({}));
+    return { ok: res.ok, body, reason: body.error ? `Reason: ${body.error}.` : `The tracker reported error ${res.status}.` };
+  } catch (e) {
+    return { ok: false, body: {}, reason: "The tracker isn't responding." };
+  }
+}
+
+let lastPost = Promise.resolve();
+
+function post(url, payload) {
+  lastPost = lastPost.then(() => sendPost(url, payload));
+  return lastPost;
+}
+
+async function save(label, url, payload) {
+  const result = await post(url, payload);
+  if (!result.ok) showNotice(label, result.reason);
+  else if (noticeLabel === label) clearNotice();
+  return result;
+}
+
+const savedSettings = { ...root.dataset };
+const latestEdit = {};
+
+async function saveSetting(label, key, value, apply) {
+  const edit = latestEdit[key] = {};
+  apply(value);
+  const { ok } = await save(label, "/api/settings", { [key]: value });
+  if (ok) savedSettings[key] = value;
+  if (latestEdit[key] === edit) apply(savedSettings[key]);
+}
+
+function setData(key, value) {
+  if (value === undefined) delete root.dataset[key];
+  else root.dataset[key] = value;
+}
+
+const rowLabel = (input) => `the “${input.closest("label").querySelector("span").firstChild.textContent}” setting`;
 
 const setting = (key, fallback) => root.dataset[key] ?? fallback;
 
 for (const input of document.querySelectorAll("[data-setting]")) {
   const key = input.dataset.setting;
-  const current = setting(key, input.dataset.default);
-  if (input.type === "checkbox") input.checked = current === "on";
-  else input.value = current;
+  const show = () => {
+    const current = setting(key, input.dataset.default);
+    if (input.type === "checkbox") input.checked = current === "on";
+    else input.value = current;
+  };
+  show();
   input.addEventListener("change", () => {
     const value = input.type === "checkbox" ? (input.checked ? "on" : "off") : input.value;
-    root.dataset[key] = value;
-    saveSetting(key, value);
-    if (key === "refresh") startPolling();
-    if (key === "newHighlight" || key === "hideCollected") renderAll();
+    saveSetting(rowLabel(input), key, value, (applied) => {
+      if (applied === root.dataset[key]) return;
+      setData(key, applied);
+      show();
+      if (key === "refresh") startPolling();
+      if (key === "newHighlight" || key === "hideCollected") renderAll();
+    });
   });
 }
 
 const sectionToggles = [...document.querySelectorAll("[data-section-toggle]")];
-const hiddenSections = (root.dataset.hiddenSections || "").split(" ");
+savedSettings.hiddenSections = (root.dataset.hiddenSections || "").split(" ");
+
+function showSections(hidden) {
+  root.dataset.hiddenSections = hidden.join(" ");
+  for (const input of sectionToggles) input.checked = !hidden.includes(input.dataset.sectionToggle);
+}
+
+showSections(savedSettings.hiddenSections);
 for (const input of sectionToggles) {
-  input.checked = !hiddenSections.includes(input.dataset.sectionToggle);
   input.addEventListener("change", () => {
     const hidden = sectionToggles.filter((i) => !i.checked).map((i) => i.dataset.sectionToggle);
-    root.dataset.hiddenSections = hidden.join(" ");
-    saveSetting("hiddenSections", hidden);
-    placeVideo();
+    saveSetting("which sections are shown", "hiddenSections", hidden, (applied) => {
+      showSections(applied);
+      placeVideo();
+    });
   });
 }
 
 const pathInput = document.getElementById("save-path");
 const pathMessage = document.getElementById("save-path-message");
+let savedPath = null;
 
 function showPathMessage(text, cls) {
   pathMessage.textContent = text;
@@ -56,25 +123,27 @@ function showPathMessage(text, cls) {
 }
 
 fetch("/api/settings").then((res) => res.json()).then((info) => {
-  pathInput.value = info.savePath;
+  pathInput.value = savedPath = info.savePath;
   pathInput.placeholder = info.detectedSavePath || "No save found automatically";
 }).catch(() => {});
 
 document.getElementById("save-path-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const res = await saveSetting("savePath", pathInput.value);
-  if (!res) { showPathMessage("Server unreachable", "error"); return; }
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) { showPathMessage(body.error || `error ${res.status}`, "error"); return; }
-  pathInput.value = pathInput.value.trim().replace(/^"|"$/g, "");
+  const { ok, body, reason } = await post("/api/settings", { savePath: pathInput.value });
+  if (!ok) {
+    const current = savedPath === null ? "" : ` Still using ${savedPath || "the automatic location"}.`;
+    showPathMessage(`Not saved. ${body.error ? `${body.error}.` : reason}${current}`, "error");
+    return;
+  }
+  pathInput.value = savedPath = pathInput.value.trim().replace(/^"|"$/g, "");
   showPathMessage(pathInput.value ? "Saved. Switching to this file…" : "Saved. Finding your save automatically…", "ok");
   setTimeout(refreshState, 1500);
 });
 
 document.getElementById("reset-settings").addEventListener("click", async () => {
   if (!confirm("Reset all settings to their defaults? Save names and checklists are kept.")) return;
-  await fetch("/api/settings/reset", { method: "POST" }).catch(() => {});
-  location.reload();
+  const { ok } = await save("the settings reset", "/api/settings/reset", {});
+  if (ok) location.reload();
 });
 
 const themeSwitch = document.getElementById("theme-toggle");
@@ -93,9 +162,10 @@ function syncThemeSwitch() {
 
 themeSwitch.addEventListener("change", () => {
   const next = themeSwitch.checked ? "dark" : "light";
-  root.dataset.theme = next;
-  saveSetting("theme", next);
-  syncThemeSwitch();
+  saveSetting(rowLabel(themeSwitch), "theme", next, (applied) => {
+    setData("theme", applied);
+    syncThemeSwitch();
+  });
 });
 darkQuery.addEventListener("change", syncThemeSwitch);
 syncThemeSwitch();
@@ -357,12 +427,11 @@ function achievementLine(name) {
 
 const BOSS_MARK_LABELS = { yes: "Defeated", no: "Not yet", unknown: "Not readable" };
 
-async function toggleBoss(bossId, checked) {
-  await fetch("/api/bosses", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id: bossId, checked }),
-  });
+async function toggleBoss({ id, name }, checked) {
+  const { ok } = await save(name, "/api/bosses", { id, checked });
+  const saved = [...lastData.bosses.required, ...lastData.bosses.hidden].find((b) => b.id === id);
+  if (ok && saved) saved.defeated = checked;
+  renderAll();
   refreshState();
 }
 
@@ -385,7 +454,7 @@ function renderBossCards(listEl, bosses) {
                      : achievementLine(boss.achievement)) +
                    (boss.note ? `<span class="boss-note">${esc(boss.note)}</span>` : "");
     if (boss.manual) {
-      li.querySelector("input").addEventListener("change", (event) => toggleBoss(boss.id, event.target.checked));
+      li.querySelector("input").addEventListener("change", (event) => toggleBoss(boss, event.target.checked));
     } else if (boss.defeated === true) {
       markNew(li, `bosses:${boss.name}`);
     }
@@ -473,7 +542,7 @@ function renderTabs(slots) {
     btn.addEventListener("click", () => {
       selectedSlot = id;
       showingSettings = false;
-      saveSetting("selectedSlot", id);
+      saveSetting("your selected character for next time", "selectedSlot", id, () => {});
       renderAll();
     });
     nav.appendChild(btn);
@@ -490,14 +559,12 @@ document.getElementById("settings-tab").addEventListener("click", () => {
   renderAll();
 });
 
-async function saveSlotName(id, name, savedEl) {
-  const res = await fetch("/api/slot-names", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ slot: id, name }),
-  });
-  if (!res.ok) return;
-  const body = await res.json();
+async function saveSlotName(id, input, savedEl) {
+  const { ok, body } = await save(`the name for Slot ${Number(id) + 1}`, "/api/slot-names", { slot: id, name: input.value });
+  if (!ok) {
+    input.value = (lastData.names || {})[id] || "";
+    return;
+  }
   lastData.names = { ...lastData.names };
   if (body.name) lastData.names[id] = body.name;
   else delete lastData.names[id];
@@ -529,7 +596,7 @@ function renderSettings(slots) {
     const input = li.querySelector("input");
     input.value = names[id] || "";
     input.addEventListener("keydown", (event) => { if (event.key === "Enter") input.blur(); });
-    input.addEventListener("change", () => saveSlotName(id, input.value, li.querySelector(".saved")));
+    input.addEventListener("change", () => saveSlotName(id, input, li.querySelector(".saved")));
     list.appendChild(li);
   }
 }
@@ -629,22 +696,26 @@ async function refreshState() {
   }
 }
 
-async function toggleRequirement(reqId, checked) {
-  await fetch("/api/endings", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id: reqId, checked }),
-  });
+async function toggleRequirement(ending, req, checked) {
+  const { ok } = await save(`“${req.text.trim()}” for the ${ending.name}`, "/api/endings", { id: req.id, checked });
+  if (ok) req.checked = checked;
+  renderEndings();
 }
+
+let endings = [];
 
 async function loadEndings() {
   const res = await fetch("/api/endings");
-  const data = await res.json();
+  endings = (await res.json()).endings;
+  renderEndings();
+}
+
+function renderEndings() {
   const container = document.getElementById("endings");
   container.innerHTML = "";
 
   let completeCount = 0;
-  for (const ending of data.endings) {
+  for (const ending of endings) {
     const doneCount = ending.requirements.filter((r) => r.checked).length;
     const complete = ending.requirements.length > 0 && doneCount === ending.requirements.length;
     if (complete) completeCount++;
@@ -667,15 +738,12 @@ async function loadEndings() {
                       `<label for="${esc(checkboxId)}">${esc(req.text)}</label>`;
       ul.appendChild(li);
 
-      li.querySelector("input").addEventListener("change", async (event) => {
-        await toggleRequirement(req.id, event.target.checked);
-        loadEndings();
-      });
+      li.querySelector("input").addEventListener("change", (event) => toggleRequirement(ending, req, event.target.checked));
     }
     block.appendChild(ul);
     container.appendChild(block);
   }
-  renderTotal("endings", completeCount, data.endings.length);
+  renderTotal("endings", completeCount, endings.length);
   placeVideo();
 }
 

@@ -22,7 +22,7 @@ M0, M1, M2.1, M2.2a, and the first piece of M3 have been approved. The order bel
 - [ ] M2.2a · Research [character identity, slot reuse, and NG+ detection](character-identity.md). Research and comparison tool merged in [PR #16](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/16). [Live Windows checks](character-identity.md#live-windows-checks) are pending.
 - [ ] M2.2b · Proposed. Separate accounts and characters, including deleted characters and reused slots.
 - [ ] M2.2c · Proposed. Define playthrough ownership and migrate existing checklists without losing them.
-- [ ] M2.3 · Proposed. Address the remaining findings in the [issue register](issues.md).
+- [ ] M2.3 · H05 and H06 are fixed and in review. Addressing the remaining findings in the [issue register](issues.md) is proposed.
 
 **Done when** regression tests cover interrupted reads, slot reuse, account switches, concurrent updates, and NG+ behavior.
 
