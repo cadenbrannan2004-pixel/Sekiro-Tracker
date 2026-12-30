@@ -9,7 +9,7 @@ What each of the 34 achievements really needs, what can lock it out, and how the
 **Four choices and deadlines matter most:**
 
 1. **Owl's question on the castle roof.** Siding with Owl ends the run at the Shura ending. It closes Fountainhead Palace, the other three endings, every Lapis Lazuli, and seven boss achievements for that run.
-2. **Killing the Divine Dragon.** Before this, get the Father's Bell Charm for Purification and finish the Divine Child's quest for Return.
+2. **Killing the Divine Dragon.** Before this, get the Father's Bell Charm for Purification and finish the Divine Child's quest for Return. Sources agree on the bell. For Return this is only the safe advice, because some players finished it later.
 3. **Emma's question about Kuro.** Agree that he must not die. Otherwise the Purification quest does not continue.
 4. **Starting New Game+.** Collect all six Lapis Lazuli first. The full set needs ten.
 
@@ -27,6 +27,8 @@ What each of the 34 achievements really needs, what can lock it out, and how the
 | Medium | One detailed source, or sources that agree on the main point but not the details. |
 | Low | A conflict, a single claim, or player reports only. |
 
+**Fandom may not open.** Its pages can show an access challenge, and a reviewer could not open any of them. We read them through the wiki's public API. Every High rating here has two sources without Fandom. Fandom links are extra support, or are marked as the only source.
+
 Wikis copy from each other and from guides, so agreement is weaker than it looks. **Run** means one journey, either the first game or a New Game+ cycle. **Loyal run** means refusing Owl. **Candidate** means a published ID or method that nobody has confirmed on our own saves.
 
 Steam can report whether any of the 34 is unlocked on the account. It cannot say which pieces the selected character has. "Steam only" below means we have no candidate for reading it from the save.
@@ -35,19 +37,19 @@ Steam can report whether any of the 34 is unlocked on the account. It cannot say
 
 | Moment | What it closes for this run | What still works | Confidence |
 | --- | --- | --- | --- |
-| Siding with Owl on the roof | Fountainhead Palace, the three other endings, all Lapis Lazuli, the last gourd seed, and Great Shinobi Owl, Owl (Father), True Corrupted Monk, Divine Dragon, Demon of Hatred, Sword Saint Isshin, and the Great Colored Carp ([PowerPyx][px-guide], [GameSaveLab][gsl], [Fandom][fd-seed]) | Everything can be done in a later loyal run. | High |
-| Refusing Owl | Emma and Isshin Ashina, the Shura bosses ([PowerPyx][px-endings], [Fandom][fd-shura]) | A later run that sides with Owl. | High |
-| Collecting the Mortal Blade, Lotus of the Palace, and Shelter Stone | Some Ashina Castle minibosses leave ([PowerPyx][px-guide], [Fandom][fd-box]) | Their beads move to the Offering Box at the Dilapidated Temple for sen. | High |
-| Killing the Divine Dragon without the Father's Bell Charm | Purification, Owl (Father), and two prayer beads ([PowerPyx][px-endings], [Fandom][fd-bell], [EzzyGameStats][ez-dragon]) | Immortal Severance, and Return if its quest is done. | High |
-| Killing the Divine Dragon before the Divine Child's quest is done | Return ([PowerPyx][px-endings], [Fandom][fd-return], [GameSaveLab][gsl]) | Immortal Severance, and Purification if its quest is done. | High |
+| Siding with Owl on the roof | Fountainhead Palace, the three other endings, all Lapis Lazuli, the last gourd seed, and Great Shinobi Owl, Owl (Father), True Corrupted Monk, Divine Dragon, Demon of Hatred, Sword Saint Isshin, and the Great Colored Carp ([PowerPyx][px-guide], [Fextralife][fx-ng], [GameSaveLab][gsl], [Fandom][fd-seed]) | Everything can be done in a later loyal run. | High |
+| Refusing Owl | Emma and Isshin Ashina, the Shura bosses ([PowerPyx][px-endings], [GameSaveLab][gsl], [Gamepressure][gp], [Fandom][fd-shura]) | A later run that sides with Owl. | High |
+| Collecting the Mortal Blade, Lotus of the Palace, and Shelter Stone | Some Ashina Castle minibosses leave ([PowerPyx][px-beads], [Fextralife][fx-beads], [Fandom][fd-box]) | Their beads move to the Offering Box at the Dilapidated Temple for sen, or return in New Game+. | High |
+| Killing the Divine Dragon without the Father's Bell Charm | Purification, Owl (Father), and two prayer beads ([PowerPyx][px-endings], [its bead guide][px-beads], [EzzyGameStats][ez-dragon], [GameSaveLab][gsl], [Fandom][fd-bell]) | Immortal Severance, and Return if its quest is done. | High |
+| Killing the Divine Dragon before the Divine Child's quest is done | Possibly Return. The guides say to finish first, but players report finishing later. See [Return](#return). | Immortal Severance, and Purification if its quest is done. | Low, sources conflict |
 | Killing the Divine Dragon without the Young Lord's Bell Charm | The first Hirata Estate visit, with its three beads and unique items ([Fandom][fd-young-bell]) | A later run. This would also cost Lady Butterfly and three prosthetic tools. | Low, one source |
-| Starting New Game+ | Lapis Lazuli not yet collected ([PowerPyx][px-lapis], [Fandom][fd-ng]) | Six more in the next loyal run. | High |
+| Starting New Game+ | Lapis Lazuli not yet collected ([PowerPyx][px-guide], [Fextralife][fx-ng], [Fandom][fd-ng]) | Six more in the next loyal run. | High |
 
-**Conflict — Owl (Father) after the Divine Dragon.** PowerPyx and Fandom's bell page say he can still be fought if the player already holds the bell. Fandom's ending page and some players say the whole quest must be finished first. The safe advice is to fight him first.
+**Conflict — Owl (Father) after the Divine Dragon.** PowerPyx tested this and could still fight him while holding the bell. Fandom's bell page agrees. Fandom's ending page and some players say the whole quest must be finished first. The safe advice is to fight him first.
 
 ## All 34 achievements
 
-"Carries over" describes whether progress survives New Game+. Fandom and Fextralife agree that tools, upgrades, gourd uses, stats, and most items and skills do ([Fandom][fd-ng], [Fextralife][fx-ng]).
+"Carries over" describes whether progress survives New Game+. Fextralife and Fandom agree that tools, upgrades, gourd uses, stats, and most items and skills do ([Fextralife][fx-ng], [Fandom][fd-ng]), and [PowerPyx][px-guide] says the same of collectibles, skills, and upgrades.
 
 ### Collection and upgrades
 
@@ -59,9 +61,9 @@ Steam can report whether any of the 34 is unlocked on the account. It cannot say
 | All Prosthetic Tools | 10 tools, fitted by the Sculptor. | See [Collectibles](#collectibles). | 1 | Yes | Owned tools | Inventory item, already read | High |
 | Height of Technique | All 42 skills in the five trees, 125 skill points. See [Skills](#skills). | Needs the Mushin text, so not in an early Shura run. | 1 loyal, with grinding | Mostly | Esoteric texts only | Inventory item, candidate | Medium |
 | Master of the Arts | The final skill of any one tree. | No. | 1 | Yes | Nothing | Inventory item, candidate | Medium |
-| All Ninjutsu Techniques | Bloodsmoke from Genichiro, Puppeteer from the Folding Screen Monkeys, and Bestowal from the Headless Ape in Ashina Depths, finished with the Mortal Blade ([PowerPyx][px-ninjutsu], [Fextralife][fx-bestowal]). | Not known to be, but Bestowal comes from an optional boss. Fextralife notes this achievement sometimes fails to appear. | 1 | Yes, by the general rule | All three | Inventory item, already read | High |
-| Peak Physical Strength | 40 prayer beads, turned into 10 necklaces at an idol. | Two beads need the Father's Bell Charm. | 1 loyal, with the Purification quest | Yes | 40 bead locations | Necklaces are candidate items | High |
-| Ultimate Healing Gourd | 9 gourd seeds given to Emma, for 10 uses. | The last seed is in Fountainhead Palace. | 1 loyal | Yes | 9 seed locations | Gourd uses, no candidate yet | High |
+| All Ninjutsu Techniques | Bloodsmoke from Genichiro, Puppeteer from the Folding Screen Monkeys, and Bestowal from the Headless Ape in Ashina Depths, finished with the Mortal Blade ([PowerPyx][px-ninjutsu], [Fextralife][fx-bestowal], [Gamepressure][gp]). | Not known to be, but Bestowal comes from an optional boss. Fextralife notes this achievement sometimes fails to appear. | 1 | Yes, by the general rule | All three | Inventory item, already read | High |
+| Peak Physical Strength | 40 prayer beads, turned into 10 necklaces at an idol ([PowerPyx][px-beads], [Gamepressure][gp]). | Two beads need the Father's Bell Charm. | 1 loyal, with the Purification quest | Yes | 40 bead locations | Necklaces are candidate items | High |
+| Ultimate Healing Gourd | 9 gourd seeds given to Emma, for 10 uses ([PowerPyx][px-seeds], [Fextralife][fx-seeds]). | The last seed is in Fountainhead Palace. | 1 loyal | Yes | 9 seed locations | Gourd uses, no candidate yet | High |
 | Ashina Traveler | Visit every main area. See [Ashina Traveler](#ashina-traveler). | Needs Fountainhead Palace. | 1 loyal | Unknown | Nothing | Area or idol flags, no save location known | Medium |
 
 ### Ending achievements
@@ -73,7 +75,7 @@ See [Endings](#endings) for the steps. All four are tracked today by manual chec
 | Shura | Side with Owl, then beat Emma and Isshin Ashina. | Only by refusing Owl. | 1 | Quest steps reset | Steam, with a manual list | High |
 | Immortal Severance | Give Kuro only the Divine Dragon's Tears. | Only by siding with Owl. | 1 loyal | Quest steps reset | Steam, with a manual list | High |
 | Purification | Give Kuro the tears and the Aromatic Flower. | At the Divine Dragon. | 1 loyal | Quest steps reset | Key items for some steps, candidate | High |
-| Dragon's Homecoming | Give Kuro the tears and the Frozen Tears. | At the Divine Dragon. | 1 loyal | Quest steps reset | Key items for some steps, candidate | High |
+| Dragon's Homecoming | Give Kuro the tears and the Frozen Tears. | Yes, but the exact cutoff is disputed. | 1 loyal | Quest steps reset | Key items for some steps, candidate | High for the items, low for the cutoff |
 
 ### Bosses
 
@@ -90,13 +92,13 @@ Each needs one kill. Steam already supplies these on the account. For the select
 | Guardian Ape Immortality Severed | The second fight, in **Ashina Depths**. Finish the ape with the Mortal Blade after winning ([PowerPyx][px-ninjutsu], [Fextralife][fx-trophy], [Fandom][fd-headless]). | Nothing known, but optional | High |
 | Great Shinobi - Owl | Ashina Castle roof, after refusing him. | Shura | High |
 | Father Surpassed | Hirata Estate, through the Father's Bell Charm. | Shura, or the Divine Dragon without the bell | High |
-| Corrupted Monk | The second monk, in Fountainhead Palace. The one in Ashina Depths does not count ([PowerPyx][px-guide]). | Shura | High |
+| Corrupted Monk | The second monk, in Fountainhead Palace. The one in Ashina Depths does not count ([PowerPyx][px-bosses], [Gamepressure][gp]). | Shura | High |
 | Gracious Gift of Tears | Beat the Divine Dragon. | Shura | High |
 | Sword Saint, Isshin Ashina | Final boss of a loyal run. | Shura | High |
 | Isshin Ashina | Final boss of a Shura run, straight after Emma. | Refusing Owl | High |
-| Demon of Hatred | Ashina Outskirts, after the Divine Dragon. Optional ([Fextralife][fx-demon], [PowerPyx][px-lapis]). | Shura, or starting New Game+ first | High |
-| Great Serpent | Use Puppeteer on the rat by the Senpou Temple kite, cross to the Sunken Valley Cavern, and drop onto the serpent. The other serpent cannot be killed ([Fextralife][fx-serpent], [Fandom][fd-serpent]). | Nothing known, but optional | High |
-| Great Colored Carp | Feed it Truly Precious Bait at the Feeding Grounds, then check its body at the Guardian Ape's Watering Hole ([PowerPyx][px-lapis], [Fandom][fd-carp]). | Shura | High |
+| Demon of Hatred | Ashina Outskirts, after the Divine Dragon. Optional ([Fextralife][fx-demon], [PowerPyx][px-lapis], [Gamepressure][gp]). | Shura, or starting New Game+ first | High |
+| Great Serpent | Use Puppeteer on the rat by the Senpou Temple kite, cross to the Sunken Valley Cavern, and drop onto the serpent ([PowerPyx][px-endings], [Fextralife][fx-serpent], [Gamepressure][gp]). Fextralife and [Fandom][fd-serpent] say the other serpent cannot be killed. | Nothing known, but optional | High |
+| Great Colored Carp | Feed it Truly Precious Bait at the Feeding Grounds, then check its body at the Guardian Ape's Watering Hole ([PowerPyx][px-lapis], [Fextralife][fx-carp], [Fandom][fd-carp]). | Shura | High |
 
 Unless a row links something else, it draws on [PowerPyx][px-guide], [Fextralife][fx-trophy], and the [Steam boss guide][st-mwe]. Steam keeps an unlocked achievement. Bosses return in New Game+.
 
@@ -124,11 +126,11 @@ All three loyal endings can be prepared in the same run. The choice is made when
 | Shura | Side with Owl. Beat Emma, then Isshin Ashina. | Owl's question |
 | Immortal Severance | None. Give Kuro the tears alone. | Owl's question |
 | Purification | See below. | The bell before the Divine Dragon |
-| Return | See below. | All of it before the Divine Dragon |
+| Return | See below. | Safest before the Divine Dragon. The exact cutoff is unknown. |
 
 ### Purification
 
-Sources agree on these steps ([PowerPyx][px-endings], [Fandom][fd-bell], [Fextralife][fx-endings]).
+Sources agree on these steps ([PowerPyx][px-endings], [Fextralife][fx-endings], [GameSaveLab][gsl], [Fandom][fd-bell]).
 
 1. After Genichiro, exhaust Kuro's dialogue and eavesdrop on him.
 2. Talk to Emma upstairs and agree that Kuro must not die.
@@ -138,7 +140,7 @@ Sources agree on these steps ([PowerPyx][px-endings], [Fandom][fd-bell], [Fextra
 6. Confront Emma to get the **Father's Bell Charm**. This is the deadline step.
 7. Offer the bell at the Buddha statue and beat Owl (Father) for the Aromatic Flower.
 
-**Conflict** — PowerPyx places steps 1 and 2 after the Owl fight. Fandom says they can come before or after. Fandom's bell page also requires Lady Butterfly to be dead, which no other source we read mentions.
+**Conflict** — PowerPyx places steps 1 and 2 after the Owl fight. Fandom says they can come before or after. [Fextralife][fx-endings] and Fandom's bell page also require Lady Butterfly to be dead, and [GameSaveLab][gsl] says she may need to be. Beating her first is the safe advice.
 
 ### Return
 
@@ -152,6 +154,12 @@ This is the quest with the most steps and the most reports of stuck dialogue. Re
 6. Find Holy Chapter: Dragon's Return in the cave by the Main Hall and give it to her.
 7. Give her the Fresh Serpent Viscera, from killing the Great Serpent, and the Dried Serpent Viscera, from the shrine the second serpent guards.
 8. Finish Kuro's incense scene and return to her for the **Frozen Tears**.
+
+**Safe advice** — Finish every step before the Divine Dragon. [PowerPyx][px-endings], [GameSaveLab][gsl], and [Fandom][fd-return] all say so.
+
+**Conflict — the real cutoff.** Two players in the comments on [PowerPyx's endings page][px-endings] finished later. One had stopped after giving Kuro the rice. The other still needed the Halls of Illusion talk and Dragon's Return after the Demon of Hatred, who only appears once the Divine Dragon is dead. [Fextralife][fx-endings] also puts the steps before the dragon, but says the Frozen Tears can be collected any time before the final talk with Kuro.
+
+These reports fit a cutoff at giving Kuro the rice, since PowerPyx says he and Emma move after the dragon. That is our reading, not a confirmed rule, so confidence in the cutoff is low.
 
 Eating the rice ball and reporting back come from PowerPyx's tested route. We could not confirm that both are strictly required.
 
@@ -218,7 +226,7 @@ Buy the last skill in any one tree. PowerPyx and Fandom agree. Fextralife says "
 
 Upgrade counts agree across [PowerPyx][px-guide], [Fextralife][fx-tools], [Fandom][fd-tools], and [published game data][pd-weapons]. Lapis Lazuli costs agree across [Fextralife][fx-lapis] and [Fandom][fd-lapis]. PowerPyx leaves the cost off Lazulite Sacred Flame but gives the same total of 10.
 
-**Before upgrading** — Beat Gyoubu and give the Mechanical Barrel to the Sculptor ([Fextralife][fx-upgrades], [Fandom][fd-barrel]).
+**Before upgrading** — Beat Gyoubu and give the Mechanical Barrel to the Sculptor ([Fextralife][fx-upgrades], [Gamepressure][gp], [Fandom][fd-barrel]).
 
 **One-off materials**, each needed for one upgrade:
 
@@ -228,7 +236,7 @@ Upgrade counts agree across [PowerPyx][px-guide], [Fextralife][fx-tools], [Fando
 | Pine Resin Ember | Okinaga's Flame Vent | A roof in Mibu Village ([Fandom][fd-ember]). |
 | Malcontent's Ring | Malcontent | The Shichimen Warrior in the Guardian Ape's Burrow, once the Headless Ape is severed ([Fandom][fd-ring]). |
 
-These locations come from one wiki, so confidence is medium. Other materials can be farmed. Fextralife totals 35,700 sen, which matches the sum of PowerPyx's list. Its Scrap Iron total is 88, against 91 from PowerPyx.
+These locations come only from Fandom, so confidence is low. PowerPyx lists the same materials without these details. Other materials can be farmed. Fextralife totals 35,700 sen, which matches the sum of PowerPyx's list. Its Scrap Iron total is 88, against 91 from PowerPyx.
 
 ### Lazuline Upgrade
 
@@ -249,20 +257,24 @@ Ten needs two loyal runs, with six in one and four in the other.
 
 ### How many Treasure Carp Scales are needed
 
-A run holds [42 scales][px-scales] ([Fandom][fd-scales] and [Fextralife][fx-scales] agree). PowerPyx says only the four from feeding the carp can be missed, although Fandom says they can be taken from the attendant's body. Buying one of everything costs 40.
+A run holds [42 scales][px-scales] ([Fextralife][fx-scales] and [Fandom][fd-scales] agree). PowerPyx says only the four from feeding the carp can be missed, although Fandom says they can be taken from the attendant's body. Buying one of everything costs 40.
 
-**No achievement asks for 42.** Scales matter only as money for Lapis Lazuli and Floating Passage. These totals are our arithmetic from the published prices.
+**No achievement asks for 42.** Scales matter only as money for Lapis Lazuli and Floating Passage. These totals are our arithmetic from the published prices, for all 10 Lapis Lazuli over two loyal runs.
 
-| Plan | Scales |
-| --- | --- |
-| Fewest for 10 Lapis Lazuli, beating the Demon of Hatred in both runs | 18 |
-| The same, plus Floating Passage | 23 |
-| Skip the Demon of Hatred in the second run, plus Floating Passage | 29 |
-| Most needed in any one run on these plans | 17 |
+| Plan | Lapis Lazuli only | With Floating Passage |
+| --- | --- | --- |
+| Beat the Demon of Hatred in both runs. Buy two Lapis Lazuli in one run and one in the other. | 18 | 23 |
+| Beat the Demon of Hatred in one run. Buy two Lapis Lazuli in each. | 24 | 29 |
 
-The first plan buys two Lapis Lazuli from Koremori in one run, which also unlocks his bait and the free one, then one more in the next run. Fandom also gives 18.
+**What these plans assume**
 
-**Conflict** — The spending needed to receive the bait is reported as 6 ([GameWith][gw-lapis]), 7 ([PowerPyx][px-lapis]), or 6 for Harunaga and 9 for Koremori ([Fandom][fd-bait]). Fandom's Harunaga page also says 9 in one place. The plans above hold for any of these.
+- Koremori sells both Lapis Lazuli at 6 scales each before the carp is fed. [Fextralife][fx-koremori] and Fandom list them in his stock. PowerPyx's guide only has them on sale afterwards.
+- Buying two from him, for 12 scales, is enough to earn his bait and the free Lapis Lazuli.
+- Floating Passage costs 5 more, from Harunaga.
+
+**PowerPyx's order costs 19 in one run.** It spends 7 with Harunaga for the bait, then 12 on two Lapis Lazuli ([PowerPyx][px-lapis]). Floating Passage can be part of the first 7. Following it in both runs costs 38. Having 19 scales to spend in each run is the safe advice, and covers every plan here.
+
+**Conflict — the bait.** The spending needed is reported as 6 ([GameWith][gw-lapis]), 7 with Harunaga ([PowerPyx][px-lapis]), 7 with Koremori ([Fextralife][fx-bait]), or 6 for Harunaga and 9 for Koremori ([Fandom][fd-bait]). Fandom's Harunaga page also says 9 in one place. The plans above work with any of these. **18 may not be the true minimum.** If Koremori's bait costs 6 or 7, buying one Lapis Lazuli and earning the free one in both runs could bring it down to 12 or 14.
 
 **One Pot Noble only** — Feeding one noble's bait removes the other. The survivor takes over the other's stock, so nothing sold is lost.
 
@@ -282,9 +294,9 @@ Ashina Reservoir · Ashina Outskirts · Hirata Estate · Ashina Castle · Abando
 
 ## Collectibles
 
-**Prayer beads** — 40, in groups of four. The tracker shows locations. It does not show whether beads were used at an idol, which is what the achievement needs. Ten necklace items are candidates for that. Missed castle and outskirts minibosses mostly move to the Offering Box. The two beads behind the Father's Bell Charm do not ([Fandom][fd-bell]). Missed beads can be collected in a later run, and collected ones are replaced ([Fextralife][fx-beads], [Fandom][fd-beads]).
+**Prayer beads** — 40, in groups of four. The tracker shows locations. It does not show whether beads were used at an idol, which is what the achievement needs. Ten necklace items are candidates for that. Missed castle and outskirts minibosses mostly move to the Offering Box. The two beads behind the Father's Bell Charm do not, according to [Fandom][fd-bell] alone. Missed beads can be collected in a later run, and collected ones are replaced ([Fextralife][fx-beads], [Fandom][fd-beads]).
 
-**Gourd seeds** — 9. [Fextralife][fx-seeds] and [Fandom][fd-seed] list the same nine sources, which match ours. Seeds can also reach the Offering Box. The last one is in Fountainhead Palace. Fandom says Emma cannot take seeds after the player sides with Owl.
+**Gourd seeds** — 9. [Fextralife][fx-seeds] and [Fandom][fd-seed] list the same nine sources, which match ours. [PowerPyx][px-seeds] also counts nine. Seeds can also reach the Offering Box. The last one is in Fountainhead Palace. Fandom says Emma cannot take seeds after the player sides with Owl.
 
 **Prosthetic tools** — 10, matching our list. **Conflict:** PowerPyx says the Loaded Spear's part is lost after the Divine Dragon. [Fandom][fd-horn] says it moves to the Offering Box for 2,800 sen. PowerPyx's own introduction also says no tool can be missed. Three tools are in Hirata Estate, which Fandom says closes without the Young Lord's Bell Charm.
 
@@ -295,14 +307,14 @@ These are findings only. No code changed.
 | # | Where | Today | What the sources say | Confidence |
 | --- | --- | --- | --- | --- |
 | 1 | [Quantity targets](../../sekiro_tracker/quantity_targets.py), Lapis Lazuli | Complete when 10 are held at once | 10 is the right total across all upgrades. A run gives 6, and spending any lowers the count, so a finished player shows 0 of 10. | High |
-| 2 | Quantity targets, Treasure Carp Scale | Complete when 42 are held at once | 42 is how many exist in a run, not a requirement. Spending 17 to 29 covers every achievement. Any purchase undoes progress. | High |
+| 2 | Quantity targets, Treasure Carp Scale | Complete when 42 are held at once | 42 is how many exist in a run, not a requirement. Our plans spend 18 to 29 across two runs, and PowerPyx's order spends 19 in one. Any purchase undoes progress. | High |
 | 3 | [Boss list](../../sekiro_tracker/boss_map.py), Guardian Ape (Mortal Blade) | Region is Sunken Valley | The kill happens in the second fight, in Ashina Depths. | High |
 | 4 | Boss list, Great Shinobi Owl, Owl (Father), Demon of Hatred, Great Colored Carp | No Shura warning | All four are closed in a Shura run, like the bosses already marked. | High |
 | 5 | Boss list, Great Serpent | "Needs Mortal Blade and Puppeteer Ninjutsu" | Sources name only Puppeteer. No source we read asks for the Mortal Blade. | Medium |
 | 6 | Boss list, Owl (Father) | "Needs Father's Bell Charm" | True, but it leaves out the Divine Dragon deadline. | High |
 | 7 | [Ending lists](../../sekiro_tracker/endings.py), Purification and Return | No step for refusing Owl | Both need it. Only Immortal Severance lists it. | High |
 | 8 | Ending lists, Purification | Starts the quest at Tomoe's Note | Leaves out agreeing with Emma, eavesdropping at the temple, the Divine Dragon, and the deadline. | High |
-| 9 | Ending lists, Return | No rice step and no deadline | Leaves out taking rice three times and that everything must be done before the Divine Dragon. | High |
+| 9 | Ending lists, Return | No rice step and no deadline | Leaves out taking rice three times, and the advice to finish before the Divine Dragon. | High for the rice, low for the exact cutoff |
 | 10 | Ending lists, Immortal Severance | No Divine Dragon step | It supplies the tears the last step uses. | High |
 | 11 | Ending lists, Shura | Does not list the Mortal Blade | Fandom's [Mortal Blade page][fd-blade] says Owl's scene needs it. Its Shura page and Fextralife list only the other two items. | Low |
 | 12 | Ending lists, Return | "Recieved Frozen Tears" | Spelling. | — |
@@ -313,7 +325,14 @@ A better measure for finding 1 is the Lapis Lazuli still needed, which is the co
 
 ## Candidate IDs
 
-[Paramdex][pd-goods] and the [Sekiro Save Editor][al-goods] publish matching names for these. Both come from the game's files, so they are not independent. **None is confirmed on a real save.**
+**None is confirmed on a real save.** They come from two public projects, Paramdex and the Sekiro Save Editor. Both take their IDs from the game's files, so agreement between them is not independent proof.
+
+| Kind | Paramdex | Sekiro Save Editor | What rests on one source |
+| --- | --- | --- | --- |
+| Goods | [Same IDs][pd-goods], with translated developer labels such as "Boss Soul_Butterfly" | [Same IDs][al-goods], with in-game names such as "Memory: Lady Butterfly" | The in-game names. We matched the labels by meaning. |
+| Upgrades, stored as weapons | [Same four IDs][pd-weapons], described by effect and level | [Same four IDs][al-weapons], with in-game names | The in-game names |
+| Skills, stored as weapons | [The same 48 IDs][pd-weapons], with developer labels | [The same 48 IDs][al-weapons], with in-game names | The in-game names |
+| Skill trees and learned skills | [A separate skill list][pd-skills] | Nothing | All of it. Only Paramdex has this list. |
 
 | What | Candidate | Would show |
 | --- | --- | --- |
@@ -322,7 +341,7 @@ A better measure for finding 1 is the Lapis Lazuli still needed, which is the co
 | Boss Memories and Remnants | Goods 5200 to 5213 and 5300 to 5313 | Main boss kills for this character |
 | Floating Passage Text | Goods 2461 | The hidden skill step |
 | Quest items | Goods 9011 Father's Bell Charm, 2503 Aromatic Flower, 9091 Frozen Tears | Whether an ending is safe before the Divine Dragon |
-| Tree skills | Weapon entries from about 200000 to 661000 | Learned skills. Shop and boss skills share the range, so each ID needs checking. |
+| Tree skills | 42 of the 48 weapon entries from 200000 to 660800 | Learned skills. The other six are not in any tree: Shinobi Medicine ranks 1 to 3 (640200 to 640400), A Beast's Karma (650400), Breath of Life: Shadow (660100), and Breath of Nature: Shadow (660300). |
 
 Quest items can leave the inventory once used, so a missing one does not prove the step is undone. Our reader already searches the inventory, key items, and storage for goods.
 
@@ -338,8 +357,10 @@ Follow the [research protocol](research.md#verify-a-candidate-mapping). These al
 6. Which item IDs do the Father's Bell Charm, Aromatic Flower, and Frozen Tears use, and when do they leave?
 7. Where are flags outside 6000 to 6999 stored in the save?
 8. Does Owl (Father) stay available after the Divine Dragon when the bell is held?
+9. Which Return steps still work after the Divine Dragon? Test once with the rice already given to Kuro, and once without.
+10. How many scales must be spent with each Pot Noble before he gives the bait, and does Koremori sell Lapis Lazuli before then?
 
-**Least certain claims** — whether minibosses, the serpent, or the carp count for Man Without Equal, the exact Ashina Traveler list, Floating Passage for Height of Technique, which merchants count for Memorial Mob, Hirata Estate closing after the Divine Dragon, the Mortal Blade for Owl's scene, and the scales needed for the bait.
+**Least certain claims** — the exact Return cutoff, whether minibosses, the serpent, or the carp count for Man Without Equal, the exact Ashina Traveler list, Floating Passage for Height of Technique, which merchants count for Memorial Mob, Hirata Estate closing after the Divine Dragon, the Mortal Blade for Owl's scene, and the scales needed for the bait, which also decides the smallest total.
 
 ## Proposed follow-up cards
 
@@ -363,6 +384,8 @@ In recommended order. These are options for the owner, not approved work.
 [px-scales]: https://www.powerpyx.com/sekiro-shadows-die-twice-all-treasure-carp-scale-locations/
 [px-skills]: https://www.powerpyx.com/sekiro-shadows-die-twice-all-combat-styles-skills-locations/
 [px-bosses]: https://www.powerpyx.com/sekiro-shadows-die-twice-boss-guide-all-bosses/
+[px-beads]: https://www.powerpyx.com/sekiro-shadows-die-twice-all-prayer-bead-locations/
+[px-seeds]: https://www.powerpyx.com/sekiro-shadows-die-twice-all-gourd-seed-locations/
 [px-ninjutsu]: https://www.powerpyx.com/sekiro-shadows-die-twice-all-ninjutsu-locations/
 [fx-trophy]: https://sekiroshadowsdietwice.wiki.fextralife.com/Trophy_and_Achievement_Guide
 [fx-endings]: https://sekiroshadowsdietwice.wiki.fextralife.com/Endings
@@ -381,6 +404,9 @@ In recommended order. These are options for the owner, not approved work.
 [fx-locations]: https://sekiroshadowsdietwice.wiki.fextralife.com/Locations
 [fx-beads]: https://sekiroshadowsdietwice.wiki.fextralife.com/Prayer_Beads
 [fx-seeds]: https://sekiroshadowsdietwice.wiki.fextralife.com/Gourd_Seed
+[fx-carp]: https://sekiroshadowsdietwice.wiki.fextralife.com/Great_Colored_Carp
+[fx-bait]: https://sekiroshadowsdietwice.wiki.fextralife.com/Truly_Precious_Bait
+[fx-koremori]: https://sekiroshadowsdietwice.wiki.fextralife.com/Pot_Noble_Koremori
 [fd-trophy]: https://sekiro.fandom.com/wiki/Trophies
 [fd-shura]: https://sekiro.fandom.com/wiki/Ending_1:_Shura
 [fd-severance]: https://sekiro.fandom.com/wiki/Ending_2:_Immortal_Severance
@@ -411,6 +437,7 @@ In recommended order. These are options for the owner, not approved work.
 [fd-seed]: https://sekiro.fandom.com/wiki/Gourd_Seed
 [gw-lapis]: https://gamewith.net/sekiro/article/show/8633
 [gsl]: https://gamesavelab.com/sekiro-shadows-die-twice/guides/missable-achievements-and-endings/
+[gp]: https://www.gamepressure.com/sekiro-shadows-die-twice/trophy-list/z8c032
 [ez-dragon]: https://ezzygamestats.com/games/digital-games/2019-games/sekiro-shadows-die-twice/guides/things-to-do-before-divine-dragon.html
 [ez-skills]: https://ezzygamestats.com/games/digital-games/2019-games/sekiro-shadows-die-twice/guides/all-sekiro-skills-db-guide.html
 [st-mwe]: https://steamcommunity.com/sharedfiles/filedetails/?id=2771103177
@@ -421,4 +448,5 @@ In recommended order. These are options for the owner, not approved work.
 [pd-weapons]: https://github.com/soulsmods/Paramdex/blob/ff7245e524329bc3eab00036723d2bd53384cedf/SDT/Names/EquipParamWeapon.txt
 [pd-skills]: https://github.com/soulsmods/Paramdex/blob/ff7245e524329bc3eab00036723d2bd53384cedf/SDT/Names/SkillParam.txt
 [al-goods]: https://github.com/alfizari/Sekiro-Save-Editor/blob/b9b80e41bd94efe08cf6fc2613a6aae6e590720d/goods.json
+[al-weapons]: https://github.com/alfizari/Sekiro-Save-Editor/blob/b9b80e41bd94efe08cf6fc2613a6aae6e590720d/weapons.json
 [ss-boss]: https://github.com/FrankvdStam/SoulSplitter/blob/aeb7cbee11ffd3c0bcf3bf5eac4a861b267b5db4/src/SoulMemory/Sekiro/Boss.cs
