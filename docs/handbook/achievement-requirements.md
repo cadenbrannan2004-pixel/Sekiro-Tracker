@@ -11,7 +11,7 @@ What each of the 34 achievements really needs, what can lock it out, and how the
 1. **Owl's question on the castle roof.** Siding with Owl ends the run at the Shura ending. It closes Fountainhead Palace, the other three endings, every Lapis Lazuli, and seven boss achievements for that run.
 2. **Killing the Divine Dragon.** Before this, get the Father's Bell Charm for Purification and finish the Divine Child's quest for Return. Sources agree on the bell. For Return this is only the safe advice, because some players finished it later.
 3. **Emma's question about Kuro.** Agree that he must not die. Otherwise the Purification quest does not continue.
-4. **Starting New Game+.** Collect all six Lapis Lazuli first. The full set needs ten.
+4. **Starting New Game+.** Any Lapis Lazuli left behind is gone for that run. The full set needs ten, with at most six per run, so finishing in two loyal runs takes at least four from each.
 
 **More than one run is needed for** Man Without Equal, Master of the Prosthetic, the four endings together, and so Sekiro itself. The whole set takes four runs, or two if the player restores save backups ([PowerPyx][px-guide], [Fextralife][fx-endings]). Anything else missed can be picked up in a later run.
 
@@ -43,7 +43,7 @@ Steam can report whether any of the 34 is unlocked on the account. It cannot say
 | Killing the Divine Dragon without the Father's Bell Charm | Purification, Owl (Father), and two prayer beads ([PowerPyx][px-endings], [its bead guide][px-beads], [EzzyGameStats][ez-dragon], [GameSaveLab][gsl], [Fandom][fd-bell]) | Immortal Severance, and Return if its quest is done. | High |
 | Killing the Divine Dragon before the Divine Child's quest is done | Possibly Return. The guides say to finish first, but players report finishing later. See [Return](#return). | Immortal Severance, and Purification if its quest is done. | Low, sources conflict |
 | Killing the Divine Dragon without the Young Lord's Bell Charm | The first Hirata Estate visit, with its three beads and unique items ([Fandom][fd-young-bell]) | A later run. This would also cost Lady Butterfly and three prosthetic tools. | Low, one source |
-| Starting New Game+ | Lapis Lazuli not yet collected ([PowerPyx][px-guide], [Fextralife][fx-ng], [Fandom][fd-ng]) | Six more in the next loyal run. | High |
+| Starting New Game+ | Lapis Lazuli not yet collected ([PowerPyx][px-guide], [Fextralife][fx-ng], [Fandom][fd-ng]) | Up to six more in the next loyal run. | High |
 
 **Conflict — Owl (Father) after the Divine Dragon.** PowerPyx tested this and could still fight him while holding the bell. Fandom's bell page agrees. Fandom's ending page and some players say the whole quest must be finished first. The safe advice is to fight him first.
 
@@ -56,7 +56,7 @@ Steam can report whether any of the 34 is unlocked on the account. It cannot say
 | Achievement | What it needs | Can it be missed? | Runs | Carries over | Tracked today | Possible detection | Confidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Sekiro | The other 33 achievements. | Only through them. | 4, or 2 with backups | Yes, on Steam | Steam | Steam only | High |
-| Master of the Prosthetic | All 30 upgrades across 10 tools. See [Prosthetic upgrades](#prosthetic-upgrades). | Not permanently. Shura runs give no Lapis Lazuli. | 2 loyal | Yes | Upgrade counts per tool | Inventory item, already read | High |
+| Master of the Prosthetic | All 30 upgrades across 10 tools. See [Prosthetic upgrades](#prosthetic-upgrades). | Not permanently. Shura runs give no Lapis Lazuli. | At least 2 loyal | Yes | Upgrade counts per tool | Inventory item, already read | High |
 | Lazuline Upgrade | Any one of the four Lazulite upgrades. | Needs a loyal run. | 1 loyal | Yes | Upgrade counts, not named | Inventory item, candidate | High |
 | All Prosthetic Tools | 10 tools, fitted by the Sculptor. | See [Collectibles](#collectibles). | 1 | Yes | Owned tools | Inventory item, already read | High |
 | Height of Technique | All 42 skills in the five trees, 125 skill points. See [Skills](#skills). | Needs the Mushin text, so not in an early Shura run. | 1 loyal, with grinding | Mostly | Esoteric texts only | Inventory item, candidate | Medium |
@@ -244,7 +244,7 @@ Any one Lazulite upgrade counts. The Shuriken and Sabimaru are cheapest at 2 Lap
 
 ### Where Lapis Lazuli comes from
 
-Six per loyal run and none in a Shura run ([PowerPyx][px-lapis], [Fextralife][fx-lapis], [Fandom][fd-lapis], [GameWith][gw-lapis]).
+Up to six per loyal run and none in a Shura run ([PowerPyx][px-lapis], [Fextralife][fx-lapis], [Fandom][fd-lapis], [GameWith][gw-lapis]).
 
 | Source | Amount | Scales |
 | --- | --- | --- |
@@ -253,7 +253,7 @@ Six per loyal run and none in a Shura run ([PowerPyx][px-lapis], [Fextralife][fx
 | Pot Noble shop | 2 | 6 each |
 | Pot Noble's reward after the carp takes the bait | 1 | Some spending first |
 
-Ten needs two loyal runs, with six in one and four in the other.
+Ten needs at least two loyal runs. Any split works, such as 6 + 4 or 5 + 5, with at most six from each run. Leaving a run with four or five still allows the full set in two, because the rest can come from the next loyal run.
 
 ### How many Treasure Carp Scales are needed
 
@@ -306,7 +306,7 @@ These are findings only. No code changed.
 
 | # | Where | Today | What the sources say | Confidence |
 | --- | --- | --- | --- | --- |
-| 1 | [Quantity targets](../../sekiro_tracker/quantity_targets.py), Lapis Lazuli | Complete when 10 are held at once | 10 is the right total across all upgrades. A run gives 6, and spending any lowers the count, so a finished player shows 0 of 10. | High |
+| 1 | [Quantity targets](../../sekiro_tracker/quantity_targets.py), Lapis Lazuli | Complete when 10 are held at once | 10 is the right total across all upgrades. A run gives at most 6, and spending any lowers the count, so a finished player shows 0 of 10. | High |
 | 2 | Quantity targets, Treasure Carp Scale | Complete when 42 are held at once | 42 is how many exist in a run, not a requirement. Our plans spend 18 to 29 across two runs, and PowerPyx's order spends 19 in one. Any purchase undoes progress. | High |
 | 3 | [Boss list](../../sekiro_tracker/boss_map.py), Guardian Ape (Mortal Blade) | Region is Sunken Valley | The kill happens in the second fight, in Ashina Depths. | High |
 | 4 | Boss list, Great Shinobi Owl, Owl (Father), Demon of Hatred, Great Colored Carp | No Shura warning | All four are closed in a Shura run, like the bosses already marked. | High |
