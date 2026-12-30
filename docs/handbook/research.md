@@ -17,6 +17,8 @@ These are the current parser assumptions. Record the game version and evidence w
 
 [The catalog](../../sekiro_tracker/achievement_catalog.py) holds the 34 English names and descriptions from [Steam's public achievement page for app 814380](https://steamcommunity.com/stats/814380/achievements/?l=english), read on 2026-12-29. The page's embedded data includes the 23 hidden achievements. Status is matched by name against the English names in Steam's local schema. A live schema has not been compared yet.
 
+[Achievement requirements](achievement-requirements.md) covers what each one needs, what can lock it out, and candidate IDs for tracking it.
+
 Three achievements show the selected character's pieces. The set sizes were checked against published guides, not in game.
 
 | Achievement | Pieces | What the count does not show |
