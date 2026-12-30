@@ -17,9 +17,26 @@ The first run needs network access for dependencies and Pyright. No desktop sess
 ## Make a change
 
 - Work on a focused branch. Add synthetic tests under `tests/` and redirect filesystem writes to pytest's temporary directory. Use `uv run --locked pytest` for a quick test run. The full check also runs the mocked updater script and Node syntax validation for `web/app.js`.
-- Use `uv run --locked ruff format tests tools/check.py tools/compare_saves.py`. Ruff lint and Pyright start with the new code and selected parser modules listed in [pyproject.toml](pyproject.toml). Expand coverage as modules are cleaned up. Avoid unrelated formatting changes.
+- Use `uv run --locked ruff format tests tools/check.py tools/check_version.py tools/compare_saves.py`. Ruff lint and Pyright start with the new code and selected parser modules listed in [pyproject.toml](pyproject.toml). Expand coverage as modules are cleaned up. Avoid unrelated formatting changes.
 - Use `uv add --dev` for development dependencies and commit the updated lockfile. Update affected handbook pages. In the PR, describe player impact, tests run, and remaining Windows or Steam checks.
 
 ## Versioning
 
-Use `MAJOR.MINOR.PATCH` for breaking changes, compatible features, and fixes respectively. Reserve `vMAJOR.MINOR.PATCH` tags for approved releases. Development changes need no version bump. Before a release, reconcile package metadata with the updater's VERSION and verify the tag matches both. [H07](docs/handbook/issues.md) records the existing mismatch.
+Use `MAJOR.MINOR.PATCH` for breaking changes, compatible features, and fixes respectively. Reserve `vMAJOR.MINOR.PATCH` tags for approved releases. Development changes need no version bump. The version lives in `pyproject.toml`, `uv.lock`, and `VERSION` in `sekiro_tracker/updater.py`. The full check fails when they differ.
+
+## Windows builds and releases
+
+[The Windows workflow](.github/workflows/windows.yml) tests, builds, and smoke-tests `SekiroTracker.exe` on every pull request. Download the build from the `SekiroTracker-windows` artifact on the workflow run within 7 days.
+
+To build on Windows, run the workflow's PyInstaller command from the repository root. Then close any running tracker and run `powershell -ExecutionPolicy Bypass -File tools\smoke_test.ps1`. It uses temporary app data and saves a screenshot of the main screen to `dist\smoke-test.png`. Do not share that image if anything private is on screen.
+
+**The tag workflow has not been run yet.** No version tag has been pushed since it was added, so the draft release step is untested. Check its result closely the first time.
+
+To release, with the owner's approval:
+
+1. If the version changes, update `pyproject.toml` and `VERSION`, then run `uv lock`. Merge the change.
+2. Tag that commit on main as `vMAJOR.MINOR.PATCH` and push the tag. The workflow stops if the tag and versions differ. Otherwise it builds the app and creates a draft release with the exe attached. It never publishes.
+3. Download the exe from the draft and test it on Windows with the game.
+4. Edit the generated notes and remove any AI credit. The owner then publishes the draft by hand as the latest release, not a pre-release. The in-app updater offers it only after that.
+
+The exe is unsigned, so Windows may warn before running it.

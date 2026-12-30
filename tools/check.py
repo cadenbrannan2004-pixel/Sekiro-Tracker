@@ -5,8 +5,17 @@ import sys
 def main() -> None:
     for command in (
         ["ruff", "check", "."],
-        ["ruff", "format", "--check", "tests", "tools/check.py", "tools/compare_saves.py"],
+        [
+            "ruff",
+            "format",
+            "--check",
+            "tests",
+            "tools/check.py",
+            "tools/check_version.py",
+            "tools/compare_saves.py",
+        ],
         ["pyright"],
+        [sys.executable, "-m", "tools.check_version"],
         [sys.executable, "-m", "pytest", "-rx"],
         [sys.executable, "-m", "tools.test_updater"],
         ["node", "--check", "web/app.js"],
