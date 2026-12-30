@@ -44,7 +44,7 @@ Everything new goes to the `dev` branch first, so start there:
 
 ## Set it up and run the checks
 
-You need [Python 3.12](https://www.python.org/downloads/) and [Node.js 22](https://nodejs.org/). In the project folder, run:
+You need [Python 3.12](https://www.python.org/downloads/) and [Node.js 22](https://nodejs.org/). On Windows, tick "Add python.exe to PATH" in the Python installer. In the project folder, run:
 
 ```sh
 python -m pip install uv==0.14.0
