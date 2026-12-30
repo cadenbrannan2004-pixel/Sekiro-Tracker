@@ -1,6 +1,6 @@
 # Achievement requirements
 
-What each of the 34 achievements really needs, what can lock it out, and how the tracker could follow it. This is M3 research, read on 2026-12-29. The app has not changed.
+What each of the 34 achievements really needs, what can lock it out, and how the tracker could follow it. This is M3 research, read on 2026-12-29. [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23) corrects the mistakes it found in the app and is in review.
 
 **Nothing here has been checked in the game.** The sources are guides, wikis, player reports, and published item lists.
 
@@ -17,7 +17,7 @@ What each of the 34 achievements really needs, what can lock it out, and how the
 
 **The tracker could cover these next:** prosthetic upgrades with the Lapis Lazuli still needed, then skills, then boss kills for the selected character. The item IDs are published but still need checking against a real save.
 
-**We also found mistakes in the current app.** The scale target of 42 is not an achievement requirement, one boss is listed in the wrong area, and the ending checklists leave out key steps. See [Discrepancies](#discrepancies-in-the-app).
+**We also found mistakes in the app, now corrected in review.** The scale target of 42 was not an achievement requirement, one boss was listed in the wrong area, and the ending checklists left out key steps. See [Discrepancies](#discrepancies-in-the-app).
 
 ## How to read this page
 
@@ -302,9 +302,9 @@ Ashina Reservoir · Ashina Outskirts · Hirata Estate · Ashina Castle · Abando
 
 ## Discrepancies in the app
 
-These are findings only. No code changed.
+[PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23) fixes findings 1 to 10 and 12, and is in review. Finding 11 is left out because its confidence is low. It stays on the live-check list. The "Before" column describes the app before that change.
 
-| # | Where | Today | What the sources say | Confidence |
+| # | Where | Before | What the sources say | Confidence |
 | --- | --- | --- | --- | --- |
 | 1 | [Quantity targets](../../sekiro_tracker/quantity_targets.py), Lapis Lazuli | Complete when 10 are held at once | 10 is the right total across all upgrades. A run gives at most 6, and spending any lowers the count, so a finished player shows 0 of 10. | High |
 | 2 | Quantity targets, Treasure Carp Scale | Complete when 42 are held at once | 42 is how many exist in a run, not a requirement. Our plans spend 18 to 29 across two runs, and PowerPyx's order spends 19 in one. Any purchase undoes progress. | High |
@@ -319,9 +319,13 @@ These are findings only. No code changed.
 | 11 | Ending lists, Shura | Does not list the Mortal Blade | Fandom's [Mortal Blade page][fd-blade] says Owl's scene needs it. Its Shura page and Fextralife list only the other two items. | Low |
 | 12 | Ending lists, Return | "Recieved Frozen Tears" | Spelling. | — |
 
+**Not covered** — The Return checklist has a step for collecting Holy Chapter: Infested but none for giving it to the Divine Child. Eating the rice ball and reporting back is one step, and it is not confirmed as required.
+
+**Purification order** — The app's checklist puts Kuro's and Emma's steps after the Owl fight. That is PowerPyx's order, and the [Steam boss guide][st-mwe] uses it too.
+
 **No discrepancy** — All ten upgrade counts in [prosthetic_map.py](../../sekiro_tracker/prosthetic_map.py), the 15 main bosses, 40 beads, 9 seeds, 10 tools, and 3 ninjutsu match the sources.
 
-A better measure for finding 1 is the Lapis Lazuli still needed, which is the cost of the Lazulite upgrades not yet owned minus what is held. That never goes backwards when the player spends.
+A possible later measure for finding 1 is the Lapis Lazuli still needed, which is the cost of the Lazulite upgrades not yet owned minus what is held. That never goes backwards when the player spends.
 
 ## Candidate IDs
 
@@ -359,24 +363,25 @@ Follow the [research protocol](research.md#verify-a-candidate-mapping). These al
 8. Does Owl (Father) stay available after the Divine Dragon when the bell is held?
 9. Which Return steps still work after the Divine Dragon? Test once with the rice already given to Kuro, and once without.
 10. How many scales must be spent with each Pot Noble before he gives the bait, and does Koremori sell Lapis Lazuli before then?
+11. Does Owl's scene on the roof need the Mortal Blade?
 
 **Least certain claims** — the exact Return cutoff, whether minibosses, the serpent, or the carp count for Man Without Equal, the exact Ashina Traveler list, Floating Passage for Height of Technique, which merchants count for Memorial Mob, Hirata Estate closing after the Divine Dragon, the Mortal Blade for Owl's scene, and the scales needed for the bait, which also decides the smallest total.
 
 ## Proposed follow-up cards
 
-In recommended order. These are options for the owner, not approved work.
+In recommended order. Cards 1 and 2 are approved as described. The rest are options for the owner.
 
 | # | Card | Desktop? | Owner decision? |
 | --- | --- | --- | --- |
-| 1 | **Correct the boss notes and ending lists** (findings 3 to 12). Text and new checklist steps only. | No | Yes. How much should deadline warnings reveal? |
-| 2 | **Replace the two material targets** (H04). Show Lapis Lazuli still needed for upgrades. Drop the 42-scale goal or label it optional. | To confirm on a real save | Yes. See the question below. |
+| 1 | **Correct the boss notes and ending lists.** Approved and in review in [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). | No | Answered. Warnings are light, with details on request. |
+| 2 | **Replace the two material targets** (H04). Approved as held amounts and in review in [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Showing the Lapis Lazuli still needed for upgrades is still proposed. | To confirm on a real save | Answered for the held amounts. |
 | 3 | **One live session to confirm IDs** for upgrades, skills, Memories, necklaces, and quest items. It can share a visit with the [M2.2a checks](character-identity.md#live-windows-checks). | Yes | No |
 | 4 | **Show missing skills**, with points left and the Floating Passage warning. | After card 3 | No |
 | 5 | **Show boss kills for the selected character** from Memories, replacing two of the three manual ticks. | After card 3 | Yes. Should manual ticks stay as a fallback? |
-| 6 | **Warn before the roof and the Divine Dragon** when quest items are missing. | After card 3 | Yes. Spoilers, and how certain a warning must be. |
+| 6 | **Warn before the roof and the Divine Dragon** when quest items are missing. The current warnings do not read the save. | After card 3 | Yes. How certain a warning must be. |
 | 7 | **Track areas for Ashina Traveler.** Needs flag research first and may end as a manual list. | Yes | No |
 
-**Question for the owner** — Should optional goals be tracked apart from achievements? This is [still open](decisions.md#owner-choices-still-open). It decides whether the app keeps all 42 scales, the Dancing Dragon Mask, and boss and shop skills. None of these is needed for an achievement, apart from Floating Passage. Minibosses belong there too if a later check shows they do not count. We suggest keeping them out of achievement progress either way.
+**Question for the owner** — Should optional goals be tracked apart from achievements? This is [still open](decisions.md#owner-choices-still-open). The owner has decided that the 42 scales stay as a reference beside the held count. The question still covers the Dancing Dragon Mask, and boss and shop skills. None of these is needed for an achievement, apart from Floating Passage. Minibosses belong there too if a later check shows they do not count. We suggest keeping them out of achievement progress either way.
 
 [px-guide]: https://www.powerpyx.com/sekiro-shadows-die-twice-trophy-guide-roadmap/
 [px-endings]: https://www.powerpyx.com/sekiro-shadows-die-twice-how-to-get-all-endings/
