@@ -1,6 +1,7 @@
 
 import os
 import threading
+from dataclasses import asdict
 
 from . import PROJECT_ROOT, STATE_LOCK, StateFileError, load_json, save_json
 from flask import Flask, Response, jsonify, request, send_from_directory
@@ -149,6 +150,7 @@ def api_endings_get():
                 "id": ending.id,
                 "name": ending.name,
                 "video": ending.video,
+                "warning": asdict(ending.warning),
                 "requirements": [
                     {"id": req.id, "text": req.text, "checked": checked.get(req.id, False)}
                     for req in ending.requirements

@@ -16,15 +16,18 @@
 
 **Missing pieces come from the save.** Details should follow the selected character. A Steam unlock does not prove that the current run has those items or kills.
 
+**Warnings are light by default.** A warning is one short line that does not name the choice or its outcome. Opening it shows the choice or deadline, and what the player would give up. Uncertain or conflicting claims say so in the opened text. Ending steps and boss names stay visible.
+
+**Finite materials show what is held.** The page keeps 42 Treasure Carp Scales as a reference, and says that the count is what the player holds now. The same applies to every material whose amount drops when used. A held amount is never shown as a completed or lost milestone.
+
 ## Proposed design test
 
 Imagine a player missing one gourd seed. Can they find the location, read directions from the nearest idol, open a timestamped video if needed, and see the pickup reflected after the next save? Use this scenario to compare mockups before committing to a layout.
 
 ## Owner choices still open
 
-- Should optional completionist goals be tracked separately from Steam achievements?
+- Should optional completionist goals be tracked separately from Steam achievements? Answered only for Treasure Carp Scales, which stay as a held count.
 - Which checklist steps should reset in NG+? Which should follow the character?
-- How much should the app reveal about spoilers and missable objectives by default?
 - Would the owner prefer authoring guides in Markdown or a structured editor?
 - Should roadmap cards stay here or also appear in GitHub Projects?
 
