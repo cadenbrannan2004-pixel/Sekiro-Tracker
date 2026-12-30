@@ -4,6 +4,12 @@ Findings from the initial audit. H01, H02, and H05 were reproduced in automated 
 
 No findings from the audit are open.
 
+## Known limits
+
+| ID | Limit | Possible fix |
+| --- | --- | --- |
+| H10 | Low priority. "Bring back" in Settings only swaps the current name and ticks with the most recent ones set aside. If a slot is reused twice before a damaged old file is repaired, and both later characters have names or ticks, the oldest entry stays on disk but is never offered. Any older entry in a slot reused more than once is out of reach in the same way. Nothing is deleted or given to the wrong character. Found in review of [PR #35](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/35). | Let the player pick from everything set aside for that slot. Not approved or started. |
+
 ## Fixed
 
 [PR #15](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/15) fixed H01 and H02. [PR #19](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/19) fixed H05 and H06, [PR #21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21) fixed H07, and [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23) fixed H04. All are merged. The H01, H02, H04, H05, and H06 fixes were tested with synthetic data. Live Windows behavior is unverified.
