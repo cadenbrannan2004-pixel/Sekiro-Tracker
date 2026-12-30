@@ -1,13 +1,21 @@
 import json
 import struct
+import subprocess
 from pathlib import Path
 
 import pytest
 from save_layout import CARRIED, GOOD, SLOT_SIZE, WEAPON, blank_slot, put_item
 
-from sekiro_tracker import StateFileError, account_materials, tracker
+from sekiro_tracker import (
+    PROJECT_ROOT,
+    StateFileError,
+    account_materials,
+    app_settings,
+    server,
+    tracker,
+)
 from sekiro_tracker.event_flags import BLOCK_OFFSETS
-from sekiro_tracker.stats_reader import NG_PLUS_OFFSET, STEAM_ID_OFFSET
+from sekiro_tracker.stats_reader import NG_PLUS_OFFSET, PLAY_TIME_OFFSET, STEAM_ID_OFFSET
 
 SCALE, LAPIS = "Treasure Carp Scale", "Lapis Lazuli"
 SHORE, CARP, MOAT = 51000280, 11000450, 51110460
@@ -21,6 +29,7 @@ def character(
     tools: tuple[int, ...] = (),
     ng: int = 0,
     owner: int = 0,
+    play_time: int = 0,
 ) -> bytes:
     data = blank_slot()
     for flag in flags:
@@ -35,6 +44,7 @@ def character(
         put_item(data, CARRIED["new"], WEAPON, tool)
     data[NG_PLUS_OFFSET] = ng
     struct.pack_into("<Q", data, STEAM_ID_OFFSET, owner)
+    struct.pack_into("<I", data, PLAY_TIME_OFFSET, play_time)
     return bytes(data)
 
 
@@ -172,7 +182,7 @@ def test_an_unknown_owner_is_not_saved(app: Tracker) -> None:
     mixed = [character(SHORE, owner=ACCOUNT), character(CARP, owner=OTHER)]
     for slots in ([character(SHORE)], mixed):
         shown = app.read(*slots, account="copies")
-        assert shown[SCALE]["saved"] is False
+        assert shown[SCALE]["saved"] is False and shown[SCALE]["at_least"] is True
         assert not app.record.exists()
 
 
@@ -191,7 +201,7 @@ def test_nothing_readable_is_unknown_until_there_is_a_record() -> None:
         "run": {"areas": []},
     }
     report = {"quantity_targets": {SCALE: row, LAPIS: row}}
-    now = account_materials._seen_now(SCALE, {"0": {"report": report}})
+    now = account_materials._seen_now(SCALE, {"0": {"stats": {}, "report": report}})
     empty = {"total": 0, "at_least": False, "places": {}}
     assert account_materials._show(empty, now, True)["total"] is None
     assert account_materials._show(empty | {"total": 4}, now, True)["total"] == 4
@@ -207,6 +217,8 @@ def test_nothing_readable_is_unknown_until_there_is_a_record() -> None:
         '{"1": {"Lapis Lazuli": {"total": "3", "at_least": false, "places": {}}}}',
         '{"1": {"Lapis Lazuli": {"total": -1, "at_least": false, "places": {}}}}',
         '{"1": {"Lapis Lazuli": {"total": 3, "at_least": false, "places": {"1": null}}}}',
+        '{"1": {"Lapis Lazuli": {"total": 3, "at_least": false, "places": {}, "slots": []}}}',
+        '{"1": {"Lapis Lazuli": {"total": 3, "at_least": false, "places": {}, "slots": {"0": 1}}}}',
     ],
 )
 def test_a_damaged_record_is_reported_and_left_alone(app: Tracker, damage: str) -> None:
@@ -215,7 +227,8 @@ def test_a_damaged_record_is_reported_and_left_alone(app: Tracker, damage: str) 
         app.read(character(SHORE))
     assert app.record.read_text() == damage
     shown = app.shown()
-    assert total(shown)[0] == 1 and shown[SCALE]["saved"] is False
+    assert total(shown) == (1, True) and shown[SCALE]["saved"] is False
+    assert total(shown, LAPIS) == (None, True)
 
 
 def test_a_failed_write_keeps_the_previous_record(
@@ -245,10 +258,114 @@ def test_unknown_entries_in_the_record_are_kept(app: Tracker) -> None:
 def test_an_unreadable_character_with_nothing_found_is_unknown(app: Tracker) -> None:
     assert total(app.read(unreadable())) == (None, True)
     assert total(app.read(unreadable(), character(SHORE))) == (1, True)
-    assert total(app.read(character(SHORE), character())) == (1, False)
+    assert total(app.read(character(), character(SHORE))) == (1, False)
 
 
 def test_lapis_says_how_many_one_character_needs(app: Tracker) -> None:
     app.read(character())
     rows = json.loads(app.state.read_text())["slots"]["0"]["report"]["quantity_targets"]
     assert (rows[LAPIS]["needed"], rows[SCALE]["needed"]) == (10, 0)
+
+
+@pytest.mark.parametrize("survivor", [0, 1])
+def test_a_deleted_character_is_noticed_when_another_catches_up(
+    app: Tracker, survivor: int
+) -> None:
+    app.read(character(SHORE), character(SHORE))
+    grown = character(SHORE, CARP)
+    slots = [grown] if survivor == 0 else [character(), grown]
+    assert total(app.read(*slots)) == (2, True)
+    assert total(app.read(*slots)) == (2, True)
+
+
+def test_a_drop_hidden_by_another_character_is_noticed(app: Tracker) -> None:
+    app.read(character(SHORE, CARP), character(SHORE))
+    assert total(app.read(character(SHORE), character(SHORE, CARP))) == (3, True)
+
+
+def test_a_reused_slot_is_noticed_when_play_time_goes_back(app: Tracker) -> None:
+    app.read(character(SHORE, CARP, play_time=9000))
+    assert total(app.read(character(SHORE, CARP, play_time=9001))) == (2, False)
+    assert total(app.read(character(SHORE, CARP, MOAT, play_time=5000))) == (3, True)
+
+
+def test_a_reused_slot_is_noticed_when_a_place_is_gone(app: Tracker) -> None:
+    app.read(character(SHORE), character(CARP, play_time=100))
+    replaced = character(MOAT, SHORE, play_time=200)
+    assert total(app.read(character(SHORE, CARP), replaced)) == (4, True)
+
+
+def test_a_reused_slot_that_overtakes_everything_cannot_be_noticed(app: Tracker) -> None:
+    app.read(character(SHORE, play_time=100))
+    assert total(app.read(character(SHORE, CARP, play_time=200))) == (2, False)
+
+
+def test_a_new_character_is_not_a_loss(app: Tracker) -> None:
+    app.read(character(SHORE, play_time=50))
+    assert total(app.read(character(SHORE, play_time=60), character(CARP))) == (2, False)
+
+
+def test_a_character_only_seen_unreadable_still_counts_as_lost(app: Tracker) -> None:
+    app.read(character(SHORE), unreadable(SHORE))
+    assert total(app.read(character(SHORE, CARP))) == (2, True)
+
+
+def test_a_record_without_slots_still_loads(app: Tracker) -> None:
+    app.read(character(SHORE, CARP))
+    records = json.loads(app.record.read_text())
+    for entry in records[str(ACCOUNT)].values():
+        del entry["slots"]
+    app.record.write_text(json.dumps(records))
+    assert total(app.read(character(SHORE, CARP, MOAT))) == (3, False)
+    assert json.loads(app.record.read_text())[str(ACCOUNT)][SCALE]["slots"]["0"]["amount"] == 3
+
+
+@pytest.mark.parametrize("damage", ["{", '{"1": []}'])
+def test_a_damaged_record_keeps_the_last_total(app: Tracker, damage: str) -> None:
+    app.read(character(SHORE), character(CARP))
+    app.record.write_text(damage)
+    for _ in range(2):
+        with pytest.raises(StateFileError):
+            app.read(character(SHORE))
+        shown = app.shown()[SCALE]
+        assert (shown["total"], shown["at_least"], shown["saved"]) == (2, True, False)
+        assert shown["places"] == {str(SHORE): 1, str(CARP): 1}
+    app.record.unlink()
+    assert total(app.read(character(SHORE))) == (2, True)
+    assert total(app.read(character(SHORE))) == (2, True)
+
+
+def test_a_damaged_record_never_uses_another_accounts_total(app: Tracker) -> None:
+    app.read(character(SHORE, CARP, MOAT))
+    app.record.write_text("{")
+    with pytest.raises(StateFileError):
+        app.read(character(SHORE), account=OTHER)
+    assert total(app.shown()) == (1, True)
+
+
+@pytest.mark.parametrize("state", ["{", "{}", '{"account": "76561197960265729"}'])
+def test_a_missing_or_damaged_state_file_is_not_needed(app: Tracker, state: str) -> None:
+    app.record.write_text("{")
+    app.state.write_text(state)
+    with pytest.raises(StateFileError):
+        app.read(character(SHORE))
+    assert total(app.shown()) == (1, True)
+
+
+def test_state_files_and_their_temporary_files_are_ignored_by_git() -> None:
+    paths = [
+        server.STATE_PATH,
+        server.ENDING_STATE_PATH,
+        server.SLOT_NAMES_PATH,
+        app_settings.SETTINGS_PATH,
+        PROJECT_ROOT / account_materials.FILE_NAME,
+        PROJECT_ROOT / "boss_state.json",
+    ]
+    names = [name for path in paths for name in (path.name, path.with_suffix(".tmp").name)]
+    result = subprocess.run(
+        ["git", "check-ignore", "--no-index", *names],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert result.stdout.split() == names

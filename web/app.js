@@ -460,9 +460,15 @@ function characterNote({ have, needed, collected }) {
   return `${held} This character has collected ${collected.amount >= needed ? `all ${needed}` : `${amountText(collected)} of the ${needed}`} needed.`;
 }
 
+function recordWarning(account) {
+  return account && !account.saved
+    ? `<p class="held-note record-warning">The tracker can't read or save its record for this account right now, so this total may be too low.</p>`
+    : "";
+}
+
 function renderAccountOnly(listEl, materials) {
-  listEl.innerHTML = Object.entries(materials || {}).filter(([, account]) => account.total).map(([name, account]) =>
-    `<li><div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${esc(accountText(account))}</span></div>` +
+  listEl.innerHTML = Object.entries(materials || {}).filter(([, account]) => account.total || !account.saved).map(([name, account]) =>
+    `<li><div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${esc(accountText(account))}</span></div>${recordWarning(account)}` +
     `<p class="held-note">Collected on this account so far. No characters are in the save now.</p></li>`).join("");
 }
 
@@ -481,6 +487,7 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities, materials) {
     const li = document.createElement("li");
     li.innerHTML = `
       <div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${esc(accountText(materials[name]))}</span>${videoLink(info.video, true, `qty:${name}`)}</div>
+      ${recordWarning(materials[name])}
       <p class="held-note">All characters and runs on this account.${info.context ? ` ${esc(info.context)}` : ""}</p>
       <p class="held-note">${esc(characterNote(info))}</p>
       ${placeDetails(name, info.run, materials[name])}
@@ -518,7 +525,6 @@ function placeDetails(name, run, account) {
   const atLeast = account?.at_least;
   const notes = [
     "The account total counts every character and run the tracker has seen, and never goes down.",
-    account && !account.saved && "The tracker can't read or keep its record for this account right now, so the total may be too low.",
     atLeast && "The total may be higher. Places from runs finished before the tracker was installed, or while it was closed, can't be known.",
     done === places.length && "Every place has been found at least once.",
     thisRun,

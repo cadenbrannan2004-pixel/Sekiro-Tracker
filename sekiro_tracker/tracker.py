@@ -31,9 +31,10 @@ def update_snapshot(save_path: Path, last_version: tuple[int, int] | None) -> tu
         slots[str(idx)] = {"stats": read_stats(slot), "report": build_report(slot)}
 
     materials, record_error = account_materials.update(
-        OUTPUT_PATH.with_name(account_materials.FILE_NAME), save_owner_steam_id64(save_path), slots)
+        OUTPUT_PATH.with_name(account_materials.FILE_NAME), OUTPUT_PATH,
+        save_owner_steam_id64(save_path), slots)
     save_json(OUTPUT_PATH, {"updated": time.time(), "save_file": save_path.name, "slots": slots,
-                            "account_materials": materials})
+                            **materials})
     if record_error:
         raise record_error
 

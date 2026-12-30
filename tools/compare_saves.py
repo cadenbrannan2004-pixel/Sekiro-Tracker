@@ -15,7 +15,7 @@ from sekiro_tracker.save_reader import (
     find_active_slots,
     read_save_file,
 )
-from sekiro_tracker.stats_reader import NG_PLUS_OFFSET, STEAM_ID_OFFSET
+from sekiro_tracker.stats_reader import NG_PLUS_OFFSET, PLAY_TIME_OFFSET, STEAM_ID_OFFSET
 
 CHECKSUM_SIZE = 0x10
 MENU_START = ACTIVE_FLAGS_OFFSET - 0xD4
@@ -23,7 +23,6 @@ MENU_SIZE = 0x60000
 MENU_OWNER_OFFSET = 0x24
 MENU_PLAY_TIME_OFFSET = 0x108
 MENU_SUMMARY_SIZE = 0x218
-PLAY_TIME_OFFSET = 0x33F80
 SECTION_HEADER_SIZE = 0x20
 PLAYER_SECTION_ID = 1001
 MAX_PLAYER_SECTION_SIZE = 0x1000
