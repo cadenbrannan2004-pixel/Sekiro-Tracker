@@ -112,6 +112,6 @@ def test_boss_guidance() -> None:
     assert owl_father and "Divine Dragon" in owl_father.detail
     assert BOSSES["guardian_ape_severed"].region == "Ashina Depths"
     assert "Mortal Blade" not in BOSSES["great_serpent"].note
-    rows = {row["id"]: row for row in get_account_bosses(None, {})["required"]}
+    rows = {row["id"]: row for row in get_account_bosses(None, [])["required"]}
     assert rows["gyoubu"]["warning"] is None
     assert set(rows["emma"]["warning"]) == {"summary", "detail"}

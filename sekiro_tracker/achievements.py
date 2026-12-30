@@ -1,6 +1,8 @@
 
 from .bead_map import get_bead_state
+from .boss_map import get_boss_kills
 from .gourd_map import get_gourd_state
+from .playthrough import get_playthrough
 from .prosthetic_map import get_prosthetic_state, get_prosthetic_upgrades, get_prosthetic_videos
 from .quantity_targets import get_quantity_state
 
@@ -17,4 +19,6 @@ def build_report(slot_data: bytes) -> dict:
             "videos": get_prosthetic_videos(),
         },
         "quantity_targets": get_quantity_state(slot_data),
+        "boss_kills": get_boss_kills(slot_data),
+        "playthrough": get_playthrough(slot_data),
     }

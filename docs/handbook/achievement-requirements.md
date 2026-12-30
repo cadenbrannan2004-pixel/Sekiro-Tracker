@@ -2,7 +2,7 @@
 
 What each of the 34 achievements really needs, what can lock it out, and how the tracker could follow it. This is M3 research, read on 2026-12-29. [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23) corrects the mistakes it found in the app and is in review.
 
-**Nothing here has been checked in the game.** The sources are guides, wikis, player reports, and published item lists.
+**Nothing here has been checked in the game.** The sources are guides, wikis, player reports, and published item lists. The main bosses' [save flags](research.md#boss-flags) are the exception. They were checked against public saves.
 
 ## Short version
 
@@ -15,7 +15,7 @@ What each of the 34 achievements really needs, what can lock it out, and how the
 
 **More than one run is needed for** Man Without Equal, Master of the Prosthetic, the four endings together, and so Sekiro itself. The whole set takes four runs, or two if the player restores save backups ([PowerPyx][px-guide], [Fextralife][fx-endings]). Anything else missed can be picked up in a later run.
 
-**The tracker could cover these next:** prosthetic upgrades with the Lapis Lazuli still needed, then skills, then boss kills for the selected character. The item IDs are published but still need checking against a real save.
+**The tracker could cover these next:** prosthetic upgrades with the Lapis Lazuli still needed, then skills. Main boss kills for the selected character are built and in review. The other item IDs are published but still need checking against a real save.
 
 **We also found mistakes in the app, now corrected in review.** The scale target of 42 was not an achievement requirement, one boss was listed in the wrong area, and the ending checklists left out key steps. See [Discrepancies](#discrepancies-in-the-app).
 
@@ -79,7 +79,7 @@ See [Endings](#endings) for the steps. All four are tracked today by manual chec
 
 ### Bosses
 
-Each needs one kill. Steam already supplies these on the account. For the selected character, a boss's Memory item is the best candidate. See [Man Without Equal](#man-without-equal).
+Each needs one kill. Steam already supplies these on the account. For the selected character's current run, the save has a [flag for each main boss](research.md#boss-flags).
 
 | Achievement | Where and what it needs | Closed by | Confidence |
 | --- | --- | --- | --- |
@@ -169,11 +169,11 @@ Every main boss must be beaten on one save, across any number of New Game+ runs.
 
 **Conflict — minibosses.** The Steam guide says they are not needed, and a [forum answer][st-mwe-memories] says the test is having every boss Memory. The author of [PowerPyx's boss guide][px-bosses] says in the comments that minibosses count "as far as I know", apart from the Headless, and some players agree. Most reported failures fit a missing ending boss instead. Beating them all is the safe advice, and they hold prayer beads anyway.
 
-- **Three bosses have no achievement of their own.** The first Corrupted Monk, the Headless Ape, and Emma are ticked by hand in the tracker.
+- **Three bosses have no achievement of their own.** The tracker reads the first Corrupted Monk, the Headless Ape, and Emma from the save.
 - **Restored backups are a trap.** Players who fought the Shura and Purification bosses on separate copies of a save [did not get it][st-mwe-thread]. The kills must all be in the same save history.
 - **Uncertain** — Whether the Great Serpent and Great Colored Carp count. The Steam guide leaves them out, and one player asks about them. They have no Memory. Getting both is the safe advice.
 
-**Detection candidate** — Beating a main boss gives a Memory item. Using it at an idol turns it into a Remnant ([Fandom][fd-memories]). Published lists name 14 matching pairs, which is every required boss except Emma. She is fought directly before Isshin Ashina, whose Memory could stand in for her. This could show per-character kills without Steam or manual ticks. Whether Remnants survive New Game+ needs a live check.
+**Detection** — Beating a main boss gives a Memory item. Using it at an idol turns it into a Remnant ([Fandom][fd-memories]). Published lists name 14 matching pairs, which is every required boss except Emma. She is fought directly before Isshin Ashina, so his item stands in for her. Remnants survive New Game+ and [boss flags](research.md#boss-flags) do not. The tracker uses the flags for the current run, and either one for the three bosses without an achievement.
 
 ## Skills
 
@@ -290,7 +290,7 @@ Ashina Reservoir · Ashina Outskirts · Hirata Estate · Ashina Castle · Abando
 - Hirata Estate is optional, so a player who skips the Young Lord's Bell Charm could miss this without noticing.
 - No source says what the game checks, or whether visits add up across runs. Confidence in the exact list is medium.
 
-**Detection** — No item records a visit. Speedrun tools read idol and boss flags from the running game, such as [SoulSplitter's boss list][ss-boss]. We do not know where those flags sit in the save. Our reader only maps flags 6000 to 6999. Until then, a manual checklist or Steam is the fallback.
+**Detection** — No item records a visit. Speedrun tools read idol and boss flags from the running game, such as [SoulSplitter's boss list][ss-boss]. We have since [found the boss flags](research.md#boss-flags) in the save, but not the idol flags. Our reader only maps flags 6000 to 6999 and 9000 to 9999. Until then, a manual checklist or Steam is the fallback.
 
 ## Collectibles
 
@@ -331,7 +331,7 @@ A possible later measure for finding 1 is the Lapis Lazuli still needed, which i
 
 ## Candidate IDs
 
-**None is confirmed on a real save.** They come from two public projects, Paramdex and the Sekiro Save Editor. Both take their IDs from the game's files, so agreement between them is not independent proof.
+**Only the Memories and Remnants have been checked, on [public saves](research.md#boss-flags).** The rest are not confirmed on a real save. They come from two public projects, Paramdex and the Sekiro Save Editor. Both take their IDs from the game's files, so agreement between them is not independent proof.
 
 | Kind | Paramdex | Sekiro Save Editor | What rests on one source |
 | --- | --- | --- | --- |
@@ -357,11 +357,11 @@ Follow the [research protocol](research.md#verify-a-candidate-mapping). These al
 
 1. Does buying an upgrade add a new item and keep the old one? Does the Lapis Lazuli count drop by the listed cost?
 2. Does learning a skill add an entry, and does Empowered Mortal Draw vanish in New Game+?
-3. Does a Memory become a Remnant, and do both survive New Game+?
+3. Answered on [public saves](research.md#boss-flags). Remnants survive New Game+ and use matching IDs. Still open: does an unused Memory survive?
 4. Do necklaces appear when beads are used?
 5. Is Spiral Cloud Passage locked without Floating Passage?
 6. Which item IDs do the Father's Bell Charm, Aromatic Flower, and Frozen Tears use, and when do they leave?
-7. Where are flags outside 6000 to 6999 stored in the save?
+7. Partly answered on [public saves](research.md#boss-flags). Flags 9000 to 9999 start at `0x4B4`. Still open: idol and area flags, and the same boss flags on the owner's PC.
 8. Does Owl (Father) stay available after the Divine Dragon when the bell is held?
 9. Which Return steps still work after the Divine Dragon? Test once with the rice already given to Kuro, and once without.
 10. How many scales must be spent with each Pot Noble before he gives the bait, and does Koremori sell Lapis Lazuli before then?
@@ -371,7 +371,7 @@ Follow the [research protocol](research.md#verify-a-candidate-mapping). These al
 
 ## Proposed follow-up cards
 
-In recommended order. Cards 1 and 2 are approved as described. The rest are options for the owner.
+In recommended order. Cards 1, 2, and 5 are approved as described. The rest are options for the owner.
 
 | # | Card | Desktop? | Owner decision? |
 | --- | --- | --- | --- |
@@ -379,7 +379,7 @@ In recommended order. Cards 1 and 2 are approved as described. The rest are opti
 | 2 | **Replace the two material targets** (H04). Approved as held amounts and in review in [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Showing the Lapis Lazuli still needed for upgrades is still proposed. | To confirm on a real save | Answered for the held amounts. |
 | 3 | **One live session to confirm IDs** for upgrades, skills, Memories, necklaces, and quest items. It can share a visit with the [M2.2a checks](character-identity.md#live-windows-checks). | Yes | No |
 | 4 | **Show missing skills**, with points left and the Floating Passage warning. | After card 3 | No |
-| 5 | **Show boss kills for the selected character** from Memories, replacing two of the three manual ticks. | After card 3 | Yes. Should manual ticks stay as a fallback? |
+| 5 | **Show boss kills for the selected character.** Approved and in review on `feature/playthrough-bosses`, using boss flags. It replaces all three manual ticks. | To confirm on a real save | Answered. No manual ticks remain. |
 | 6 | **Warn before the roof and the Divine Dragon** when quest items are missing. The current warnings do not read the save. | After card 3 | Yes. How certain a warning must be. |
 | 7 | **Track areas for Ashina Traveler.** Needs flag research first and may end as a manual list. | Yes | No |
 

@@ -470,43 +470,25 @@ const TROPHY_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h6
 function achievementLine(name) {
   return name
     ? `<span class="achievement">${TROPHY_ICON}${esc(name)}</span>`
-    : `<span class="achievement none">No Steam achievement</span>`;
+    : `<span class="achievement none">No Steam achievement, read from your save</span>`;
 }
 
 const BOSS_MARK_LABELS = { yes: "Defeated", no: "Not yet", unknown: "Not readable" };
-
-async function toggleBoss({ id, name }, checked) {
-  const { ok } = await save(name, "/api/bosses", { id, checked });
-  const saved = [...lastData.bosses.required, ...lastData.bosses.hidden].find((b) => b.id === id);
-  if (ok && saved) saved.defeated = checked;
-  renderAll();
-  refreshState();
-}
 
 function renderBossCards(listEl, bosses) {
   listEl.innerHTML = "";
   for (const boss of bosses) {
     const li = document.createElement("li");
     const mark = markFor(boss.defeated);
-    li.className = `boss-card ${mark}` + (boss.manual ? " manual" : "");
-    const checkboxId = `boss-${boss.id}`;
-    const status = boss.manual
-      ? `<input type="checkbox" id="${esc(checkboxId)}" ${boss.defeated ? "checked" : ""}>`
-      : `<span class="mark ${mark}" role="img" aria-label="${BOSS_MARK_LABELS[mark]}"></span>`;
-    const title = boss.manual ? `<label for="${esc(checkboxId)}">${esc(boss.name)}</label>` : esc(boss.name);
+    li.className = `boss-card ${mark}`;
+    const status = `<span class="mark ${mark}" role="img" aria-label="${BOSS_MARK_LABELS[mark]}"></span>`;
     li.innerHTML = `<div class="boss-top">${status}${videoLink(boss.video, false, `boss:${boss.id}`)}</div>` +
-                   `<h3>${title}</h3>` +
+                   `<h3>${esc(boss.name)}</h3>` +
                    `<span class="region-tag">${esc(boss.region)}</span>` +
-                   (boss.manual
-                     ? `<span class="achievement none">No Steam achievement so check it yourself</span>`
-                     : achievementLine(boss.achievement)) +
+                   achievementLine(boss.achievement) +
                    (boss.note ? `<span class="boss-note">${esc(boss.note)}</span>` : "") +
                    warningDetails(`boss-${boss.id}`, boss.name, boss.warning);
-    if (boss.manual) {
-      li.querySelector("input").addEventListener("change", (event) => toggleBoss(boss, event.target.checked));
-    } else if (boss.defeated === true) {
-      markNew(li, `bosses:${boss.name}`);
-    }
+    if (boss.defeated === true) markNew(li, `bosses:${boss.name}`);
     listEl.appendChild(li);
   }
   return bosses.filter((b) => b.defeated === true).length;
@@ -526,6 +508,66 @@ function renderBosses(account) {
 
   const hiddenDone = renderBossCards(document.getElementById("hidden-boss-cards"), hidden);
   document.getElementById("hidden-bosses-count").textContent = countFor(hiddenDone, hidden);
+}
+
+const RUN_STATUS = {
+  beaten: { label: "Beaten", mark: "yes" },
+  next: { label: "Up next", mark: "next" },
+  ahead: { label: "Still ahead", mark: "no" },
+  choice: { label: "Depends on a choice", mark: "no" },
+  optional: { label: "Optional", mark: "no" },
+  maybe_closed: { label: "May be cut off", mark: "unknown" },
+  closed: { label: "Cut off this run", mark: "closed" },
+  unknown: { label: "Unknown", mark: "unknown" },
+};
+
+const orList = new Intl.ListFormat("en", { type: "disjunction" });
+
+function runHeadline(run) {
+  const names = (status) => run.bosses.filter((b) => b.status === status).map((b) => b.name);
+  if (run.finished) {
+    const left = [...names("optional"), ...names("maybe_closed").map((name) => `${name}, which may be cut off`)];
+    return ["This run's bosses are done", left.length ? `Optional bosses left: ${left.join("; ")}` : "No optional bosses left"];
+  }
+  if (names("next").length) return ["Up next", orList.format(names("next"))];
+  if (run.choice_next) return ["Up next", "A story choice"];
+  return ["This run", "Can't be read from the save"];
+}
+
+function renderRun(entry) {
+  const run = entry?.report?.playthrough;
+  const listEl = document.getElementById("run-list");
+  const now = document.getElementById("run-now");
+  const count = document.getElementById("run-count");
+  listEl.innerHTML = "";
+  if (!run) {
+    count.textContent = "";
+    now.textContent = "This run's bosses can't be read yet.";
+    return;
+  }
+  const ng = entry.stats?.ng_plus;
+  const journey = ng === undefined ? "Run unknown" : ng === 0 ? "First playthrough" : `NG+${ng}`;
+  const readable = run.bosses.some((b) => b.status !== "unknown");
+  count.textContent = journey + (readable ? ` · ${run.bosses.filter((b) => b.status === "beaten").length} beaten` : "");
+  const [label, text] = runHeadline(run);
+  now.innerHTML = `<span>${esc(label)}</span> <strong>${esc(text)}</strong>`;
+
+  const choice = document.createElement("li");
+  choice.className = `run-choice${run.choice_next ? " next" : ""}`;
+  choice.innerHTML = warningDetails("run-choice", "this run's bosses", run.choice);
+
+  for (const boss of run.bosses) {
+    if (boss.id === "great_shinobi_owl" && run.choice) listEl.appendChild(choice);
+    const { label, mark } = RUN_STATUS[boss.status];
+    const li = document.createElement("li");
+    li.className = boss.status;
+    li.innerHTML = `<span class="mark ${mark}" aria-hidden="true"></span>` +
+                   `<div class="item-name">${esc(boss.name)}` +
+                   (boss.status === "next" ? `<small>${esc(boss.region)}</small>` : "") +
+                   warningDetails(`run-${boss.id}`, boss.name, boss.warning) +
+                   `</div><span class="region-tag">${label}</span>`;
+    listEl.appendChild(li);
+  }
 }
 
 const ACHIEVEMENT_STATUS = { yes: "Complete", no: "Not yet", unknown: "Unknown" };
@@ -672,6 +714,7 @@ function renderView() {
     renderSettings(slots);
     return;
   }
+  renderRun(slots[selectedSlot]);
   if (ids.length === 0) {
     renderAchievements(lastData.achievements);
     setStatus("no active save slots found", "error");

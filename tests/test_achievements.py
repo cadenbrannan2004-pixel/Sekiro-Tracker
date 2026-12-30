@@ -115,7 +115,7 @@ def test_missing_stat_is_unknown_only_for_its_achievements(stats_dir: Path, seco
     assert "New Achievement" in status
     assert status["New Achievement"] is None
 
-    account = get_account_bosses(unlocked, {})
+    account = get_account_bosses(unlocked, [])
     defeated = {boss["id"]: boss["defeated"] for boss in account["required"]}
     assert defeated["genichiro"] is True
     assert defeated["guardian_ape"] is None
@@ -131,7 +131,7 @@ def test_explicit_zero_is_not_yet(stats_dir: Path) -> None:
 def test_api_always_returns_the_full_list(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: dict | None
 ) -> None:
-    for key in ("STATE_PATH", "SLOT_NAMES_PATH", "BOSS_STATE_PATH"):
+    for key in ("STATE_PATH", "SLOT_NAMES_PATH"):
         monkeypatch.setattr(server, key, tmp_path / key)
     monkeypatch.setattr(server.app_settings, "save_path", lambda: None)
     if state is not None:

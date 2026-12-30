@@ -13,7 +13,7 @@ def test_summary_takes_precedence_over_leftover_bytes(synthetic_save: bytes) -> 
     assert read_flag(slot, 6001) is False
     assert read_flag(slot, 6031) is True
     assert read_flag(slot, 6032) is True
-    assert read_flag(slot, 9000) is None
+    assert read_flag(slot, 8000) is None
 
 
 @pytest.mark.parametrize("index", [-1, 10])

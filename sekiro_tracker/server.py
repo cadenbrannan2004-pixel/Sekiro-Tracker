@@ -8,7 +8,7 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 
 from . import app_settings, updater
 from .achievement_catalog import get_achievement_list
-from .boss_map import MANUAL_IDS, get_account_bosses
+from .boss_map import get_account_bosses
 from .endings import ENDINGS
 from .save_reader import default_save_path, save_owner_steam_id64
 from .steam_achievements import read_achievements
@@ -16,7 +16,6 @@ from .steam_achievements import read_achievements
 APP_ROOT = PROJECT_ROOT
 STATE_PATH = APP_ROOT / "achievement_state.json"
 ENDING_STATE_PATH = APP_ROOT / "ending_state.json"
-BOSS_STATE_PATH = APP_ROOT / "boss_state.json"
 SLOT_NAMES_PATH = APP_ROOT / "slot_names.json"
 WEB_DIR = APP_ROOT / "web"
 MAX_NAME_LENGTH = 32
@@ -115,8 +114,8 @@ def api_state():
 
     state["names"] = load_json(SLOT_NAMES_PATH, {})
     state["achievements"] = achievement_list
-    checked = load_json(BOSS_STATE_PATH, {}).get(account, {}) if account else {}
-    state["bosses"] = get_account_bosses(achievements, checked)
+    kills = [slot.get("report", {}).get("boss_kills", {}) for slot in state.get("slots", {}).values()]
+    state["bosses"] = get_account_bosses(achievements, kills)
     return jsonify(state)
 
 
@@ -175,25 +174,6 @@ def api_endings_post():
         state = load_json(ENDING_STATE_PATH, {})
         state[req_id] = checked_value
         save_json(ENDING_STATE_PATH, state)
-    return jsonify({"ok": True})
-
-
-
-@app.route("/api/bosses", methods=["POST"])
-def api_bosses_post():
-    payload = request.get_json(force=True, silent=True) or {}
-    boss_id = payload.get("id")
-    checked_value = payload.get("checked")
-    if boss_id not in MANUAL_IDS or not isinstance(checked_value, bool):
-        return jsonify({"error": "expected {id: <manual boss id>, checked: <bool>}"}), 400
-
-    account = _current_account()
-    if account is None:
-        return jsonify({"error": "no Steam account save found"}), 409
-    with STATE_LOCK:
-        state = load_json(BOSS_STATE_PATH, {})
-        state.setdefault(account, {})[boss_id] = checked_value
-        save_json(BOSS_STATE_PATH, state)
     return jsonify({"ok": True})
 
 
