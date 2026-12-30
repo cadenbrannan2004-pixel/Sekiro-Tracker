@@ -53,6 +53,8 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **No petals.** The owner asked for the falling petals to be removed completely. A settings file that still mentions them keeps working.
 
+**The next release is v2.0.0.** In the owner's words: "Also the 1.0 needs to change to a 2.0 since this is a complete appplication redo." It was going to be v1.1.0, which was never tagged or published. v1.0.0 stays as the name of the release published on 2026-11-12.
+
 ## Proposed design test
 
 Imagine a player missing one gourd seed. Can they find the location, read directions from the nearest idol, open a timestamped video if needed, and see the pickup reflected after the next save? Use this scenario to compare mockups before committing to a layout.

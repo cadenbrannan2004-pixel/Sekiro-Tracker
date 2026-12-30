@@ -37,9 +37,9 @@ To release, with the owner's approval:
 1. If the version changes, update `pyproject.toml` and `VERSION`, then run `uv lock`. Merge the change.
 2. Tag that commit on main as `vMAJOR.MINOR.PATCH` and push the tag. The workflow stops if the tag and versions differ. Otherwise it builds the app and creates a draft release with the exe attached. It never publishes.
 3. Download the exe from the draft and test it on Windows with the game.
-4. Edit the generated notes and remove any AI credit. For v1.1.0 they start at PR #16 and have no comparison with v1.0.0, because main's history was rewritten after that release. The owner then publishes the draft by hand as the latest release, not a pre-release. The in-app updater offers it only after that.
+4. Edit the generated notes and remove any AI credit. For v2.0.0 they start at PR #16 and have no comparison with v1.0.0, because main's history was rewritten after that release. The owner then publishes the draft by hand as the latest release, not a pre-release. The in-app updater offers it only after that.
 
-The updater asks GitHub for the latest published release, so it never sees a draft or a pre-release. v1.0.0 has no updater at all. Its players must download v1.1.0 by hand, and v1.1.0 is the first version that can update itself.
+The updater asks GitHub for the latest published release, so it never sees a draft or a pre-release. v1.0.0 has no updater at all. Its players must download v2.0.0 by hand, and v2.0.0 is the first version that can update itself.
 
 ### Try the update button before publishing
 
@@ -49,11 +49,11 @@ This serves the draft exe from your own PC. The steps have not been run on Windo
 2. Put the draft's `SekiroTracker.exe` in an empty folder. Add a `latest.json` there, with the tag being released and the hash from `Get-FileHash SekiroTracker.exe`, in lowercase:
 
    ```json
-   {"tag_name": "v1.1.0", "assets": [{"name": "SekiroTracker.exe", "browser_download_url": "http://127.0.0.1:8000/SekiroTracker.exe", "digest": "sha256:HASH"}]}
+   {"tag_name": "v2.0.0", "assets": [{"name": "SekiroTracker.exe", "browser_download_url": "http://127.0.0.1:8000/SekiroTracker.exe", "digest": "sha256:HASH"}]}
    ```
 
 3. In that folder, run `python -m http.server 8000 --bind 127.0.0.1` and leave it running.
-4. In a separate throwaway clone, change `VERSION` in `sekiro_tracker/updater.py` to a lower number such as `1.0.9`, and `LATEST_RELEASE` to `http://127.0.0.1:8000/latest.json`. Build it with the workflow's PyInstaller command.
+4. In a separate throwaway clone, change `VERSION` in `sekiro_tracker/updater.py` to a lower number such as `1.9.9`, and `LATEST_RELEASE` to `http://127.0.0.1:8000/latest.json`. Build it with the workflow's PyInstaller command.
 5. Run that build and choose **Update now**. It should download the draft, restart as the new version, and keep the settings, names, and checklists.
 6. Stop the server and delete the clone.
 

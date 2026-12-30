@@ -1,6 +1,6 @@
 # Milestone roadmap
 
-M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 run boss list, the M3 areas and idols, the M3 scale and Lapis Lazuli tracking, the M5 dashboard redesign, M2.2b, the checklist part of M2.2c, a review of the in-app tips, prototypes for visuals, and v1.1.0 release prep have been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
+M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 run boss list, the M3 areas and idols, the M3 scale and Lapis Lazuli tracking, the M5 dashboard redesign, M2.2b, the checklist part of M2.2c, a review of the in-app tips, prototypes for visuals, and v2.0.0 release prep have been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
 
 ## M0 · Project handbook — Complete
 
@@ -65,10 +65,10 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 **Done when** verified playthrough examples produce useful recommendations and uncertain state never triggers a definitive lockout warning.
 
-## M7 · Distribution — v1.1.0 release prep started, rest proposed
+## M7 · Distribution — v2.0.0 release prep started, rest proposed
 
 - [ ] Automate a tagged Windows build with a consistent version and release notes. Merged in [PR #21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21). Pull requests build and smoke-test the exe. The tag path, which creates a draft release, has not been run.
-- [ ] Approved on 2026-12-30. Prepare v1.1.0. Correct the public README without changing the owner's voice, and check the [release steps](../../CONTRIBUTING.md#windows-builds-and-releases). Tagging and publishing wait for the owner.
+- [ ] Approved on 2026-12-30. Prepare v2.0.0. Correct the public README without changing the owner's voice, and check the [release steps](../../CONTRIBUTING.md#windows-builds-and-releases). Tagging and publishing wait for the owner.
 - [ ] Proposed. Test clean installation, updates, failure recovery, and preservation of user data.
 
 **Done when** a release can be built from a clean checkout and passes a documented Windows smoke test.

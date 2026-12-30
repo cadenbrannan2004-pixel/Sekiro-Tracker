@@ -1,6 +1,6 @@
 # Current handoff
 
-**2026-12-30 · Dashboard merged · v1.1.0 release prep started · M2.2a live Windows checks pending**
+**2026-12-30 · Dashboard merged · v2.0.0 release prep started · M2.2a live Windows checks pending**
 
 The owner approved the handbook, and [PR #13](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/13) merged it into main. [PR #14](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/14) merged the M1 regression tests, scoped checks, and contributor setup. At the owner's request it also removed explanatory comments and docstrings across the code, keeping only disclaimers, source credit, the save-data warning, runtime help text, and formatter directives. [PR #12](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/12) was closed unmerged and its dashboard branch was deleted. The dashboard merged in #31 is separate work.
 
@@ -16,7 +16,7 @@ These PRs are also in main.
 | --- | --- |
 | [#18](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/18) | Always lists all 34 achievements from a [built-in catalog](research.md#achievement-catalog). Steam supplies only the status, and missing values show as unknown. After a Steam account switch the list can briefly mix two accounts, as recorded in [H03](issues.md). |
 | [#19](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/19) | Fixes [H05 and H06](issues.md). Simultaneous edits no longer overwrite each other, a failed edit shows a message and puts the control back, and damaged files are reported instead of replaced. |
-| [#21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21) | Fixes [H07](issues.md) by setting every version to 1.1.0, and [builds and smoke-tests the exe](../../CONTRIBUTING.md#windows-builds-and-releases) for each pull request. A pushed version tag would also create a draft release. No tag has been pushed since, so that path is untested. |
+| [#21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21) | Fixes [H07](issues.md) by setting every version to the same number (1.1.0 then, 2.0.0 since [2026-12-30](decisions.md#accepted-direction--2026-12-30)), and [builds and smoke-tests the exe](../../CONTRIBUTING.md#windows-builds-and-releases) for each pull request. A pushed version tag would also create a draft release. No tag has been pushed since, so that path is untested. |
 | [#22](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/22) | Records [what every achievement needs](achievement-requirements.md) and what can lock it out. It comes from guides and wikis, not from the game. |
 | [#23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23) | Fixes [H04](issues.md) and corrects the boss, ending, and material guidance. Existing ending ticks are kept, but new steps start open, so an ending that was fully ticked is no longer complete. |
 | [#24](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/24) | Reads every main boss from the save and shows the selected character's current run. The old `boss_state.json` stays on disk but is no longer read. |
@@ -30,14 +30,14 @@ These PRs are also in main.
 
 **Approved on 2026-12-30** — The owner approved four pieces of work. Release prep has started, and the others follow.
 
-- Prepare v1.1.0. The public README and the [release steps](../../CONTRIBUTING.md#windows-builds-and-releases) are being updated first. Nothing has been tagged or published.
+- Prepare v2.0.0. The public README and the [release steps](../../CONTRIBUTING.md#windows-builds-and-releases) are being updated first. Nothing has been tagged or published.
 - Fix the character mix-up: M2.2b, and the checklist part of M2.2c, on the [roadmap](roadmap.md).
 - Review every tip in the app against several wikis.
 - Make prototypes for visuals.
 
 Reviews go back to the Astra review chat, now that its allowance should have reset.
 
-**Next step** — Finish the release prep, then test the draft build on Windows with the game before the owner publishes it. v1.0.0 has no updater, so its players must download v1.1.0 by hand. The update button can be [tried without publishing](../../CONTRIBUTING.md#try-the-update-button-before-publishing). In the same visit, run the [live Windows checks](character-identity.md#live-windows-checks), check the achievement list against a real Steam cache (check 10), check the run's bosses and idols against the owner's own characters, and [check a few scales or Lapis Lazuli](research.md#check-one-scale-or-lapis-lazuli). No results are recorded yet. The character mix-up fix was approved before those results exist, so it can't rely on a [permanent character ID](character-identity.md). Until it lands, a character created in a reused slot shows the previous character's custom name.
+**Next step** — Finish the release prep, then test the draft build on Windows with the game before the owner publishes it. v1.0.0 has no updater, so its players must download v2.0.0 by hand. The update button can be [tried without publishing](../../CONTRIBUTING.md#try-the-update-button-before-publishing). In the same visit, run the [live Windows checks](character-identity.md#live-windows-checks), check the achievement list against a real Steam cache (check 10), check the run's bosses and idols against the owner's own characters, and [check a few scales or Lapis Lazuli](research.md#check-one-scale-or-lapis-lazuli). No results are recorded yet. The character mix-up fix was approved before those results exist, so it can't rely on a [permanent character ID](character-identity.md). Until it lands, a character created in a reused slot shows the previous character's custom name.
 
 Use a fresh clone on the Windows desktop, because main's history was rewritten on 2026-12-29 at the owner's request. Do not merge branches created before then. The other [follow-up cards](achievement-requirements.md#proposed-follow-up-cards), the rest of M3, the rest of M2.2c, and the rest of M2.3 still need approval.
 
