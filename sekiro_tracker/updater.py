@@ -9,7 +9,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 
 if sys.platform == "win32":
@@ -32,6 +32,12 @@ CLEANUP_TRIES = 10
 
 class AlreadyRunning(Exception):
     pass
+
+
+class RollbackFailed(Exception):
+    def __init__(self, exe: Path) -> None:
+        super().__init__("The old version couldn't be put back")
+        self.fix = {"folder": str(exe.parent), "app": exe.name, "backup": _backup(exe).name}
 
 
 class _SecureRedirects(urllib.request.HTTPRedirectHandler):
@@ -128,7 +134,10 @@ def _move(source: Path, target: Path) -> None:
 def _tidy(exe: Path) -> bool:
     old = _backup(exe)
     if old.exists() and not exe.exists():
-        _move(old, exe)
+        try:
+            _move(old, exe)
+        except OSError as exc:
+            raise RollbackFailed(exe) from exc
     if _identity(exe) != STARTED:
         return False
     old.unlink(missing_ok=True)
@@ -173,9 +182,12 @@ def _swap(exe: Path, new: Path) -> None:
         _move(new, exe)
         _launch(exe)
     except Exception:
-        if exe.exists():
-            _move(exe, new)
-        _move(old, exe)
+        try:
+            with suppress(FileNotFoundError):
+                _move(exe, new)
+            _move(old, exe)
+        except OSError as exc:
+            raise RollbackFailed(exe) from exc
         raise
 
 
@@ -206,5 +218,5 @@ def remove_leftover() -> None:
             with _only_one(exe):
                 _tidy(exe)
             return
-        except (AlreadyRunning, OSError):
+        except (AlreadyRunning, RollbackFailed, OSError):
             time.sleep(1)

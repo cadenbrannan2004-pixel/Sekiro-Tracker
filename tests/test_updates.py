@@ -3,6 +3,7 @@ import json
 import threading
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
@@ -128,6 +129,7 @@ def test_page_gets_only_what_it_shows(client: FlaskClient, github: Mock) -> None
         "status": "available",
         "latest": NEWER,
         "page": f"{updater.RELEASES}tag/{NEWER}",
+        "fix": None,
     }
 
 
@@ -279,6 +281,33 @@ def test_a_renamed_host_reads_nothing(client: FlaskClient) -> None:
     for url in ("/", "/api/state", "/app.js"):
         assert client.get(url, headers={"Host": "example.com"}).status_code == 403
     assert client.get("/", headers={"Host": "127.0.0.1:5000"}).status_code == 200
+
+
+def test_a_failed_rollback_shows_the_fix_and_stops_updates(
+    client: FlaskClient, github: Mock, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    failed = updater.RollbackFailed(tmp_path / updater.ASSET_NAME)
+    install = Mock(side_effect=failed)
+    monkeypatch.setattr(updater, "install", install)
+    monkeypatch.setattr(server, "RECHECK_SECONDS", 0)
+    answer(github, release())
+    client.get("/api/update")
+    response = client.post("/api/update", json={"version": NEWER})
+    assert response.status_code == 500
+    assert response.get_json() == {
+        "current": updater.VERSION,
+        "status": "stuck",
+        "latest": NEWER,
+        "page": f"{updater.RELEASES}tag/{NEWER}",
+        "fix": {
+            "folder": str(tmp_path),
+            "app": "SekiroTracker.exe",
+            "backup": "SekiroTracker.exe.old",
+        },
+    }
+    assert client.get("/api/update").get_json() == response.get_json()
+    assert client.post("/api/update", json={"version": NEWER}).status_code == 409
+    install.assert_called_once()
 
 
 def test_a_failed_install_can_be_tried_again(
