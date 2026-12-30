@@ -15,7 +15,6 @@ if getattr(sys, "frozen", False):
     server.WEB_DIR = Path(sys._MEIPASS) / "web"
     server.STATE_PATH = tracker.OUTPUT_PATH = data_dir / "achievement_state.json"
     app_settings.SETTINGS_PATH = data_dir / "settings.json"
-    updater.remove_leftover()
 
 
 def watch():
@@ -33,9 +32,11 @@ def main():
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
     background = "#0D1015" if app_settings.load().get("theme") == "dark" else "#F2EFE8"
-    webview.create_window(
+    window = webview.create_window(
         "Sekiro Tracker", url, width=1280, height=860, min_size=(480, 400), background_color=background
     )
+    if updater.FROZEN and window:
+        window.events.loaded += updater.remove_leftover
     webview.start(icon=str(server.WEB_DIR / "DeathKanji.ico"))
     httpd.shutdown()
 

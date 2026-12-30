@@ -27,7 +27,9 @@ jobs:
         run: uv run --locked python -m tools.check_version "$env:TAG"
       - run: uv run --locked python -m tools.check_version
       - run: uv run --locked pytest
-      - run: uv run --locked python -m tools.test_updater
+      - run: uv run --locked python -m tools.test_window
+      - run: uv run --locked pyinstaller --noconfirm --onefile --name UpdateTest --distpath build/update-test --paths . tools/test_update_exe.py
+      - run: uv run --locked python -m tools.test_update_exe build/update-test/UpdateTest.exe
       - run: uv run --locked pyinstaller --noconfirm --onefile --windowed --name SekiroTracker --icon web/DeathKanji.ico --add-data "web;web" SekiroApp.py
       - run: ./tools/smoke_test.ps1
       - uses: actions/upload-artifact@v4

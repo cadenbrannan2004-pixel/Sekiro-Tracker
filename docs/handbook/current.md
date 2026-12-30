@@ -28,12 +28,13 @@ These PRs are also in main.
 | [#31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31) | Gives the tracker [a sidebar the player can hide and a page for each category](decisions.md#accepted-direction--2026-12-30), with This Run as the home page. The app starts in the light theme, and the petals are gone. |
 | [#32](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/32) | Removes an unused 7.5 MB GIF and the hidden custom background. The built exe went from 21.6 MB to 14.2 MB. |
 
-**Approved on 2026-12-30** — The owner approved four pieces of work. This is where they stand.
+**Approved on 2026-12-30** — The owner approved five pieces of work. This is where they stand.
 
 - Prepare v2.0.0. The public README and the [release steps](../../CONTRIBUTING.md#windows-builds-and-releases) are being updated first. Nothing has been tagged or published.
 - Fix the character mix-up: M2.2b, and the checklist part of M2.2c, on the [roadmap](roadmap.md). Built and in review. [How it works](architecture.md#which-character-is-it).
 - Review every tip in the app against several wikis. The review is written, and the owner is going over the wording.
 - Make prototypes for visuals.
+- Make it obvious when the app is out of date, with [a message and a button to check](decisions.md#accepted-direction--2026-12-30). Built and in review. It was checked in a browser with a faked release. A real download, restart, and rollback still need Windows.
 
 Reviews go back to the Astra review chat, now that its allowance should have reset.
 

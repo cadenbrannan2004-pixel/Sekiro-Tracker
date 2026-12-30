@@ -31,14 +31,14 @@ Source runs use the repository root. The packaged executable redirects persisten
 
 A save has no [character ID](character-identity.md), so the tracker asks when a slot looks reused.
 
-- **It asks when** the slot was seen empty, or its play time went down, and the slot has a name or ticks to lose. Until the player answers, the page shows no name or ticks for it and accepts no edits. "Same" keeps everything. "New" starts blank and sets the old name and ticks aside, and Settings can swap them back.
+- **It asks when** the slot was seen empty, or its play time went down, and the slot has a name or ticks to lose. Until the player answers, the page shows no name or ticks for it and accepts no edits. "Same" keeps everything. "New" starts blank and sets the old name and ticks aside. Settings can swap them with the most recent ones set aside, and [older ones are kept but not offered](issues.md#known-limits).
 - **It can't tell** when the replacement has already played longer than the old character and was made while the tracker was closed. The old name and ticks stay on it. The player can clear them by hand.
 - **Edits name their character.** Each character has a random ID that changes when the tracker asks and when the player answers. An edit or answer with an older ID is refused, so a slow click can't land on another character or account.
 - **The account** is the save folder's Steam ID, or the owner stored in the save when the folder isn't one. If neither is clear, the page says so and saves nothing.
 
 **The first read after the update** copies the old files in one write, so a crash leaves either nothing or all of it. Old names go to the slots of that save's account. A name for an empty slot is kept, and the tracker asks before using it. Old ticks are copied to every character in the save, and a message says so until it is dismissed.
 
-**The old files belong to one account.** The first read that has a known account and at least one character marks those characters as the owners of the old files that exist then, in the same write as the copy and even if a file is damaged. A damaged file is reported and left alone. The tracker tries it again at every check, without waiting for a new game save, and the mark stays until the file has been read. If the file goes missing, the tracker says nothing and keeps waiting. A slot that looks reused is not asked about when an unread file is all its character has. The mark is set aside, and what the file holds can be brought back in Settings once it is read. Once it is repaired, it goes only to the marked characters, never to another account or to a new character in the same slot. A name the player has typed or a step they have ticked or unticked is kept.
+**The old files belong to one account.** The first read that has a known account and at least one character marks those characters as the owners of the old files that exist then, in the same write as the copy and even if a file is damaged. A damaged file is reported and left alone. The tracker tries it again at every check, without waiting for a new game save, and the mark stays until the file has been read. If the file goes missing, the tracker says nothing and keeps waiting. A slot that looks reused is not asked about when an unread file is all its character has. The mark is set aside. Once the file is read, Settings offers what it holds, unless a later character in that slot was [set aside after it](issues.md#known-limits). Once it is repaired, it goes only to the marked characters, never to another account or to a new character in the same slot. A name the player has typed or a step they have ticked or unticked is kept.
 
 A read without characters doesn't claim anything, because there is nobody to give the data to. The review suggested claiming on any known read. That could give the names to an account with no characters and leave the player's real one without them, while waiting loses nothing.
 
@@ -48,7 +48,21 @@ A read without characters doesn't claim anything, because there is nobody to giv
 
 Each file is written to a temporary `.tmp` file first. Git ignores both, because some hold Steam IDs. The local server only serves files from the `web` folder, and `/api/state` includes the totals but not the account they belong to.
 
-The [updater](../../sekiro_tracker/updater.py) checks GitHub releases in packaged builds, verifies the asset digest, replaces the executable, and launches the replacement. [The Windows workflow](../../.github/workflows/windows.yml) builds the executable.
+The [updater](../../sekiro_tracker/updater.py) asks GitHub for the latest release in packaged builds, when the app opens, every four hours while it stays open, and when the player presses **Check for updates**. The app asks at most once a minute after a check that worked. The request says nothing about the player. The answer is one of four: up to date, update available, couldn't check, or running from source. An automatic check that fails stays quiet.
+
+The release is treated as untrusted. Only a plain `vMAJOR.MINOR.PATCH` tag, a SHA-256 checksum, and this repository's own download address for that tag are accepted, and anything else counts as a failed check. The page never gets the download address. Choosing **Update now** names the version shown, and only one update can run at a time. No check can change it once it has started. Drafts and pre-releases are refused.
+
+**How an update is installed**
+
+- An OS lock on `SekiroTracker.exe.lock`, beside the exe, covers installing and cleaning up. A second copy of the app is told an update is already running. Windows frees the lock if the app dies. The empty file stays.
+- Each download gets its own name. It stops at 200 MB or 15 minutes, and its checksum is read back from the disk before anything is replaced.
+- The running exe is renamed to `.old` and the new one takes its name. Windows can't replace a running exe in one step, so for a moment there is no exe with the normal name. If the PC loses power exactly then, renaming `SekiroTracker.exe.old` back fixes it. Any copy still running also repairs it at its next update or cleanup.
+- If the new version can't start, or closes within three seconds, the app tries to put the old one back. That can fail too, for example while antivirus holds a file. The backup is then kept, updates stop until the app is reopened, and the page shows the steps to fix it by hand in place of the update buttons.
+- A new version that stays open but never shows a window isn't noticed. Its `.old` file is kept, and the player follows the [README steps](../../README.md#download-and-run): end it in Task Manager, move it aside, and rename `.old` back or download again. Progress is in `%APPDATA%\SekiroTracker`, which an update never touches.
+- `.old` is deleted only by the new version, once its window has loaded. A copy that is no longer the exe on disk refuses to update and asks to be reopened.
+- Redirects must stay on HTTPS. The host isn't checked, because GitHub has [moved its download host before](https://github.com/lleontor705/cortex-ia/pull/98) and a fixed list could block every later update. The checksum decides what is installed.
+
+**Only the app's own page can change anything.** Every request must name `127.0.0.1` or `localhost`. Every edit and install must also be JSON, come from the page's own address, and carry a random token made at each launch. A web page in the player's browser has none of these. Other pages can't show the tracker in a frame. [The Windows workflow](../../.github/workflows/windows.yml) builds the executable.
 
 ## Quick checks from the repository root
 

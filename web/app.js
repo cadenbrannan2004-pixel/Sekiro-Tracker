@@ -43,11 +43,13 @@ const REQUEST_TIMEOUT_MS = 10_000;
 let syncAfterPoll = false;
 let postsStarted = 0;
 
+const POST_HEADERS = { "Content-Type": "application/json", "X-Tracker-Token": document.documentElement.dataset.token };
+
 async function sendPost(url, payload) {
   try {
     const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: POST_HEADERS,
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
@@ -1302,30 +1304,121 @@ function drawEndings(container) {
   placeVideo();
 }
 
+const UPDATE_CHECK_MS = 4 * 60 * 60 * 1000;
 const updateBox = document.getElementById("update");
 const updateText = updateBox.querySelector(".update-text");
-const updateButton = updateBox.querySelector("button");
+const updateLink = updateBox.querySelector("a");
+const updateButton = updateBox.querySelector("[data-update=install]");
+const laterButton = updateBox.querySelector("[data-update=later]");
+const checkButton = document.getElementById("check-updates");
+let offered = null;
+let checking = false;
+let answerPlayer = false;
+let updating = false;
 
-fetch("/api/update").then((res) => res.json()).then((info) => {
-  if (!info.latest) return;
-  updateText.textContent = `${info.latest} is available (you have v${info.current}).`;
-  updateBox.hidden = false;
-}).catch(() => {});
+document.getElementById("version-text").textContent = `Version ${root.dataset.version}`;
+
+function showUpdateBox(shown) {
+  updateBox.hidden = !shown;
+  positionPlayer();
+}
+
+function offerUpdate({ current, latest, page }) {
+  if (latest !== offered) {
+    offered = latest;
+    updateText.innerHTML = `<strong>You're on an old version!</strong> You have v${esc(current)}, and ${esc(latest)} is out with the latest features and fixes. Your progress is kept when you update.`;
+    updateLink.href = page;
+    updateButton.textContent = "Update now";
+  }
+  if (answerPlayer || sessionStorage.getItem("laterVersion") !== latest) showUpdateBox(true);
+}
+
+function showUpdateFix({ page, fix }) {
+  if (updateButton.hidden) return;
+  const focused = [updateButton, laterButton].includes(document.activeElement);
+  updateButton.hidden = laterButton.hidden = true;
+  updateLink.href = page;
+  updateLink.textContent = "Download it again";
+  showUpdateBox(true);
+  updateText.innerHTML = `<strong>The update didn't work, and the old version couldn't be put back.</strong> Your progress is safe. Closing the app hides these steps, so write them down first:
+    <ol>
+      <li>Close every open Sekiro Tracker.</li>
+      <li>Open this folder: <strong>${esc(fix.folder).replaceAll("\\", "\\<wbr>")}</strong></li>
+      <li>If there's a <strong>${esc(fix.app)}</strong>, move it to another folder.</li>
+      <li>Rename <strong>${esc(fix.backup)}</strong> to <strong>${esc(fix.app)}</strong> and open it.</li>
+    </ol>
+    Or download the latest version again and use that.`;
+  positionPlayer();
+  if (focused) updateLink.focus();
+}
+
+const CHECK_RESULTS = {
+  current: () => "You're up to date!",
+  available: ({ latest }) => `${latest} is available. The update button is at the top of the page.`,
+  failed: () => "Couldn't check for updates. Make sure you're online and try again in a bit.",
+  source: () => "Updates only work in the downloaded app.",
+  stuck: () => "The last update needs fixing by hand. The steps are at the top of the page.",
+};
+
+async function checkForUpdate(asked) {
+  answerPlayer ||= asked;
+  if (asked) setText("check-result", updating ? "The update is being installed." : "Checking…");
+  if (checking || updating) return;
+  checking = true;
+  let info = { status: "failed" };
+  try {
+    const res = await fetch("/api/update", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    if (res.ok) info = await res.json();
+  } catch (e) {}
+  checking = false;
+  if (updating) return;
+  if (info.status === "available") offerUpdate(info);
+  if (info.status === "current") showUpdateBox(false);
+  if (info.status === "stuck") showUpdateFix(info);
+  if (answerPlayer || (info.status === "available" && !updateBox.hidden)) setText("check-result", CHECK_RESULTS[info.status](info));
+  answerPlayer = false;
+}
+
+checkButton.addEventListener("click", () => checkForUpdate(true));
+
+laterButton.addEventListener("click", () => {
+  if (updating) return;
+  sessionStorage.setItem("laterVersion", offered);
+  setText("check-result", `${offered} is ready when you are. “Check for updates” brings the button back.`);
+  showUpdateBox(false);
+  focusPage();
+});
 
 updateButton.addEventListener("click", async () => {
-  updateButton.disabled = true;
+  if (updating) return;
+  updating = true;
   updateButton.textContent = "Updating…";
-  const res = await fetch("/api/update", { method: "POST" }).catch(() => null);
-  if (res && res.ok) {
-    updateText.textContent = "Updated. Restarting…";
-    updateButton.hidden = true;
+  for (const button of [updateButton, laterButton]) button.setAttribute("aria-disabled", "true");
+  const res = await fetch("/api/update", {
+    method: "POST",
+    headers: POST_HEADERS,
+    body: JSON.stringify({ version: offered }),
+  }).catch(() => null);
+  if (res?.ok) {
+    updateText.textContent = "Updated! Restarting…";
     return;
   }
   const body = res ? await res.json().catch(() => ({})) : {};
-  updateText.textContent = body.error || "Update failed. Check your connection and try again.";
-  updateButton.disabled = false;
+  if (body.status === "stuck") {
+    updating = false;
+    showUpdateFix(body);
+    return;
+  }
+  updateText.textContent = body.error || "The update didn't work. Check your connection and try again.";
   updateButton.textContent = "Try again";
+  for (const button of [updateButton, laterButton]) button.removeAttribute("aria-disabled");
+  updating = false;
+  positionPlayer();
+  if (res?.status === 409) checkForUpdate(false);
 });
+
+checkForUpdate(false);
+setInterval(() => checkForUpdate(false), UPDATE_CHECK_MS);
 
 syncSidebar();
 showPage();

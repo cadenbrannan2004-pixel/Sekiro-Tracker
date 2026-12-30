@@ -16,7 +16,7 @@ The first run needs network access for dependencies and Pyright. No desktop sess
 
 ## Make a change
 
-- Work on a focused branch [from `dev`](#branches). Add synthetic tests under `tests/` and redirect filesystem writes to pytest's temporary directory. Use `uv run --locked pytest` for a quick test run. The full check also runs the mocked updater script and Node syntax validation for `web/app.js`.
+- Work on a focused branch [from `dev`](#branches). Add synthetic tests under `tests/` and redirect filesystem writes to pytest's temporary directory. Use `uv run --locked pytest` for a quick test run. The full check also runs Node syntax validation and the polling check. The Windows workflow adds two checks of its own: that the app window can save a change, and that a small stand-in exe can update itself.
 - Use `uv run --locked ruff format tests tools/check.py tools/check_version.py tools/compare_saves.py`. Ruff lint and Pyright start with the new code and selected parser modules listed in [pyproject.toml](pyproject.toml). Expand coverage as modules are cleaned up. Avoid unrelated formatting changes.
 - Use `uv add --dev` for development dependencies and commit the updated lockfile. Update affected handbook pages. In the PR, describe player impact, tests run, and remaining Windows or Steam checks.
 
@@ -59,15 +59,15 @@ The updater asks GitHub for the latest published release, so it never sees a dra
 This serves the draft exe from your own PC. The steps have not been run on Windows yet. Never commit or share the changed build.
 
 1. Close the tracker and copy `%APPDATA%\SekiroTracker` somewhere safe.
-2. Put the draft's `SekiroTracker.exe` in an empty folder. Add a `latest.json` there, with the tag being released and the hash from `Get-FileHash SekiroTracker.exe`, in lowercase:
+2. Make an empty folder with a `v2.0.0` folder inside, named after the tag, and put the draft's `SekiroTracker.exe` in the inner one. Add a `latest.json` to the outer one, with the tag being released and the hash from `Get-FileHash v2.0.0\SekiroTracker.exe`, in lowercase:
 
    ```json
-   {"tag_name": "v2.0.0", "assets": [{"name": "SekiroTracker.exe", "browser_download_url": "http://127.0.0.1:8000/SekiroTracker.exe", "digest": "sha256:HASH"}]}
+   {"tag_name": "v2.0.0", "assets": [{"name": "SekiroTracker.exe", "browser_download_url": "http://127.0.0.1:8000/v2.0.0/SekiroTracker.exe", "digest": "sha256:HASH"}]}
    ```
 
-3. In that folder, run `python -m http.server 8000 --bind 127.0.0.1` and leave it running.
-4. In a separate throwaway clone, change `VERSION` in `sekiro_tracker/updater.py` to a lower number such as `1.9.9`, and `LATEST_RELEASE` to `http://127.0.0.1:8000/latest.json`. Build it with the workflow's PyInstaller command.
-5. Run that build and choose **Update now**. It should download the draft, restart as the new version, and keep the settings, names, and checklists.
+3. In the outer folder, run `python -m http.server 8000 --bind 127.0.0.1` and leave it running.
+4. In a separate throwaway clone, change `VERSION` in `sekiro_tracker/updater.py` to a lower number such as `1.9.9`, `LATEST_RELEASE` to `http://127.0.0.1:8000/latest.json`, and `DOWNLOADS` to `http://127.0.0.1:8000/`. Build it with the workflow's PyInstaller command.
+5. Run that build. A message at the top should say it's an old version. Check that **Later** hides it until the next launch and **Check for updates** in the sidebar brings it back. **What's new** should open your browser, on a page GitHub can't find until the release is published. Then choose **Update now**. It should download the draft, restart as the new version, and keep the settings, names, and checklists. A few seconds later only `SekiroTracker.exe` and an empty `SekiroTracker.exe.lock` should be left beside each other.
 6. Stop the server and delete the clone.
 
 The exe is unsigned, so Windows may warn before running it.

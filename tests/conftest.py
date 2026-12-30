@@ -1,4 +1,19 @@
 import pytest
+from flask.testing import FlaskClient
+
+from sekiro_tracker import server
+
+
+class TrackerPage(FlaskClient):
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.environ_base |= {
+            "HTTP_ORIGIN": "http://localhost",
+            "HTTP_X_TRACKER_TOKEN": server.TOKEN,
+        }
+
+
+server.app.test_client_class = TrackerPage
 
 
 @pytest.fixture

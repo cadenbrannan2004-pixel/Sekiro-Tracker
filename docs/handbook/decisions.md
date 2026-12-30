@@ -61,6 +61,8 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **Names and ending ticks belong to one character.** They are kept per Steam account and slot. When a slot looks reused, the tracker asks the player once and never decides by itself, because [no save field identifies a character](character-identity.md). Nothing is deleted after "new", so a wrong answer can be undone in Settings. The endings checklist used to be shared, so the old ticks were copied to every character. We can't know whose they were.
 
+**An old version says so, and never forces an update.** In the owner's words: "when any new additions or features could be made then that button will appear so that user will be able to Download the latest features. This also means that the applications needs a warning to players that it is an old version with an update button." A message on every page gives both versions, with Update now, What's new, and Later. Later hides it until the next launch, or until a newer version comes out. The sidebar shows the version and a button to check by hand.
+
 **No screenshots in the app.** Guides are the timestamped videos in the app. "See pictures" links to wiki pages are planned, not built yet.
 
 ## Proposed design test

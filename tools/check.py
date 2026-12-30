@@ -17,7 +17,6 @@ def main() -> None:
         ["pyright"],
         [sys.executable, "-m", "tools.check_version"],
         [sys.executable, "-m", "pytest", "-rx"],
-        [sys.executable, "-m", "tools.test_updater"],
         ["node", "--check", "web/app.js"],
         ["node", "tools/test_poll.js"],
     ):

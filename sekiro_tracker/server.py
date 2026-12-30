@@ -1,6 +1,8 @@
 
 import os
+import secrets
 import threading
+import time
 from dataclasses import asdict
 
 from . import PROJECT_ROOT, StateFileError, load_json
@@ -17,8 +19,21 @@ APP_ROOT = PROJECT_ROOT
 STATE_PATH = APP_ROOT / "achievement_state.json"
 WEB_DIR = APP_ROOT / "web"
 MAX_NAME_LENGTH = 32
+TOKEN = secrets.token_urlsafe(32)
 
 app = Flask(__name__, static_folder=None)
+
+
+@app.before_request
+def only_this_page():
+    allowed = request.host.partition(":")[0] in ("127.0.0.1", "localhost")
+    if request.method == "POST":
+        token = request.headers.get("X-Tracker-Token", "")
+        allowed = (allowed and request.mimetype == "application/json"
+                   and request.headers.get("Origin") == f"http://{request.host}"
+                   and secrets.compare_digest(token.encode(), TOKEN.encode()))
+    if not allowed:
+        return jsonify({"error": "This didn't come from the tracker's own page. Reopen the tracker and try again"}), 403
 
 
 @app.errorhandler(StateFileError)
@@ -40,8 +55,9 @@ def file_error(exc):
 def index():
     attrs = app_settings.html_attrs(app_settings.load())
     page = (WEB_DIR / "index.html").read_text(encoding="utf-8")
-    page = page.replace('<html lang="en">', f'<html lang="en"{attrs}>', 1)
-    return Response(page, mimetype="text/html")
+    page = page.replace('<html lang="en">', f'<html lang="en" data-version="{updater.VERSION}" data-token="{TOKEN}"{attrs}>', 1)
+    headers = {"Cache-Control": "no-store", "X-Frame-Options": "DENY"}
+    return Response(page, mimetype="text/html", headers=headers)
 
 
 @app.route("/api/settings", methods=["GET"])
@@ -70,24 +86,63 @@ def api_settings_reset():
     return jsonify({"ok": True})
 
 
-_update = None
+RECHECK_SECONDS = 60
+_checking = threading.Lock()
+_update_lock = threading.Lock()
+_installing = threading.Lock()
+_update = {"status": "source"}
+_checked_at = None
+
+
+def _shown_update(update: dict) -> dict:
+    return {
+        "current": updater.VERSION,
+        "status": update["status"],
+        "latest": update.get("version"),
+        "page": update.get("page"),
+        "fix": update.get("fix"),
+    }
 
 
 @app.route("/api/update", methods=["GET"])
 def api_update_get():
-    global _update
-    _update = updater.check()
-    return jsonify({"current": updater.VERSION, "latest": _update["version"] if _update else None})
+    global _update, _checked_at
+    with _checking:
+        recent = _checked_at is not None and time.monotonic() - _checked_at < RECHECK_SECONDS
+        found = None if recent or _installing.locked() else updater.check()
+        with _update_lock:
+            if found is None or _installing.locked():
+                shown = _update
+            else:
+                shown = found
+                if found["status"] != "failed":
+                    _update, _checked_at = found, time.monotonic()
+    return jsonify(_shown_update(shown))
 
 
 @app.route("/api/update", methods=["POST"])
 def api_update_post():
-    if _update is None:
-        return jsonify({"error": "no update available"}), 409
+    global _update
+    payload = request.get_json(force=True, silent=True) or {}
+    with _update_lock:
+        update = _update
+        if update["status"] != "available" or payload.get("version") != update["version"]:
+            return jsonify({"error": "That version isn't the latest one any more. Check for updates again"}), 409
+        if not _installing.acquire(blocking=False):
+            return jsonify({"error": "The update is already being installed"}), 409
     try:
-        updater.install(_update)
+        updater.install(update)
+    except updater.AlreadyRunning as exc:
+        _installing.release()
+        return jsonify({"error": str(exc)}), 409
+    except updater.RollbackFailed as exc:
+        with _update_lock:
+            _update = update | {"status": "stuck", "fix": exc.fix}
+        return jsonify(_shown_update(_update)), 500
     except Exception as exc:
-        return jsonify({"error": f"Update failed: {exc}"}), 500
+        _installing.release()
+        reason = isinstance(exc, OSError) and exc.strerror or exc
+        return jsonify({"error": f"The update didn't work, so you're still on v{updater.VERSION}. {reason}"}), 500
     threading.Timer(0.5, os._exit, [0]).start()
     return jsonify({"ok": True})
 

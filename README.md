@@ -17,7 +17,15 @@ Sekiro doesn't have a built-in completion tracker, and many collectibles (like P
 3. Play the game. The dashboard updates every time Sekiro saves (resting at an idol, picking things up, quitting to the menu).
 **To close it:** close the window.
 
-**Updates:** when a new version is released, the app shows an **Update now** button under the status bar. It downloads the new exe, checks it against GitHub's checksum, and restarts itself. Your progress is kept. If you're still on v1.0.0, that version doesn't have the button, so download the new exe yourself this one time!
+**Updates:** when a new version is released, the app tells you you're on an old version and shows an **Update now** button at the top of every page. It downloads the new exe, checks it against GitHub's checksum, and restarts itself. Your progress is kept. You can see **What's new** first, or press **Later** to hide it until the next time you open the app. Want to look yourself? Press **Check for updates** in the sidebar! If you're still on v1.0.0, that version doesn't have the button, so download the new exe yourself this one time!
+
+**If an update goes wrong:** the app tries to put the old version back by itself, but that can fail too. If the app is gone, or you open it and no window shows up:
+
+1. Close every open Sekiro Tracker. If there's no window to close, press Ctrl+Shift+Esc and end every `SekiroTracker` in Task Manager.
+2. Go to the folder you keep the app in. If there's a `SekiroTracker.exe`, move it to another folder.
+3. Rename `SekiroTracker.exe.old` to `SekiroTracker.exe` and open it.
+
+No `.old` file, or it still won't open? Download the [latest release](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/releases/latest) again and use that.
 
 Your checklists and settings are saved in `%APPDATA%\SekiroTracker`, so moving or replacing the exe never loses your progress.
  

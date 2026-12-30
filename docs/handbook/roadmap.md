@@ -69,6 +69,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 - [ ] Automate a tagged Windows build with a consistent version and release notes. Merged in [PR #21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21). Pull requests build and smoke-test the exe. The tag path, which creates a draft release, has not been run.
 - [ ] Approved on 2026-12-30. Prepare v2.0.0. Correct the public README without changing the owner's voice, and check the [release steps](../../CONTRIBUTING.md#windows-builds-and-releases). Tagging and publishing wait for the owner.
+- [ ] Approved on 2026-12-30. Warn players on an old version, with an update button and a way to check by hand. Built and in review.
 - [ ] Proposed. Test clean installation, updates, failure recovery, and preservation of user data.
 
 **Done when** a release can be built from a clean checkout and passes a documented Windows smoke test.
