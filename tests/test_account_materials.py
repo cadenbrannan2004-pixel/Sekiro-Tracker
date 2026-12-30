@@ -1,0 +1,242 @@
+import json
+import struct
+from pathlib import Path
+
+import pytest
+from save_layout import CARRIED, GOOD, SLOT_SIZE, WEAPON, blank_slot, put_item
+
+from sekiro_tracker import StateFileError, account_materials, tracker
+from sekiro_tracker.event_flags import BLOCK_OFFSETS
+from sekiro_tracker.stats_reader import NG_PLUS_OFFSET, STEAM_ID_OFFSET
+
+SCALE, LAPIS = "Treasure Carp Scale", "Lapis Lazuli"
+SHORE, CARP, MOAT = 51000280, 11000450, 51110460
+ACCOUNT, OTHER = 76561197960265729, 76561197960265730
+
+
+def character(
+    *flags: int,
+    scales: int = 0,
+    lapis: int = 0,
+    tools: tuple[int, ...] = (),
+    ng: int = 0,
+    owner: int = 0,
+) -> bytes:
+    data = blank_slot()
+    for flag in flags:
+        bit = flag % 1000
+        word = BLOCK_OFFSETS[flag // 1000] + bit // 32 * 4
+        value = struct.unpack_from("<I", data, word)[0] | 1 << (31 - bit % 32)
+        struct.pack_into("<I", data, word, value)
+    for item, amount in ((10000, scales), (6400, lapis)):
+        if amount:
+            put_item(data, CARRIED["new"], GOOD, item, amount)
+    for tool in tools:
+        put_item(data, CARRIED["new"], WEAPON, tool)
+    data[NG_PLUS_OFFSET] = ng
+    struct.pack_into("<Q", data, STEAM_ID_OFFSET, owner)
+    return bytes(data)
+
+
+def unreadable(*flags: int) -> bytes:
+    data = bytearray(character(*flags))
+    struct.pack_into("<I", data, 0x33F8C, 0)
+    return bytes(data)
+
+
+class Tracker:
+    def __init__(self, root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.root = root
+        self.state = root / "achievement_state.json"
+        self.record = root / "account_materials.json"
+        monkeypatch.setattr(tracker, "OUTPUT_PATH", self.state)
+
+    def read(self, *characters: bytes, account: int | str = ACCOUNT) -> dict:
+        data = bytearray(0xA00484 + 10)
+        data[0] = 1
+        for index, slot in enumerate(characters):
+            data[0xA00484 + index] = 1
+            start = 0x310 + index * 0x100010
+            data[start : start + SLOT_SIZE] = slot
+        save = self.root / str(account) / "S0000.sl2"
+        save.parent.mkdir(exist_ok=True)
+        save.write_bytes(data)
+        tracker.update_snapshot(save, None)
+        return self.shown()
+
+    def shown(self) -> dict:
+        return json.loads(self.state.read_text())["account_materials"]
+
+
+@pytest.fixture
+def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Tracker:
+    return Tracker(tmp_path, monkeypatch)
+
+
+def total(shown: dict, material: str = SCALE) -> tuple[int | None, bool]:
+    return shown[material]["total"], shown[material]["at_least"]
+
+
+def collected(app: Tracker, material: str, slot: bytes) -> tuple[int | None, bool]:
+    app.read(slot)
+    report = json.loads(app.state.read_text())["slots"]["0"]["report"]
+    row = report["quantity_targets"][material]["collected"]
+    return row["amount"], row["at_least"]
+
+
+def test_characters_are_added_up(app: Tracker) -> None:
+    assert total(app.read(character(SHORE, CARP), character(SHORE))) == (3, False)
+
+
+def test_spending_does_not_lower_the_total(app: Tracker) -> None:
+    flags = (SHORE, CARP, MOAT, 71501070, 71501071)
+    assert total(app.read(character(*flags, scales=5))) == (5, False)
+    assert total(app.read(character(*flags, 71001000))) == (5, False)
+
+
+@pytest.mark.parametrize(
+    ("flags", "spent"),
+    [
+        ((71001000,), 5),
+        ((71001010,), 2),
+        ((71001020,), 7),
+        ((71001040,), 1),
+        ((72501000,), 12),
+        ((72501020,), 6),
+        ((72501021,), 12),
+        ((72501030,), 1),
+        ((71001000, 72501000, 72501021), 29),
+    ],
+)
+def test_scales_spent_in_new_game_plus(app: Tracker, flags: tuple[int, ...], spent: int) -> None:
+    assert collected(app, SCALE, character(*flags, ng=2, scales=3)) == (spent + 3, True)
+
+
+@pytest.mark.parametrize(
+    ("tools", "spent"),
+    [
+        ((70500,), 2),
+        ((73300,), 3),
+        ((72300,), 3),
+        ((75300,), 2),
+        ((70500, 72300, 73300, 75300), 10),
+    ],
+)
+def test_lapis_spent_on_upgrades(app: Tracker, tools: tuple[int, ...], spent: int) -> None:
+    assert collected(app, LAPIS, character(tools=(70000, *tools), lapis=1, ng=3)) == (
+        spent + 1,
+        True,
+    )
+
+
+def test_found_and_kept_are_not_added_together(app: Tracker) -> None:
+    assert collected(app, SCALE, character(SHORE, CARP, scales=2)) == (2, False)
+    assert collected(app, SCALE, character(SHORE, CARP, scales=9, ng=1)) == (9, True)
+    assert collected(app, SCALE, character(SHORE, scales=4)) == (4, True)
+
+
+def test_new_game_plus_keeps_the_total_and_places(app: Tracker) -> None:
+    app.read(character(SHORE, CARP, MOAT))
+    shown = app.read(character(MOAT, ng=1))
+    assert total(shown) == (3, True)
+    assert shown[SCALE]["places"] == {str(flag): 1 for flag in (SHORE, CARP, MOAT)}
+
+
+def test_a_deleted_character_and_an_empty_save_keep_the_total(app: Tracker) -> None:
+    app.read(character(SHORE, CARP), character(MOAT))
+    assert total(app.read(character(MOAT))) == (3, True)
+    assert total(app.read()) == (3, True)
+    assert total(app.read(character(MOAT, SHORE, CARP, 11000451, 11000452))) == (5, True)
+
+
+def test_a_replaced_character_with_the_same_count_is_noticed(app: Tracker) -> None:
+    app.read(character(SHORE, CARP))
+    shown = app.read(character(MOAT, 11000451))
+    assert total(shown) == (2, True)
+    assert len(shown[SCALE]["places"]) == 4
+
+
+def test_accounts_are_separate(app: Tracker) -> None:
+    app.read(character(SHORE, CARP))
+    assert total(app.read(character(MOAT), account=OTHER)) == (1, False)
+    assert total(app.read(character(SHORE, CARP))) == (2, False)
+
+
+def test_a_copy_outside_the_steam_folder_uses_the_owner_in_the_save(app: Tracker) -> None:
+    app.read(character(SHORE, CARP))
+    shown = app.read(character(SHORE, owner=ACCOUNT), account="copies")
+    assert (total(shown), shown[SCALE]["saved"]) == ((2, True), True)
+
+
+def test_an_unknown_owner_is_not_saved(app: Tracker) -> None:
+    mixed = [character(SHORE, owner=ACCOUNT), character(CARP, owner=OTHER)]
+    for slots in ([character(SHORE)], mixed):
+        shown = app.read(*slots, account="copies")
+        assert shown[SCALE]["saved"] is False
+        assert not app.record.exists()
+
+
+def test_unreadable_items_never_lower_or_mark_the_record(app: Tracker) -> None:
+    app.read(character(SHORE, CARP, 52500930, lapis=1))
+    before = app.record.read_text()
+    shown = app.read(unreadable(SHORE))
+    assert total(shown) == (2, True)
+    assert app.record.read_text() == before
+    assert total(app.read(character(SHORE, CARP, 52500930))) == (2, False)
+
+
+def test_nothing_readable_is_unknown_until_there_is_a_record() -> None:
+    row = {
+        "collected": {"amount": None, "at_least": True, "readable": False},
+        "run": {"areas": []},
+    }
+    report = {"quantity_targets": {SCALE: row, LAPIS: row}}
+    now = account_materials._seen_now(SCALE, {"0": {"report": report}})
+    empty = {"total": 0, "at_least": False, "places": {}}
+    assert account_materials._show(empty, now, True)["total"] is None
+    assert account_materials._show(empty | {"total": 4}, now, True)["total"] == 4
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "{",
+        "[]",
+        '{"1": []}',
+        '{"1": {"Lapis Lazuli": 3}}',
+        '{"1": {"Lapis Lazuli": {"total": "3", "at_least": false, "places": {}}}}',
+        '{"1": {"Lapis Lazuli": {"total": -1, "at_least": false, "places": {}}}}',
+        '{"1": {"Lapis Lazuli": {"total": 3, "at_least": false, "places": {"1": null}}}}',
+    ],
+)
+def test_a_damaged_record_is_reported_and_left_alone(app: Tracker, damage: str) -> None:
+    app.record.write_text(damage)
+    with pytest.raises(StateFileError, match="account_materials.json"):
+        app.read(character(SHORE))
+    assert app.record.read_text() == damage
+    shown = app.shown()
+    assert total(shown)[0] == 1 and shown[SCALE]["saved"] is False
+
+
+def test_a_failed_write_keeps_the_previous_record(
+    app: Tracker, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app.read(character(SHORE))
+    before = app.record.read_text(), app.state.read_text()
+    monkeypatch.setattr("sekiro_tracker.os.replace", lambda *_: (_ for _ in ()).throw(OSError()))
+    with pytest.raises(OSError):
+        app.read(character(SHORE, CARP))
+    assert (app.record.read_text(), app.state.read_text()) == before
+
+
+def test_unknown_entries_in_the_record_are_kept(app: Tracker) -> None:
+    app.read(character(SHORE))
+    records = json.loads(app.record.read_text())
+    extra = {"total": 1, "at_least": False, "places": {}}
+    records[str(ACCOUNT)]["Something else"] = extra
+    records[str(OTHER)] = {"Something else": extra}
+    app.record.write_text(json.dumps(records))
+    app.read(character(SHORE, CARP))
+    after = json.loads(app.record.read_text())
+    assert after[str(OTHER)] == {"Something else": extra}
+    assert after[str(ACCOUNT)]["Something else"] == extra

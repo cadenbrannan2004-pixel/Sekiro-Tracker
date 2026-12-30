@@ -515,7 +515,7 @@ function placeDetails(name, run, account) {
     : `Found by this character this run: ${run.found} of ${run.total}.${cutOff ? ` ${cutOff} can't be reached in this run.` : ""}`;
   const atLeast = account?.at_least;
   const notes = [
-    "The account total never goes down. A place stays found once the tracker has seen it.",
+    "The account total counts every character and run the tracker has seen, and never goes down.",
     account && !account.saved && "The tracker can't read or keep its record for this account right now, so the total may be too low.",
     atLeast && "The total may be higher. Places from runs finished before the tracker was installed, or while it was closed, can't be known.",
     done === places.length && "Every place has been found at least once.",
