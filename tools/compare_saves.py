@@ -5,6 +5,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from sekiro_tracker.event_flags import IDOL_MAP_GROUPS
 from sekiro_tracker.save_reader import (
     ACTIVE_FLAGS_OFFSET,
     FIRST_SLOT_OFFSET,
@@ -26,6 +27,20 @@ PLAY_TIME_OFFSET = 0x33F80
 SECTION_HEADER_SIZE = 0x20
 PLAYER_SECTION_ID = 1001
 MAX_PLAYER_SECTION_SIZE = 0x1000
+FLAG_BASE = 0x34
+FLAG_GROUP_SIZE = 0x500
+FLAG_BLOCK_SIZE = 0x80
+FLAG_FAMILIES = {1: 0, 5: 66, 7: 132}
+FLAG_GROUPS = {0: 0, 50000: 67} | {
+    block % 10000 + family * 10000: group + shift
+    for family, shift in FLAG_FAMILIES.items()
+    for block, group in IDOL_MAP_GROUPS.items()
+}
+FLAG_BLOCKS = {
+    first + index: FLAG_BASE + group * FLAG_GROUP_SIZE + index * FLAG_BLOCK_SIZE
+    for first, group in sorted(FLAG_GROUPS.items())
+    for index in range(10)
+}
 
 
 @dataclass(frozen=True)
@@ -129,6 +144,25 @@ def _changed_fields(before: Slot, after: Slot) -> str:
     return ", ".join(changed) or "none"
 
 
+def _block_flags(slot: bytes, start: int) -> list[bool]:
+    words = struct.unpack_from("<32I", slot, start)
+    return [bool(words[bit // 32] >> (31 - bit % 32) & 1) for bit in range(1000)]
+
+
+def _changed_flags(before: bytes, after: bytes) -> tuple[list[int], list[int]]:
+    turned_on, turned_off = [], []
+    for block, start in FLAG_BLOCKS.items():
+        pairs = zip(_block_flags(before, start), _block_flags(after, start), strict=True)
+        for bit, (old, new) in enumerate(pairs):
+            if old != new:
+                (turned_on if new else turned_off).append(block * 1000 + bit)
+    return turned_on, turned_off
+
+
+def _flag_list(flags: list[int]) -> str:
+    return ", ".join(map(str, flags)) or "none"
+
+
 def _describe_slot(slot: Slot, save: Save) -> list[str]:
     return [
         f"  Checksum valid: {_answer(slot.checksum_ok)}",
@@ -146,10 +180,13 @@ def _compare_slot(before: Slot, after: Slot, old: Save, new: Save) -> list[str]:
         f"  Play time matches menu: {play_times}",
     ]
     if before.checksum_ok and after.checksum_ok:
+        turned_on, turned_off = _changed_flags(before.data, after.data)
         lines += [
             f"  Play time change: {after.play_time - before.play_time:+d} seconds",
             f"  NG cycle: {before.ng_cycle} -> {after.ng_cycle}",
             f"  Changed player fields: {_changed_fields(before, after)}",
+            f"  Flags turned on: {_flag_list(turned_on)}",
+            f"  Flags turned off: {_flag_list(turned_off)}",
         ]
     return [*lines, f"  Reading: {interpret(before, after)}"]
 
@@ -194,7 +231,8 @@ def _load(label: str, path: Path) -> Save:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description="Compare two copies of a Sekiro save without changing them. "
-        "Output leaves out account IDs, file paths, and save contents."
+        "Output lists changed event flags by ID only. It leaves out account IDs, file paths, "
+        "and other save contents."
     )
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)

@@ -1,6 +1,6 @@
 # Milestone roadmap
 
-M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 run boss list, and the M3 areas and idols have been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
+M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 run boss list, the M3 areas and idols, and the M3 scale and Lapis Lazuli research have been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
 
 ## M0 · Project handbook — Complete
 
@@ -33,6 +33,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 - [x] Correct the boss notes, ending steps, material counts, and route warnings that the research found wrong. Merged in [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Warnings are fixed text and do not read the save.
 - [x] Read every main boss from the save, and show the selected character's current run in its own list. Merged in [PR #24](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/24). The [boss flags](research.md#boss-flags) are confirmed on public saves, not yet on the owner's PC.
 - [ ] Approved. Show the idols found in each area in the current run, with the missing ones named. Built and in review in [PR #25](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/25). The [idol flags](research.md#idol-flags) have the same limits as the boss flags.
+- [ ] Approved as research only. Find the flags for Treasure Carp Scales and Lapis Lazuli. In review in [PR #26](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/26). [Every source has a flag](research.md#scale-and-lapis-lazuli-flags) that fits the public saves. Showing them to players needs the owner's approval.
 - [ ] Proposed. Show missing-piece details for the remaining achievements from the selected character's save, as set out in the [accepted direction](decisions.md).
 - [ ] Proposed. Investigate skills, upgrade paths, minibosses, and ending prerequisites using the [research protocol](research.md).
 

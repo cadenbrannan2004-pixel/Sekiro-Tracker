@@ -121,6 +121,104 @@ They were compared with [SoulSplitter's wiki pickup list](https://github.com/Fra
 
 So the layout is sound, but these blocks also hold flags the list does not name. Most of those are in the second block of each map, such as 52001 and 51701. Most entries have no item name, so each would need to be identified before use.
 
+## Scale and Lapis Lazuli flags
+
+**All 42 Treasure Carp Scales and all 6 Lapis Lazuli in a run have a flag that fits the public saves.** One alternative Lapis Lazuli flag has never been seen set, and nothing is confirmed on the owner's PC. The app doesn't use any of these yet.
+
+| Place | Scales | Flag | Seen set | Confidence |
+| --- | --- | --- | --- | --- |
+| Hirata Estate, behind a rock before the first bridge | 1 | 51000280 | 10 | High |
+| Hirata Estate, six carp | 6 | 11000450, 11000451, 11000452, 11000453, 11000459, 11000460 | 2 to 14 | High for the set |
+| Ashina Castle moat, pickup | 1 | 51110460 | 7 | High |
+| Ashina Castle moat, carp | 1 | 11110652 | 9 | High |
+| Senpou Temple pond, two carp | 2 | 12000690, 12000691 | 11 and 14 | High |
+| Sunken Valley, lake before Riven Cave, pickup | 1 | 51700920 | 3 | High |
+| Sunken Valley, same lake, two carp | 2 | 11700450, 11700451 | 6 and 3 | High for the set |
+| Mibu Village, end of the river | 1 | 51500230 | 14 | High |
+| Mibu Village, carp near the Water Mill | 1 | 11500562 | 2 | Medium |
+| Mibu Village, Exiled Memorial Mob's shop | 2 | 71501070 and 71501071, a count | 6 | Medium |
+| Mibu Village, Head Priest's drop | 5 | 50006281 | 2 | Medium |
+| Mibu Manor, three pickups through the hole in the floor | 3 | 52500100, 52500120, 52500570 | 5 | High for the set |
+| Feeding Grounds, first feeding | 1 | 50006250 | 3 | Medium |
+| Feeding Grounds, second feeding | 3 | 50006251 | 3 | Medium |
+| Fountainhead lake, sunken building | 3 | 52500440, 52500450, 52500460 | 3 | High for the set |
+| Fountainhead lake, by the giant skeleton | 2 | 52500480, 52500490 | 3 | High for the set |
+| Fountainhead lake, seven carp | 7 | 12500610, 12500611, 12500612, 12500621, 12500622, 12500623, 12500627 | 2 to 3 | High for the set |
+| **Total** | **42** | **None missing** | | |
+
+| Place | Lapis Lazuli | Flag | Seen set | Confidence |
+| --- | --- | --- | --- | --- |
+| Shichimen Warrior in Fountainhead Palace | 1 | 52500930 | 3 | High |
+| Demon of Hatred | 2 | 50002040 | 2 | Medium |
+| Pot Noble's shop, shared by both nobles | 2 | 72501020 and 72501021, a count | 3 | Medium |
+| Reward where Harunaga's pot was, after his bait | 1 | 50006361 | 2 | Medium |
+| Or the reward where Koremori's pot was, after his bait | instead | 50006366 | Never | Not confirmed |
+| **Total** | **6** | **None missing if Harunaga's bait is used** | | |
+
+"Seen set" counts the 26 snapshots. "High for the set" means the group is right, but the saves can't always show which flag belongs to which spot.
+
+**Where the flags come from** — Community notes pair each source with a flag. They were used for facts only.
+
+- [thefifthmatt's randomizer](https://github.com/thefifthmatt/SoulsRandomizers/blob/master/dists/Base/annotations.txt) names the item, row, and flag for every pickup, drop, and shop entry. SoulSplitter's list has the same row and flag for each pickup and drop.
+- Its [event notes](https://github.com/thefifthmatt/SoulsRandomizers/blob/master/dists/Base/events.txt) give the flag set when each carp dies.
+- [ArchipelagoSekiro](https://github.com/yenix4/ArchipelagoSekiro) independently lists 42 scales. It counts 5 Lapis Lazuli because it leaves out the two in the Pot Noble's shop, and lists both nobles' rewards although a run gives only one.
+
+**Don't use 52500960 to 52500978.** Both randomizers use them for the 19 carp, but they are not set in any save. They appear to be the randomizer's own.
+
+**Evidence**
+
+- In all 21 first-playthrough snapshots, scales collected by flag equal scales held plus scales spent by shop flag, with no exceptions. Twelve of them have scales, from 1 up to all 42 in two snapshots. The other nine have none.
+- Lapis Lazuli could be checked in two of the three snapshots that have any. One has all 6 flagged and holds 6. The other has 3 flagged, holds none, and owns one upgrade that costs 3. The third lists no prosthetic tools, so its spending can't be checked.
+- An NG+4 character has none of these flags set, so they appear to start over.
+
+**Repeat the scale check** — For each active slot with NG cycle 0:
+
+1. Add the amounts of every flag that is set in the scale table. For the Exiled Memorial Mob, use the shop count.
+2. Read the scales held: goods ID 10000 across carried inventory, key items, and storage.
+3. Add the scales spent, which is each shop count below times its price.
+4. The first number should equal the other two added together. Two snapshots at the full 42 give 42 = 2 held + 40 spent, and 42 = 4 held + 38 spent.
+
+| Sold by the Pot Nobles | Count flag | Stock | Scales each |
+| --- | --- | --- | --- |
+| Floating Passage | 71001000 | 1 | 5 |
+| Withered Red Gourd | 71001010 | 1 | 2 |
+| Mask Fragment: Right | 71001020 | 1 | 7 |
+| Divine Grass | 71001040 | 1 | 1 |
+| Mask Fragment: Left | 72501000 | 1 | 12 |
+| Lapis Lazuli | 72501020 | 2 | 6 |
+| Dragon's Blood Droplet | 72501030 | 1 | 1 |
+
+New Game+ snapshots can't be checked this way, because held scales and one-time purchases carry over. The Red Lump sold in New Game+ has no count flag. For Lapis Lazuli, compare flags with goods ID 6400 held plus the cost of the Lazulite upgrades owned.
+
+**Weaker than the rest**
+
+- 50006366, Koremori's reward, is never set. It comes from the notes alone.
+- 50006361, 50002040, 50006281, and 11500562 are set in only two snapshots, both of which have all 42 scales. The totals show the group is right, but not which flag is which.
+- 11000453, 11000459, 11000460, and five of the seven Fountainhead carp (12500610, 12500611, 12500621, 12500622, 12500627) are set in only those same two snapshots.
+- The two shop counts are never seen at 1, only at 0 or 2. Reading a count of 1 relies on how other shops behave.
+
+**Shop flags** — 7xxxxxxx flags use the same map groups with `n + 132`. Each entry counts how many were bought, in binary with the lowest bit first, so 71501070 adds 1 and 71501071 adds 2. Read this way, no shop in any snapshot sold more than its stock. Read the other way, 16 did. One-time purchases such as Floating Passage stay set in New Game+. The scale and Lapis Lazuli counts appear to start over, but no before and after pair shows it.
+
+**Still open**
+
+- A carp's flag records its death. If a player kills one and leaves the scale behind, the flag would probably still be set.
+- The Head Priest's scales are a drop, so the same question applies.
+- Koremori's reward, and everything here on the owner's PC.
+
+### Check one scale or Lapis Lazuli
+
+This needs the Windows desktop and takes one pickup.
+
+1. Load the character, stand next to the scale or Lapis Lazuli, then quit to the main menu.
+2. Run `uv run --locked python -m tools.find_offset snap before`.
+3. Load the character, collect only that item, and quit to the main menu again.
+4. Run `uv run --locked python -m tools.find_offset snap after`.
+5. Compare the two copies: `uv run --locked python -m tools.compare_saves saves/before.sl2 saves/after.sl2`.
+6. Find the flag from the tables above under "Flags turned on". Other flags change during normal play, so a few extra ones are expected.
+7. Share only the flag IDs and what was collected. Never share the save copies or the path that the snapshot command prints, because both contain a Steam ID.
+
+The most useful checks are one carp, one pickup, one scale bought from the Exiled Memorial Mob, one Lapis Lazuli bought from a Pot Noble, and Koremori's reward if a run uses his bait.
+
 ## Verify a candidate mapping
 
 1. Record the game build, NG cycle, slot index, objective, and expected change. Keep identifying information private.
