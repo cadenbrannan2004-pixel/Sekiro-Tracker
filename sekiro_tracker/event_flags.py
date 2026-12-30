@@ -10,11 +10,18 @@ IDOL_MAP_GROUPS = {
     12000: 13,
     12500: 14,
 }
-BLOCK_OFFSETS: dict[int, int] = {
-    6: 0x334,
-    9: 0x4B4,
-    **{block: 0x34 + group * 0x500 for block, group in IDOL_MAP_GROUPS.items()},
+MAP_FLAG_FAMILIES = {1: 0, 5: 66, 7: 132}
+MAP_FLAG_GROUPS = {50000: 67} | {
+    family * 10000 + block % 10000: group + shift
+    for family, shift in MAP_FLAG_FAMILIES.items()
+    for block, group in IDOL_MAP_GROUPS.items()
 }
+MAP_FLAG_BLOCKS = {
+    first + index: 0x34 + group * 0x500 + index * 0x80
+    for first, group in MAP_FLAG_GROUPS.items()
+    for index in range(10)
+}
+BLOCK_OFFSETS: dict[int, int] = {6: 0x334, 9: 0x4B4, **MAP_FLAG_BLOCKS}
 
 
 def read_flag(slot_data: bytes, flag_id: int) -> bool | None:

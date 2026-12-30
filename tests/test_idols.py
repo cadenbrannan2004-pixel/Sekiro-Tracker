@@ -142,6 +142,9 @@ def test_idol_flags_do_not_touch_other_results() -> None:
             data[start : start + 0x80] = bytes([255 - fill]) * 0x80
         after = build_report(bytes(data))
         assert before.pop("areas") != after.pop("areas")
+        for report in (before, after):
+            for name in ("Lapis Lazuli", "Treasure Carp Scale"):
+                report["quantity_targets"][name].pop("run")
         assert before == after
 
 

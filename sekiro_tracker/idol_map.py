@@ -136,12 +136,17 @@ STATUS_FROM_BOSS = {
 }
 
 
-def _idol_status(lit: bool | None, needs: str, bosses: dict[str, str]) -> str:
+def place_status(lit: bool | None, needs: str, bosses: dict[str, str]) -> str:
     if lit:
         return "found"
     if lit is None:
         return "unknown"
     return STATUS_FROM_BOSS.get(bosses[needs], "later") if needs else "not_found"
+
+
+def boss_statuses(playthrough: dict) -> dict[str, str]:
+    route_known = playthrough["route"] is not None
+    return {row["id"]: row["status"] if route_known else "unknown" for row in playthrough["bosses"]}
 
 
 def _area_status(statuses: list[str]) -> str:
@@ -156,10 +161,7 @@ def _area_status(statuses: list[str]) -> str:
 
 
 def get_areas(slot_data: bytes, playthrough: dict) -> list[dict]:
-    route_known = playthrough["route"] is not None
-    bosses = {
-        row["id"]: row["status"] if route_known else "unknown" for row in playthrough["bosses"]
-    }
+    bosses = boss_statuses(playthrough)
     rows = []
     for area in AREAS:
         lit = [read_flag(slot_data, idol.flag) for idol in area.idols]
@@ -168,7 +170,7 @@ def get_areas(slot_data: bytes, playthrough: dict) -> list[dict]:
         idols = []
         for idol, value in zip(area.idols, lit, strict=True):
             required = idol.needs or needs
-            status = _idol_status(value, required, bosses)
+            status = place_status(value, required, bosses)
             if contradiction and status != "found":
                 status = "unknown"
             after = BOSS_NAMES[required] if status == "later" else ""

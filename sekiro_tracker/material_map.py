@@ -1,0 +1,139 @@
+from dataclasses import dataclass
+
+from .event_flags import read_flag
+from .idol_map import BOSS_NAMES, boss_statuses, place_status
+from .stats_reader import NG_PLUS_OFFSET
+
+OWL = "great_shinobi_owl"
+NOBLE_REWARD = "Quest: reward for using a Pot Noble's bait"
+CARP_NOTE = "A Treasure Carp counts once it's killed, so remember to pick up its scale."
+SHOP_NOTE = "What you bought may include an earlier run, because we haven't confirmed that shops start over in New Game+."
+REWARD_NOTE = "The reward for Koremori's bait hasn't been seen in a save yet, so it may not count here."
+
+
+@dataclass(frozen=True)
+class Place:
+    name: str
+    total: int
+    flags: dict[int, int]
+    needs: str = ""
+    shop: bool = False
+
+
+def _place(name: str, *flags: int, each: int = 1, needs: str = "") -> Place:
+    return Place(name, each * len(flags), dict.fromkeys(flags, each), needs)
+
+
+def _shop(name: str, flag: int, needs: str = "") -> Place:
+    return Place(name, 2, {flag: 1, flag + 1: 2}, needs, shop=True)
+
+
+SCALES = {
+    "Hirata Estate": [
+        _place("On the shore near the first bridge", 51000280),
+        _place("Carp near the first bridge", 11000450),
+        _place("Carp near Pot Noble Harunaga", 11000451),
+        _place("Carp under the bamboo slope bridge", 11000452),
+        _place("Deep carp under the bamboo slope bridge", 11000453),
+        _place("Two deep carp in the first lake", 11000459, 11000460),
+    ],
+    "Ashina Castle": [
+        _place("Bottom of the moat", 51110460),
+        _place("Deep carp in the moat", 11110652),
+    ],
+    "Senpou Temple, Mt. Kongo": [
+        _place("Two carp in the temple pond", 12000690, 12000691),
+    ],
+    "Sunken Valley": [
+        _place("Bottom of the lake before Riven Cave", 51700920),
+        _place("Two deep carp in the lake before Riven Cave", 11700450, 11700451),
+    ],
+    "Ashina Depths": [
+        _place("Down the river from Mibu Village", 51500230),
+        _place("Deep carp up the river from Water Mill", 11500562),
+        _shop("Buy from the Exiled Memorial Mob", 71501070),
+        _place("Quest: give the Head Priest Water of the Palace, reload, then kill him", 50006281, each=5, needs=OWL),
+    ],
+    "Fountainhead Palace": [
+        _place("Hidden room below Mibu Manor", 52500100, 52500120, 52500570, needs=OWL),
+        _place("Quest: first reward from the Great Carp's attendant", 50006250, needs=OWL),
+        _place("Quest: second reward from the Great Carp's attendant", 50006251, each=3, needs=OWL),
+        _place("Sunken house in the lake", 52500440, 52500450, 52500460, needs=OWL),
+        _place("Giant skeleton in the lake", 52500480, 52500490, needs=OWL),
+        _place("Lake carp near Vermilion Bridge", 12500610, needs=OWL),
+        _place("Lake carp farther out from Vermilion Bridge", 12500611, needs=OWL),
+        _place("Lake carp under the Feeding Grounds", 12500612, needs=OWL),
+        _place("Lake carp near the sunken house", 12500621, needs=OWL),
+        _place("Lake carp near the first nobles' house", 12500622, needs=OWL),
+        _place("Lake carp under the Great Sakura's branch", 12500623, needs=OWL),
+        _place("Lake carp in the middle of the lake", 12500627, needs=OWL),
+    ],
+}
+LAPIS_LAZULI = {
+    "Fountainhead Palace": [
+        _place("Defeat the Shichimen Warrior", 52500930, needs=OWL),
+    ],
+    "Hirata Estate or Fountainhead Palace": [
+        _shop("Buy from a Pot Noble", 72501020, needs=OWL),
+        Place(NOBLE_REWARD, 1, {50006361: 1, 50006366: 1}, OWL),
+    ],
+    "Ashina Outskirts": [
+        _place("Defeat the Demon of Hatred", 50002040, each=2, needs="divine_dragon"),
+    ],
+}
+MATERIALS = {"Lapis Lazuli": LAPIS_LAZULI, "Treasure Carp Scale": SCALES}
+
+
+def _collected(slot_data: bytes, place: Place) -> int | None:
+    lit = {flag: read_flag(slot_data, flag) for flag in place.flags}
+    if None in lit.values():
+        return None
+    return min(place.total, sum(amount for flag, amount in place.flags.items() if lit[flag]))
+
+
+def _describe(place: Place, found: int | None, bosses: dict[str, str]) -> dict:
+    status = place_status(None if found is None else found == place.total, place.needs, bosses)
+    return {
+        "name": place.name,
+        "found": found,
+        "total": place.total,
+        "status": status,
+        "after": BOSS_NAMES[place.needs] if status == "later" else "",
+    }
+
+
+def get_material_runs(slot_data: bytes, playthrough: dict) -> dict[str, dict]:
+    bosses = boss_statuses(playthrough)
+    places = [place for areas in MATERIALS.values() for rows in areas.values() for place in rows]
+    found = {place.name: _collected(slot_data, place) for place in places}
+    if any(
+        found[place.name] and not place.shop and bosses.get(place.needs) in ("closed", "choice")
+        for place in places
+    ):
+        bosses = dict.fromkeys(bosses, "unknown")
+    later_run = any(slot_data[NG_PLUS_OFFSET : NG_PLUS_OFFSET + 1])
+    result = {}
+    for material, areas in MATERIALS.items():
+        rows = [place for area in areas.values() for place in area]
+        counts = [found[place.name] for place in rows]
+        notes = [CARP_NOTE] if areas is SCALES else []
+        if areas is LAPIS_LAZULI and found[NOBLE_REWARD] == 0 and bosses[OWL] != "closed":
+            notes.append(REWARD_NOTE)
+        if later_run and any(found[place.name] for place in rows if place.shop):
+            notes.append(SHOP_NOTE)
+        result[material] = {
+            "found": None if None in counts else sum(counts),
+            "total": sum(place.total for place in rows),
+            "notes": notes,
+            "areas": [
+                {
+                    "name": area,
+                    "places": sorted(
+                        (_describe(place, found[place.name], bosses) for place in rows),
+                        key=lambda row: row["status"] == "found",
+                    ),
+                }
+                for area, rows in areas.items()
+            ],
+        }
+    return result
