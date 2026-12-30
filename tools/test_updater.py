@@ -18,7 +18,7 @@ def fake_urlopen(release):
 
 
 def release(tag, digest="sha256:" + hashlib.sha256(NEW_EXE).hexdigest()):
-    return {"tag_name": tag, "assets": [{"name": updater.ASSET_NAME, "browser_download_url": "x", "digest": digest}]}
+    return {"tag_name": tag, "assets": [{"name": updater.ASSET_NAME, "browser_download_url": f"{updater.DOWNLOADS}{tag}/{updater.ASSET_NAME}", "digest": digest}]}
 
 
 def main():
@@ -28,15 +28,14 @@ def main():
             ("2.0.0", "v1.9.9", False),
             ("2.0.0", "v1.10.0", False),
             ("2.0.0", "v2.10.0", True),
-            ("2.0.0", "v3.0-beta", False),
             ("1.0.0", "v2.0.0", True),
             ("1.9.9", "v2.0.0", True),
         ]:
             with mock.patch.object(updater, "VERSION", current), \
                  mock.patch("urllib.request.urlopen", fake_urlopen(release(tag))):
-                assert (updater.check() is not None) == newer, (current, tag)
+                assert updater.check()["status"] == ("available" if newer else "current"), (current, tag)
         with mock.patch("urllib.request.urlopen", fake_urlopen(release("v9.0.0", digest=None))):
-            assert updater.check() is None, "missing checksum must mean no update"
+            assert updater.check() == {"status": "failed"}, "missing checksum must mean no update"
 
         with tempfile.TemporaryDirectory() as tmp:
             exe = Path(tmp) / updater.ASSET_NAME

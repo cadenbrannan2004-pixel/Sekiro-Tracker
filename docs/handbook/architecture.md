@@ -48,7 +48,9 @@ A read without characters doesn't claim anything, because there is nobody to giv
 
 Each file is written to a temporary `.tmp` file first. Git ignores both, because some hold Steam IDs. The local server only serves files from the `web` folder, and `/api/state` includes the totals but not the account they belong to.
 
-The [updater](../../sekiro_tracker/updater.py) checks GitHub releases in packaged builds, verifies the asset digest, replaces the executable, and launches the replacement. [The Windows workflow](../../.github/workflows/windows.yml) builds the executable.
+The [updater](../../sekiro_tracker/updater.py) asks GitHub for the latest release in packaged builds, when the app opens, every four hours while it stays open, and when the player presses **Check for updates**. The app asks at most once a minute after a check that worked. The request says nothing about the player. The answer is one of four: up to date, update available, couldn't check, or running from source. An automatic check that fails stays quiet.
+
+The release is treated as untrusted. Only a plain `vMAJOR.MINOR.PATCH` tag, a SHA-256 checksum, and this repository's own download address for that tag are accepted, and anything else counts as a failed check. The page never gets the download address. Choosing **Update now** names the version shown, and only one update can run at a time. No check can change it once it has started. The updater then verifies the checksum, replaces the executable, and launches the replacement. If any step fails, the old executable stays. [The Windows workflow](../../.github/workflows/windows.yml) builds the executable.
 
 ## Quick checks from the repository root
 

@@ -1,6 +1,7 @@
 
 import os
 import threading
+import time
 from dataclasses import asdict
 
 from . import PROJECT_ROOT, StateFileError, load_json
@@ -40,7 +41,7 @@ def file_error(exc):
 def index():
     attrs = app_settings.html_attrs(app_settings.load())
     page = (WEB_DIR / "index.html").read_text(encoding="utf-8")
-    page = page.replace('<html lang="en">', f'<html lang="en"{attrs}>', 1)
+    page = page.replace('<html lang="en">', f'<html lang="en" data-version="{updater.VERSION}"{attrs}>', 1)
     return Response(page, mimetype="text/html")
 
 
@@ -70,24 +71,44 @@ def api_settings_reset():
     return jsonify({"ok": True})
 
 
-_update = None
+RECHECK_SECONDS = 60
+_update_lock = threading.Lock()
+_installing = threading.Lock()
+_update = {"status": "source"}
+_checked_at = None
 
 
 @app.route("/api/update", methods=["GET"])
 def api_update_get():
-    global _update
-    _update = updater.check()
-    return jsonify({"current": updater.VERSION, "latest": _update["version"] if _update else None})
+    global _update, _checked_at
+    with _update_lock:
+        shown = _update
+        recent = _checked_at is not None and time.monotonic() - _checked_at < RECHECK_SECONDS
+        if not recent and not _installing.locked():
+            shown = updater.check()
+            if shown["status"] != "failed":
+                _update, _checked_at = shown, time.monotonic()
+    return jsonify({
+        "current": updater.VERSION,
+        "status": shown["status"],
+        "latest": shown.get("version"),
+        "page": shown.get("page"),
+    })
 
 
 @app.route("/api/update", methods=["POST"])
 def api_update_post():
-    if _update is None:
-        return jsonify({"error": "no update available"}), 409
+    payload = request.get_json(force=True, silent=True) or {}
+    update = _update
+    if update["status"] != "available" or payload.get("version") != update["version"]:
+        return jsonify({"error": "That version isn't the latest one any more. Check for updates again"}), 409
+    if not _installing.acquire(blocking=False):
+        return jsonify({"error": "The update is already being installed"}), 409
     try:
-        updater.install(_update)
+        updater.install(update)
     except Exception as exc:
-        return jsonify({"error": f"Update failed: {exc}"}), 500
+        _installing.release()
+        return jsonify({"error": f"The update didn't work, so you're still on v{updater.VERSION}. {exc}"}), 500
     threading.Timer(0.5, os._exit, [0]).start()
     return jsonify({"ok": True})
 

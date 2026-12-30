@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.request
@@ -10,32 +11,43 @@ VERSION = "2.0.0"
 LATEST_RELEASE = (
     "https://api.github.com/repos/cadenbrannan2004-pixel/Sekiro-Tracker/releases/latest"
 )
+RELEASES = "https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/releases/"
+DOWNLOADS = RELEASES + "download/"
 ASSET_NAME = "SekiroTracker.exe"
 FROZEN = getattr(sys, "frozen", False)
 
 
 def _parse(tag: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in tag.lstrip("v").split("."))
+    return tuple(int(part) for part in tag.removeprefix("v").split("."))
 
 
-def check() -> dict | None:
+def _read_release(release: dict) -> dict:
+    tag = release["tag_name"]
+    if not re.fullmatch(r"v[0-9]{1,6}(\.[0-9]{1,6}){2}", tag):
+        raise ValueError("unexpected version")
+    if _parse(tag) <= _parse(VERSION):
+        return {"status": "current"}
+    asset = next(a for a in release["assets"] if a["name"] == ASSET_NAME)
+    url, digest = asset["browser_download_url"], asset["digest"]
+    if url != f"{DOWNLOADS}{tag}/{ASSET_NAME}" or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+        raise ValueError("unexpected download")
+    return {
+        "status": "available",
+        "version": tag,
+        "page": f"{RELEASES}tag/{tag}",
+        "url": url,
+        "sha256": digest.removeprefix("sha256:"),
+    }
+
+
+def check() -> dict:
     if not FROZEN:
-        return None
+        return {"status": "source"}
     try:
         with urllib.request.urlopen(LATEST_RELEASE, timeout=5) as res:
-            release = json.load(res)
-        if _parse(release["tag_name"]) <= _parse(VERSION):
-            return None
-        asset = next(a for a in release["assets"] if a["name"] == ASSET_NAME)
-        return {
-            "version": release["tag_name"],
-            "url": asset["browser_download_url"],
-            "sha256": asset["digest"].removeprefix("sha256:"),
-        }
-    except (
-        Exception
-    ):
-        return None
+            return _read_release(json.loads(res.read(1 << 20)))
+    except Exception:
+        return {"status": "failed"}
 
 
 def install(update: dict) -> None:
@@ -68,7 +80,8 @@ def install(update: dict) -> None:
 
 
 def remove_leftover() -> None:
-    try:
-        Path(sys.executable + ".old").unlink(missing_ok=True)
-    except OSError:
-        pass
+    for suffix in (".old", ".new"):
+        try:
+            Path(sys.executable + suffix).unlink(missing_ok=True)
+        except OSError:
+            pass
