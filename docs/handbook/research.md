@@ -171,6 +171,32 @@ So the layout is sound, but these blocks also hold flags the list does not name.
 - Lapis Lazuli could be checked in two of the three snapshots that have any. One has all 6 flagged and holds 6. The other has 3 flagged, holds none, and owns one upgrade that costs 3. The third lists no prosthetic tools, so its spending can't be checked.
 - An NG+4 character has none of these flags set, so they appear to start over.
 
+**Repeat the scale check** — For each active slot with NG cycle 0:
+
+1. Add the amounts of every flag that is set in the scale table. For the Exiled Memorial Mob, use the shop count.
+2. Read the scales held: goods ID 10000 across carried inventory, key items, and storage.
+3. Add the scales spent, which is each shop count below times its price.
+4. The first number should equal the other two added together. Two snapshots at the full 42 give 42 = 2 held + 40 spent, and 42 = 4 held + 38 spent.
+
+| Sold by the Pot Nobles | Count flag | Stock | Scales each |
+| --- | --- | --- | --- |
+| Floating Passage | 71001000 | 1 | 5 |
+| Withered Red Gourd | 71001010 | 1 | 2 |
+| Mask Fragment: Right | 71001020 | 1 | 7 |
+| Divine Grass | 71001040 | 1 | 1 |
+| Mask Fragment: Left | 72501000 | 1 | 12 |
+| Lapis Lazuli | 72501020 | 2 | 6 |
+| Dragon's Blood Droplet | 72501030 | 1 | 1 |
+
+New Game+ snapshots can't be checked this way, because held scales and one-time purchases carry over. The Red Lump sold in New Game+ has no count flag. For Lapis Lazuli, compare flags with goods ID 6400 held plus the cost of the Lazulite upgrades owned.
+
+**Weaker than the rest**
+
+- 50006366, Koremori's reward, is never set. It comes from the notes alone.
+- 50006361, 50002040, 50006281, and 11500562 are set in only two snapshots, both of which have all 42 scales. The totals show the group is right, but not which flag is which.
+- 11000453, 11000459, 11000460, and four of the seven Fountainhead carp are set in only those same two snapshots.
+- The two shop counts are never seen at 1, only at 0 or 2. Reading a count of 1 relies on how other shops behave.
+
 **Shop flags** — 7xxxxxxx flags use the same map groups with `n + 132`. Each entry counts how many were bought, in binary with the lowest bit first, so 71501070 adds 1 and 71501071 adds 2. Read this way, no shop in any snapshot sold more than its stock. Read the other way, 16 did. One-time purchases such as Floating Passage stay set in New Game+. The scale and Lapis Lazuli counts appear to start over, but no before and after pair shows it.
 
 **Still open**
