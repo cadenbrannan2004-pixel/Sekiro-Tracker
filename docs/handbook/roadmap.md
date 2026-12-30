@@ -51,7 +51,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 ## M5 · Companion interface — Dashboard in review, rest proposed
 
-- [ ] Approved. A [dashboard with a sidebar the player can hide](decisions.md#accepted-direction--2026-12-30), one page per category with its guides, and the current run as the home page. Built and in review on `feature/dashboard-layout`.
+- [ ] Approved. A [dashboard with a sidebar the player can hide](decisions.md#accepted-direction--2026-12-30), one page per category with its guides, and the current run as the home page. Built and in review in [PR #31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31).
 - [ ] Proposed. Try the [design scenario](decisions.md#proposed-design-test) with a player in the Windows app.
 
 **Done when** a player can locate a missing item, use its guide, and confirm collection from that item's page, in a full or compact window.

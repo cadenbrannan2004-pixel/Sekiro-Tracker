@@ -15,10 +15,13 @@
     <symbol id="icon-gourds" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><circle cx="12" cy="16" r="5.5"/><path d="M12 4V2M12 2h2"/></symbol>
     <symbol id="icon-tools" viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><circle cx="12" cy="12" r="1.5"/></symbol>
     <symbol id="icon-materials" viewBox="0 0 24 24"><path d="M3 4h18M3 20h18"/><rect x="5" y="4" width="14" height="16" rx="1"/><path d="M8.5 9h7M8.5 12h7M8.5 15h4"/></symbol>
-    <symbol id="icon-ninjutsu" viewBox="0 0 24 24"><path d="M12 3c2 3 5.5 5 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.2-4.8 0 2 1 3.3 2.3 3.3 0-3-1.2-5.2 1-8z"/></symbol>
+    <symbol id="icon-run" viewBox="0 0 24 24"><path d="M12 3c2 3 5.5 5 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.2-4.8 0 2 1 3.3 2.3 3.3 0-3-1.2-5.2 1-8z"/></symbol>
+    <symbol id="icon-ninjutsu" viewBox="0 0 24 24"><path d="M12 12a1.5 1.5 0 0 1 3 0 3.5 3.5 0 0 1-7 0 5.5 5.5 0 0 1 11 0 7.5 7.5 0 0 1-15 0"/></symbol>
     <symbol id="icon-endings" viewBox="0 0 24 24"><path d="M2.5 5h19M5 9.5h14M7 5v16M17 5v16M12 5v4.5"/></symbol>
     <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
   </svg>
+
+  <a id="skip-link" class="skip-link button" href="#main">Skip to content</a>
 
   <div id="backdrop" class="backdrop" aria-hidden="true"></div>
 
@@ -34,7 +37,7 @@
 
   <nav id="sidebar" class="sidebar" aria-label="Categories">
     <ul>
-      <li data-section="run"><a href="#/run"><svg class="section-icon" aria-hidden="true"><use href="#icon-ninjutsu"/></svg>This Run</a></li>
+      <li data-section="run"><a href="#/run"><svg class="section-icon" aria-hidden="true"><use href="#icon-run"/></svg>This Run</a></li>
       <li data-section="beads"><a href="#/beads"><svg class="section-icon" aria-hidden="true"><use href="#icon-beads"/></svg>Prayer Beads</a></li>
       <li data-section="gourds"><a href="#/gourds"><svg class="section-icon" aria-hidden="true"><use href="#icon-gourds"/></svg>Gourd Seeds</a></li>
       <li data-section="tools"><a href="#/tools"><svg class="section-icon" aria-hidden="true"><use href="#icon-tools"/></svg>Prosthetic Tools</a></li>
@@ -47,7 +50,7 @@
   </nav>
   <div id="scrim" class="scrim"></div>
 
-  <main class="page">
+  <main id="main" class="page">
     <div id="update" class="update" hidden>
       <span class="update-text" aria-live="polite"></span>
       <button type="button" class="button">Update now</button>
@@ -60,7 +63,7 @@
     <div data-page="run" hidden>
       <section class="panel">
         <div class="panel-head">
-          <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-ninjutsu"/></svg>This Run</h2>
+          <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-run"/></svg>This Run</h2>
           <span id="run-count" class="count"></span>
         </div>
         <p id="run-now" class="run-now">This run's bosses can't be read yet.</p>
@@ -140,7 +143,7 @@
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
       <p class="panel-note">What the selected character has, not just from this run.</p>
-      <div id="beads-regions" class="regions"></div>
+      <div id="beads-regions" class="bead-columns"></div>
     </section>
 
     <section class="panel" data-page="gourds" hidden>
@@ -210,6 +213,10 @@
       <div class="panel-head">
         <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-achievements"/></svg>Achievements</h2>
         <span id="achievements-count" class="count"></span>
+      </div>
+      <div class="page-total" data-total="achievements">
+        <span class="stat-value">–</span>
+        <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
       <p class="panel-note">Completion is account-wide, read from the Steam account that owns this save. Piece counts are for the selected character only.</p>
       <ul id="achievements-list" class="checklist regions"></ul>

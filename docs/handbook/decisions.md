@@ -47,7 +47,11 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - The sidebar hides fully. One small button always brings it back, and the choice is remembered. In a narrow window it opens over the page instead of squeezing it.
 - The character picker, save status, update prompt, and error notice are on every page, including pages that cover the whole account.
 - Turning off a section hides its page and its sidebar entry. Settings is always there.
-- The original colors, themes, and icons stay.
+- The original colors, both themes, and the icons stay. Ninjutsu has its own icon, because This Run uses the flame.
+
+**Light is the default theme.** In the owner's words: "the light mode should be the default mode when on first download and load up of the application." The app starts in light whatever the system uses, and Reset all settings goes back to light. A saved choice always wins. This replaces following the system theme.
+
+**No petals.** The owner asked for the falling petals to be removed completely. A settings file that still mentions them keeps working.
 
 ## Proposed design test
 

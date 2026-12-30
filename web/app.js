@@ -155,12 +155,23 @@ document.addEventListener("keydown", (event) => {
   if (narrow.matches && sidebarOpen()) openMenu(false);
   else if (openVideoKey) dismissVideo();
 });
+const skipLink = document.getElementById("skip-link");
+skipLink.addEventListener("click", (event) => {
+  event.preventDefault();
+  openMenu(false);
+  focusPage();
+});
 let lastFocused = null;
 document.addEventListener("focusin", (event) => { lastFocused = event.target; });
 narrow.addEventListener("change", () => {
   openMenu(false);
   if (document.activeElement === document.body && sidebar.contains(lastFocused)) sidebarToggle.focus({ preventScroll: true });
 });
+
+for (const id of ["beads-regions", "gourds-list", "tools-list", "texts-list", "ninjutsu-list", "boss-cards", "hidden-boss-cards"]) {
+  document.getElementById(id).insertAdjacentHTML("afterend",
+    `<p class="hidden-note">Nothing left here. "Hide collected items" is on, so finished items are hidden.</p>`);
+}
 
 const sectionToggles = [...document.querySelectorAll("[data-section-toggle]")];
 savedSettings.hiddenSections = (root.dataset.hiddenSections || "").split(" ");
@@ -235,48 +246,20 @@ document.getElementById("reset-settings").addEventListener("click", async () => 
 });
 
 const themeSwitch = document.getElementById("theme-toggle");
-const darkQuery = matchMedia("(prefers-color-scheme: dark)");
-
-function isDark() {
-  const pinned = root.dataset.theme;
-  return pinned ? pinned === "dark" : darkQuery.matches;
-}
-
-function syncThemeSwitch() {
-  const dark = isDark();
-  root.classList.toggle("dark", dark);
-  themeSwitch.checked = dark;
-}
-
 applySetting.theme = (theme) => {
   setData("theme", theme);
-  syncThemeSwitch();
+  themeSwitch.checked = theme === "dark";
 };
+applySetting.theme(root.dataset.theme);
 themeSwitch.addEventListener("change", () => {
   saveSetting(rowLabel(themeSwitch), "theme", themeSwitch.checked ? "dark" : "light");
 });
-darkQuery.addEventListener("change", syncThemeSwitch);
-syncThemeSwitch();
 
-const PETAL_COUNT = 10;
 const backdrop = document.getElementById("backdrop");
 const bgImage = new Image();
 bgImage.onload = () => {
   backdrop.style.backgroundImage = "url(background.gif)";
   backdrop.classList.add("has-gif");
-};
-bgImage.onerror = () => {
-  for (let i = 0; i < PETAL_COUNT; i++) {
-    const petal = document.createElement("span");
-    petal.className = "petal";
-    petal.style.left = `${i % 2 ? 88 + Math.random() * 10 : Math.random() * 10}%`;
-    petal.style.setProperty("--size", `${14 + Math.random() * 6}px`);
-    petal.style.setProperty("--y", `${10 + Math.random() * 80}%`);
-    petal.style.setProperty("--r", `${Math.random() * 360}deg`);
-    petal.style.animationDuration = `${16 + Math.random() * 12}s`;
-    petal.style.animationDelay = `${-Math.random() * 28}s`;
-    backdrop.appendChild(petal);
-  }
 };
 bgImage.src = "background.gif";
 
@@ -421,7 +404,7 @@ document.addEventListener("keydown", (event) => {
   const { link, next, last } = videoStops();
   const first = player.querySelector(".video-external");
   const jumps = event.shiftKey
-    ? [[first, link], [next, player.querySelector(".video-close")], [next && (noticeEl.querySelector("button") || sidebarToggle), last]]
+    ? [[first, link], [next, player.querySelector(".video-close")], [next && skipLink, last]]
     : [[link, first]];
   const jump = jumps.find(([from]) => from === document.activeElement);
   if (jump) {
@@ -527,13 +510,23 @@ function renderRegions(container, beads) {
   const rank = (r) => (REGION_ORDER.includes(r) ? REGION_ORDER.indexOf(r) : REGION_ORDER.length);
   const regions = [...groups.keys()].sort((a, b) => rank(a) - rank(b));
 
-  container.innerHTML = "";
+  const hide = setting("hideCollected", "off") === "on";
+  const size = (region) => {
+    const shown = groups.get(region).filter((bead) => !hide || bead.collected !== true).length;
+    return shown && shown + 2;
+  };
+  const half = regions.reduce((sum, region) => sum + size(region), 0) / 2;
+  let above = 0;
+
+  container.innerHTML = "<div></div><div></div>";
   for (const region of regions) {
     const rows = groups.get(region);
+    const column = container.children[above + size(region) / 2 <= half ? 0 : 1];
+    above += size(region);
     const block = document.createElement("div");
     block.className = "region";
     block.innerHTML = `<h3><span>${esc(region)}</span><span class="count"></span></h3><ul class="checklist"></ul>`;
-    container.appendChild(block);
+    column.appendChild(block);
     const regionDone = renderChecklist(block.querySelector("ul"), rows, { tag: "source", videos: true, group: `beads:${region}` });
     block.querySelector(".count").textContent = countText(rows);
     block.classList.toggle("complete", regionDone === rows.length);
@@ -554,7 +547,7 @@ function accountText(account) {
 function characterNote({ have, needed, collected }) {
   const held = have === null
     ? "Held now on this character: unknown."
-    : `${have} held now on this character. This drops when you spend them, so a lower number isn't lost progress.`;
+    : `${have} held now on this character. Spending lowers this, not the total.`;
   if (!needed) return held;
   if (!collected || (!collected.amount && !collected.readable)) return `${held} How many this character has collected is unknown.`;
   if (!collected.amount && collected.at_least) return `${held} None of the ${needed} needed have been seen on this character yet.`;
@@ -589,7 +582,7 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities, materials) {
     li.innerHTML = `
       <div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${esc(accountText(materials[name]))}</span>${videoLink(info.video, false, `qty:${name}`, name)}</div>
       ${recordWarning(materials[name])}
-      <p class="held-note">All characters and runs on this account.${info.context ? ` ${esc(info.context)}` : ""}</p>
+      <p class="held-note">Whole account.${info.context ? ` ${esc(info.context)}` : ""}</p>
       <p class="held-note">${esc(characterNote(info))}</p>
       ${placeDetails(name, info.run, materials[name])}
     `;
@@ -625,8 +618,8 @@ function placeDetails(name, run, account) {
     : `Found by this character this run: ${run.found} of ${run.total}.${cutOff ? ` ${cutOff} can't be reached in this run.` : ""}`;
   const atLeast = account?.at_least;
   const notes = [
-    "The account total counts every character and run the tracker has seen, and never goes down.",
-    atLeast && "The total may be higher. Places from runs finished before the tracker was installed, or while it was closed, can't be known.",
+    "The total counts every character and run the tracker has seen, and never goes down.",
+    atLeast && "It may be higher, because runs finished before the tracker was installed, or while it was closed, can't be known.",
     done === places.length && "Every place has been found at least once.",
     thisRun,
     ...run.notes,
@@ -845,11 +838,9 @@ function renderAchievements(achievements, pieces = {}) {
                    `</span><span class="region-tag">${ACHIEVEMENT_STATUS[mark]}</span>`;
     listEl.appendChild(li);
   }
-  const done = achievements.filter((a) => a.complete === true).length;
-  const unknown = achievements.filter((a) => markFor(a.complete) === "unknown").length;
-  document.getElementById("achievements-count").textContent = unknown === achievements.length
-    ? `${unknown} achievements · Steam status not found`
-    : `${done} / ${achievements.length} complete` + (unknown ? ` · ${unknown} unknown` : "");
+  renderTotal("achievements", achievements.map((ach) => ({ collected: ach.complete })));
+  document.getElementById("achievements-count").textContent =
+    achievements.every((ach) => markFor(ach.complete) === "unknown") ? "Steam status not found" : "";
 }
 
 let selectedSlot = root.dataset.selectedSlot ?? null;
