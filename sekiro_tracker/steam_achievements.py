@@ -62,22 +62,21 @@ def _read_kv(path: Path) -> dict:
         return _parse_kv(f.read())[0]
 
 
-def read_achievements(steam_id64: int) -> dict[str, bool] | None:
+def read_achievements(steam_id64: int) -> dict[str, bool | None] | None:
     stats_dir = steam_path() / "appcache" / "stats"
     schema_path = stats_dir / f"UserGameStatsSchema_{APP_ID}.bin"
     user_path = stats_dir / f"UserGameStats_{steam_id64 - STEAM_ID64_BASE}_{APP_ID}.bin"
     try:
         schema = _read_kv(schema_path)[str(APP_ID)]["stats"]
-        user = _read_kv(user_path).get("cache", {})
-    except (OSError, KeyError, ValueError, IndexError, struct.error):
+        user = _read_kv(user_path)["cache"]
+        result = {}
+        for stat_id, stat in schema.items():
+            bits = user.get(stat_id, {}).get("data")
+            for bit, ach in stat.get("bits", {}).items():
+                name = ach.get("display", {}).get("name", {})
+                if isinstance(name, dict):
+                    name = name.get("english", ach.get("name", ""))
+                result[name] = None if bits is None else bool(bits & (1 << int(bit)))
+    except (OSError, KeyError, ValueError, IndexError, AttributeError, TypeError, RecursionError, struct.error):
         return None
-
-    result = {}
-    for stat_id, stat in schema.items():
-        bits = user.get(stat_id, {}).get("data", 0)
-        for bit, ach in stat.get("bits", {}).items():
-            name = ach.get("display", {}).get("name", {})
-            if isinstance(name, dict):
-                name = name.get("english", ach.get("name", ""))
-            result[name] = bool(bits & (1 << int(bit)))
     return result

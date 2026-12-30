@@ -410,6 +410,35 @@ function renderBosses(account) {
   document.getElementById("hidden-bosses-count").textContent = countFor(hiddenDone, hidden);
 }
 
+const ACHIEVEMENT_STATUS = { yes: "Complete", no: "Not yet", unknown: "Unknown" };
+
+function piecesText(rows, label) {
+  const found = rows.filter((r) => r.collected === true).length;
+  const unreadable = rows.filter((r) => markFor(r.collected) === "unknown").length;
+  return `${found} / ${rows.length} ${label} on this character` + (unreadable ? ` · ${unreadable} unreadable` : "");
+}
+
+function renderAchievements(achievements, pieces = {}) {
+  const listEl = document.getElementById("achievements-list");
+  listEl.innerHTML = "";
+  for (const ach of achievements) {
+    const li = document.createElement("li");
+    const mark = markFor(ach.complete);
+    li.className = mark;
+    li.innerHTML = `<span class="mark ${mark}" aria-hidden="true"></span>` +
+                   `<span class="item-name">${esc(ach.name)}` +
+                   (ach.description ? `<small>${esc(ach.description)}</small>` : "") +
+                   (pieces[ach.pieces] ? `<small class="pieces">${esc(pieces[ach.pieces])}</small>` : "") +
+                   `</span><span class="region-tag">${ACHIEVEMENT_STATUS[mark]}</span>`;
+    listEl.appendChild(li);
+  }
+  const done = achievements.filter((a) => a.complete === true).length;
+  const unknown = achievements.filter((a) => markFor(a.complete) === "unknown").length;
+  document.getElementById("achievements-count").textContent = unknown === achievements.length
+    ? `${unknown} achievements · Steam status not found`
+    : `${done} / ${achievements.length} complete` + (unknown ? ` · ${unknown} unknown` : "");
+}
+
 for (const btn of document.querySelectorAll(".scroll-btn")) {
   btn.addEventListener("click", () => {
     const strip = document.getElementById(btn.dataset.target);
@@ -524,6 +553,7 @@ function renderView() {
     return;
   }
   if (ids.length === 0) {
+    renderAchievements(lastData.achievements);
     setStatus("no active save slots found", "error");
     return;
   }
@@ -556,6 +586,11 @@ function renderView() {
   renderQuantities(document.getElementById("texts-list"), document.getElementById("quantities-list"),
                    document.getElementById("ninjutsu-list"), report.quantity_targets);
 
+  renderAchievements(lastData.achievements, {
+    prayer_beads: piecesText(report.prayer_beads, "beads found"),
+    gourd_seeds: piecesText(gourdRows, "seeds found"),
+    prosthetic_tools: piecesText(toolRows, "tools fitted"),
+  });
   renderBosses(lastData.bosses || {});
 }
 
@@ -581,6 +616,7 @@ async function refreshState() {
       connected = false;
       const body = await res.json().catch(() => ({}));
       setStatus(body.error || `error ${res.status}`, "error");
+      if (body.achievements) renderAchievements(body.achievements);
       return;
     }
     lastData = await res.json();

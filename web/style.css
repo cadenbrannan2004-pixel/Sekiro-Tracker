@@ -189,7 +189,7 @@ h1 {
   font-size: 13px;
   cursor: pointer;
 }
-.switch-row small { display: block; margin-top: 2px; font-size: 12px; color: var(--dim); }
+.switch-row small, .item-name small { display: block; margin-top: 2px; font-size: 12px; color: var(--dim); }
 
 .setting-select, .path-row input {
   padding: 7px 10px;
@@ -395,6 +395,8 @@ h2, h3 { color: var(--heading); }
 .panel > .checklist li { min-height: 36px; }
 
 .item-name { flex: 1; min-width: 0; }
+.item-name .pieces { color: var(--heading); }
+#achievements-list li { break-inside: avoid; }
 .checklist li.yes .item-name { color: var(--dim); }
 .checklist li.unknown .item-name { color: var(--dim); font-style: italic; }
 
@@ -698,7 +700,7 @@ footer {
 :root[data-hidden-sections~="materials"] [data-section="materials"],
 :root[data-hidden-sections~="endings"] [data-section="endings"] { display: none; }
 
-:root[data-hide-collected="on"] .checklist li.yes:not(.new, .just-seen, .upgrading),
+:root[data-hide-collected="on"] .checklist:not(#achievements-list) li.yes:not(.new, .just-seen, .upgrading),
 :root[data-hide-collected="on"] .boss-card.yes:not(.manual, .new, .just-seen),
 :root[data-hide-collected="on"] .region.complete:not(:has(.new, .just-seen)) { display: none; }
 

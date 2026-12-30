@@ -70,6 +70,7 @@ If a checksum does not match, anything that depends on that block is reported as
 | 7. NG+ | Snapshot before the final choice, after the credits, and after starting the next journey. | The cycle rises once and play time never drops. Note which step changed it, and whether beads and seeds still show in the tracker. |
 | 8. Restored backup | Compare a newer snapshot with an older one of the same character, newer first. | Possible slot reuse or restored backup. No live restore is needed. |
 | 9. Second account, if available | Snapshot each account while it is signed in, then compare. | The menu owner changes. Every slot listed, including one occupied in only one save, says its owner matches its menu. |
+| 10. Steam achievement data | On an account with some achievements locked, compare the tracker's Achievements section with Steam's own list. If possible, repeat on an account with few or none unlocked. | Every status matches and nothing shows Unknown. If locked achievements show Unknown, note whether Steam's file leaves out that stat, because the tracker cannot tell that apart from missing data. |
 
 **Look for an ID** — From checks 2, 3, and 7, list the player fields that never changed. From checks 5 and 6, list the fields that did. A field on both lists is a candidate. Repeat with a second spare character before trusting it. The tool only lists fields in the player section, so finding nothing there does not rule out an ID elsewhere.
 
