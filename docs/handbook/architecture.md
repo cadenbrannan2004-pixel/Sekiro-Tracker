@@ -57,7 +57,8 @@ The release is treated as untrusted. Only a plain `vMAJOR.MINOR.PATCH` tag, a SH
 - An OS lock on `SekiroTracker.exe.lock`, beside the exe, covers installing and cleaning up. A second copy of the app is told an update is already running. Windows frees the lock if the app dies. The empty file stays.
 - Each download gets its own name. It stops at 200 MB or 15 minutes, and its checksum is read back from the disk before anything is replaced.
 - The running exe is renamed to `.old` and the new one takes its name. Windows can't replace a running exe in one step, so for a moment there is no exe with the normal name. If the PC loses power exactly then, renaming `SekiroTracker.exe.old` back fixes it. Any copy still running also repairs it at its next update or cleanup.
-- If the new version can't start, or closes within three seconds, the old one is put back.
+- If the new version can't start, or closes within three seconds, the app tries to put the old one back. That can fail too, for example while antivirus holds a file. The backup is then kept, updates stop until the app is reopened, and the page shows the steps to fix it by hand in place of the update buttons.
+- A new version that stays open but never shows a window isn't noticed. Its `.old` file is kept, and the player follows the [README steps](../../README.md#download-and-run): end it in Task Manager, move it aside, and rename `.old` back or download again. Progress is in `%APPDATA%\SekiroTracker`, which an update never touches.
 - `.old` is deleted only by the new version, once its window has loaded. A copy that is no longer the exe on disk refuses to update and asks to be reopened.
 - Redirects must stay on HTTPS. The host isn't checked, because GitHub has [moved its download host before](https://github.com/lleontor705/cortex-ia/pull/98) and a fixed list could block every later update. The checksum decides what is installed.
 

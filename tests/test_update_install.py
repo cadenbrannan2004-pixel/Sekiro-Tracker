@@ -65,9 +65,19 @@ class App:
         }
 
     def files(self) -> dict[str, bytes]:
-        found = {path.name: path.read_bytes() for path in self.exe.parent.iterdir()}
-        found.pop(f"{updater.ASSET_NAME}.lock", None)
-        return found
+        lock = f"{updater.ASSET_NAME}.lock"
+        return {p.name: p.read_bytes() for p in self.exe.parent.iterdir() if p.name != lock}
+
+    def hold(self, name: str) -> None:
+        rename = Path.rename
+
+        def held(path: Path, target: Path) -> Path:
+            if path.name == name and self.launch.called:
+                raise PermissionError(13, "The file is in use")
+            return rename(path, target)
+
+        self.monkeypatch.setattr(Path, "rename", held)
+        self.monkeypatch.setattr(updater.time, "sleep", Mock())
 
     def child(self, url: str = "", crash: str = "") -> subprocess.Popen:
         args = [PYTHON, "-c", CHILD, str(self.exe), *self.update(url).values(), crash]
@@ -133,6 +143,44 @@ def test_a_failed_launch_puts_the_old_version_back(app: App, failure: str) -> No
     updater.install(app.update())
     assert app.files() == {app.exe.name: NEW, app.old.name: OLD}
     assert app.launch.call_args.kwargs["env"]["PYINSTALLER_RESET_ENVIRONMENT"] == "1"
+
+
+@pytest.mark.parametrize("held", ["new version", "old version"])
+def test_a_failed_rollback_keeps_the_backup(app: App, held: str) -> None:
+    app.launch.return_value.wait.side_effect = [1]
+    app.hold(app.exe.name if held == "new version" else app.old.name)
+    with pytest.raises(updater.RollbackFailed) as failed:
+        updater.install(app.update())
+    assert failed.value.fix == {
+        "folder": str(app.exe.parent),
+        "app": app.exe.name,
+        "backup": app.old.name,
+    }
+    left = {app.exe.name: NEW} if held == "new version" else {}
+    assert app.files() == left | {app.old.name: OLD}
+    app.monkeypatch.setattr(updater, "CLEANUP_TRIES", 1)
+    updater.remove_leftover()
+    assert app.files() == left | {app.old.name: OLD}
+
+
+def test_a_new_version_removed_by_antivirus_still_rolls_back(app: App) -> None:
+    def removed(*_args, **_kwargs) -> None:
+        app.exe.unlink()
+        raise PermissionError(13, "Access is denied")
+
+    app.launch.side_effect = removed
+    with pytest.raises(PermissionError):
+        updater.install(app.update())
+    assert app.files() == {app.exe.name: OLD}
+
+
+def test_a_missing_app_that_cannot_be_put_back_is_a_failed_rollback(app: App) -> None:
+    app.exe.rename(app.old)
+    app.launch()
+    app.hold(app.old.name)
+    with pytest.raises(updater.RollbackFailed):
+        updater.install(app.update())
+    assert app.files() == {app.old.name: OLD}
 
 
 def test_the_backup_goes_only_after_the_new_version_started(app: App) -> None:

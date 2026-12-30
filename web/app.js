@@ -1333,11 +1333,31 @@ function offerUpdate({ current, latest, page }) {
   if (answerPlayer || sessionStorage.getItem("laterVersion") !== latest) showUpdateBox(true);
 }
 
+function showUpdateFix({ page, fix }) {
+  if (updateButton.hidden) return;
+  const focused = [updateButton, laterButton].includes(document.activeElement);
+  updateButton.hidden = laterButton.hidden = true;
+  updateLink.href = page;
+  updateLink.textContent = "Download it again";
+  showUpdateBox(true);
+  updateText.innerHTML = `<strong>The update didn't work, and the old version couldn't be put back.</strong> Your progress is safe. Closing the app hides these steps, so write them down first:
+    <ol>
+      <li>Close every open Sekiro Tracker.</li>
+      <li>Open this folder: <strong>${esc(fix.folder).replaceAll("\\", "\\<wbr>")}</strong></li>
+      <li>If there's a <strong>${esc(fix.app)}</strong>, move it to another folder.</li>
+      <li>Rename <strong>${esc(fix.backup)}</strong> to <strong>${esc(fix.app)}</strong> and open it.</li>
+    </ol>
+    Or download the latest version again and use that.`;
+  positionPlayer();
+  if (focused) updateLink.focus();
+}
+
 const CHECK_RESULTS = {
   current: () => "You're up to date!",
   available: ({ latest }) => `${latest} is available. The update button is at the top of the page.`,
   failed: () => "Couldn't check for updates. Make sure you're online and try again in a bit.",
   source: () => "Updates only work in the downloaded app.",
+  stuck: () => "The last update needs fixing by hand. The steps are at the top of the page.",
 };
 
 async function checkForUpdate(asked) {
@@ -1354,6 +1374,7 @@ async function checkForUpdate(asked) {
   if (updating) return;
   if (info.status === "available") offerUpdate(info);
   if (info.status === "current") showUpdateBox(false);
+  if (info.status === "stuck") showUpdateFix(info);
   if (answerPlayer || (info.status === "available" && !updateBox.hidden)) setText("check-result", CHECK_RESULTS[info.status](info));
   answerPlayer = false;
 }
@@ -1383,6 +1404,11 @@ updateButton.addEventListener("click", async () => {
     return;
   }
   const body = res ? await res.json().catch(() => ({})) : {};
+  if (body.status === "stuck") {
+    updating = false;
+    showUpdateFix(body);
+    return;
+  }
   updateText.textContent = body.error || "The update didn't work. Check your connection and try again.";
   updateButton.textContent = "Try again";
   for (const button of [updateButton, laterButton]) button.removeAttribute("aria-disabled");

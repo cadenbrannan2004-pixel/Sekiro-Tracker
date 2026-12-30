@@ -175,7 +175,9 @@ h2:focus-visible { outline-offset: 4px; border-radius: 4px; }
 .update { margin: 0 0 14px; border-width: 2px; }
 .question { margin-top: 14px; }
 .question:empty, .panel-note:empty { display: none; }
-.question p, .update p { margin: 0 0 10px; }
+.question p, .update-text { margin: 0 0 10px; }
+.update-text { overflow-wrap: anywhere; }
+.update-text ol { margin: 6px 0; padding-left: 22px; }
 .question strong, .update strong { color: var(--heading); }
 .answers { display: flex; flex-wrap: wrap; gap: 8px; }
 

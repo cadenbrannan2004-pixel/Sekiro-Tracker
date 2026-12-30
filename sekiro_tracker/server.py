@@ -94,6 +94,16 @@ _update = {"status": "source"}
 _checked_at = None
 
 
+def _shown_update(update: dict) -> dict:
+    return {
+        "current": updater.VERSION,
+        "status": update["status"],
+        "latest": update.get("version"),
+        "page": update.get("page"),
+        "fix": update.get("fix"),
+    }
+
+
 @app.route("/api/update", methods=["GET"])
 def api_update_get():
     global _update, _checked_at
@@ -107,16 +117,12 @@ def api_update_get():
                 shown = found
                 if found["status"] != "failed":
                     _update, _checked_at = found, time.monotonic()
-    return jsonify({
-        "current": updater.VERSION,
-        "status": shown["status"],
-        "latest": shown.get("version"),
-        "page": shown.get("page"),
-    })
+    return jsonify(_shown_update(shown))
 
 
 @app.route("/api/update", methods=["POST"])
 def api_update_post():
+    global _update
     payload = request.get_json(force=True, silent=True) or {}
     with _update_lock:
         update = _update
@@ -129,6 +135,10 @@ def api_update_post():
     except updater.AlreadyRunning as exc:
         _installing.release()
         return jsonify({"error": str(exc)}), 409
+    except updater.RollbackFailed as exc:
+        with _update_lock:
+            _update = update | {"status": "stuck", "fix": exc.fix}
+        return jsonify(_shown_update(_update)), 500
     except Exception as exc:
         _installing.release()
         reason = isinstance(exc, OSError) and exc.strerror or exc
