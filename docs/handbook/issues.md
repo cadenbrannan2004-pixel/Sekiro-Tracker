@@ -5,7 +5,7 @@ Findings from the initial audit. H01, H02, and H05 were reproduced in automated 
 | ID | Finding and evidence | Suggested verification for a fix |
 | --- | --- | --- |
 | H03 | [Storage scopes](architecture.md) allow names and ending checks to carry across unrelated saves. A cached snapshot can be paired with the newly selected account. Until the next save read, the Achievements section can show one account's unlocks beside another account's character counts. | Switch accounts with matching slot numbers and simulate slot reuse. Verify the agreed migration and reset rules. See the [identity research](character-identity.md). |
-| H04 | [Quantity targets](../../sekiro_tracker/quantity_targets.py) compare current holdings against fixed thresholds. Spending can reverse an apparent milestone. | Spend materials on a mapped upgrade. Show inventory separately from upgrade completion. |
+| H04 | [Quantity targets](../../sekiro_tracker/quantity_targets.py) compare current holdings against fixed thresholds. Spending can reverse an apparent milestone. [Research](achievement-requirements.md#discrepancies-in-the-app) found that no achievement needs 42 scales, and that 10 Lapis Lazuli is the total to spend, not to hold. | Spend materials on a mapped upgrade. Show inventory separately from upgrade completion. |
 
 ## Fixed
 
