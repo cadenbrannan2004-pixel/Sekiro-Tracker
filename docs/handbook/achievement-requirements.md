@@ -257,6 +257,8 @@ Ten needs at least two loyal runs. Any split works, such as 6 + 4 or 5 + 5, with
 
 ### How many Treasure Carp Scales are needed
 
+The [research page](research.md#scale-and-lapis-lazuli-flags) lists the save flag for every scale and Lapis Lazuli.
+
 A run holds [42 scales][px-scales] ([Fextralife][fx-scales] and [Fandom][fd-scales] agree). PowerPyx says only the four from feeding the carp can be missed, although Fandom says they can be taken from the attendant's body. Buying one of everything costs 40.
 
 **No achievement asks for 42.** Scales matter only as money for Lapis Lazuli and Floating Passage. These totals are our arithmetic from the published prices, for all 10 Lapis Lazuli over two loyal runs.

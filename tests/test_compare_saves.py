@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from sekiro_tracker.event_flags import BLOCK_OFFSETS
 from tools import compare_saves
 
 OWNER = 0x1122334455667788
@@ -65,8 +66,65 @@ def test_details_and_layout() -> None:
         "  Play time change: +60 seconds",
         "  NG cycle: 0 -> 1",
         "  Changed player fields: 0xE0, 0x12C, 0x130",
+        "  Flags turned on: none",
+        "  Flags turned off: none",
         "  Reading: possible new playthrough",
     ]
+
+
+FLAG_POSITIONS = [
+    (0, 0x34, 31),
+    (6788, 0x334 + 96, 11),
+    (9301, 0x4B4 + 36, 18),
+    (11000450, 0xA34 + 56, 29),
+    (11700451, 0x3734 + 56, 28),
+    (12500627, 0x4634 + 76, 12),
+    (50002040, 0x15034 + 4, 23),
+    (51000280, 0x15434 + 32, 7),
+    (51700920, 0x18134 + 112, 7),
+    (52501999, 0x190B4 + 124, 24),
+    (71501071, 0x2C1B4 + 8, 24),
+    (72501021, 0x2DAB4, 10),
+]
+
+
+def with_flags(*flags: tuple[int, int, int]) -> bytearray:
+    save = make_save((2, 100, 0))
+    start = 0x310 + 2 * 0x100010
+    for _flag, word, bit in flags:
+        value = struct.unpack_from("<I", save, start + word)[0]
+        struct.pack_into("<I", save, start + word, value | 1 << bit)
+    seal(save, start, 0x100000)
+    return save
+
+
+@pytest.mark.parametrize("position", FLAG_POSITIONS, ids=lambda position: str(position[0]))
+def test_one_changed_flag_is_named(position: tuple[int, int, int]) -> None:
+    plain, changed = make_save((2, 100, 0)), with_flags(position)
+    on = f"  Flags turned on: {position[0]}\n  Flags turned off: none"
+    off = f"  Flags turned on: none\n  Flags turned off: {position[0]}"
+    assert on in report(plain, changed)
+    assert off in report(changed, plain)
+
+
+def test_several_changed_flags_are_in_order() -> None:
+    before = with_flags(FLAG_POSITIONS[1], FLAG_POSITIONS[4])
+    after = with_flags(FLAG_POSITIONS[4], FLAG_POSITIONS[11], FLAG_POSITIONS[3])
+    text = report(before, after)
+    assert "  Flags turned on: 11000450, 72501021\n  Flags turned off: 6788\n" in text
+
+
+def test_flag_positions_match_the_tracker() -> None:
+    known = {block: compare_saves.FLAG_BLOCKS[block] for block in BLOCK_OFFSETS}
+    assert known == BLOCK_OFFSETS
+    starts = sorted(compare_saves.FLAG_BLOCKS.values())
+    assert len(set(starts)) == len(starts) == 290
+    assert min(b - a for a, b in zip(starts, starts[1:], strict=False)) == 0x80
+
+
+def test_changes_outside_known_flags_are_not_listed() -> None:
+    text = report(make_save((2, 100, 0)), with_flags((0, 0x534, 31), (0, 0x34 + 0x7C, 0)))
+    assert "Flags turned on: none" in text
 
 
 def test_occupancy_changes() -> None:
@@ -105,7 +163,7 @@ def test_half_written_slot_is_inconclusive() -> None:
     assert "Checksum valid: before yes, after no" in text
     assert "Owner matches menu: before yes, after unknown" in text
     assert "Reading: inconclusive" in text
-    for unreliable in ("Play time change", "NG cycle", "Changed player fields"):
+    for unreliable in ("Play time change", "NG cycle", "Changed player fields", "Flags turned"):
         assert unreliable not in text
 
 

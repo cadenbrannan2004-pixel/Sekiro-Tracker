@@ -40,7 +40,7 @@ For M2.2b, treat these signals as a reason to ask the player. Do not delete or r
 
 ## Compare two saves
 
-The [comparison tool](../../tools/compare_saves.py) opens two files read-only and prints which signals changed. It leaves out account IDs, file paths, and save contents. Changed player fields are listed by position only.
+The [comparison tool](../../tools/compare_saves.py) opens two files read-only and prints which signals changed. It leaves out account IDs, file paths, and save contents. Changed player fields are listed by position only, and changed event flags by ID only. The flags cover the [known layout](research.md#scale-and-lapis-lazuli-flags): blocks 0 to 9, the map groups, item pickups, and shops.
 
 ```sh
 uv run --locked python -m tools.compare_saves saves/before.sl2 saves/after.sl2
