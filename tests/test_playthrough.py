@@ -275,7 +275,6 @@ def test_characters_keep_their_own_run(tmp_path: Path, monkeypatch: pytest.Monke
     state = tmp_path / "state.json"
     monkeypatch.setattr(tracker, "OUTPUT_PATH", state)
     monkeypatch.setattr(server, "STATE_PATH", state)
-    monkeypatch.setattr(server, "SLOT_NAMES_PATH", tmp_path / "names.json")
     monkeypatch.setattr(server.app_settings, "save_path", lambda: None)
     tracker.update_snapshot(save, None)
 

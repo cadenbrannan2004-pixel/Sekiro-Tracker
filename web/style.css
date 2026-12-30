@@ -165,6 +165,11 @@ h2:focus-visible { outline-offset: 4px; border-radius: 4px; }
 
 .update { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 13px; color: var(--text); }
 .update[hidden] { display: none; }
+.question { max-width: 760px; margin-top: 14px; padding: 12px 16px; font-size: 13px; background: var(--card); border: 1px solid var(--accent-text); border-radius: var(--radius); }
+.question:empty, .panel-note:empty { display: none; }
+.question p { margin: 0 0 10px; }
+.question strong { color: var(--heading); }
+.answers { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .slot-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .no-data { margin: 0; color: var(--dim); }
@@ -249,6 +254,8 @@ h2:focus-visible { outline-offset: 4px; border-radius: 4px; }
   transition: filter 150ms ease-out;
 }
 .button:hover { filter: brightness(1.08); }
+.button.plain { color: var(--text); background: var(--card); border-color: var(--dim); }
+.button[aria-disabled="true"] { opacity: 0.6; }
 .button.danger { color: var(--accent-text); background: var(--card); border-color: var(--accent-text); }
 .button.danger:hover { color: var(--on-accent); background: var(--accent); border-color: var(--accent); filter: none; }
 .switch {
@@ -281,6 +288,7 @@ h2:focus-visible { outline-offset: 4px; border-radius: 4px; }
 .name-list { list-style: none; margin: 0; padding: 0; max-width: 520px; }
 .name-list li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 16px;
   padding: 10px 0;
@@ -302,6 +310,8 @@ h2:focus-visible { outline-offset: 4px; border-radius: 4px; }
   transition: border-color 150ms ease-out;
 }
 .name-list input:hover { border-color: var(--text); }
+.name-list input:disabled, .ending input:disabled { cursor: not-allowed; opacity: 0.6; }
+.name-list .button { flex-shrink: 1; }
 .name-list .saved { width: 44px; font-size: 12px; color: var(--heading); }
 .settings-empty { margin: 0; font-size: 13px; color: var(--dim); }
 
@@ -756,8 +766,8 @@ footer {
 :root[data-hidden-sections~="tools"] [data-section="tools"],
 :root[data-hidden-sections~="materials"] [data-section="materials"],
 :root[data-hidden-sections~="endings"] [data-section="endings"],
-:root[data-hidden-sections~="beads"][data-hidden-sections~="gourds"][data-hidden-sections~="tools"] .stat-group.character,
-:root[data-hidden-sections~="bosses"][data-hidden-sections~="endings"] .stat-group.account { display: none; }
+:root[data-hidden-sections~="beads"][data-hidden-sections~="gourds"][data-hidden-sections~="tools"][data-hidden-sections~="endings"] .stat-group.character,
+:root[data-hidden-sections~="bosses"] .stat-group.account { display: none; }
 
 :root[data-hide-collected="on"] .checklist:not(#achievements-list) li.yes:not(.new, .just-seen, .upgrading),
 :root[data-hide-collected="on"] .boss-card.yes:not(.new, .just-seen),

@@ -50,7 +50,7 @@ def _load(path: Path) -> tuple[dict | None, StateFileError | None]:
     return records, None
 
 
-def _account(save_owner: int | None, slots: dict[str, dict]) -> str | None:
+def account_of(save_owner: int | None, slots: dict[str, dict]) -> str | None:
     owners = {slot["stats"].get("steam_id") for slot in slots.values()}
     owner = save_owner or (owners.pop() if len(owners) == 1 else None)
     return str(owner) if owner else None
@@ -182,7 +182,7 @@ def update(
     path: Path, save_owner: int | None, slots: dict[str, dict]
 ) -> tuple[dict[str, dict], StateFileError | None]:
     copy_path = path.with_name(COPY_NAME)
-    account = _account(save_owner, slots)
+    account = account_of(save_owner, slots)
     now = {name: _seen_now(name, slots) for name in MATERIALS}
     with STATE_LOCK:
         record, record_error = _load(path)

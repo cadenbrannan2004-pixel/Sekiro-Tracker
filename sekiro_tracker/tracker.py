@@ -2,11 +2,12 @@
 import time
 from pathlib import Path
 
-from . import PROJECT_ROOT, save_json
-from . import account_materials, app_settings
+from . import PROJECT_ROOT, StateFileError, save_json
+from . import account_materials, app_settings, characters
 from .save_reader import read_save_file, extract_slot, find_active_slots, save_owner_steam_id64
 from .achievements import build_report
 from .stats_reader import read_stats
+from .steam_achievements import STEAM_ID64_BASE
 
 OUTPUT_PATH = PROJECT_ROOT / "achievement_state.json"
 
@@ -30,13 +31,22 @@ def update_snapshot(save_path: Path, last_version: tuple[int, int] | None) -> tu
         slot = extract_slot(data, idx)
         slots[str(idx)] = {"stats": read_stats(slot), "report": build_report(slot)}
 
+    owner = save_owner_steam_id64(save_path)
     materials, record_error = account_materials.update(
-        OUTPUT_PATH.with_name(account_materials.FILE_NAME),
-        save_owner_steam_id64(save_path), slots)
+        OUTPUT_PATH.with_name(account_materials.FILE_NAME), owner, slots)
+    account = account_materials.account_of(owner if owner and owner > STEAM_ID64_BASE else None, slots)
+    characters_error = None
+    try:
+        characters.update(OUTPUT_PATH.parent, account, slots)
+    except StateFileError as exc:
+        characters_error = exc
+    except OSError:
+        characters_error = StateFileError(f"{characters.FILE_NAME} can't be saved")
     save_json(OUTPUT_PATH, {"updated": time.time(), "save_file": save_path.name, "slots": slots,
-                            "account_materials": materials})
-    if record_error:
-        raise record_error
+                            "account_materials": materials, "source": str(save_path), "account": account,
+                            "characters_error": str(characters_error or "")})
+    if record_error or characters_error:
+        raise record_error or characters_error
 
     for idx, slot in slots.items():
         r = slot["report"]

@@ -3,10 +3,10 @@ import os
 import threading
 from dataclasses import asdict
 
-from . import PROJECT_ROOT, STATE_LOCK, StateFileError, load_json, save_json
+from . import PROJECT_ROOT, StateFileError, load_json
 from flask import Flask, Response, jsonify, request, send_from_directory
 
-from . import app_settings, updater
+from . import app_settings, characters, updater
 from .achievement_catalog import get_achievement_list
 from .boss_map import get_account_bosses
 from .endings import ENDINGS
@@ -15,8 +15,6 @@ from .steam_achievements import read_achievements
 
 APP_ROOT = PROJECT_ROOT
 STATE_PATH = APP_ROOT / "achievement_state.json"
-ENDING_STATE_PATH = APP_ROOT / "ending_state.json"
-SLOT_NAMES_PATH = APP_ROOT / "slot_names.json"
 WEB_DIR = APP_ROOT / "web"
 MAX_NAME_LENGTH = 32
 
@@ -26,6 +24,11 @@ app = Flask(__name__, static_folder=None)
 @app.errorhandler(StateFileError)
 def state_file_error(exc):
     return jsonify({"error": str(exc)}), 500
+
+
+@app.errorhandler(characters.ChangedError)
+def character_changed(exc):
+    return jsonify({"error": str(exc)}), 409
 
 
 @app.errorhandler(OSError)
@@ -94,16 +97,11 @@ def static_files(filename):
     return send_from_directory(WEB_DIR, filename)
 
 
-def _current_account() -> str | None:
-    save_path = app_settings.save_path()
-    steam_id = save_owner_steam_id64(save_path) if save_path else None
-    return None if steam_id is None else str(steam_id)
-
-
 @app.route("/api/state")
 def api_state():
-    account = _current_account()
-    achievements = read_achievements(int(account)) if account else None
+    save_path = app_settings.save_path()
+    steam_id = save_owner_steam_id64(save_path) if save_path else None
+    achievements = read_achievements(steam_id) if steam_id else None
     achievement_list = get_achievement_list(achievements)
 
     state = load_json(STATE_PATH, None)
@@ -113,37 +111,65 @@ def api_state():
                         "achievements": achievement_list,
                         "bosses": get_account_bosses(achievements, [])}), 404
 
-    state["names"] = load_json(SLOT_NAMES_PATH, {})
+    source = state.pop("source", None)
+    account = state.pop("account", None)
+    error = state.pop("characters_error", "")
+    if save_path and source != str(save_path):
+        state = {"waiting": True, "slots": {}}
+    slots = state.get("slots", {})
+    state |= characters.show(STATE_PATH.parent, account, slots)
+    if error:
+        state |= {"characters": {}, "characters_error": error}
     state["achievements"] = achievement_list
-    kills = [slot.get("report", {}).get("boss_kills", {}) for slot in state.get("slots", {}).values()]
+    kills = [slot.get("report", {}).get("boss_kills", {}) for slot in slots.values()]
     state["bosses"] = get_account_bosses(achievements, kills)
     return jsonify(state)
+
+
+def _edit_character(payload: dict, change) -> None:
+    state = load_json(STATE_PATH, {})
+    if payload["slot"] not in state.get("slots", {}):
+        raise characters.ChangedError("The character in this slot changed")
+    if state.get("characters_error"):
+        raise StateFileError(state["characters_error"])
+    characters.edit(STATE_PATH.parent, state.get("account"), payload["slot"], payload["character"], change)
+
+
+def _names_character(payload: dict) -> bool:
+    return isinstance(payload.get("slot"), str) and isinstance(payload.get("character"), str)
 
 
 @app.route("/api/slot-names", methods=["POST"])
 def api_slot_names_post():
     payload = request.get_json(force=True, silent=True) or {}
-    slot = payload.get("slot")
     name = payload.get("name")
-
-    state = load_json(STATE_PATH, {}) or {}
-    if slot not in state.get("slots", {}) or not isinstance(name, str):
-        return jsonify({"error": "expected {slot: <active slot id>, name: <string>}"}), 400
+    if not _names_character(payload) or not isinstance(name, str):
+        return jsonify({"error": "expected {slot, character, name: <string>}"}), 400
 
     name = name.strip()[:MAX_NAME_LENGTH]
-    with STATE_LOCK:
-        names = load_json(SLOT_NAMES_PATH, {})
-        if name:
-            names[slot] = name
-        else:
-            names.pop(slot, None)
-        save_json(SLOT_NAMES_PATH, names)
+    _edit_character(payload, characters.rename(name))
     return jsonify({"ok": True, "name": name})
+
+
+@app.route("/api/characters", methods=["POST"])
+def api_characters_post():
+    payload = request.get_json(force=True, silent=True) or {}
+    change = characters.ANSWERS.get(str(payload.get("answer")))
+    if not _names_character(payload) or change is None:
+        return jsonify({"error": "expected {slot, character, answer: same, new or undo}"}), 400
+    _edit_character(payload, change)
+    return jsonify({"ok": True})
+
+
+@app.route("/api/characters/notice", methods=["POST"])
+def api_characters_notice_post():
+    state = load_json(STATE_PATH, {})
+    characters.dismiss_notice(STATE_PATH.parent, state.get("account"))
+    return jsonify({"ok": True})
 
 
 @app.route("/api/endings", methods=["GET"])
 def api_endings_get():
-    checked = load_json(ENDING_STATE_PATH, {})
     return jsonify({
         "endings": [
             {
@@ -152,7 +178,7 @@ def api_endings_get():
                 "video": ending.video,
                 "warning": asdict(ending.warning),
                 "requirements": [
-                    {"id": req.id, "text": req.text, "checked": checked.get(req.id, False)}
+                    {"id": req.id, "text": req.text}
                     for req in ending.requirements
                 ],
             }
@@ -168,13 +194,9 @@ def api_endings_post():
     checked_value = payload.get("checked")
 
     valid_ids = {req.id for ending in ENDINGS for req in ending.requirements}
-    if req_id not in valid_ids or not isinstance(checked_value, bool):
-        return jsonify({"error": "expected {id: <known requirement id>, checked: <bool>}"}), 400
-
-    with STATE_LOCK:
-        state = load_json(ENDING_STATE_PATH, {})
-        state[req_id] = checked_value
-        save_json(ENDING_STATE_PATH, state)
+    if not _names_character(payload) or req_id not in valid_ids or not isinstance(checked_value, bool):
+        return jsonify({"error": "expected {slot, character, id: <known requirement id>, checked: <bool>}"}), 400
+    _edit_character(payload, characters.tick(req_id, checked_value))
     return jsonify({"ok": True})
 
 

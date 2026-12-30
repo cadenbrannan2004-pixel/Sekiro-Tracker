@@ -1,0 +1,346 @@
+import json
+import struct
+from pathlib import Path
+
+import pytest
+from flask.testing import FlaskClient
+from save_layout import SLOT_SIZE, blank_slot
+
+from sekiro_tracker import StateFileError, characters, server, tracker
+from sekiro_tracker.endings import ENDINGS
+from sekiro_tracker.stats_reader import NG_PLUS_OFFSET, PLAY_TIME_OFFSET, STEAM_ID_OFFSET
+
+ACCOUNT, OTHER = 76561197960265729, 76561197960265730
+STEP_A, STEP_B = [req.id for req in ENDINGS[0].requirements][:2]
+
+
+class App:
+    def __init__(self, root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.root = root
+        self.file = root / characters.FILE_NAME
+        self.names = root / characters.OLD_NAMES
+        self.endings = root / characters.OLD_ENDINGS
+        self.save = root / str(ACCOUNT) / "S0000.sl2"
+        monkeypatch.setattr(tracker, "OUTPUT_PATH", root / "achievement_state.json")
+        monkeypatch.setattr(server, "STATE_PATH", root / "achievement_state.json")
+        monkeypatch.setattr(server.app_settings, "SETTINGS_PATH", root / "settings.json")
+        monkeypatch.setattr(server.app_settings, "save_path", lambda: self.save)
+        monkeypatch.setattr(server, "read_achievements", lambda id: {"Shura": id == ACCOUNT})
+        self.client: FlaskClient = server.app.test_client()
+
+    def write(self, *hours: int | None, account: int | str = ACCOUNT, ng: int = 0) -> None:
+        self.save = self.root / str(account) / "S0000.sl2"
+        data = bytearray(0xA00484 + 10)
+        data[0] = 1
+        for index, time in enumerate(hours):
+            if time is None:
+                continue
+            slot = blank_slot()
+            slot[NG_PLUS_OFFSET] = ng
+            struct.pack_into("<I", slot, PLAY_TIME_OFFSET, time)
+            struct.pack_into("<Q", slot, STEAM_ID_OFFSET, ACCOUNT + index)
+            data[0xA00484 + index] = 1
+            start = 0x310 + index * 0x100010
+            data[start : start + SLOT_SIZE] = slot
+        self.save.parent.mkdir(exist_ok=True)
+        self.save.write_bytes(data)
+
+    def play(self, *hours: int | None, account: int | str = ACCOUNT, ng: int = 0) -> dict:
+        self.write(*hours, account=account, ng=ng)
+        tracker.update_snapshot(self.save, None)
+        return self.shown()
+
+    def state(self) -> dict:
+        before = {path: path.read_bytes() for path in self.root.glob("*.json")}
+        response = self.client.get("/api/state")
+        assert response.status_code == 200
+        assert {path: path.read_bytes() for path in self.root.glob("*.json")} == before
+        return response.get_json()
+
+    def shown(self) -> dict:
+        return self.state()["characters"]
+
+    def post(self, url: str, slot: str = "0", id: str | None = None, **fields) -> int:
+        body = {"slot": slot, "character": id or self.shown()[slot]["id"], **fields}
+        return self.client.post(f"/api/{url}", json=body).status_code
+
+    def fill(self, name: str = "Wolf", step: str = STEP_A) -> None:
+        assert self.post("slot-names", name=f" {name} ") == 200
+        assert self.tick(step) == 200
+
+    def tick(self, step: str, checked: bool = True, slot: str = "0", id: str | None = None) -> int:
+        body = {"slot": slot, "character": id or self.shown()[slot]["id"]}
+        return self.client.post(
+            "/api/endings", json=body | {"id": step, "checked": checked}
+        ).status_code
+
+    def record(self, slot: str = "0", account: int = ACCOUNT) -> dict:
+        return json.loads(self.file.read_text())["accounts"][str(account)]["slots"][slot]
+
+
+@pytest.fixture
+def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> App:
+    return App(tmp_path, monkeypatch)
+
+
+def content(character: dict) -> tuple[str, list[str]]:
+    return character["name"], character["endings"]
+
+
+WOLF = ("Wolf", [STEP_A])
+
+
+def test_names_and_ticks_stay_with_their_character(app: App) -> None:
+    app.play(100, 200)
+    app.fill()
+    shown = app.play(150, 250)
+    assert content(shown["0"]) == WOLF
+    assert content(shown["1"]) == ("", [])
+    assert app.tick(STEP_A, False) == 200
+    assert app.post("slot-names", name="") == 200
+    assert content(app.shown()["0"]) == ("", [])
+
+
+def test_new_game_plus_keeps_everything(app: App) -> None:
+    app.play(100)
+    app.fill()
+    shown = app.play(101, ng=1)
+    assert content(shown["0"]) == WOLF
+    assert "ask" not in shown["0"]
+
+
+@pytest.mark.parametrize("between", [None, "emptied"])
+def test_a_reused_slot_asks_and_new_starts_blank(app: App, between: str | None) -> None:
+    app.play(100)
+    app.fill()
+    if between:
+        assert app.play() == {}
+    character = app.play(300 if between else 5)["0"]
+    assert content(character) == ("", [])
+    assert character["ask"] == {"name": "Wolf", "ticks": 1}
+    assert app.tick(STEP_B) == app.post("slot-names", name="Owl") == 409
+    assert app.post("characters", answer="undo") == 409
+    assert app.play(400)["0"]["ask"]
+
+    assert app.post("characters", answer="new") == 200
+    character = app.play(401)["0"]
+    assert content(character) == ("", [])
+    assert "ask" not in character
+    assert character["previous"] == {"name": "Wolf", "ticks": 1}
+    assert app.record()["previous"] == [{"name": "Wolf", "endings": {STEP_A: True}}]
+
+
+def test_a_restored_backup_keeps_everything_after_same(app: App) -> None:
+    app.play(100)
+    app.fill()
+    assert app.play(50)["0"]["ask"]
+    assert app.post("characters", answer="same") == 200
+    for hours in (50, 60):
+        character = app.play(hours)["0"]
+        assert content(character) == WOLF
+        assert "ask" not in character
+
+
+def test_a_wrong_new_can_be_undone_both_ways(app: App) -> None:
+    app.play(100)
+    app.fill()
+    app.play(5)
+    assert app.post("characters", answer="new") == 200
+    app.fill("Owl", STEP_B)
+    assert app.post("characters", answer="undo") == 200
+    assert content(app.shown()["0"]) == WOLF
+    assert app.shown()["0"]["previous"]["name"] == "Owl"
+    assert app.post("characters", answer="undo") == 200
+    assert content(app.shown()["0"]) == ("Owl", [STEP_B])
+
+
+def test_two_replacements_keep_both_old_characters(app: App) -> None:
+    app.play(100)
+    app.fill()
+    app.play(5)
+    app.post("characters", answer="new")
+    app.fill("Owl", STEP_B)
+    app.play(1)
+    app.post("characters", answer="new")
+    assert [row["name"] for row in app.record()["previous"]] == ["Wolf", "Owl"]
+
+
+def test_nothing_to_lose_means_no_question(app: App) -> None:
+    app.play(100)
+    app.tick(STEP_A)
+    app.tick(STEP_A, False)
+    assert "ask" not in app.play(5)["0"]
+
+
+def test_a_longer_played_replacement_made_while_closed_is_not_noticed(app: App) -> None:
+    app.play(100)
+    app.fill()
+    assert content(app.play(900)["0"]) == WOLF
+
+
+def test_an_answer_or_edit_for_an_older_character_is_refused(app: App) -> None:
+    old = app.play(100)["0"]["id"]
+    app.fill()
+    asked = app.play(50)["0"]["id"]
+    again = app.play(20)["0"]["id"]
+    assert len({old, asked, again}) == 3
+    assert app.post("characters", id=asked, answer="new") == 409
+    assert app.tick(STEP_B, id=old) == 409
+    assert app.post("characters", id=again, answer="same") == 200
+    assert app.post("characters", id=again, answer="new") == 409
+    assert content(app.shown()["0"]) == WOLF
+
+
+def test_accounts_stay_apart_and_come_back(app: App) -> None:
+    app.play(100)
+    app.fill()
+    mine = app.shown()["0"]["id"]
+    assert content(app.play(5, account=OTHER)["0"]) == ("", [])
+    app.fill("Owl", STEP_B)
+    assert app.tick(STEP_B, id=mine) == 409
+    character = app.play(100)["0"]
+    assert content(character) == WOLF
+    assert "ask" not in character
+    assert content(app.play(5, account=OTHER)["0"]) == ("Owl", [STEP_B])
+
+
+def test_an_old_snapshot_waits_instead_of_mixing_accounts(app: App) -> None:
+    app.play(100)
+    app.fill()
+    app.write(5, account=OTHER)
+    state = app.state()
+    assert state["waiting"] is True
+    assert state["slots"] == state["characters"] == {}
+    assert "account_materials" not in state
+    shura = next(row for row in state["achievements"] if row["name"] == "Shura")
+    assert shura["complete"] is False
+    assert all(row["defeated"] is None for row in state["bosses"]["hidden"])
+    tracker.update_snapshot(app.save, None)
+    assert "waiting" not in app.state()
+
+
+def test_an_unknown_account_says_so_and_saves_nothing(app: App) -> None:
+    app.names.write_text('{"0": "Wolf"}')
+    assert app.play(100, 200, account="backup") == {}
+    state = app.state()
+    assert "which Steam account" in state["characters_error"]
+    assert list(state["slots"]) == ["0", "1"]
+    assert app.tick(STEP_A, id="x") == app.post("slot-names", id="x", name="Owl") == 409
+    assert not app.file.exists()
+    assert app.play(100, 200)["0"]["name"] == "Wolf"
+
+
+def test_a_backup_folder_named_with_digits_uses_the_owner_in_the_save(app: App) -> None:
+    app.play(100)
+    app.fill()
+    assert content(app.play(100, account="20261230")["0"]) == WOLF
+
+
+def test_old_names_and_ticks_move_to_the_first_save(app: App) -> None:
+    app.names.write_text('{"0": "Wolf", "7": "Owl"}')
+    app.endings.write_text(json.dumps({STEP_A: True, STEP_B: False}))
+    old = app.names.read_text(), app.endings.read_text()
+    assert app.play() == {}
+    assert app.play(None, account=OTHER) == {}
+    shown = app.play(100, 200)
+    assert content(shown["0"]) == WOLF
+    assert content(shown["1"]) == ("", [STEP_A])
+    assert app.state()["copied_notice"] is True
+    assert app.client.post("/api/characters/notice").status_code == 200
+    assert app.state()["copied_notice"] is False
+
+    app.tick(STEP_A, False)
+    app.post("slot-names", name="")
+    assert content(app.play(101, 201)["0"]) == ("", [])
+    assert content(app.play(5, account=OTHER)["0"]) == ("", [])
+    assert app.state()["copied_notice"] is False
+    assert (app.names.read_text(), app.endings.read_text()) == old
+    later = app.play(101, 201, *[None] * 5, 9)["7"]
+    assert later["ask"] == {"name": "Owl", "ticks": 0}
+
+
+def test_a_new_player_gets_no_notice(app: App) -> None:
+    app.play(100)
+    assert app.state()["copied_notice"] is False
+    assert json.loads(app.file.read_text())["copied"] == [app.names.name, app.endings.name]
+
+
+@pytest.mark.parametrize("damage", ["{", "[]", '{"0": 1}'])
+@pytest.mark.parametrize("which", ["names", "endings"])
+def test_a_damaged_old_file_is_reported_and_copied_once_repaired(
+    app: App, which: str, damage: str
+) -> None:
+    good = {"names": '{"0": "Wolf"}', "endings": json.dumps({STEP_A: True})}
+    for name, text in good.items():
+        getattr(app, name).write_text(text)
+    broken = getattr(app, which)
+    broken.write_text(damage)
+    character = app.play(100)["0"]
+    assert content(character) == (("", [STEP_A]) if which == "names" else ("Wolf", []))
+    assert broken.name in app.state()["characters_error"]
+    assert broken.read_text() == damage
+    assert app.tick(STEP_B) == 200
+
+    broken.write_text(good[which])
+    character = app.play(101)["0"]
+    assert (character["name"], set(character["endings"])) == ("Wolf", {STEP_A, STEP_B})
+    assert app.state()["characters_error"] == ""
+
+
+def test_a_crash_while_copying_changes_nothing(app: App, monkeypatch: pytest.MonkeyPatch) -> None:
+    app.names.write_text('{"0": "Wolf"}')
+    app.endings.write_text(json.dumps({STEP_A: True}))
+    with monkeypatch.context() as patch:
+        patch.setattr("sekiro_tracker.characters.save_json", _fail)
+        with pytest.raises(StateFileError):
+            app.play(100)
+        assert not app.file.exists()
+        assert app.shown() == {}
+        assert "can't be saved" in app.state()["characters_error"]
+    assert content(app.play(100)["0"]) == WOLF
+
+
+def _fail(*_args) -> None:
+    raise PermissionError("in use")
+
+
+@pytest.mark.parametrize("damage", ["{", "[]", '{"copied": [], "accounts": {"1": {}}}'])
+def test_a_damaged_record_is_left_alone_and_the_rest_still_shows(app: App, damage: str) -> None:
+    app.play(100)
+    app.fill()
+    app.file.write_text(damage)
+    with pytest.raises(StateFileError):
+        app.play(200)
+    state = app.state()
+    assert state["slots"]["0"]["stats"]["play_time"] == 200
+    assert state["characters"] == {}
+    assert app.file.name in state["characters_error"]
+    assert app.tick(STEP_B, id="x") == 500
+    assert app.file.read_text() == damage
+
+
+def test_a_reused_slot_never_shows_the_old_name_when_saving_fails(
+    app: App, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app.play(100)
+    app.fill()
+    with monkeypatch.context() as patch:
+        patch.setattr("sekiro_tracker.characters.save_json", _fail)
+        with pytest.raises(StateFileError):
+            app.play(5)
+    assert app.shown() == {}
+    assert app.play(5)["0"]["ask"]
+
+
+def test_the_page_never_gets_account_ids_or_paths_from_the_record(app: App) -> None:
+    app.play(100)
+    app.fill()
+    app.play(5)
+    state = app.state()
+    for slot in state["slots"].values():
+        slot["stats"].pop("steam_id")
+    text = json.dumps(state)
+    assert str(ACCOUNT) not in text
+    assert str(app.root) not in text
+    for url in (f"/{app.file.name}", f"/..%2f{app.file.name}"):
+        assert app.client.get(url).status_code == 404

@@ -14,8 +14,6 @@ if getattr(sys, "frozen", False):
     data_dir.mkdir(parents=True, exist_ok=True)
     server.WEB_DIR = Path(sys._MEIPASS) / "web"
     server.STATE_PATH = tracker.OUTPUT_PATH = data_dir / "achievement_state.json"
-    server.ENDING_STATE_PATH = data_dir / "ending_state.json"
-    server.SLOT_NAMES_PATH = data_dir / "slot_names.json"
     app_settings.SETTINGS_PATH = data_dir / "settings.json"
     updater.remove_leftover()
 

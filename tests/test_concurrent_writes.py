@@ -11,22 +11,27 @@ import pytest
 from werkzeug.serving import make_server
 
 import sekiro_tracker
-from sekiro_tracker import app_settings, server
+from sekiro_tracker import app_settings, characters, server
 from sekiro_tracker.endings import ENDINGS
 
 ACCOUNT = "76561197960265729"
 REQ_A, REQ_B = [req.id for ending in ENDINGS for req in ending.requirements][:2]
+
+BLANK = {"name": "", "endings": {}, "play_time": 1, "previous": []}
+SLOTS = {slot: BLANK | {"id": f"id{slot}"} for slot in "01"}
+RECORD = json.dumps({"copied": [], "accounts": {ACCOUNT: {"slots": SLOTS}}})
+FIRST, SECOND = [{"slot": slot, "character": f"id{slot}"} for slot in "01"]
 
 Post = Callable[[str, dict], int]
 
 
 @pytest.fixture
 def post(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Post]:
-    for key in ("STATE_PATH", "SLOT_NAMES_PATH", "ENDING_STATE_PATH"):
-        monkeypatch.setattr(server, key, tmp_path / f"{key}.json")
+    monkeypatch.setattr(server, "STATE_PATH", tmp_path / "state.json")
     monkeypatch.setattr(app_settings, "SETTINGS_PATH", tmp_path / "settings.json")
     monkeypatch.setattr(app_settings, "save_path", lambda: tmp_path / ACCOUNT / "S0000.sl2")
-    server.STATE_PATH.write_text('{"slots": {"0": {}, "1": {}}}')
+    server.STATE_PATH.write_text(json.dumps({"account": ACCOUNT, "slots": {"0": {}, "1": {}}}))
+    (tmp_path / characters.FILE_NAME).write_text(RECORD)
     httpd = make_server("127.0.0.1", 0, server.app, threaded=True)
     thread = threading.Thread(target=httpd.serve_forever, args=(0.01,))
     thread.start()
@@ -60,7 +65,7 @@ class WatchedLock:
 
 def overlap(monkeypatch: pytest.MonkeyPatch, module, name: str, second: Callable) -> Callable:
     lock = WatchedLock()
-    for locked in (sekiro_tracker, server, app_settings):
+    for locked in (sekiro_tracker, characters, app_settings):
         monkeypatch.setattr(locked, "STATE_LOCK", lock)
     original = getattr(module, name)
     executor = ThreadPoolExecutor(1)
@@ -86,50 +91,33 @@ def overlap(monkeypatch: pytest.MonkeyPatch, module, name: str, second: Callable
     return finish
 
 
-@pytest.mark.parametrize(
-    ("module", "path", "url", "first", "second", "expected"),
-    [
-        (
-            server,
-            "ENDING_STATE_PATH",
-            "/api/endings",
-            {"id": REQ_A, "checked": True},
-            {"id": REQ_B, "checked": True},
-            {REQ_A: True, REQ_B: True},
-        ),
-        (
-            server,
-            "SLOT_NAMES_PATH",
-            "/api/slot-names",
-            {"slot": "0", "name": "Wolf"},
-            {"slot": "1", "name": "Owl"},
-            {"0": "Wolf", "1": "Owl"},
-        ),
-        (
-            app_settings,
-            "SETTINGS_PATH",
-            "/api/settings",
-            {"theme": "dark"},
-            {"refresh": "5"},
-            {"theme": "dark", "refresh": "5"},
-        ),
-    ],
-    ids=["endings", "slot-names", "settings"],
-)
-def test_simultaneous_edits_both_survive(
-    post: Post,
-    monkeypatch: pytest.MonkeyPatch,
-    module,
-    path: str,
-    url: str,
-    first: dict,
-    second: dict,
-    expected: dict,
-) -> None:
-    finish = overlap(monkeypatch, module, "save_json", lambda: post(url, second))
-    assert post(url, first) == 200
+def test_simultaneous_settings_both_survive(post: Post, monkeypatch: pytest.MonkeyPatch) -> None:
+    second = {"refresh": "5"}
+    finish = overlap(monkeypatch, app_settings, "save_json", lambda: post("/api/settings", second))
+    assert post("/api/settings", {"theme": "dark"}) == 200
     finish()
-    assert json.loads(getattr(module, path).read_text()) == expected
+    assert app_settings.load() == {"theme": "dark", "refresh": "5"}
+
+
+@pytest.mark.parametrize(
+    ("url", "second", "expected"),
+    [
+        ("/api/endings", FIRST | {"id": REQ_B, "checked": True}, {REQ_A: True, REQ_B: True}),
+        ("/api/slot-names", FIRST | {"name": "Wolf"}, {REQ_A: True}),
+        ("/api/slot-names", SECOND | {"name": "Owl"}, {REQ_A: True}),
+    ],
+    ids=["two-ticks", "tick-and-name", "two-characters"],
+)
+def test_simultaneous_character_edits_both_survive(
+    post: Post, monkeypatch: pytest.MonkeyPatch, url: str, second: dict, expected: dict
+) -> None:
+    finish = overlap(monkeypatch, characters, "save_json", lambda: post(url, second))
+    assert post("/api/endings", FIRST | {"id": REQ_A, "checked": True}) == 200
+    finish()
+    saved = json.loads((server.STATE_PATH.parent / characters.FILE_NAME).read_text())
+    slots = saved["accounts"][ACCOUNT]["slots"]
+    assert slots["0"]["endings"] == expected
+    assert slots[second["slot"]]["name"] == second.get("name", "")
 
 
 def test_reset_during_an_edit_is_not_undone(post: Post, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -175,9 +163,9 @@ def test_failed_write_keeps_the_previous_file(
 
 
 EDITS = [
-    (server, "ENDING_STATE_PATH", "/api/endings", {"id": REQ_A, "checked": True}),
-    (server, "SLOT_NAMES_PATH", "/api/slot-names", {"slot": "0", "name": "Wolf"}),
-    (app_settings, "SETTINGS_PATH", "/api/settings", {"theme": "dark"}),
+    (characters.FILE_NAME, RECORD, "/api/endings", FIRST | {"id": REQ_A, "checked": True}),
+    (characters.FILE_NAME, RECORD, "/api/slot-names", FIRST | {"name": "Wolf"}),
+    ("settings.json", '{"kept": true}', "/api/settings", {"theme": "dark"}),
 ]
 
 
@@ -189,29 +177,29 @@ def post_error(post: Post, url: str, payload: dict) -> str:
 
 
 @pytest.mark.parametrize("content", ['{"kept": tr', "[]", ""], ids=["cut-off", "list", "empty"])
-@pytest.mark.parametrize(("module", "path", "url", "payload"), EDITS)
+@pytest.mark.parametrize(("name", "good", "url", "payload"), EDITS)
 def test_damaged_file_is_left_alone(
-    post: Post, module, path: str, url: str, payload: dict, content: str
+    post: Post, name: str, good: str, url: str, payload: dict, content: str
 ) -> None:
-    file = getattr(module, path)
+    file = server.STATE_PATH.with_name(name)
     file.write_text(content)
     assert file.name in post_error(post, url, payload)
     assert file.read_text() == content
 
 
 @pytest.mark.parametrize("step", ["read", "write"])
-@pytest.mark.parametrize(("module", "path", "url", "payload"), EDITS)
+@pytest.mark.parametrize(("name", "good", "url", "payload"), EDITS)
 def test_locked_file_is_left_alone(
     post: Post,
     monkeypatch: pytest.MonkeyPatch,
-    module,
-    path: str,
+    name: str,
+    good: str,
     url: str,
     payload: dict,
     step: str,
 ) -> None:
-    file = getattr(module, path)
-    file.write_text('{"kept": true}')
+    file = server.STATE_PATH.with_name(name)
+    file.write_text(good)
 
     def guarded_open(name, mode="r", *args, **kwargs):
         if Path(name) == file and step == "read":
@@ -227,7 +215,7 @@ def test_locked_file_is_left_alone(
     error = post_error(post, url, payload)
     assert "read" in error
     assert str(file.parent) not in error
-    assert file.read_text() == '{"kept": true}'
+    assert file.read_text() == good
 
 
 def test_reset_recovers_damaged_settings(post: Post) -> None:
