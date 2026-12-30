@@ -2,7 +2,7 @@
 
 > If something looks wrong, please [open an issue](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/issues).
  
-A Python tool that reads Sekiro: Shadows Die Twice's save file directly and automatically tracks progress toward 100% completion(prayer beads, prosthetic tools, endings, and key resources (lapis and carp scales)).
+A Python tool that reads Sekiro: Shadows Die Twice's save file directly and automatically tracks progress toward 100% completion(prayer beads, gourd seeds, prosthetic tools, bosses, achievements, and key resources (lapis and carp scales)), plus a manual checklist for the endings.
 
 Built as a personal project!
 
@@ -17,9 +17,9 @@ Sekiro doesn't have a built-in completion tracker, and many collectibles (like P
 3. Play the game. The dashboard updates every time Sekiro saves (resting at an idol, picking things up, quitting to the menu).
 **To close it:** close the window.
 
-**Updates:** when a new version is released, the app shows an **Update now** button under the status bar. It downloads the new exe, checks it against GitHub's checksum, and restarts itself. Your progress is kept.
+**Updates:** when a new version is released, the app shows an **Update now** button under the status bar. It downloads the new exe, checks it against GitHub's checksum, and restarts itself. Your progress is kept. If you're still on v1.0.0, that version doesn't have the button, so download the new exe yourself this one time!
 
-Your checklists and settings are saved in `%APPDATA% and in the Sekiro Tracker folder`, so moving or replacing the exe never loses your progress.
+Your checklists and settings are saved in `%APPDATA%\SekiroTracker`, so moving or replacing the exe never loses your progress.
  
 ### "Windows protected your PC"
  
@@ -29,13 +29,18 @@ The app isn't code-signed, so Windows SmartScreen may warn you the first time. C
  
 - Windows PC with Sekiro: Shadows Die Twice on Steam
 - The game has saved at least once (your save is found automatically at `%APPDATA%\Sekiro\<your Steam ID>\S0000.sl2`)
-- Tested on game version 1.06
+- The earlier version was tested on game version 1.06. This one still needs to be checked in game
 
 It tracks:
+- **This Run** (the bosses and idols for the playthrough you're on right now, starts over in New Game+)
 - **Prayer Beads** (40 locations, grouped by region and source: boss drop, treasure, or shop purchase)
-- **Prosthetic Tools** (all 10 base tools)
+- **Gourd Seeds** (all 9 locations)
+- **Prosthetic Tools** (all 10 base tools and their upgrades)
+- **Bosses** (15 main bosses plus the 3 hidden boss achievements, with a warning on the ones you can miss)
+- **Achievements** (all 34, checked off automatically from Steam's files on your PC)
 - **Endings** (all 4 endings with a manual checklist to keep track of where youre at)
-- **Key resources** (for example Lapis Lazuli, with configurable target thresholds)
+- **Key resources** (Lapis Lazuli and Treasure Carp Scales, counted across every character the tracker has seen)
+- **Texts and Ninjutsu** (5 esoteric texts and 3 ninjutsu)
 
 ## How it works
 
@@ -44,14 +49,14 @@ Sekiro's PC save (`S0000.sl2`) is a proprietary binary container shared across F
 1. **Parses the save container** splits it into its 10 individual character save slots
 2. **Reads confirmed inventory offsets** (ported from community save-editor research) to check owned items, weapons, and goods quantities directly
 3. **Reads a custom-discovered event flag table** found empirically by diffing before/after save snapshots around known item pickups to determine one-time pickup states that aren't reflected in inventory alone
-4. **Cross-references flag IDs** captured live via [SoulSplitter](https://github.com/FrankvdStam/SoulSplitter)'s event flag logger while playing, mapping each one to a specific named location
+4. **Cross-references flag IDs** captured live via [SoulSplitter](https://github.com/FrankvdStam/SoulSplitter)'s event flag logger while playing, mapping each one to a specific named location (the boss, idol, lapis, and carp scale flags come from SoulSplitter's lists and other community research)
 5. **Serves the result** two ways: a headless watch loop that writes a JSON snapshot on every save change, or a local Flask dashboard with live-updating
 
 No game files are modified. Everything is read-only
 
 ## Status
 
-Gourd seeds are currently missing a few flag entries but will be finished extremely soon. Next up is testing and a need for input over what should be added or changed in the final product. A full dashboard is made and working with MY save file so that's where the testing comes in. Also figuring out the executable and download process for distrubution of the tool which will be added with screenshots here in the readme.
+Gourd seeds are finished, all 9 have their flags now! Next up is testing and a need for input over what should be added or changed in the final product. The old dashboard was working with MY save file, but I still need to try this new one in game so that's where the testing comes in. It has a sidebar you can hide, a page for each category with the video guides right next to the items, and your current run as the home page. It starts in light mode, but dark mode is in the settings! The newer parts (bosses, idols, achievements, and the lapis and carp scale counts) need the most testing. The executable and download process are done too, and screenshots will be added here in the readme.
 
 # Google Sheet for all triggered event flags for each prayer bead/gourd seed drop in the game: 
 

@@ -53,6 +53,14 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **No petals.** The owner asked for the falling petals to be removed completely. A settings file that still mentions them keeps working.
 
+**The next release is v2.0.0.** In the owner's words: "Also the 1.0 needs to change to a 2.0 since this is a complete appplication redo." It was going to be v1.1.0, which was never tagged or published. v1.0.0 stays as the name of the release published on 2026-11-12.
+
+**Work is tested together on `dev` before it reaches `main`.** The owner approved a test branch. Every branch starts from `dev` and its PR goes there. The combined build is tested on Windows, then one PR brings it to `main`, where the release is tagged. From v2.0.0 on, this keeps `main` at what has been released. It also shows problems that appear only when changes meet. [The steps are in CONTRIBUTING.md](../../CONTRIBUTING.md#branches).
+
+**Ending ticks stay in New Game+.** The ending steps a player has ticked stay as they are when the character starts New Game+. Nothing resets, and there is no separate checklist for each run.
+
+**No screenshots in the app.** Guides are the timestamped videos in the app. "See pictures" links to wiki pages are planned, not built yet.
+
 ## Proposed design test
 
 Imagine a player missing one gourd seed. Can they find the location, read directions from the nearest idol, open a timestamped video if needed, and see the pickup reflected after the next save? Use this scenario to compare mockups before committing to a layout.
@@ -60,7 +68,6 @@ Imagine a player missing one gourd seed. Can they find the location, read direct
 ## Owner choices still open
 
 - Should optional completionist goals be tracked separately from Steam achievements? Answered only for Treasure Carp Scales, which stay as a held count.
-- Which checklist steps should reset in NG+? Which should follow the character?
 - Would the owner prefer authoring guides in Markdown or a structured editor?
 - Should roadmap cards stay here or also appear in GitHub Projects?
 

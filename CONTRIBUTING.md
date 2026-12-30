@@ -16,9 +16,21 @@ The first run needs network access for dependencies and Pyright. No desktop sess
 
 ## Make a change
 
-- Work on a focused branch. Add synthetic tests under `tests/` and redirect filesystem writes to pytest's temporary directory. Use `uv run --locked pytest` for a quick test run. The full check also runs the mocked updater script and Node syntax validation for `web/app.js`.
+- Work on a focused branch [from `dev`](#branches). Add synthetic tests under `tests/` and redirect filesystem writes to pytest's temporary directory. Use `uv run --locked pytest` for a quick test run. The full check also runs the mocked updater script and Node syntax validation for `web/app.js`.
 - Use `uv run --locked ruff format tests tools/check.py tools/check_version.py tools/compare_saves.py`. Ruff lint and Pyright start with the new code and selected parser modules listed in [pyproject.toml](pyproject.toml). Expand coverage as modules are cleaned up. Avoid unrelated formatting changes.
 - Use `uv add --dev` for development dependencies and commit the updated lockfile. Update affected handbook pages. In the PR, describe player impact, tests run, and remaining Windows or Steam checks.
+
+## Branches
+
+`main` is the release branch. `dev` holds the work for the next release, so it can be tested together first.
+
+1. Start each feature, fix, chore, or docs branch from the latest `origin/dev`, and open its PR to `dev`.
+2. When the work is ready to release, open one PR from `dev` to `main`. While it is open, each merge into `dev` builds the combined exe again. Test that build on Windows.
+3. Merge it into `main` with a merge commit, never a squash. The release tag goes on `main`.
+
+An urgent fix can start from `main` and open its PR to `main`. Merge `main` back into `dev` afterwards, so the fix isn't lost. Never delete `dev`.
+
+`main` accepts changes only through a PR with the `checks` and `build` checks passing. Direct pushes, force-pushes, and deletion are blocked, for admins too.
 
 ## Versioning
 
@@ -34,9 +46,28 @@ To build on Windows, run the workflow's PyInstaller command from the repository 
 
 To release, with the owner's approval:
 
-1. If the version changes, update `pyproject.toml` and `VERSION`, then run `uv lock`. Merge the change.
-2. Tag that commit on main as `vMAJOR.MINOR.PATCH` and push the tag. The workflow stops if the tag and versions differ. Otherwise it builds the app and creates a draft release with the exe attached. It never publishes.
-3. Download the exe from the draft and test it on Windows with the game.
-4. Edit the generated notes and remove any AI credit. The owner then publishes the draft by hand as the latest release, not a pre-release. The in-app updater offers it only after that.
+1. If the version changes, update `pyproject.toml` and `VERSION`, then run `uv lock`. Merge the change into `dev`.
+2. Open the PR from `dev` to `main`, download its exe, and test it on Windows with the game. Then merge it with a merge commit.
+3. Tag that merge commit on main as `vMAJOR.MINOR.PATCH` and push the tag. The workflow stops if the tag and versions differ. Otherwise it builds the app and creates a draft release with the exe attached. It never publishes.
+4. Download the exe from the draft and check it on Windows once more, because that is the file players get.
+5. Edit the generated notes and remove any AI credit. Check which PRs they cover and correct the range by hand. GitHub may pick a different start, because main's history was rewritten after v1.0.0 and the tag workflow has never run. The owner then publishes the draft by hand as the latest release, not a pre-release. The in-app updater offers it only after that.
+
+The updater asks GitHub for the latest published release, so it never sees a draft or a pre-release. v1.0.0 has no updater at all. Its players must download v2.0.0 by hand, and v2.0.0 is the first version that can update itself.
+
+### Try the update button before publishing
+
+This serves the draft exe from your own PC. The steps have not been run on Windows yet. Never commit or share the changed build.
+
+1. Close the tracker and copy `%APPDATA%\SekiroTracker` somewhere safe.
+2. Put the draft's `SekiroTracker.exe` in an empty folder. Add a `latest.json` there, with the tag being released and the hash from `Get-FileHash SekiroTracker.exe`, in lowercase:
+
+   ```json
+   {"tag_name": "v2.0.0", "assets": [{"name": "SekiroTracker.exe", "browser_download_url": "http://127.0.0.1:8000/SekiroTracker.exe", "digest": "sha256:HASH"}]}
+   ```
+
+3. In that folder, run `python -m http.server 8000 --bind 127.0.0.1` and leave it running.
+4. In a separate throwaway clone, change `VERSION` in `sekiro_tracker/updater.py` to a lower number such as `1.9.9`, and `LATEST_RELEASE` to `http://127.0.0.1:8000/latest.json`. Build it with the workflow's PyInstaller command.
+5. Run that build and choose **Update now**. It should download the draft, restart as the new version, and keep the settings, names, and checklists.
+6. Stop the server and delete the clone.
 
 The exe is unsigned, so Windows may warn before running it.

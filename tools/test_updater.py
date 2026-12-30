@@ -22,10 +22,19 @@ def release(tag, digest="sha256:" + hashlib.sha256(NEW_EXE).hexdigest()):
 
 
 def main():
-    with mock.patch.object(updater, "FROZEN", True), mock.patch.object(updater, "VERSION", "1.1.0"):
-        for tag, newer in [("v1.1.0", False), ("v1.0.9", False), ("v1.10.0", True), ("v2.0-beta", False)]:
-            with mock.patch("urllib.request.urlopen", fake_urlopen(release(tag))):
-                assert (updater.check() is not None) == newer, tag
+    with mock.patch.object(updater, "FROZEN", True), mock.patch.object(updater, "VERSION", "2.0.0"):
+        for current, tag, newer in [
+            ("2.0.0", "v2.0.0", False),
+            ("2.0.0", "v1.9.9", False),
+            ("2.0.0", "v1.10.0", False),
+            ("2.0.0", "v2.10.0", True),
+            ("2.0.0", "v3.0-beta", False),
+            ("1.0.0", "v2.0.0", True),
+            ("1.9.9", "v2.0.0", True),
+        ]:
+            with mock.patch.object(updater, "VERSION", current), \
+                 mock.patch("urllib.request.urlopen", fake_urlopen(release(tag))):
+                assert (updater.check() is not None) == newer, (current, tag)
         with mock.patch("urllib.request.urlopen", fake_urlopen(release("v9.0.0", digest=None))):
             assert updater.check() is None, "missing checksum must mean no update"
 
