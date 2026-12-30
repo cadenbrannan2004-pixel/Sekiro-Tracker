@@ -31,4 +31,8 @@ function createPoller({ read, apply, edits, idle, delay }) {
   return { refresh, schedule };
 }
 
-if (typeof module !== "undefined") module.exports = { createPoller };
+function controlId(kind, slot, character) {
+  return `${kind}-${slot}-${character?.id ?? "none"}`;
+}
+
+if (typeof module !== "undefined") module.exports = { createPoller, controlId };

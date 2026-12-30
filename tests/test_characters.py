@@ -317,22 +317,64 @@ def test_a_read_without_characters_does_not_claim_the_old_files(app: App) -> Non
 
 
 @pytest.mark.parametrize("answer", ["same", "new"])
-@pytest.mark.parametrize("broken", [["names"], ["names", "endings"]])
-def test_repaired_old_files_follow_the_character_not_the_slot(
-    app: App, broken: list[str], answer: str
-) -> None:
-    for name, text in GOOD.items():
-        getattr(app, name).write_text("{" if name in broken else text)
+def test_repaired_names_follow_the_character_not_the_slot(app: App, answer: str) -> None:
+    app.names.write_text("{")
+    app.endings.write_text(GOOD["endings"])
     app.play(100)
-    assert "ask" in app.play(5)["0"]
+    assert app.play(5)["0"]["ask"] == {"name": "", "ticks": 1}
     assert app.post("characters", answer=answer) == 200
-    for name in broken:
-        getattr(app, name).write_text(GOOD[name])
+    app.names.write_text(GOOD["names"])
     character = app.play(6)["0"]
     if answer == "new":
         assert content(character) == ("", [])
         assert app.post("characters", answer="undo") == 200
     assert content(app.shown()["0"]) == WOLF
+
+
+def test_a_character_with_only_unread_old_data_is_set_aside_without_a_question(app: App) -> None:
+    for name in GOOD:
+        getattr(app, name).write_text("{")
+    app.play(100)
+    for hours in (50, 20, 5):
+        character = app.play(hours)["0"]
+        assert content(character) == ("", [])
+        assert "ask" not in character
+        assert "previous" not in character
+    assert app.post("characters", answer="undo") == 409
+    app.fill("Owl", STEP_B)
+    for name, text in GOOD.items():
+        getattr(app, name).write_text(text)
+    character = app.play(6)["0"]
+    assert content(character) == ("Owl", [STEP_B])
+    assert character["previous"] == {"name": "Wolf", "ticks": 1}
+    assert app.post("characters", answer="undo") == 200
+    assert content(app.shown()["0"]) == WOLF
+
+
+@pytest.mark.parametrize("which", ["names", "endings"])
+def test_a_missing_file_keeps_its_claim_until_it_is_read(app: App, which: str) -> None:
+    file = getattr(app, which)
+    file.write_text("{")
+    app.write(100)
+    version = tracker.update_snapshot(app.save, None)
+    assert file.name in app.state()["characters_error"]
+    file.unlink()
+    for _ in range(2):
+        before = app.file.stat().st_mtime_ns
+        assert tracker.update_snapshot(app.save, version) == version
+        assert app.file.stat().st_mtime_ns == before
+        assert app.state()["characters_error"] == ""
+    file.write_text(GOOD[which])
+    tracker.update_snapshot(app.save, version)
+    character = app.shown()["0"]
+    assert content(character) == (("Wolf", []) if which == "names" else ("", [STEP_A]))
+
+
+def test_a_file_missing_at_the_first_read_is_never_claimed(app: App) -> None:
+    app.play(100)
+    for name, text in GOOD.items():
+        getattr(app, name).write_text(text)
+    assert content(app.play(101)["0"]) == ("", [])
 
 
 def test_a_late_copy_keeps_what_the_player_did(app: App) -> None:

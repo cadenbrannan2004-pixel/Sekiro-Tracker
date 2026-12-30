@@ -57,7 +57,9 @@ def _load(folder: Path) -> dict:
 
 
 def _load_old(folder: Path, name: str) -> dict:
-    old = load_json(folder / name, {})
+    old = load_json(folder / name, None)
+    if old is None:
+        raise StateFileError(f"{name} is missing")
     valid = _is_ticks(old) if name == OLD_ENDINGS else all(isinstance(v, str) for v in old.values())
     if not valid:
         raise StateFileError(f"{name} is damaged or can't be read")
@@ -65,13 +67,26 @@ def _load_old(folder: Path, name: str) -> dict:
 
 
 def _new_character(play_time: int | None) -> dict:
-    return {"id": token_hex(8), "name": "", "endings": {}, "owed": [], "play_time": play_time, "previous": []}
+    return _blank() | {"id": token_hex(8), "play_time": play_time, "previous": []}
 
 
 def _content(character: dict) -> dict | None:
-    if not character["name"] and not any(character["endings"].values()) and not character["owed"]:
+    if not character["name"] and not any(character["endings"].values()):
         return None
     return {key: character[key] for key in ("name", "endings", "owed")}
+
+
+def _set_aside(character: dict, replacement: dict) -> None:
+    current = _content(character)
+    if current:
+        character["previous"].append(current)
+    elif character["owed"]:
+        character["previous"].insert(0, {key: character[key] for key in ("name", "endings", "owed")})
+    character |= replacement
+
+
+def _blank() -> dict:
+    return {"name": "", "endings": {}, "owed": []}
 
 
 def _notice_change(character: dict, play_time: int | None) -> None:
@@ -81,6 +96,8 @@ def _notice_change(character: dict, play_time: int | None) -> None:
         character["id"] = token_hex(8)
         if _content(character):
             character["ask"] = True
+        else:
+            _set_aside(character, _blank())
     if play_time is not None:
         character["play_time"] = play_time
 
@@ -89,7 +106,7 @@ def _claim_old_files(folder: Path, data: dict, account: dict) -> None:
     data["claimed"] = True
     characters = account["slots"]
     for character in characters.values():
-        character["owed"] = [OLD_NAMES, OLD_ENDINGS]
+        character["owed"] = [file for file in (OLD_NAMES, OLD_ENDINGS) if (folder / file).exists()]
     try:
         names = _load_old(folder, OLD_NAMES)
     except StateFileError:
@@ -122,9 +139,7 @@ def _copy_old_files(folder: Path, data: dict) -> None:
                 content["endings"] = old | content["endings"]
                 account["notice"] = True
             character = account["slots"][slot]
-            character["previous"] = list(filter(_content, character["previous"]))
-            if not _content(character):
-                character.pop("ask", None)
+            character["previous"] = [row for row in character["previous"] if _content(row) or row["owed"]]
 
 
 def retry_old_files(folder: Path) -> None:
@@ -163,13 +178,17 @@ def _summary(content: dict) -> dict:
     return {"name": content["name"], "ticks": sum(content["endings"].values())}
 
 
+def _last(character: dict) -> dict | None:
+    return _content(character["previous"][-1]) if character["previous"] else None
+
+
 def _show(character: dict) -> dict:
     shown = {"id": character["id"], "name": "", "endings": []}
     if character.get("ask"):
         return shown | {"ask": _summary(character)}
     shown["name"] = character["name"]
     shown["endings"] = [id for id, ticked in character["endings"].items() if ticked]
-    if character["previous"]:
+    if _last(character):
         shown["previous"] = _summary(character["previous"][-1])
     return shown
 
@@ -189,7 +208,7 @@ def show(folder: Path, account: str | None, slots: dict[str, dict]) -> dict:
     result["copied_notice"] = record.get("notice", False)
     result["characters_error"] = ". ".join(
         f"Your earlier {what} couldn't be copied. {file} is damaged or can't be read"
-        for file, what in ((OLD_NAMES, "names"), (OLD_ENDINGS, "ending ticks")) if _owed(record, file))
+        for file, what in ((OLD_NAMES, "names"), (OLD_ENDINGS, "ending ticks")) if _owed(record, file) and (folder / file).exists())
     return result
 
 
@@ -227,13 +246,6 @@ def tick(requirement: str, checked: bool):
     return change
 
 
-def _set_aside(character: dict, replacement: dict) -> None:
-    current = _content(character)
-    if current:
-        character["previous"].append(current)
-    character |= replacement
-
-
 def same(character: dict) -> None:
     if not character.pop("ask", False):
         raise ChangedError("This was already answered")
@@ -242,12 +254,12 @@ def same(character: dict) -> None:
 
 def new(character: dict) -> None:
     same(character)
-    _set_aside(character, {"name": "", "endings": {}, "owed": []})
+    _set_aside(character, _blank())
 
 
 def undo(character: dict) -> None:
     _need_no_question(character)
-    if not character["previous"]:
+    if not _last(character):
         raise ChangedError("There's nothing to bring back")
     _set_aside(character, character["previous"].pop())
     character["id"] = token_hex(8)

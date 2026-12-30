@@ -1,5 +1,5 @@
 const assert = require("node:assert");
-const { createPoller } = require("../web/poll.js");
+const { createPoller, controlId } = require("../web/poll.js");
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -65,7 +65,16 @@ async function keepsGoingAfterAnError() {
   assert.ok(reads > 1);
 }
 
+function controlsBelongToOneCharacter() {
+  const mine = controlId("name", "0", { id: "a" });
+  assert.equal(controlId("name", "0", { id: "a", name: "New name" }), mine);
+  assert.notEqual(controlId("name", "0", { id: "b" }), mine);
+  assert.notEqual(controlId("name", "0", undefined), mine);
+  assert.notEqual(controlId("name", "1", { id: "a" }), mine);
+}
+
 (async () => {
+  controlsBelongToOneCharacter();
   await slowThenFast();
   await editDuringRead();
   await keepsGoingAfterAnError();
