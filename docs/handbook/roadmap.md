@@ -31,7 +31,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, and the
 - [ ] Approved. List every achievement with its account-wide Steam status, and show the selected character's beads, seeds, and base tools where they match an achievement. Built and in review. Live Windows and Steam behavior is untested.
 - [ ] Map the hidden requirements behind every Steam achievement, including pieces, missables, and prerequisites. [Written research](achievement-requirements.md) is in review, with sources and confidence for each. Nothing in it has been checked in the game. Its remaining follow-up cards are proposals.
 - [ ] Approved. Correct the boss notes, ending steps, material counts, and route warnings that the research found wrong. In review in [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Warnings are fixed text and do not read the save.
-- [ ] Approved. Read every main boss from the save, and show the selected character's current run in its own list. Built and in review on `feature/playthrough-bosses`. The [boss flags](research.md#boss-flags) are confirmed on public saves, not yet on the owner's PC.
+- [ ] Approved. Read every main boss from the save, and show the selected character's current run in its own list. Built and in review in [PR #24](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/24). The [boss flags](research.md#boss-flags) are confirmed on public saves, not yet on the owner's PC.
 - [ ] Proposed. Show missing-piece details for the remaining achievements from the selected character's save, as set out in the [accepted direction](decisions.md).
 - [ ] Proposed. Investigate skills, upgrade paths, minibosses, and ending prerequisites using the [research protocol](research.md).
 

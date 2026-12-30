@@ -379,7 +379,7 @@ In recommended order. Cards 1, 2, and 5 are approved as described. The rest are 
 | 2 | **Replace the two material targets** (H04). Approved as held amounts and in review in [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Showing the Lapis Lazuli still needed for upgrades is still proposed. | To confirm on a real save | Answered for the held amounts. |
 | 3 | **One live session to confirm IDs** for upgrades, skills, Memories, necklaces, and quest items. It can share a visit with the [M2.2a checks](character-identity.md#live-windows-checks). | Yes | No |
 | 4 | **Show missing skills**, with points left and the Floating Passage warning. | After card 3 | No |
-| 5 | **Show boss kills for the selected character.** Approved and in review on `feature/playthrough-bosses`, using boss flags. It replaces all three manual ticks. | To confirm on a real save | Answered. No manual ticks remain. |
+| 5 | **Show boss kills for the selected character.** Approved and in review in [PR #24](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/24), using boss flags. It replaces all three manual ticks. | To confirm on a real save | Answered. No manual ticks remain. |
 | 6 | **Warn before the roof and the Divine Dragon** when quest items are missing. The current warnings do not read the save. | After card 3 | Yes. How certain a warning must be. |
 | 7 | **Track areas for Ashina Traveler.** Needs flag research first and may end as a manual list. | Yes | No |
 

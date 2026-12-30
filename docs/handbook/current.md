@@ -21,7 +21,7 @@ The owner asked for a run of PRs that need no game or Windows desktop, to review
 | 3 | [#21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21) | `chore/windows-build` | Builds and smoke-tests the exe, aligns versions |
 | 4 | [#22](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/22) | `research/m3-achievement-requirements` | Handbook only |
 | 5 | [#23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23) | `fix/guidance-corrections` | Corrects boss, ending, and material guidance |
-| 6 | PRLINK | `feature/playthrough-bosses` | Reads bosses from the save and adds the current run's boss list |
+| 6 | [#24](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/24) | `feature/playthrough-bosses` | Reads bosses from the save and adds the current run's boss list |
 
 `fix/reliable-edits` fixes [H05 and H06](issues.md): simultaneous edits no longer overwrite each other, and a failed edit shows a message and puts the control back. Damaged files are reported instead of replaced.
 
