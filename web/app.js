@@ -255,14 +255,6 @@ themeSwitch.addEventListener("change", () => {
   saveSetting(rowLabel(themeSwitch), "theme", themeSwitch.checked ? "dark" : "light");
 });
 
-const backdrop = document.getElementById("backdrop");
-const bgImage = new Image();
-bgImage.onload = () => {
-  backdrop.style.backgroundImage = "url(background.gif)";
-  backdrop.classList.add("has-gif");
-};
-bgImage.src = "background.gif";
-
 function setStatus(text, cls) {
   if (statusEl.textContent === text) return;
   statusEl.setAttribute("aria-live", cls === "error" ? "polite" : "off");
