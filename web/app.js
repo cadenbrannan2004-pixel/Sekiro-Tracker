@@ -472,7 +472,8 @@ function runDetails(name, run) {
     : `${run.found} of ${run.total} found this run${cutOff ? ` · ${cutOff} cut off` : ""}`;
   return `<details class="area" data-warning="${esc(`run:${name}`)}">` +
     `<summary id="${esc(`run-${name}`)}" aria-label="${esc(`${name}: ${text}`)}">${esc(text)}</summary>` +
-    `<p>This number doesn't drop when you spend them. It starts over in New Game+.</p>` +
+    `<p>This number doesn't drop when you spend them. The places you find them start over in New Game+.</p>` +
+    (run.found === run.total ? `<p>All ${run.total} are counted as found this run.</p>` : "") +
     run.notes.map((note) => `<p>${esc(note)}</p>`).join("") +
     run.areas.map((area) => `<h3>${esc(area.name)}</h3>` +
       `<ul>${area.places.map((p) => statusItem(p.name, placeStatus(p), p.status)).join("")}</ul>`).join("") +
