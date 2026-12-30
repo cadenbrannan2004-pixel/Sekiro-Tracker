@@ -16,10 +16,10 @@ class QuantityTarget:
 QUANTITY_TARGETS: list[QuantityTarget] = [
     QuantityTarget("Lapis Lazuli", 6400, context="10 are needed for all the tool upgrades, and one run has at most 6."),
     QuantityTarget("Treasure Carp Scale", 10000, context="One run has 42. That is how many exist, not a number you need."),
-    QuantityTarget("Shinobi Esoteric Text", 2920, checkbox=True, video="https://youtu.be/aH-lHErhCjI?si=I6hQ8qhasIwkqHmt&t=40"), 
+    QuantityTarget("Shinobi Esoteric Text", 2920, checkbox=True, video="https://youtu.be/aH-lHErhCjI?si=I6hQ8qhasIwkqHmt&t=40"),
     QuantityTarget("Prosthetic Esoteric Text", 2921, checkbox=True, video="https://youtu.be/aH-lHErhCjI?si=JrDBnPV5fDf3dYLA&t=69"),
     QuantityTarget("Ashina Esoteric Text", 2922, checkbox=True, video="https://youtu.be/aH-lHErhCjI?si=OYdEv5QA1tCos6dK&t=98"),
-    QuantityTarget("Senpou Esoteric Text", 2923, checkbox=True, video="https://youtu.be/aH-lHErhCjI?si=3aZ83BOyqgvd2OcA&t=199"), 
+    QuantityTarget("Senpou Esoteric Text", 2923, checkbox=True, video="https://youtu.be/aH-lHErhCjI?si=3aZ83BOyqgvd2OcA&t=199"),
     QuantityTarget("Mushin Esoteric Text", 2924, checkbox=True, video="https://youtu.be/aH-lHErhCjI?si=xXiXrjFBS-XOPr_P&t=248"),
     QuantityTarget("Bloodsmoke Ninjutsu", 2100, checkbox=True, group="ninjutsu", video=""),
     QuantityTarget("Puppeteer Ninjutsu", 2110, checkbox=True, group="ninjutsu", video=""),

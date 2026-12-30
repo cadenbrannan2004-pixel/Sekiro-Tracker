@@ -319,7 +319,9 @@ Ashina Reservoir · Ashina Outskirts · Hirata Estate · Ashina Castle · Abando
 | 11 | Ending lists, Shura | Does not list the Mortal Blade | Fandom's [Mortal Blade page][fd-blade] says Owl's scene needs it. Its Shura page and Fextralife list only the other two items. | Low |
 | 12 | Ending lists, Return | "Recieved Frozen Tears" | Spelling. | — |
 
-**Also added to Return** — A step for giving Holy Chapter: Infested to the Divine Child. The checklist only had one for collecting it. Eating the rice ball and reporting back is one step, and it is not confirmed as required.
+**Also added to Return** — Steps for giving Kuro the rice and resting, giving Holy Chapter: Infested to the Divine Child, and finishing Kuro's incense scene. The checklist had none of these, only one for collecting the chapter. Eating the rice ball and reporting back is one step, and it is not confirmed as required.
+
+**Also added to the loyal endings** — A step for beating the True Corrupted Monk before the Divine Dragon, in Return, Purification, and Immortal Severance. Immortal Severance also gets a step for beating Owl, because its existing step only covers the choice.
 
 **Purification order** — The app's checklist puts Kuro's and Emma's steps after the Owl fight. That is PowerPyx's order, and the [Steam boss guide][st-mwe] uses it too.
 
