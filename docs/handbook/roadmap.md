@@ -1,6 +1,6 @@
 # Milestone roadmap
 
-M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, and the M3 run boss list have been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
+M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 run boss list, and the M3 areas and idols have been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
 
 ## M0 · Project handbook — Complete
 
@@ -22,16 +22,17 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, and the
 - [ ] M2.2a · Research [character identity, slot reuse, and NG+ detection](character-identity.md). Research and comparison tool merged in [PR #16](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/16). [Live Windows checks](character-identity.md#live-windows-checks) are pending.
 - [ ] M2.2b · Proposed. Separate accounts and characters, including deleted characters and reused slots.
 - [ ] M2.2c · Proposed. Define playthrough ownership and migrate existing checklists without losing them.
-- [ ] M2.3 · H05 and H06 are fixed and in review. H04 is fixed and in review with M3, and H07 with M7. Addressing the remaining findings in the [issue register](issues.md) is proposed.
+- [ ] M2.3 · H04 to H07 are fixed and merged, in [PR #19](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/19), [PR #21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21), and [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Addressing the remaining findings in the [issue register](issues.md) is proposed.
 
 **Done when** regression tests cover interrupted reads, slot reuse, account switches, concurrent updates, and NG+ behavior.
 
-## M3 · Achievement coverage — List, research, and corrections in review, rest proposed
+## M3 · Achievement coverage — First four pieces merged, areas and idols in review, rest proposed
 
-- [ ] Approved. List every achievement with its account-wide Steam status, and show the selected character's beads, seeds, and base tools where they match an achievement. Built and in review. Live Windows and Steam behavior is untested.
-- [ ] Map the hidden requirements behind every Steam achievement, including pieces, missables, and prerequisites. [Written research](achievement-requirements.md) is in review, with sources and confidence for each. Nothing in it has been checked in the game. Its remaining follow-up cards are proposals.
-- [ ] Approved. Correct the boss notes, ending steps, material counts, and route warnings that the research found wrong. In review in [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Warnings are fixed text and do not read the save.
-- [ ] Approved. Read every main boss from the save, and show the selected character's current run in its own list. Built and in review in [PR #24](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/24). The [boss flags](research.md#boss-flags) are confirmed on public saves, not yet on the owner's PC.
+- [x] List every achievement with its account-wide Steam status, and show the selected character's beads, seeds, and base tools where they match an achievement. Merged in [PR #18](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/18). Live Windows and Steam behavior is untested.
+- [x] Map the hidden requirements behind every Steam achievement, including pieces, missables, and prerequisites. [Written research](achievement-requirements.md) merged in [PR #22](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/22), with sources and confidence for each. Nothing in it has been checked in the game. Its remaining follow-up cards are proposals.
+- [x] Correct the boss notes, ending steps, material counts, and route warnings that the research found wrong. Merged in [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Warnings are fixed text and do not read the save.
+- [x] Read every main boss from the save, and show the selected character's current run in its own list. Merged in [PR #24](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/24). The [boss flags](research.md#boss-flags) are confirmed on public saves, not yet on the owner's PC.
+- [ ] Approved. Show the idols found in each area in the current run, with the missing ones named. Built and in review in [PR #25](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/25). The [idol flags](research.md#idol-flags) have the same limits as the boss flags.
 - [ ] Proposed. Show missing-piece details for the remaining achievements from the selected character's save, as set out in the [accepted direction](decisions.md).
 - [ ] Proposed. Investigate skills, upgrade paths, minibosses, and ending prerequisites using the [research protocol](research.md).
 
@@ -58,9 +59,9 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, and the
 
 **Done when** verified playthrough examples produce useful recommendations and uncertain state never triggers a definitive lockout warning.
 
-## M7 · Distribution — First piece in review, rest proposed
+## M7 · Distribution — First piece merged, rest proposed
 
-- [ ] Automate a tagged Windows build with a consistent version and release notes. In review. Pull requests build and smoke-test the exe. The tag path, which creates a draft release, has not been run.
+- [ ] Automate a tagged Windows build with a consistent version and release notes. Merged in [PR #21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21). Pull requests build and smoke-test the exe. The tag path, which creates a draft release, has not been run.
 - [ ] Proposed. Test clean installation, updates, failure recovery, and preservation of user data. Refresh the public README.
 
 **Done when** a release can be built from a clean checkout and passes a documented Windows smoke test.

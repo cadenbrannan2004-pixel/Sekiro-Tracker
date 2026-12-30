@@ -553,7 +553,7 @@ function renderRun(entry) {
   const ng = entry.stats?.ng_plus;
   const journey = ng === undefined ? "Run unknown" : ng === 0 ? "First playthrough" : `NG+${ng}`;
   const readable = run.bosses.some((b) => b.status !== "unknown");
-  count.textContent = journey + (readable ? ` · ${run.bosses.filter((b) => b.status === "beaten").length} beaten` : "");
+  count.textContent = journey + (readable ? ` · ${run.bosses.filter((b) => b.status === "beaten").length} bosses beaten` : "");
   const [label, text] = runHeadline(run);
   now.innerHTML = `<span>${esc(label)}</span> <strong>${esc(text)}</strong>`;
 
@@ -571,6 +571,58 @@ function renderRun(entry) {
                    (boss.status === "next" ? `<small>${esc(boss.region)}</small>` : "") +
                    warningDetails(`run-${boss.id}`, boss.name, boss.warning) +
                    `</div><span class="region-tag">${label}</span>`;
+    listEl.appendChild(li);
+  }
+}
+
+const IDOL_STATUS = {
+  found: { label: "Found", mark: "yes" },
+  not_found: { label: "Not found yet", mark: "no" },
+  later: { label: "Opens after", mark: "no" },
+  choice: { label: "Depends on a choice", mark: "no" },
+  closed: { label: "Cut off this run", mark: "closed" },
+  unknown: { label: "Unknown", mark: "unknown" },
+};
+const AREA_STATUS = {
+  not_found: { label: "No idols found yet", mark: "no" },
+  choice: { label: "No idols found yet, depends on a choice", mark: "no" },
+  closed: { label: "Cut off this run", mark: "closed" },
+  unknown: { label: "Unknown", mark: "unknown" },
+};
+
+function areaSummary({ status, found, idols }) {
+  if (status !== "found") return AREA_STATUS[status];
+  const all = found === idols.length;
+  const other = (kind) => idols.filter((i) => i.status === kind).length;
+  const extra = [[other("closed"), "cut off"], [other("unknown"), "unknown"]].filter(([n]) => n).map(([n, text]) => ` · ${n} ${text}`);
+  return { label: (all ? `All ${found} idols found` : `${found} of ${idols.length} idols found`) + extra.join(""), mark: all ? "yes" : "part" };
+}
+
+function renderAreas(areas) {
+  const listEl = document.getElementById("areas-list");
+  const count = document.getElementById("areas-count");
+  listEl.innerHTML = "";
+  if (!areas) {
+    count.textContent = "";
+    return;
+  }
+  const readable = areas.some((a) => a.status !== "unknown");
+  const withIdols = areas.filter((a) => a.found).length;
+  count.textContent = readable
+    ? `${areas.reduce((sum, a) => sum + a.found, 0)} idols found in ${withIdols} of ${areas.length} areas`
+    : "Can't be read from the save";
+  for (const area of areas) {
+    const { label, mark } = areaSummary(area);
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="mark ${mark}" aria-hidden="true"></span>` +
+      `<details class="area" data-warning="${esc(`area-${area.id}`)}">` +
+      `<summary id="${esc(`area-${area.id}`)}">${esc(area.name)} <span class="region-tag">${esc(label)}</span></summary>` +
+      (area.note ? `<p>${esc(area.note)}</p>` : "") +
+      `<ul>${area.idols.map((idol) => {
+        const { label, mark } = IDOL_STATUS[idol.status];
+        return `<li class="${idol.status}"><span class="mark ${mark}" aria-hidden="true"></span>` +
+               `<span>${esc(idol.name)}</span> <span class="region-tag">${esc(idol.after ? `${label} ${idol.after}` : label)}</span></li>`;
+      }).join("")}</ul></details>`;
     listEl.appendChild(li);
   }
 }
@@ -734,6 +786,7 @@ function renderView() {
   seen = ids.length ? (seenBySlot[selectedSlot] ??= new Set()) : new Set();
 
   renderRun(slots[selectedSlot]);
+  renderAreas(slots[selectedSlot]?.report?.areas);
   renderBosses(lastData.bosses || {});
   if (ids.length === 0) {
     renderAchievements(lastData.achievements);

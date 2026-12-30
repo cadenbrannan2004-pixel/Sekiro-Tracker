@@ -1,7 +1,19 @@
 
+IDOL_MAP_GROUPS = {
+    11000: 2,
+    11100: 3,
+    11110: 4,
+    11120: 5,
+    11300: 8,
+    11500: 9,
+    11700: 11,
+    12000: 13,
+    12500: 14,
+}
 BLOCK_OFFSETS: dict[int, int] = {
     6: 0x334,
     9: 0x4B4,
+    **{block: 0x34 + group * 0x500 for block, group in IDOL_MAP_GROUPS.items()},
 }
 
 

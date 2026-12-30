@@ -1,6 +1,6 @@
 # Achievement requirements
 
-What each of the 34 achievements really needs, what can lock it out, and how the tracker could follow it. This is M3 research, read on 2026-12-29. [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23) corrects the mistakes it found in the app and is in review.
+What each of the 34 achievements really needs, what can lock it out, and how the tracker could follow it. This is M3 research, read on 2026-12-29. [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23) corrected the mistakes it found in the app.
 
 **Nothing here has been checked in the game.** The sources are guides, wikis, player reports, and published item lists. The main bosses' [save flags](research.md#boss-flags) are the exception. They were checked against public saves.
 
@@ -15,9 +15,9 @@ What each of the 34 achievements really needs, what can lock it out, and how the
 
 **More than one run is needed for** Man Without Equal, Master of the Prosthetic, the four endings together, and so Sekiro itself. The whole set takes four runs, or two if the player restores save backups ([PowerPyx][px-guide], [Fextralife][fx-endings]). Anything else missed can be picked up in a later run.
 
-**The tracker could cover these next:** prosthetic upgrades with the Lapis Lazuli still needed, then skills. Main boss kills for the selected character are built and in review. The other item IDs are published but still need checking against a real save.
+**The tracker could cover these next:** prosthetic upgrades with the Lapis Lazuli still needed, then skills. Main boss kills for the selected character are now shown. The other item IDs are published but still need checking against a real save.
 
-**We also found mistakes in the app, now corrected in review.** The scale target of 42 was not an achievement requirement, one boss was listed in the wrong area, and the ending checklists left out key steps. See [Discrepancies](#discrepancies-in-the-app).
+**We also found mistakes in the app, now corrected.** The scale target of 42 was not an achievement requirement, one boss was listed in the wrong area, and the ending checklists left out key steps. See [Discrepancies](#discrepancies-in-the-app).
 
 ## How to read this page
 
@@ -64,7 +64,7 @@ Steam can report whether any of the 34 is unlocked on the account. It cannot say
 | All Ninjutsu Techniques | Bloodsmoke from Genichiro, Puppeteer from the Folding Screen Monkeys, and Bestowal from the Headless Ape in Ashina Depths, finished with the Mortal Blade ([PowerPyx][px-ninjutsu], [Fextralife][fx-bestowal], [Gamepressure][gp]). | Not known to be, but Bestowal comes from an optional boss. Fextralife notes this achievement sometimes fails to appear. | 1 | Yes, by the general rule | All three | Inventory item, already read | High |
 | Peak Physical Strength | 40 prayer beads, turned into 10 necklaces at an idol ([PowerPyx][px-beads], [Gamepressure][gp]). | Two beads need the Father's Bell Charm. | 1 loyal, with the Purification quest | Yes | 40 bead locations | Necklaces are candidate items | High |
 | Ultimate Healing Gourd | 9 gourd seeds given to Emma, for 10 uses ([PowerPyx][px-seeds], [Fextralife][fx-seeds]). | The last seed is in Fountainhead Palace. | 1 loyal | Yes | 9 seed locations | Gourd uses, no candidate yet | High |
-| Ashina Traveler | Visit every main area. See [Ashina Traveler](#ashina-traveler). | Needs Fountainhead Palace. | 1 loyal | Unknown | Nothing | Area or idol flags, no save location known | Medium |
+| Ashina Traveler | Visit every main area. See [Ashina Traveler](#ashina-traveler). | Needs Fountainhead Palace. | 1 loyal | Unknown | Idols found per area this run, not as proof | Trigger unknown | Medium |
 
 ### Ending achievements
 
@@ -290,7 +290,7 @@ Ashina Reservoir · Ashina Outskirts · Hirata Estate · Ashina Castle · Abando
 - Hirata Estate is optional, so a player who skips the Young Lord's Bell Charm could miss this without noticing.
 - No source says what the game checks, or whether visits add up across runs. Confidence in the exact list is medium.
 
-**Detection** — No item records a visit. Speedrun tools read idol and boss flags from the running game, such as [SoulSplitter's boss list][ss-boss]. We have since [found the boss flags](research.md#boss-flags) in the save, but not the idol flags. Our reader only maps flags 6000 to 6999 and 9000 to 9999. Until then, a manual checklist or Steam is the fallback.
+**Detection** — No item records a visit. Speedrun tools read idol and boss flags from the running game, such as [SoulSplitter's boss list][ss-boss]. We have since found the [boss flags](research.md#boss-flags) and the [idol flags](research.md#idol-flags) in the save. The This Run section shows which idols were found in each area. A player can visit an area without lighting an idol, and nothing shows what the achievement checks, so Steam remains the only proof.
 
 ## Collectibles
 
@@ -302,7 +302,7 @@ Ashina Reservoir · Ashina Outskirts · Hirata Estate · Ashina Castle · Abando
 
 ## Discrepancies in the app
 
-[PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23) fixes findings 1 to 10 and 12, and is in review. Finding 11 is left out because its confidence is low. It stays on the live-check list. The "Before" column describes the app before that change.
+[PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23) fixed findings 1 to 10 and 12. Finding 11 is left out because its confidence is low. It stays on the live-check list. The "Before" column describes the app before that change.
 
 | # | Where | Before | What the sources say | Confidence |
 | --- | --- | --- | --- | --- |
@@ -361,7 +361,7 @@ Follow the [research protocol](research.md#verify-a-candidate-mapping). These al
 4. Do necklaces appear when beads are used?
 5. Is Spiral Cloud Passage locked without Floating Passage?
 6. Which item IDs do the Father's Bell Charm, Aromatic Flower, and Frozen Tears use, and when do they leave?
-7. Partly answered on [public saves](research.md#boss-flags). Flags 9000 to 9999 start at `0x4B4`. Still open: idol and area flags, and the same boss flags on the owner's PC.
+7. Partly answered on public saves for [bosses](research.md#boss-flags) and [idols](research.md#idol-flags). Still open: what Ashina Traveler checks, and the same flags on the owner's PC.
 8. Does Owl (Father) stay available after the Divine Dragon when the bell is held?
 9. Which Return steps still work after the Divine Dragon? Test once with the rice already given to Kuro, and once without.
 10. How many scales must be spent with each Pot Noble before he gives the bait, and does Koremori sell Lapis Lazuli before then?
@@ -371,17 +371,17 @@ Follow the [research protocol](research.md#verify-a-candidate-mapping). These al
 
 ## Proposed follow-up cards
 
-In recommended order. Cards 1, 2, and 5 are approved as described. The rest are options for the owner.
+In recommended order. Cards 1, 2, and 5 are merged as described, and part of card 7 is in review. The rest are options for the owner.
 
 | # | Card | Desktop? | Owner decision? |
 | --- | --- | --- | --- |
-| 1 | **Correct the boss notes and ending lists.** Approved and in review in [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). | No | Answered. Warnings are light, with details on request. |
-| 2 | **Replace the two material targets** (H04). Approved as held amounts and in review in [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Showing the Lapis Lazuli still needed for upgrades is still proposed. | To confirm on a real save | Answered for the held amounts. |
+| 1 | **Correct the boss notes and ending lists.** Merged in [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). | No | Answered. Warnings are light, with details on request. |
+| 2 | **Replace the two material targets** (H04). Merged as held amounts in [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Showing the Lapis Lazuli still needed for upgrades is still proposed. | To confirm on a real save | Answered for the held amounts. |
 | 3 | **One live session to confirm IDs** for upgrades, skills, Memories, necklaces, and quest items. It can share a visit with the [M2.2a checks](character-identity.md#live-windows-checks). | Yes | No |
 | 4 | **Show missing skills**, with points left and the Floating Passage warning. | After card 3 | No |
-| 5 | **Show boss kills for the selected character.** Approved and in review in [PR #24](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/24), using boss flags. It replaces all three manual ticks. | To confirm on a real save | Answered. No manual ticks remain. |
+| 5 | **Show boss kills for the selected character.** Merged in [PR #24](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/24), using boss flags. It replaces all three manual ticks. | To confirm on a real save | Answered. No manual ticks remain. |
 | 6 | **Warn before the roof and the Divine Dragon** when quest items are missing. The current warnings do not read the save. | After card 3 | Yes. How certain a warning must be. |
-| 7 | **Track areas for Ashina Traveler.** Needs flag research first and may end as a manual list. | Yes | No |
+| 7 | **Track areas for Ashina Traveler.** Areas and idols for the current run are approved and in review in [PR #25](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/25). Linking them to the achievement needs its trigger first. | To find the trigger | No |
 
 **Question for the owner** — Should optional goals be tracked apart from achievements? This is [still open](decisions.md#owner-choices-still-open). The owner has decided that the 42 scales stay as a reference beside the held count. The question still covers the Dancing Dragon Mask, and boss and shop skills. None of these is needed for an achievement, apart from Floating Passage. Minibosses belong there too if a later check shows they do not count. We suggest keeping them out of achievement progress either way.
 

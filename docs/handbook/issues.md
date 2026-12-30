@@ -8,7 +8,7 @@ Findings from the initial audit. H01, H02, and H05 were reproduced in automated 
 
 ## Fixed
 
-[PR #15](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/15) fixed H01 and H02. The `fix/reliable-edits` branch fixes H05 and H06, `chore/windows-build` fixes H07, and `fix/guidance-corrections` fixes H04. All three are awaiting review. The H01, H02, H04, H05, and H06 fixes were tested with synthetic data. Live Windows behavior is unverified.
+[PR #15](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/15) fixed H01 and H02. [PR #19](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/19) fixed H05 and H06, [PR #21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21) fixed H07, and [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23) fixed H04. All are merged. The H01, H02, H04, H05, and H06 fixes were tested with synthetic data. Live Windows behavior is unverified.
 
 | ID | Fix | Verification |
 | --- | --- | --- |
