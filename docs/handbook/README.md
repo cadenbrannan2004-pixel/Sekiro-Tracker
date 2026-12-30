@@ -32,4 +32,6 @@ The owner chose continuing T3 chats to keep decisions together and give implemen
 
 The orchestrator sends the approved scope to implementation, or to UI design when the look or layout changes, sends the resulting diff or PR to review and routes fixes back through the same chat before closing the work.
 
+Every branch starts from `origin/dev` and its PR goes to `dev`. The owner tests the combined `dev` build on Windows, then one release PR goes from `dev` to `main`. The steps, and the exception for urgent fixes, are in [CONTRIBUTING.md](../../CONTRIBUTING.md#branches).
+
 The owner reserves project credit for human contributors. Use the configured human Git identity, omit all co-author trailers and never add AI contributor credits. Check generated commit and PR text, including squash and merge messages, before publishing.
