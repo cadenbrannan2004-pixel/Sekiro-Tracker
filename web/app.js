@@ -439,7 +439,40 @@ function renderRegions(container, beads) {
   }
 }
 
-function renderQuantities(textsEl, listEl, ninjutsuEl, quantities) {
+function amountText({ amount, at_least: atLeast }) {
+  return `${atLeast ? "at least " : ""}${amount}`;
+}
+
+function accountText(account) {
+  if (!account || account.total === null) return "Account total: unknown";
+  if (!account.total && account.at_least) return "None recorded yet";
+  const text = `${amountText({ amount: account.total, at_least: account.at_least })} collected`;
+  return text[0].toUpperCase() + text.slice(1);
+}
+
+function characterNote({ have, needed, collected }) {
+  const held = have === null
+    ? "Held now on this character: unknown."
+    : `${have} held now on this character. This drops when you spend them, so a lower number isn't lost progress.`;
+  if (!needed) return held;
+  if (!collected || (!collected.amount && !collected.readable)) return `${held} How many this character has collected is unknown.`;
+  if (!collected.amount && collected.at_least) return `${held} None of the ${needed} needed have been seen on this character yet.`;
+  return `${held} This character has collected ${collected.amount >= needed ? `all ${needed}` : `${amountText(collected)} of the ${needed}`} needed.`;
+}
+
+function recordWarning(account) {
+  return account && !account.saved
+    ? `<p class="held-note record-warning">There's a problem with the tracker's record for this account, so this total may be too low.</p>`
+    : "";
+}
+
+function renderAccountOnly(listEl, materials) {
+  listEl.innerHTML = Object.entries(materials || {}).filter(([, account]) => account.total || !account.saved).map(([name, account]) =>
+    `<li><div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${esc(accountText(account))}</span></div>${recordWarning(account)}` +
+    `<p class="held-note">Collected on this account so far. No characters are in the save now.</p></li>`).join("");
+}
+
+function renderQuantities(textsEl, listEl, ninjutsuEl, quantities, materials) {
   const entries = Object.entries(quantities);
   const checkRows = (group) => entries
     .filter(([, info]) => info.checkbox && (info.group || "") === group)
@@ -453,19 +486,24 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities) {
   for (const [name, info] of entries.filter(([, info]) => !info.checkbox)) {
     const li = document.createElement("li");
     li.innerHTML = `
-      <div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${info.have === null ? "Held now: unknown" : `${info.have} held now`}</span>${videoLink(info.video, true, `qty:${name}`)}</div>
-      <p class="held-note">This drops when you spend them, so a lower number isn't lost progress.${info.context ? ` ${esc(info.context)}` : ""}</p>
-      ${runDetails(name, info.run)}
+      <div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${esc(accountText(materials[name]))}</span>${videoLink(info.video, true, `qty:${name}`)}</div>
+      ${recordWarning(materials[name])}
+      <p class="held-note">All characters and runs on this account.${info.context ? ` ${esc(info.context)}` : ""}</p>
+      <p class="held-note">${esc(characterNote(info))}</p>
+      ${placeDetails(name, info.run, materials[name])}
     `;
     listEl.appendChild(li);
   }
 }
 
-function placeStatus({ found, total, status, after }) {
-  if (status === "found") return { label: total > 1 ? `Found all ${total}` : "Found", mark: "yes" };
-  const { label, mark } = FOUND_STATUS[status];
+function placeStatus({ found, total, status, after }, ever, atLeast) {
+  if (ever === total) {
+    const label = total > 1 ? `Found all ${total}` : "Found";
+    return { label: found === total ? label : `${label} before`, mark: "yes" };
+  }
+  const { label, mark } = status === "not_found" && atLeast ? { label: "No record yet", mark: "no" } : FOUND_STATUS[status];
   const text = after ? `${label} ${after}` : label;
-  if (found) return { label: `${found} of ${total} found${status === "not_found" ? "" : ` · ${text}`}`, mark: "part" };
+  if (ever) return { label: `${ever} of ${total} found${status === "not_found" ? "" : ` · ${text}`}`, mark: "part" };
   return { label: total > 1 ? `${text} · ${total} here` : text, mark };
 }
 
@@ -474,19 +512,36 @@ function statusItem(name, { label, mark }, kind) {
          `<span>${esc(name)}</span> <span class="region-tag">${esc(label)}</span></li>`;
 }
 
-function runDetails(name, run) {
+function placeDetails(name, run, account) {
   if (!run) return "";
-  const cutOff = run.areas.flatMap((a) => a.places).filter((p) => p.status === "closed").reduce((sum, p) => sum + p.total - p.found, 0);
-  const text = run.found === null
-    ? "Found this run: unknown"
-    : `${run.found} of ${run.total} found this run${cutOff ? ` · ${cutOff} cut off` : ""}`;
+  const everFound = (place) => Math.max(place.found || 0, account?.places[place.id] || 0);
+  const places = run.areas.flatMap((a) => a.places);
+  const done = places.filter((p) => everFound(p) === p.total).length;
+  const cutOff = places.filter((p) => p.status === "closed").reduce((sum, p) => sum + p.total - p.found, 0);
+  const text = run.found === null && !done ? "Places found: unknown" : `${done} of ${places.length} places found`;
+  const thisRun = run.found === null
+    ? "Found by this character this run: unknown."
+    : `Found by this character this run: ${run.found} of ${run.total}.${cutOff ? ` ${cutOff} can't be reached in this run.` : ""}`;
+  const atLeast = account?.at_least;
+  const notes = [
+    "The account total counts every character and run the tracker has seen, and never goes down.",
+    atLeast && "The total may be higher. Places from runs finished before the tracker was installed, or while it was closed, can't be known.",
+    done === places.length && "Every place has been found at least once.",
+    thisRun,
+    ...run.notes,
+  ].filter(Boolean);
+  const row = (place) => {
+    const ever = everFound(place);
+    const kind = ever === place.total ? "found" : place.status;
+    return { kind, html: statusItem(place.name, placeStatus(place, ever, atLeast), kind) };
+  };
   return `<details class="area" data-warning="${esc(`run:${name}`)}">` +
     `<summary id="${esc(`run-${name}`)}" aria-label="${esc(`${name}: ${text}`)}">${esc(text)}</summary>` +
-    `<p>This number doesn't drop when you spend them. The places you find them start over in New Game+.</p>` +
-    (run.found === run.total ? `<p>All ${run.total} are counted as found this run.</p>` : "") +
-    run.notes.map((note) => `<p>${esc(note)}</p>`).join("") +
-    run.areas.map((area) => `<h3>${esc(area.name)}</h3>` +
-      `<ul>${area.places.map((p) => statusItem(p.name, placeStatus(p), p.status)).join("")}</ul>`).join("") +
+    notes.map((note) => `<p>${esc(note)}</p>`).join("") +
+    run.areas.map((area) => {
+      const rows = area.places.map(row).sort((a, b) => (a.kind === "found") - (b.kind === "found"));
+      return `<h3>${esc(area.name)}</h3><ul>${rows.map((r) => r.html).join("")}</ul>`;
+    }).join("") +
     `</details>`;
 }
 
@@ -832,6 +887,7 @@ function renderView() {
   if (ids.length === 0) {
     renderAchievements(lastData.achievements);
     clearCharacter();
+    renderAccountOnly(document.getElementById("quantities-list"), lastData.account_materials);
     return;
   }
 
@@ -859,7 +915,7 @@ function renderView() {
   renderTotal("tools", toolRows);
 
   renderQuantities(document.getElementById("texts-list"), document.getElementById("quantities-list"),
-                   document.getElementById("ninjutsu-list"), report.quantity_targets);
+                   document.getElementById("ninjutsu-list"), report.quantity_targets, lastData.account_materials || {});
 
   renderAchievements(lastData.achievements, {
     prayer_beads: piecesText(report.prayer_beads, "beads found"),

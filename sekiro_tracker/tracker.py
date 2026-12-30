@@ -3,8 +3,8 @@ import time
 from pathlib import Path
 
 from . import PROJECT_ROOT, save_json
-from . import app_settings
-from .save_reader import read_save_file, extract_slot, find_active_slots
+from . import account_materials, app_settings
+from .save_reader import read_save_file, extract_slot, find_active_slots, save_owner_steam_id64
 from .achievements import build_report
 from .stats_reader import read_stats
 
@@ -30,7 +30,13 @@ def update_snapshot(save_path: Path, last_version: tuple[int, int] | None) -> tu
         slot = extract_slot(data, idx)
         slots[str(idx)] = {"stats": read_stats(slot), "report": build_report(slot)}
 
-    save_json(OUTPUT_PATH, {"updated": time.time(), "save_file": save_path.name, "slots": slots})
+    materials, record_error = account_materials.update(
+        OUTPUT_PATH.with_name(account_materials.FILE_NAME),
+        save_owner_steam_id64(save_path), slots)
+    save_json(OUTPUT_PATH, {"updated": time.time(), "save_file": save_path.name, "slots": slots,
+                            "account_materials": materials})
+    if record_error:
+        raise record_error
 
     for idx, slot in slots.items():
         r = slot["report"]

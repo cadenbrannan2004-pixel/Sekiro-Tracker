@@ -6,7 +6,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from sekiro_tracker import save_reader, tracker
+from sekiro_tracker import account_materials, save_reader, tracker
 
 TIMESTAMP = 1_700_000_000_000_000_000
 PREVIOUS = '{"updated": 1, "slots": {"0": {}}}'
@@ -163,3 +163,28 @@ def test_save_vanishing_during_discovery_is_retried(
 
     watch(monkeypatch, restore_save)
     assert_new_snapshot()
+
+
+def test_a_failed_account_record_is_logged_and_retried(
+    save: Path,
+    synthetic_save: bytes,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    owned = save.parent / "76561197960265729" / save.name
+    owned.parent.mkdir()
+    write_save(owned, synthetic_save)
+    monkeypatch.setattr(tracker.app_settings, "save_path", lambda: owned)
+    record = save.parent / account_materials.FILE_NAME
+    original = account_materials.save_json
+    monkeypatch.setattr(account_materials, "save_json", Mock(side_effect=PermissionError))
+
+    def recover() -> None:
+        assert_new_snapshot()
+        assert not record.exists()
+        monkeypatch.setattr(account_materials, "save_json", original)
+
+    watch(monkeypatch, lambda: None, recover)
+    assert record.exists()
+    output = capsys.readouterr().out
+    assert output.count("account_materials.json can't be saved") == 1

@@ -20,7 +20,15 @@
 
 **Finite materials show what is held.** The page keeps 42 Treasure Carp Scales as a reference, and labels the held amount as what the player has now. The same applies to every material whose amount drops when used. A held amount is never shown as a completed or lost milestone.
 
-**Scales and Lapis Lazuli also show what was found this run.** That count sits beside the held amount, doesn't drop when they are spent, and its places start over in New Game+. Purchases may carry over, and the page says so when that applies. Opening it lists the places by area, missing ones first. "Hide collected items" hides the places already found. The page never suggests that all 42 scales are needed, and says so where the total could be wrong.
+**Scales and Lapis Lazuli count for the whole account.** In the owner's words: "The item quantities should be account wide progress not a single playthrough's progress." This replaces the earlier choice to lead with what was found this run.
+
+- The main number adds up every character and run the tracker has seen, and never goes down. It says "at least" when some could be missing, and is never guessed upward.
+- Places stay found once any character has found them. Places from runs finished before the tracker was installed can't be known, so they show as "No record yet", never as missed. "Hide collected items" hides the places already found.
+- The held amount stays, for the selected character. This run's count is a small line inside the opened list. A story cut-off applies only to that run and never lowers account progress.
+- All the tool upgrades need 10 Lapis Lazuli on one character. The page says so, and shows how many of the 10 the selected character has collected.
+- The page never suggests that all 42 scales are needed, and says so where the total could be wrong.
+
+The bosses and idols in This Run stay per run, as the owner asked.
 
 **Bosses are read automatically.** No boss is ticked by hand. The three without an achievement count as beaten when any character in the save has beaten them. If the save can't show it, the boss is unknown.
 

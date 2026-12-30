@@ -4,6 +4,7 @@ import struct
 STEAM_ID_OFFSET = 0x33E54
 ATTACK_OFFSET = 0x3449C
 NG_PLUS_OFFSET = 0x33F34
+PLAY_TIME_OFFSET = 0x33F80
 GUARD_OFFSET = 0x34488
 EMBLEM_OFFSET = 0x3459A
 SKILL_POINTS_OFFSET = 0x345B4
@@ -17,6 +18,7 @@ def read_stats(slot_data: bytes) -> dict:
         stats["steam_id"] = struct.unpack_from("<Q", slot_data, STEAM_ID_OFFSET)[0]
         stats["attack"] = struct.unpack_from("<B", slot_data, ATTACK_OFFSET)[0]
         stats["ng_plus"] = struct.unpack_from("<B", slot_data, NG_PLUS_OFFSET)[0]
+        stats["play_time"] = struct.unpack_from("<I", slot_data, PLAY_TIME_OFFSET)[0]
         stats["guard"] = struct.unpack_from("<I", slot_data, GUARD_OFFSET)[0]
         stats["emblems"] = struct.unpack_from("<B", slot_data, EMBLEM_OFFSET)[0]
         stats["skill_points"] = struct.unpack_from("<I", slot_data, SKILL_POINTS_OFFSET)[0]

@@ -3,7 +3,7 @@ from .bead_map import get_bead_state
 from .boss_map import get_boss_kills
 from .gourd_map import get_gourd_state
 from .idol_map import get_areas
-from .material_map import get_material_runs
+from .material_map import get_collected, get_material_runs
 from .playthrough import get_playthrough
 from .prosthetic_map import get_prosthetic_state, get_prosthetic_upgrades, get_prosthetic_videos
 from .quantity_targets import get_quantity_state
@@ -15,6 +15,9 @@ def build_report(slot_data: bytes) -> dict:
     quantities = get_quantity_state(slot_data)
     for name, run in get_material_runs(slot_data, playthrough).items():
         quantities[name]["run"] = run
+        quantities[name]["collected"] = get_collected(
+            slot_data, name, run["found"], quantities[name]["have"]
+        )
     return {
         "prayer_beads": get_bead_state(slot_data),
         "gourd_seeds": get_gourd_state(slot_data),

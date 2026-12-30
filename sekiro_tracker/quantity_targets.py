@@ -11,10 +11,11 @@ class QuantityTarget:
     video: str = ""
     group: str = ""
     context: str = ""
+    needed: int = 0
 
 
 QUANTITY_TARGETS: list[QuantityTarget] = [
-    QuantityTarget("Lapis Lazuli", 6400, context="10 are needed for all the tool upgrades, and one run has at most 6."),
+    QuantityTarget("Lapis Lazuli", 6400, context="All the tool upgrades need 10 on one character, because they can't be shared. One run has at most 6.", needed=10),
     QuantityTarget("Treasure Carp Scale", 10000, context="No achievement needs all 42."),
     QuantityTarget("Shinobi Esoteric Text", 2920, checkbox=True, video="https://youtu.be/aH-lHErhCjI?si=I6hQ8qhasIwkqHmt&t=40"),
     QuantityTarget("Prosthetic Esoteric Text", 2921, checkbox=True, video="https://youtu.be/aH-lHErhCjI?si=JrDBnPV5fDf3dYLA&t=69"),
@@ -41,4 +42,5 @@ def get_quantity_state(slot_data: bytes) -> dict[str, dict]:
             result[item.name]["complete"] = None if have is None else have >= 1
         else:
             result[item.name]["context"] = item.context
+            result[item.name]["needed"] = item.needed
     return result

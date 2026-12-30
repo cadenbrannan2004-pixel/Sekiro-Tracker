@@ -10,6 +10,9 @@ split_files/
 achievement_state.json
 ending_state.json
 boss_state.json
+account_materials.json
+account_materials.backup.json
+*.tmp
 slot_names.json
 settings.json
 build/

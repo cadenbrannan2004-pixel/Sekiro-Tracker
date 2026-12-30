@@ -145,6 +145,7 @@ def test_idol_flags_do_not_touch_other_results() -> None:
         for report in (before, after):
             for name in ("Lapis Lazuli", "Treasure Carp Scale"):
                 report["quantity_targets"][name].pop("run")
+                report["quantity_targets"][name].pop("collected")
         assert before == after
 
 

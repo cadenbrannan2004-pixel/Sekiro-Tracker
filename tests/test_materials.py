@@ -110,6 +110,7 @@ def test_a_run_has_one_noble_reward(flags: list[int]) -> None:
 
 def test_shop_count_is_partial_until_sold_out() -> None:
     assert places(SCALE, 71501070)[MOB] == {
+        "id": "71501070",
         "name": MOB,
         "found": 1,
         "total": 2,

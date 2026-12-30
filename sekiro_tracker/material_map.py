@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from .event_flags import read_flag
 from .idol_map import BOSS_NAMES, boss_statuses, place_status
+from .inventory_reader import owned_weapon_ids
 from .stats_reader import NG_PLUS_OFFSET
 
 OWL = "great_shinobi_owl"
@@ -82,6 +83,17 @@ LAPIS_LAZULI = {
     ],
 }
 MATERIALS = {"Lapis Lazuli": LAPIS_LAZULI, "Treasure Carp Scale": SCALES}
+SCALE_PRICES = {
+    71001000: 5,
+    71001010: 2,
+    71001020: 7,
+    71001040: 1,
+    72501000: 12,
+    72501020: 6,
+    72501021: 12,
+    72501030: 1,
+}
+LAPIS_UPGRADES = {70500: 2, 72300: 3, 73300: 3, 75300: 2}
 
 
 def _collected(slot_data: bytes, place: Place) -> int | None:
@@ -94,6 +106,7 @@ def _collected(slot_data: bytes, place: Place) -> int | None:
 def _describe(place: Place, found: int | None, bosses: dict[str, str]) -> dict:
     status = place_status(None if found is None else found == place.total, place.needs, bosses)
     return {
+        "id": str(min(place.flags)),
         "name": place.name,
         "found": found,
         "total": place.total,
@@ -137,3 +150,24 @@ def get_material_runs(slot_data: bytes, playthrough: dict) -> dict[str, dict]:
             ],
         }
     return result
+
+
+def _spent(slot_data: bytes, material: str) -> int | None:
+    if material == "Lapis Lazuli":
+        owned = owned_weapon_ids(slot_data)
+        return None if owned is None else sum(LAPIS_UPGRADES[i] for i in owned & LAPIS_UPGRADES.keys())
+    bought = {flag: read_flag(slot_data, flag) for flag in SCALE_PRICES}
+    if None in bought.values():
+        return None
+    return sum(price for flag, price in SCALE_PRICES.items() if bought[flag])
+
+
+def get_collected(slot_data: bytes, material: str, found: int | None, held: int | None) -> dict:
+    spent = _spent(slot_data, material)
+    kept = None if held is None or spent is None else held + spent
+    first_run = slot_data[NG_PLUS_OFFSET : NG_PLUS_OFFSET + 1] == b"\0"
+    return {
+        "amount": max((n for n in (found, kept) if n is not None), default=None),
+        "at_least": not first_run or found is None or kept is None or kept > found,
+        "readable": found is not None and kept is not None,
+    }

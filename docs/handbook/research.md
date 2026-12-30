@@ -234,7 +234,16 @@ The attendant's two rewards usually come from feeding the Great Carp Precious Ba
 - The Head Priest's scales are a drop, so the same question applies.
 - Koremori's reward, and everything here on the owner's PC.
 
-**How the app counts** — It adds units, not places. Either noble's reward counts as the same one. Spots whose flags can't be told apart share one line, such as the two carp in the temple pond. If any flag can't be read, the total is unknown.
+**How the account total works** — For each character, the tracker takes the larger of two numbers: what the flags show was found this run, and what is held plus what was spent. It never adds them together. Then it adds up the characters.
+
+- Scales spent come from the Pot Nobles' counts above. Lapis Lazuli spent comes from the upgrades owned: 2 for Loaded Shuriken's Lazulite upgrade (70500), 3 for Loaded Axe's (73300), 3 for Flame Vent's (72300), and 2 for Sabimaru's (75300).
+- In New Game+ this is a minimum, because pickup flags clear and repeat purchases aren't counted. On the public saves the later New Game+ characters give 34 to 45 scales and 8 to 10 Lapis Lazuli. All 21 first playthroughs give exactly what their flags show.
+- The [account record](../../sekiro_tracker/account_materials.py) keeps the highest total, every place found, and what was last seen in each slot. The total becomes "at least" for good when a slot's character is gone, or its amount, play time, or found places went down. The highest total is kept instead of adding a lost character's amount, so nothing is counted twice.
+- **One case can't be detected.** If a character is deleted while the tracker is closed or can't save its record, and the new one in that slot already has as many, at least as much play time, and all the same places, it looks like the same character. The total is then too low without saying "at least". The same is true of characters deleted before the tracker was installed.
+- The record belongs to the Steam account in the save's folder name, or the owner stored in the save if the folder isn't named after one. If neither is clear, nothing is kept, and the page warns about it and never shows an exact total.
+- A carp that was killed without taking its scale is the one known way to count too high.
+
+**How the app counts this run** — It adds units, not places. Either noble's reward counts as the same one. Spots whose flags can't be told apart share one line, such as the two carp in the temple pond. If any flag can't be read, the total is unknown.
 
 Places that need Fountainhead Palace, including the Head Priest's drop and everything that gives Lapis Lazuli, follow the boss view: they depend on Owl's question, and are cut off only when the save proves the Shura route. The Demon of Hatred's two open after the Divine Dragon. The page says where its total could be wrong: a carp killed without taking its scale, Koremori's reward, and purchases in New Game+.
 
