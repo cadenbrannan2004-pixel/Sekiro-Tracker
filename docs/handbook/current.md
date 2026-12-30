@@ -28,18 +28,18 @@ These PRs are also in main.
 | [#31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31) | Gives the tracker [a sidebar the player can hide and a page for each category](decisions.md#accepted-direction--2026-12-30), with This Run as the home page. The app starts in the light theme, and the petals are gone. |
 | [#32](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/32) | Removes an unused 7.5 MB GIF and the hidden custom background. The built exe went from 21.6 MB to 14.2 MB. |
 
-**Approved on 2026-12-30** — The owner approved four pieces of work. Release prep has started, and the others follow.
+**Approved on 2026-12-30** — The owner approved four pieces of work. This is where they stand.
 
 - Prepare v2.0.0. The public README and the [release steps](../../CONTRIBUTING.md#windows-builds-and-releases) are being updated first. Nothing has been tagged or published.
-- Fix the character mix-up: M2.2b, and the checklist part of M2.2c, on the [roadmap](roadmap.md).
-- Review every tip in the app against several wikis.
+- Fix the character mix-up: M2.2b, and the checklist part of M2.2c, on the [roadmap](roadmap.md). Built and in review. [How it works](architecture.md#which-character-is-it).
+- Review every tip in the app against several wikis. The review is written, and the owner is going over the wording.
 - Make prototypes for visuals.
 
 Reviews go back to the Astra review chat, now that its allowance should have reset.
 
 **New branch flow** — Every branch now starts from `dev` and its PR goes to `dev`. [How it works](../../CONTRIBUTING.md#branches).
 
-**Next step** — Finish the work for v2.0.0 on `dev`, then test the combined `dev` build on Windows with the game before it goes to `main`. v1.0.0 has no updater, so its players must download v2.0.0 by hand. The update button can be [tried without publishing](../../CONTRIBUTING.md#try-the-update-button-before-publishing). In the same visit, run the [live Windows checks](character-identity.md#live-windows-checks), check the achievement list against a real Steam cache (check 10), check the run's bosses and idols against the owner's own characters, and [check a few scales or Lapis Lazuli](research.md#check-one-scale-or-lapis-lazuli). No results are recorded yet. The character mix-up fix was approved before those results exist, so it can't rely on a [permanent character ID](character-identity.md). Until it lands, a character created in a reused slot shows the previous character's custom name.
+**Next step** — Finish the work for v2.0.0 on `dev`, then test the combined `dev` build on Windows with the game before it goes to `main`. v1.0.0 has no updater, so its players must download v2.0.0 by hand. The update button can be [tried without publishing](../../CONTRIBUTING.md#try-the-update-button-before-publishing). In the same visit, run the [live Windows checks](character-identity.md#live-windows-checks), check the achievement list against a real Steam cache (check 10), check the run's bosses and idols against the owner's own characters, and [check a few scales or Lapis Lazuli](research.md#check-one-scale-or-lapis-lazuli). No results are recorded yet. The character mix-up fix was built before those results exist. It relies on play time going down only when a slot is reused or a backup is restored, so checks 4 to 8 matter most. If play time drops in normal play or in New Game+, the tracker would ask when it shouldn't, but it would lose nothing.
 
 Use a fresh clone on the Windows desktop, because main's history was rewritten on 2026-12-29 at the owner's request. Do not merge branches created before then. The other [follow-up cards](achievement-requirements.md#proposed-follow-up-cards), the rest of M3, the rest of M2.2c, and the rest of M2.3 still need approval.
 
@@ -53,7 +53,7 @@ Use a fresh clone on the Windows desktop, because main's history was rewritten o
 | Achievements | All 34 are always listed with account-wide status from Steam. Three also show the selected character's beads, seeds, or base tools. |
 | Bosses | Steam account achievements, plus three bosses read from the save, with warnings for those that can be missed |
 | Current run | Which main bosses the selected character has beaten, what is up next, and what a story choice closed. Also which of the 55 idols they have found in each area, with the missing ones named. |
-| Endings | Four manual requirement lists shared across saves, each with a warning |
+| Endings | Four manual requirement lists for each character, each with a warning |
 | Guidance | Video links attached to individual entries |
 
 The requirements behind the other achievements are researched but not tracked. Skill tracking, route planning, and progress-aware advice remain future work.

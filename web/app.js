@@ -1054,7 +1054,7 @@ function renderView() {
   renderQuestion(slots);
   renderCopiedNotice();
 
-  setText("slot-names-note", ids.length ? lastData.characters_error : "");
+  setText("slot-names-note", ids.length && lastData.characters_error ? `${lastData.characters_error}.` : "");
   if (openPage === "settings") renderSettings(slots);
   slotHistory = ids.length ? (historyBySlot[characterIn(selectedSlot)?.id ?? selectedSlot] ??= newHistory()) : newHistory();
   if (endings.length) renderEndings();
@@ -1223,7 +1223,7 @@ async function loadEndings() {
 
 function endingsNote(character) {
   if (character?.ask) return "Your ticks are kept. Answer the question at the top to use this checklist.";
-  if (lastData?.characters_error) return lastData.characters_error;
+  if (lastData?.characters_error) return `${lastData.characters_error}.`;
   return character ? "" : "You can tick these once the tracker can read a character.";
 }
 
