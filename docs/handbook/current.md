@@ -21,7 +21,7 @@ On 2026-12-29 the owner approved merging these six PRs. All are in main.
 | [#23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23) | Fixes [H04](issues.md) and corrects the boss, ending, and material guidance. Existing ending ticks are kept, but new steps start open, so an ending that was fully ticked is no longer complete. |
 | [#24](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/24) | Reads every main boss from the save and shows the selected character's current run. The old `boss_state.json` stays on disk but is no longer read. |
 
-**In review** — [PR #25](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/25), on `feature/run-idols`, adds areas reached and idols found to the current run. The section is now called This Run and holds both the bosses and the areas. The [idol flags](research.md#idol-flags) are confirmed on public saves from seven people, not yet on the owner's PC. It is not merged.
+**In review** — [PR #25](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/25), on `feature/run-idols`, adds the idols found in each area to the current run. The section is now called This Run and holds both the bosses and the areas. The [idol flags](research.md#idol-flags) are confirmed on public saves from seven people, not yet on the owner's PC. It is not merged.
 
 **Next step** — Review [PR #25](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/25). The owner has approved a second card, which the orchestrator will assign after that review. The other [follow-up cards](achievement-requirements.md#proposed-follow-up-cards) and the rest of M3 still need approval. With the owner, schedule the [live Windows checks](character-identity.md#live-windows-checks). In the same visit, check the achievement list against a real Steam cache (check 10), and check the run's bosses and idols against the owner's own characters. None of these has been run. Use a fresh clone on the Windows desktop, because main's history was rewritten on 2026-12-29 at the owner's request. Do not merge branches created before then. M2.2b, M2.2c, and the rest of M2.3 on the [roadmap](roadmap.md) still need approval. M2.2b should wait for the live results. Until slot ownership is defined, a character created in a reused slot shows the previous character's custom name.
 
@@ -34,7 +34,7 @@ On 2026-12-29 the owner approved merging these six PRs. All are in main.
 | Materials and abilities | Lapis Lazuli and scales held now, which fall when spent, plus possession checks for texts and ninjutsu |
 | Achievements | All 34 are always listed with account-wide status from Steam. Three also show the selected character's beads, seeds, or base tools. |
 | Bosses | Steam account achievements, plus three bosses read from the save, with warnings for those that can be missed |
-| Current run | Which main bosses the selected character has beaten, what is up next, and what a story choice closed. In review: which areas they have reached, and which of the 55 idols are still missing. |
+| Current run | Which main bosses the selected character has beaten, what is up next, and what a story choice closed. In review: which of the 55 idols they have found in each area, with the missing ones named. |
 | Endings | Four manual requirement lists shared across saves, each with a warning |
 | Guidance | Video links attached to individual entries |
 

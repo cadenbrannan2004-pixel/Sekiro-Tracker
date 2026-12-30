@@ -21,7 +21,7 @@ GROUP_STARTS = {
     12500: 0x4634,
 }
 BOSSES_START = 0x4B4
-OWL, DRAGON, EMMA, OWL_FATHER = 9308, 9310, 9315, 9317
+OWL, DRAGON, EMMA = 9308, 9310, 9315
 IDOLS = [idol for area in AREAS for idol in area.idols]
 
 
@@ -65,7 +65,7 @@ def test_each_flag_marks_only_its_idol(idol) -> None:
 def test_each_area_counts_its_idols(area) -> None:
     owl = [OWL] if area.id == "fountainhead" else []
     one = areas(area.idols[0].flag, *owl)
-    assert [id for id, row in one.items() if row["status"] == "reached"] == [area.id]
+    assert [id for id, row in one.items() if row["status"] == "found"] == [area.id]
     assert one[area.id]["found"] == 1
     assert one[area.id]["idols"][-1] == {"name": area.idols[0].name, "status": "found", "after": ""}
     every = areas(*flags_in(area.id), *owl)[area.id]
@@ -73,9 +73,9 @@ def test_each_area_counts_its_idols(area) -> None:
     assert set(idols(every).values()) == {"found"}
 
 
-def test_new_run_has_reached_nothing() -> None:
+def test_new_run_has_no_idols() -> None:
     rows = areas()
-    assert {row["status"] for id, row in rows.items() if id != "fountainhead"} == {"not_reached"}
+    assert {row["status"] for id, row in rows.items() if id != "fountainhead"} == {"not_found"}
     assert rows["fountainhead"]["status"] == "choice"
     assert all(row["found"] == 0 for row in rows.values())
 
@@ -84,36 +84,34 @@ def test_shura_closes_the_loyal_idols() -> None:
     rows = areas(EMMA, *flags_in("castle")[:3])
     assert rows["fountainhead"]["status"] == "closed"
     assert set(idols(rows["fountainhead"]).values()) == {"closed"}
-    assert idols(rows["castle"])["Near Secret Passage"] == "closed"
+    assert idols(rows["castle"])["Near Secret Passage"] == "not_found"
     assert idols(rows["castle"])["Old Grave"] == "not_found"
     assert idols(rows["outskirts"])["Flames of Hatred"] == "closed"
-    assert idols(rows["hirata"])["Hirata Estate - Hidden Temple"] == "closed"
+    assert idols(rows["hirata"])["Hirata Estate - Hidden Temple"] == "not_found"
 
 
 def test_loyal_idols_open_with_their_boss() -> None:
     rows = areas(OWL)
-    assert rows["fountainhead"]["status"] == "not_reached"
+    assert rows["fountainhead"]["status"] == "not_found"
     late = {row["name"]: row for area in rows.values() for row in area["idols"]}
-    assert late["Flames of Hatred"]["status"] == late["Near Secret Passage"]["status"] == "later"
+    assert late["Flames of Hatred"]["status"] == "later"
     assert late["Flames of Hatred"]["after"] == "Divine Dragon"
-    assert late["Hirata Estate - Hidden Temple"]["after"] == "Owl (Father)"
+    assert late["Hirata Estate - Hidden Temple"]["status"] == "not_found"
+    assert late["Near Secret Passage"]["status"] == "not_found"
     rows = areas(OWL, DRAGON)
     assert idols(rows["outskirts"])["Flames of Hatred"] == "not_found"
-    assert idols(rows["hirata"])["Hirata Estate - Hidden Temple"] == "maybe_closed"
-    rows = areas(OWL, OWL_FATHER)
-    assert idols(rows["hirata"])["Hirata Estate - Hidden Temple"] == "not_found"
 
 
 @pytest.mark.parametrize("bosses", [[], [EMMA], [OWL, EMMA]])
 def test_contradictory_route_makes_no_claim(bosses: list[int]) -> None:
     area = areas(12500000, *bosses)["fountainhead"]
-    assert area["status"] == "reached"
+    assert area["status"] == "found"
     assert sorted(set(idols(area).values())) == ["found", "unknown"]
 
 
 def test_contradictory_bosses_leave_the_loyal_area_unknown() -> None:
     assert areas(OWL, EMMA)["fountainhead"]["status"] == "unknown"
-    assert areas(OWL, EMMA)["senpou"]["status"] == "not_reached"
+    assert areas(OWL, EMMA)["senpou"]["status"] == "not_found"
 
 
 @pytest.mark.parametrize("length", [0, 0xA34, 0x4634 + 3])
@@ -133,7 +131,7 @@ def test_unreadable_area_is_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
     rows = areas(OWL, 11100000, 12000000)
     assert rows["senpou"]["status"] == rows["fountainhead"]["status"] == "unknown"
     assert rows["senpou"]["found"] == 0
-    assert rows["outskirts"]["status"] == "reached"
+    assert rows["outskirts"]["status"] == "found"
 
 
 def test_idol_flags_do_not_touch_other_results() -> None:

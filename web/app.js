@@ -580,19 +580,18 @@ const IDOL_STATUS = {
   not_found: { label: "Not found yet", mark: "no" },
   later: { label: "Opens after", mark: "no" },
   choice: { label: "Depends on a choice", mark: "no" },
-  maybe_closed: { label: "May be cut off", mark: "unknown" },
   closed: { label: "Cut off this run", mark: "closed" },
   unknown: { label: "Unknown", mark: "unknown" },
 };
 const AREA_STATUS = {
-  not_reached: { label: "Not reached yet", mark: "no" },
-  choice: { label: "Not reached yet, depends on a choice", mark: "no" },
+  not_found: { label: "No idols found yet", mark: "no" },
+  choice: { label: "No idols found yet, depends on a choice", mark: "no" },
   closed: { label: "Cut off this run", mark: "closed" },
   unknown: { label: "Unknown", mark: "unknown" },
 };
 
 function areaSummary({ status, found, idols }) {
-  if (status !== "reached") return AREA_STATUS[status];
+  if (status !== "found") return AREA_STATUS[status];
   const all = found === idols.length;
   const other = (kind) => idols.filter((i) => i.status === kind).length;
   const extra = [[other("closed"), "cut off"], [other("unknown"), "unknown"]].filter(([n]) => n).map(([n, text]) => ` · ${n} ${text}`);
@@ -608,9 +607,9 @@ function renderAreas(areas) {
     return;
   }
   const readable = areas.some((a) => a.status !== "unknown");
-  const reached = areas.filter((a) => a.status === "reached").length;
+  const withIdols = areas.filter((a) => a.found).length;
   count.textContent = readable
-    ? `${reached} of ${areas.length} areas reached · ${areas.reduce((sum, a) => sum + a.found, 0)} idols found`
+    ? `${areas.reduce((sum, a) => sum + a.found, 0)} idols found in ${withIdols} of ${areas.length} areas`
     : "Can't be read from the save";
   for (const area of areas) {
     const { label, mark } = areaSummary(area);

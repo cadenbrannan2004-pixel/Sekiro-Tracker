@@ -44,7 +44,7 @@ AREAS = [
             Idol("Bamboo Thicket Slope", 11000002),
             Idol("Hirata Estate - Main Hall", 11000003),
             Idol("Hirata Audience Chamber", 11000005),
-            Idol("Hirata Estate - Hidden Temple", 11000004, "owl_father"),
+            Idol("Hirata Estate - Hidden Temple", 11000004),
         ),
     ),
     Area(
@@ -60,7 +60,7 @@ AREAS = [
             Idol("Great Serpent Shrine", 11110004),
             Idol("Abandoned Dungeon Entrance", 11110005),
             Idol("Ashina Reservoir", 11120001),
-            Idol("Near Secret Passage", 11120000, "divine_dragon"),
+            Idol("Near Secret Passage", 11120000),
         ),
         note="When the castle is invaded, most idols here stop working for a while.",
     ),
@@ -132,7 +132,6 @@ STATUS_FROM_BOSS = {
     "beaten": "not_found",
     "choice": "choice",
     "closed": "closed",
-    "maybe_closed": "maybe_closed",
     "unknown": "unknown",
 }
 
@@ -147,13 +146,13 @@ def _idol_status(lit: bool | None, needs: str, bosses: dict[str, str]) -> str:
 
 def _area_status(statuses: list[str]) -> str:
     if "found" in statuses:
-        return "reached"
+        return "found"
     if "unknown" in statuses:
         return "unknown"
     for status in ("closed", "choice"):
         if set(statuses) == {status}:
             return status
-    return "not_reached"
+    return "not_found"
 
 
 def get_areas(slot_data: bytes, playthrough: dict) -> list[dict]:

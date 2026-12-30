@@ -73,7 +73,7 @@ Each Sculptor's Idol sets one flag when found, and the flags clear when New Game
 
 **Where the IDs come from** — [SoulSplitter's idol list](https://github.com/FrankvdStam/SoulSplitter/blob/main/src/SoulMemory/Sekiro/Idol.cs) names 55 idols with eight-digit flags. The first five digits are the map block and the last three are the flag. Each map has a group of `0x500` bytes at slot offset `0x34 + n * 0x500`. Within a block, bits are read as for every other flag.
 
-| Map block | n | Area | Idols | Snapshots with the area reached | Least seen idol |
+| Map block | n | Area | Idols | Snapshots with an idol there | Least seen idol |
 | --- | --- | --- | --- | --- | --- |
 | 11100 | 3 | Ashina Outskirts | 8 | 24 | Flames of Hatred, 3 |
 | 11000 | 2 | Hirata Estate | 6 | 16 | Hidden Temple, 4 |
@@ -95,17 +95,31 @@ Each Sculptor's Idol sets one flag when found, and the flags clear when New Game
 | --- | --- |
 | Block positions and areas | High for all eight areas. |
 | Idol names within an area | Medium. They come from SoulSplitter. No save shows one idol being lit on its own. |
-| Flames of Hatred and Near Secret Passage open after the Divine Dragon | Medium. 3 and 6 snapshots have them, all with that boss beaten. |
-| Hirata Estate's Hidden Temple opens after Owl (Father) | Medium. All 4 snapshots with it have that boss beaten. |
+| Flames of Hatred opens after the Divine Dragon | High. It stands by the Demon of Hatred's arena, which [Fandom](https://sekiro.fandom.com/wiki/Demon_of_Hatred) says is closed off until the final invasion. All 3 snapshots with it fit. |
+| Fountainhead Palace needs Great Shinobi Owl | High. Several guides say [siding with Owl closes it](achievement-requirements.md). All 8 snapshots with an idol there fit. |
 | Flags clear in New Game+ | High. |
 
-**Idols that stop working** — [Fandom](https://sekiro.fandom.com/wiki/Mortal_Blade) says every castle idol except Abandoned Dungeon Entrance is unavailable during the first invasion. In these saves the found flag stays set, so the app still shows them as found and adds a short note. The only other bits in these ranges are at the idol's ID plus 10. They appear in 12 snapshots, on castle and outskirts idols and Guardian Ape's Burrow, then clear in later saves. This fits an idol being out of use. The found flag was also set each time, except for Near Secret Passage before it opens. This is a candidate only, and the app doesn't use it.
+**Not gated by a boss** — Two late idols look tied to a boss in the samples, but the sources don't support a rule, so the app just says "Not found yet":
 
-**How the app reads areas** — No idol found means "not reached yet", even if the player walked through. Fountainhead Palace is cut off only when the save proves the Shura route. If boss flags contradict each other, idols that depend on a boss are unknown unless found. An idol never decides the route.
+- Hirata Estate's Hidden Temple. [PowerPyx's walkthrough](https://www.powerpyx.com/sekiro-shadows-die-twice-hirata-estate-walkthrough/) says it appears after Lady Butterfly. The 4 snapshots with it all have Owl (Father) beaten too, but that alone proves nothing.
+- Near Secret Passage. Guides pick it up on the way to the final boss, but none says it is closed before then, and the game's scripts switch it off in the first invasion, which suggests it can exist earlier.
+
+**Idols that stop working** — [Fandom](https://sekiro.fandom.com/wiki/Mortal_Blade) says every castle idol except Abandoned Dungeon Entrance is unavailable during the first invasion. In these saves the found flag stays set, so the app still shows them as found and adds a short note. Among the first 100 flags of each block, the only others set are at the idol's ID plus 10. Higher numbers in these blocks hold many unrelated flags. The plus 10 flags appear in 12 snapshots, on castle and outskirts idols and Guardian Ape's Burrow, then clear in later saves. This fits an idol being out of use, and [event notes published with a randomizer](https://github.com/thefifthmatt/SoulsRandomizers/blob/master/dists/Base/events.txt) show the first invasion switching off the same castle idols. The found flag was also set each time, except for Near Secret Passage in some saves. This is a candidate only, and the app doesn't use it.
+
+**How the app reads areas** — No idol found means only "No idols found yet". The player may still have walked through, so the app never says an area was not reached. Fountainhead Palace is cut off only when the save proves the Shura route. If boss flags contradict each other, idols that depend on a boss are unknown unless found. An idol never decides the route.
 
 ## Item pickup flags · candidates only
 
-Nothing in the app uses these. Pickup flags such as 51000xxx follow the same layout with `n + 66`, so 51000xxx is at `0x34 + 68 * 0x500`. Area 0 is at n = 67. They matched SoulSplitter's wiki pickup list on the same saves, with 640 IDs found and one stray, and they clear in New Game+. Most entries have no item name, so each would need to be identified before use.
+Nothing in the app uses these. Pickup flags such as 51000xxx follow the same layout with `n + 66`, so 51000xxx is at `0x34 + 68 * 0x500`. Area 0 is at n = 67. They clear in New Game+.
+
+They were compared with [SoulSplitter's wiki pickup list](https://github.com/FrankvdStam/SoulSplitter/wiki/Sekiro-item-pickup-flags), counting each flag set in at least one of the 26 snapshots:
+
+| Blocks covered | Listed IDs | Listed and set | Set but not listed |
+| --- | --- | --- | --- |
+| All 100 blocks: the ten that start at each of 50000, 51000, 51100, 51110, 51120, 51300, 51500, 51700, 52000, and 52500 | 806 | 706 | 110 |
+| Only 50002, 50003, 50006, 51000, 51100, 51110, 51112, 51120, 51300, 51500, 51700, 52000, and 52500 | 787 | 704 | 1 |
+
+So the layout is sound, but these blocks also hold flags the list does not name. Most of those are in the second block of each map, such as 52001 and 51701. Most entries have no item name, so each would need to be identified before use.
 
 ## Verify a candidate mapping
 

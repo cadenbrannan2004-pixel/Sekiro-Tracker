@@ -290,7 +290,7 @@ Ashina Reservoir · Ashina Outskirts · Hirata Estate · Ashina Castle · Abando
 - Hirata Estate is optional, so a player who skips the Young Lord's Bell Charm could miss this without noticing.
 - No source says what the game checks, or whether visits add up across runs. Confidence in the exact list is medium.
 
-**Detection** — No item records a visit. Speedrun tools read idol and boss flags from the running game, such as [SoulSplitter's boss list][ss-boss]. We have since found the [boss flags](research.md#boss-flags) and the [idol flags](research.md#idol-flags) in the save. The This Run section uses the idols to show which areas were reached. A player can visit an area without lighting an idol, and nothing shows what the achievement checks, so Steam remains the only proof.
+**Detection** — No item records a visit. Speedrun tools read idol and boss flags from the running game, such as [SoulSplitter's boss list][ss-boss]. We have since found the [boss flags](research.md#boss-flags) and the [idol flags](research.md#idol-flags) in the save. The This Run section shows which idols were found in each area. A player can visit an area without lighting an idol, and nothing shows what the achievement checks, so Steam remains the only proof.
 
 ## Collectibles
 
