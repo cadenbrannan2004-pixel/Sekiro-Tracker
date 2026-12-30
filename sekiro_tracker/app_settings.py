@@ -15,6 +15,7 @@ CHOICES = {
     "newHighlight": ("seen", "1m", "5m", "off"),
     "refresh": ("1", "3", "5", "10"),
     "videos": ("inline", "youtube"),
+    "sidebar": ("open", "closed"),
 }
 SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "endings")
 DEFAULT_REFRESH_SECONDS = 3

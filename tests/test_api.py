@@ -41,3 +41,25 @@ def test_name_survives_missing_slot(client: FlaskClient, monkeypatch: pytest.Mon
     assert restored.status_code == 200
     save_json.assert_not_called()
     assert saved == restored.get_json()["names"] == names
+
+
+@pytest.mark.parametrize("choice", ["closed", "open"])
+def test_sidebar_choice_is_in_the_first_response(client: FlaskClient, choice: str) -> None:
+    assert client.post("/api/settings", json={"sidebar": choice}).status_code == 200
+    assert client.post("/api/settings", json={"sidebar": "half"}).status_code == 200
+    assert client.get("/api/settings").get_json()["settings"]["sidebar"] == choice
+    assert f' data-sidebar="{choice}"' in client.get("/").get_data(as_text=True)
+
+
+def test_sidebar_starts_open_and_reset_restores_it(client: FlaskClient) -> None:
+    assert client.post("/api/settings", json={"sidebar": "closed"}).status_code == 200
+    assert client.post("/api/settings/reset", json={}).status_code == 200
+    assert "data-sidebar=" not in client.get("/").get_data(as_text=True).split(">", 2)[1]
+
+
+def test_every_section_has_a_switch_a_page_and_a_sidebar_entry(client: FlaskClient) -> None:
+    page = client.get("/").get_data(as_text=True)
+    for section in server.app_settings.SECTIONS:
+        assert f'data-section-toggle="{section}"' in page
+        assert f'data-page="{section}"' in page
+        assert f'<li data-section="{section}"><a href="#/{section}">' in page

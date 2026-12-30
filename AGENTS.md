@@ -3,7 +3,7 @@
 Start with the [project handbook](docs/handbook/README.md) and [current handoff](docs/handbook/current.md). Follow the links relevant to the task. Check `git status -sb` and the implementation before relying on an older handoff.
 
 - Keep game saves read-only. Keep real saves, Steam identifiers, and generated state out of commits and shared examples.
-- Design for a player checking one objective during play. Avoid dashboard grids and navigation by collectible type.
+- Design for a player checking one objective during play. Use the [dashboard layout](docs/handbook/decisions.md): a sidebar the player can hide, one page per category with its guides, and the current run as the home page.
 - Treat proposed milestones as options for the owner. A roadmap entry alone does not authorize implementation.
 - Report what you verified and what still needs live Windows or Steam testing.
 - When behavior, decisions, or priorities change, update the relevant handbook page in the same change. Refresh the handoff when the next step changes.

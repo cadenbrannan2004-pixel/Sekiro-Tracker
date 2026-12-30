@@ -2,7 +2,7 @@
 
 ## Accepted direction · 2026-12-28
 
-**A companion for play.** A player should be able to find a missing objective, see how to get it, then return to the game. The previous redesign required too much navigation. Start fresh and avoid separate tabs for each collectible, dense statistics, and large decorative panels.
+**A companion for play.** A player should be able to find a missing objective, see how to get it, then return to the game. The layout for this was decided on [2026-12-30](#accepted-direction--2026-12-30).
 
 **100% achievement guidance.** Bring tracking, gear acquisition, farming routes, boss videos, and the owner's written tips together. Show help at the point where the player needs it. Preserve the existing read-only relationship with game saves.
 
@@ -37,6 +37,17 @@ The bosses and idols in This Run stay per run, as the owner asked.
 **The current run also shows areas and idols.** They sit with the run's bosses in one This Run section, with one closed line per area. The save shows idols found, not places visited, so an area without one says "No idols found yet", never "not reached" or "missed". An idol says it opens after a boss only when published sources support that, and an area or idol is cut off only when the save proves it. This is not shown as progress for Ashina Traveler, because its trigger is unknown.
 
 **Hidden achievements keep their names.** Showing their names with the short descriptions is fine as it is.
+
+## Accepted direction · 2026-12-30
+
+**A dashboard with a sidebar.** In the owner's words: "Redesign the UI to have a more dash board look with a side tab that can be collapsable if the player does not want to see it. I want everything to basically be separated in their own categories but still have the necessary guides. The main front page though should be the current playthroughs stats that we have already implemented." This reverses the 2026-12-28 choice to avoid dashboards and separate tabs for each collectible.
+
+- Each category has its own page, and one shows at a time. Its videos, warnings, notes, and places stay beside the item they help with.
+- This Run is the home page. It keeps the run, the selected character, and the whole account in separate, labeled groups.
+- The sidebar hides fully. One small button always brings it back, and the choice is remembered. In a narrow window it opens over the page instead of squeezing it.
+- The character picker, save status, update prompt, and error notice are on every page, including pages that cover the whole account.
+- Turning off a section hides its page and its sidebar entry. Settings is always there.
+- The original colors, themes, and icons stay.
 
 ## Proposed design test
 

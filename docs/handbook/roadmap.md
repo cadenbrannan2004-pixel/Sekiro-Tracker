@@ -1,6 +1,6 @@
 # Milestone roadmap
 
-M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 run boss list, the M3 areas and idols, and the M3 scale and Lapis Lazuli tracking have been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
+M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 run boss list, the M3 areas and idols, the M3 scale and Lapis Lazuli tracking, and the M5 dashboard redesign have been approved. The order below is a recommendation. Each card describes an outcome the owner can review independently.
 
 ## M0 · Project handbook — Complete
 
@@ -26,17 +26,17 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 **Done when** regression tests cover interrupted reads, slot reuse, account switches, concurrent updates, and NG+ behavior.
 
-## M3 · Achievement coverage — First four pieces merged, areas and idols in review, rest proposed
+## M3 · Achievement coverage — Approved pieces merged, rest proposed
 
 - [x] List every achievement with its account-wide Steam status, and show the selected character's beads, seeds, and base tools where they match an achievement. Merged in [PR #18](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/18). Live Windows and Steam behavior is untested.
 - [x] Map the hidden requirements behind every Steam achievement, including pieces, missables, and prerequisites. [Written research](achievement-requirements.md) merged in [PR #22](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/22), with sources and confidence for each. Nothing in it has been checked in the game. Its remaining follow-up cards are proposals.
 - [x] Correct the boss notes, ending steps, material counts, and route warnings that the research found wrong. Merged in [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Warnings are fixed text and do not read the save.
 - [x] Read every main boss from the save, and show the selected character's current run in its own list. Merged in [PR #24](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/24). The [boss flags](research.md#boss-flags) are confirmed on public saves, not yet on the owner's PC.
-- [ ] Approved. Show the idols found in each area in the current run, with the missing ones named. Built and in review in [PR #25](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/25). The [idol flags](research.md#idol-flags) have the same limits as the boss flags.
-- [ ] Approved as research only. Find the flags for Treasure Carp Scales and Lapis Lazuli. In review in [PR #26](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/26). [Every source has a flag](research.md#scale-and-lapis-lazuli-flags) that fits the public saves.
-- [ ] Approved. Show how many scales and Lapis Lazuli were collected this run, and where the rest are. Built and in review in [PR #27](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/27). Not yet confirmed on the owner's PC.
-- [ ] Approved. Read tools, ninjutsu, and held goods from saves made by older game versions ([H08](issues.md)). In review in [PR #28](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/28).
-- [ ] Approved. Make scale and Lapis Lazuli progress [account-wide](decisions.md), so it never drops in a new run. In review in [PR #29](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/29). Not yet confirmed on the owner's PC.
+- [x] Show the idols found in each area in the current run, with the missing ones named. Merged in [PR #25](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/25). The [idol flags](research.md#idol-flags) have the same limits as the boss flags.
+- [x] Find the flags for Treasure Carp Scales and Lapis Lazuli. Merged in [PR #26](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/26). [Every source has a flag](research.md#scale-and-lapis-lazuli-flags) that fits the public saves.
+- [x] Show how many scales and Lapis Lazuli were collected this run, and where the rest are. Merged in [PR #27](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/27). Not yet confirmed on the owner's PC.
+- [x] Read tools, ninjutsu, and held goods from saves made by older game versions ([H08](issues.md)). Merged in [PR #28](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/28).
+- [x] Make scale and Lapis Lazuli progress [account-wide](decisions.md), so it never drops in a new run. Merged in [PR #29](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/29). Not yet confirmed on the owner's PC.
 - [ ] Proposed. Show missing-piece details for the remaining achievements from the selected character's save, as set out in the [accepted direction](decisions.md).
 - [ ] Proposed. Investigate skills, upgrade paths, minibosses, and ending prerequisites using the [research protocol](research.md).
 
@@ -49,12 +49,12 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 **Done when** the owner can publish a new guide without changing the save parser or UI code.
 
-## M5 · Companion interface — Proposed
+## M5 · Companion interface — Dashboard in review, rest proposed
 
-- [ ] Review mockups against the [design scenario](decisions.md). Include a compact window and keyboard navigation.
-- [ ] Implement the chosen flow for finding missing objectives and opening help in context.
+- [ ] Approved. A [dashboard with a sidebar the player can hide](decisions.md#accepted-direction--2026-12-30), one page per category with its guides, and the current run as the home page. Built and in review on `feature/dashboard-layout`.
+- [ ] Proposed. Try the [design scenario](decisions.md#proposed-design-test) with a player in the Windows app.
 
-**Done when** a player can locate a missing item, use its guide, and confirm collection without navigating a series of category tabs.
+**Done when** a player can locate a missing item, use its guide, and confirm collection from that item's page, in a full or compact window.
 
 ## M6 · Playthrough planning — Proposed
 

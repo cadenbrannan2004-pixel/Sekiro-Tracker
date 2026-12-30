@@ -373,7 +373,7 @@ Follow the [research protocol](research.md#verify-a-candidate-mapping). These al
 
 ## Proposed follow-up cards
 
-In recommended order. Cards 1, 2, and 5 are merged as described, and part of card 7 is in review. The rest are options for the owner.
+In recommended order. Cards 1, 2, and 5 are merged as described, and so is part of card 7. The rest are options for the owner.
 
 | # | Card | Desktop? | Owner decision? |
 | --- | --- | --- | --- |
@@ -383,7 +383,7 @@ In recommended order. Cards 1, 2, and 5 are merged as described, and part of car
 | 4 | **Show missing skills**, with points left and the Floating Passage warning. | After card 3 | No |
 | 5 | **Show boss kills for the selected character.** Merged in [PR #24](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/24), using boss flags. It replaces all three manual ticks. | To confirm on a real save | Answered. No manual ticks remain. |
 | 6 | **Warn before the roof and the Divine Dragon** when quest items are missing. The current warnings do not read the save. | After card 3 | Yes. How certain a warning must be. |
-| 7 | **Track areas for Ashina Traveler.** Areas and idols for the current run are approved and in review in [PR #25](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/25). Linking them to the achievement needs its trigger first. | To find the trigger | No |
+| 7 | **Track areas for Ashina Traveler.** Areas and idols for the current run were merged in [PR #25](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/25). Linking them to the achievement needs its trigger first. | To find the trigger | No |
 
 **Question for the owner** — Should optional goals be tracked apart from achievements? This is [still open](decisions.md#owner-choices-still-open). The owner has decided that the 42 scales stay as a reference beside the held count. The question still covers the Dancing Dragon Mask, and boss and shop skills. None of these is needed for an achievement, apart from Floating Passage. Minibosses belong there too if a later check shows they do not count. We suggest keeping them out of achievement progress either way.
 
