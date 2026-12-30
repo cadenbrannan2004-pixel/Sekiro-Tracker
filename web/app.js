@@ -668,7 +668,7 @@ const ACHIEVEMENT_STATUS = { yes: "Complete", no: "Not yet", unknown: "Unknown" 
 function piecesText(rows, label) {
   const found = rows.filter((r) => r.collected === true).length;
   const unreadable = rows.filter((r) => markFor(r.collected) === "unknown").length;
-  if (unreadable === rows.length) return `Can't read ${label} on this character`;
+  if (unreadable === rows.length) return `${label[0].toUpperCase()}${label.slice(1)} on this character: unknown`;
   return `${found} / ${rows.length} ${label} on this character` + (unreadable ? ` · ${unreadable} unreadable` : "");
 }
 

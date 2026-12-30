@@ -8,13 +8,37 @@ These are the current parser assumptions. Record the game version and evidence w
 | --- | --- |
 | Which characters exist? | [Save reader](../../sekiro_tracker/save_reader.py) reads ten active bytes at `0xA00484`. Slots start at `0x310`, with size `0x100000` and stride `0x100010`. Deleted slots can retain data. Files too short to hold these bytes, or with an all-zero header, are rejected as incomplete. |
 | Was a location collected? | [Flag reader](../../sekiro_tracker/event_flags.py) maps block 6 at slot offset `0x334`, block 9 at `0x4B4`, and the map, pickup, and shop blocks described under [idol flags](#idol-flags) and [scale flags](#scale-and-lapis-lazuli-flags). It reads little-endian 32-bit words with the highest bit first. Unknown blocks and data too short to hold the flag return `None`. See [beads](../../sekiro_tracker/bead_map.py) and [seeds](../../sekiro_tracker/gourd_map.py). |
-| What does the character own? | [Inventory reader](../../sekiro_tracker/inventory_reader.py) uses 16-byte records across carried inventory, key items, and storage. See [prosthetics](../../sekiro_tracker/prosthetic_map.py) and [held materials and texts](../../sekiro_tracker/quantity_targets.py). A material's quantity is what is held now, not what was ever collected. |
+| What does the character own? | [Inventory reader](../../sekiro_tracker/inventory_reader.py) uses 16-byte records across carried inventory, key items, and storage, and [finds them by save layout](#inventory-layouts). See [prosthetics](../../sekiro_tracker/prosthetic_map.py) and [held materials and texts](../../sekiro_tracker/quantity_targets.py). A material's quantity is what is held now, not what was ever collected. If the layout isn't recognized, everything here is unknown. |
 | Was an achievement unlocked? | [Steam reader](../../sekiro_tracker/steam_achievements.py) associates local schema entries with account stats using English names. [Boss mappings](../../sekiro_tracker/boss_map.py) use these for bosses with an achievement, and the save for the other three. Account unlocks do not establish current-run kills. |
 | Which scales and Lapis Lazuli were collected this run? | [The material map](../../sekiro_tracker/material_map.py) reads the [scale and Lapis Lazuli flags](#scale-and-lapis-lazuli-flags). |
 | Which idols are found this run? | [The idol map](../../sekiro_tracker/idol_map.py) reads the [idol flags](#idol-flags) and takes route closures from the run view. |
 | Which bosses are beaten this run? | [The run view](../../sekiro_tracker/playthrough.py) reads the [boss flags](#boss-flags) for the selected character. |
 
 [Character identity and NG+ research](character-identity.md) covers account ownership, play time, checksums, and slot reuse.
+
+## Inventory layouts
+
+**Older game versions store the whole inventory 0x1010 bytes earlier.** The tracker used to read only the newer position, so older saves showed no prosthetic tools, no ninjutsu, and no carried goods.
+
+A slot is a chain of sections. Each starts with a 32-byte header holding its ID, version, and size, and the next one follows its contents. The section before the inventory grew, which moves everything after it.
+
+| Layout | Section 1002, at `0x33F8C` | Section 1003, the inventory | Carried items | Key items | Storage |
+| --- | --- | --- | --- | --- | --- |
+| Older | Version 105, size `0x638` | `0x345E4` | `0x8E6FC` | `0x956FC` | `0x97790` |
+| Newer | Version 106, size `0x1648` | `0x355F4` | `0x8F70C` | `0x9670C` | `0x987A0` |
+
+The reader follows the size of section 1002 to section 1003 and shifts all three lists by the difference. It checks both IDs and the size of section 1003, which is the same in both layouts. If any check fails, tools, upgrades, texts, ninjutsu, and held amounts are unknown, never zero. Event flags and stats sit before the part that moved, so they were not affected.
+
+**Evidence** — The same 26 public snapshots, 17 in the older layout and 9 in the newer one:
+
+- Of the 16 with more than nine hours played, the 9 that showed no tools are all in the older layout. They now show 9 or 10 tools and between 3 and 30 upgrades.
+- Every result for the 9 newer snapshots is unchanged.
+- No snapshot has an upgrade without its base tool or the upgrades numbered before it.
+- Across 13 older snapshots that look like one playthrough, from 0.9 to 18.4 hours, the count of tools and upgrades only rises: 1, 3, 12, then 21. No tool is ever lost.
+- One first playthrough has 6 Lapis Lazuli flagged. It now shows 3 held and owns an upgrade that cost 3, so the numbers match.
+- The three late New Game+ snapshots from one player and the older NG+2 one all have the 10 tools and 30 upgrades.
+
+Only the carried list counts as ownership. A separate table earlier in the slot repeats every tool, and the tracker does not use it. Which game version introduced the newer layout is not known.
 
 ## Achievement catalog
 
@@ -169,7 +193,7 @@ So the layout is sound, but these blocks also hold flags the list does not name.
 **Evidence**
 
 - In all 21 first-playthrough snapshots, scales collected by flag equal scales held plus scales spent by shop flag, with no exceptions. Twelve of them have scales, from 1 up to all 42 in two snapshots. The other nine have none.
-- Lapis Lazuli could be checked in two of the three snapshots that have any. One has all 6 flagged and holds 6. The other has 3 flagged, holds none, and owns one upgrade that costs 3. The third lists no prosthetic tools, so its spending can't be checked.
+- Lapis Lazuli matches in all three first playthroughs that have any. One has all 6 flagged and holds 6. One has 3 flagged, holds none, and owns an upgrade that costs 3. The third has all 6 flagged, holds 3, and owns an upgrade that costs 3.
 - An NG+4 character has none of these flags set, so they appear to start over.
 
 **Repeat the scale check** — For each active slot with NG cycle 0:
