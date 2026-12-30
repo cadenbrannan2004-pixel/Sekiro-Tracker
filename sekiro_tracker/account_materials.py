@@ -170,6 +170,14 @@ def _show(entry: dict, now: dict, saved: bool) -> dict:
     }
 
 
+def _save(path: Path, records: dict) -> StateFileError | None:
+    try:
+        save_json(path, records)
+    except OSError:
+        return StateFileError(f"{path.name} can't be saved")
+    return None
+
+
 def update(
     path: Path, save_owner: int | None, slots: dict[str, dict]
 ) -> tuple[dict[str, dict], StateFileError | None]:
@@ -179,16 +187,15 @@ def update(
     with STATE_LOCK:
         record, record_error = _load(path)
         copy, copy_error = _load(copy_path)
-        error = record_error or copy_error
         records = _join(record or {}, copy or {}, _join_accounts)
         old = records.get(account, {}) if account else {}
         merged = {name: _merge(old.get(name, EMPTY), row) for name, row in now.items()}
-        usable = record is not None or copy is not None or error is None
+        usable = record is not None or copy is not None or not (record_error or copy_error)
         if account and usable:
             records |= {account: old | merged}
             if record_error is None and record != records:
-                save_json(path, records)
+                record_error = _save(path, records)
             if copy_error is None and copy != records:
-                save_json(copy_path, records)
+                copy_error = _save(copy_path, records)
     saved = account is not None and usable and record_error is None
-    return {name: _show(merged[name], now[name], saved) for name in now}, error
+    return {name: _show(merged[name], now[name], saved) for name in now}, record_error or copy_error

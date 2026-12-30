@@ -237,7 +237,7 @@ def test_a_damaged_record_is_reported_and_left_alone(app: Tracker, damage: str) 
     assert total(shown, LAPIS) == (None, True)
 
 
-def test_a_failed_write_keeps_the_previous_record(
+def test_when_nothing_can_be_written_every_file_is_kept(
     app: Tracker, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     app.read(character(SHORE))
@@ -386,22 +386,42 @@ def test_a_damaged_copy_is_left_alone_while_the_record_works(app: Tracker) -> No
     assert json.loads(app.record.read_text())[str(ACCOUNT)][SCALE]["total"] == 2
 
 
-def test_a_crash_between_the_two_writes_loses_nothing(
-    app: Tracker, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("failing", [("record",), ("copy",), ("record", "copy")])
+def test_a_failed_record_write_does_not_stop_the_page(
+    app: Tracker, monkeypatch: pytest.MonkeyPatch, failing: tuple[str, ...]
 ) -> None:
     app.read(character(SHORE))
+    before = app.record.read_text()
     save = account_materials.save_json
+    blocked = [getattr(app, name) for name in failing]
 
-    def crash(path: Path, data: dict) -> None:
-        if path == app.copy:
-            raise OSError
+    def write(path: Path, data: dict) -> None:
+        if path in blocked:
+            raise PermissionError
         save(path, data)
 
     with monkeypatch.context() as patch:
-        patch.setattr(account_materials, "save_json", crash)
-        with pytest.raises(OSError):
-            app.read(character(SHORE, CARP))
-    assert app.record.read_text() != app.copy.read_text()
+        patch.setattr(account_materials, "save_json", write)
+        for flags in ((SHORE, CARP), (SHORE, CARP, MOAT)):
+            shown = app.read_with_error(character(*flags))
+            exact = app.record not in blocked
+            assert total(shown) == (len(flags), not exact)
+            assert shown[SCALE]["saved"] is exact
+            slots = json.loads(app.state.read_text())["slots"]
+            run = slots["0"]["report"]["quantity_targets"][SCALE]["run"]
+            assert run["found"] == len(flags)
+        for path in (app.record, app.copy):
+            assert (path.read_text() == before) is (path in blocked)
+    shown = app.read(character(SHORE, CARP, MOAT))
+    assert total(shown) == (3, False) and shown[SCALE]["saved"] is True
+    assert app.record.read_text() == app.copy.read_text() != before
+
+
+def test_a_crash_between_the_two_writes_loses_nothing(app: Tracker) -> None:
+    app.read(character(SHORE))
+    older = app.copy.read_text()
+    app.read(character(SHORE, CARP))
+    app.copy.write_text(older)
     assert total(app.read(character(SHORE, ng=1))) == (2, True)
     assert app.record.read_text() == app.copy.read_text()
 
