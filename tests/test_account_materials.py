@@ -11,6 +11,7 @@ from sekiro_tracker import (
     StateFileError,
     account_materials,
     app_settings,
+    characters,
     server,
     tracker,
 )
@@ -459,8 +460,8 @@ def test_the_page_never_gets_the_record_or_its_account(
     web.mkdir()
     monkeypatch.setattr(server, "WEB_DIR", web)
     monkeypatch.setattr(server, "STATE_PATH", app.state)
-    monkeypatch.setattr(server, "SLOT_NAMES_PATH", app.root / "slot_names.json")
-    monkeypatch.setattr(app_settings, "save_path", lambda: None)
+    save = app.root / str(ACCOUNT) / "S0000.sl2"
+    monkeypatch.setattr(app_settings, "save_path", lambda: save)
     app.read(character(SHORE))
     app.read()
     client = server.app.test_client()
@@ -477,8 +478,9 @@ def test_the_page_never_gets_the_record_or_its_account(
 def test_state_files_and_their_temporary_files_are_ignored_by_git() -> None:
     paths = [
         server.STATE_PATH,
-        server.ENDING_STATE_PATH,
-        server.SLOT_NAMES_PATH,
+        PROJECT_ROOT / characters.FILE_NAME,
+        PROJECT_ROOT / characters.OLD_ENDINGS,
+        PROJECT_ROOT / characters.OLD_NAMES,
         app_settings.SETTINGS_PATH,
         PROJECT_ROOT / account_materials.FILE_NAME,
         PROJECT_ROOT / account_materials.COPY_NAME,

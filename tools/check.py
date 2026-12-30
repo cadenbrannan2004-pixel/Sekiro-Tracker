@@ -19,6 +19,7 @@ def main() -> None:
         [sys.executable, "-m", "pytest", "-rx"],
         [sys.executable, "-m", "tools.test_updater"],
         ["node", "--check", "web/app.js"],
+        ["node", "tools/test_poll.js"],
     ):
         print("+", *command, flush=True)
         subprocess.run(command, check=True)

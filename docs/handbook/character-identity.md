@@ -1,6 +1,6 @@
 # Character identity and NG+ research
 
-M2.2a asks what a save can tell us about who a character is, whether a slot was reused, and when NG+ began. This page is research only. The tracker's behavior has not changed.
+M2.2a asks what a save can tell us about who a character is, whether a slot was reused, and when NG+ began. This page is research only. The tracker now [asks the player](architecture.md#which-character-is-it) when these signals suggest a reused slot.
 
 **Short answer** — No source we found describes a permanent character ID. Play time, the NG+ cycle, and slot occupancy can show that something changed. They cannot prove that two saves hold the same character. All of this still needs testing on live Windows saves.
 
@@ -36,7 +36,7 @@ These sources may share earlier research, so agreement between them is weaker th
 - **A copied character has the same history in two slots.** No field we know of separates them.
 - **Changes while the tracker is closed are missed.** Watching a slot become empty only works while the app is running.
 
-For M2.2b, treat these signals as a reason to ask the player. Do not delete or reassign their data automatically. The account value is a stronger basis for separating Steam accounts, and the tracker already reads it. The checksums could also catch the half-written saves that M2.1 cannot detect. Both need approval before any production change.
+M2.2b treats these signals as a reason to ask the player. It never deletes or reassigns their data automatically. The account value is a stronger basis for separating Steam accounts, and the tracker already reads it. The checksums could also catch the half-written saves that M2.1 cannot detect. Both need approval before any production change.
 
 ## Compare two saves
 

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from sekiro_tracker import quantity_targets, server, tracker
+from sekiro_tracker import characters, quantity_targets, server, tracker
 from sekiro_tracker.boss_map import HIDDEN_BOSSES, REQUIRED_BOSSES, get_account_bosses
 from sekiro_tracker.endings import ENDINGS
 from sekiro_tracker.quantity_targets import QUANTITY_TARGETS, QuantityTarget, get_quantity_state
@@ -81,17 +81,16 @@ def test_existing_ending_ids_keep_their_order() -> None:
     assert [id for id in current if id in ORIGINAL] == ORIGINAL
 
 
-def test_saved_ticks_survive_and_new_steps_start_open(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    path = tmp_path / "ending_state.json"
+def test_saved_ticks_survive_and_new_steps_start_open(tmp_path: Path) -> None:
+    path = tmp_path / characters.OLD_ENDINGS
     saved = json.dumps(dict.fromkeys(ORIGINAL, True))
     path.write_text(saved)
-    monkeypatch.setattr(server, "ENDING_STATE_PATH", path)
+    slots = {"0": {"stats": {}}}
+    characters.update(tmp_path, "1", slots)
+    ticked = characters.show(tmp_path, "1", slots)["characters"]["0"]["endings"]
+    assert ticked == ORIGINAL
     endings = server.app.test_client().get("/api/endings").get_json()["endings"]
-    steps = {req["id"]: req["checked"] for ending in endings for req in ending["requirements"]}
-    assert {id for id, checked in steps.items() if checked} == set(ORIGINAL)
-    assert len(steps) > len(ORIGINAL)
+    assert sum(len(ending["requirements"]) for ending in endings) > len(ORIGINAL)
     assert path.read_text() == saved
     assert all(ending["warning"]["detail"] for ending in endings)
 

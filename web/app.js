@@ -42,7 +42,6 @@ function showNotice(label, { unknown, reason }) {
 const REQUEST_TIMEOUT_MS = 10_000;
 let syncAfterPoll = false;
 let postsStarted = 0;
-let postsPending = 0;
 
 async function sendPost(url, payload) {
   try {
@@ -65,8 +64,7 @@ let lastPost = Promise.resolve();
 
 function post(url, payload) {
   postsStarted++;
-  postsPending++;
-  lastPost = lastPost.then(() => sendPost(url, payload)).finally(() => { postsPending--; });
+  lastPost = lastPost.then(() => sendPost(url, payload));
   return lastPost;
 }
 
@@ -110,7 +108,7 @@ for (const input of document.querySelectorAll("[data-setting]")) {
     if (value === root.dataset[key]) return;
     setData(key, value);
     show();
-    if (key === "refresh") startPolling();
+    if (key === "refresh") poller.schedule();
     if (key === "newHighlight" || key === "hideCollected") renderAll();
   };
   input.addEventListener("change", () => {
@@ -236,7 +234,7 @@ document.getElementById("save-path-form").addEventListener("submit", async (even
   }
   if (pathInput.value === submitted) pathInput.value = shownPath = savedPath;
   showPathMessage(savedPath ? `Saved. Switching to ${savedPath}…` : "Saved. Finding your save automatically…", "ok");
-  setTimeout(refreshState, 1500);
+  setTimeout(poller.refresh, 1500);
 });
 
 document.getElementById("reset-settings").addEventListener("click", async () => {
@@ -255,10 +253,9 @@ themeSwitch.addEventListener("change", () => {
   saveSetting(rowLabel(themeSwitch), "theme", themeSwitch.checked ? "dark" : "light");
 });
 
-function setStatus(text, cls) {
-  if (statusEl.textContent === text) return;
-  statusEl.setAttribute("aria-live", cls === "error" ? "polite" : "off");
-  statusEl.textContent = text;
+function setStatus(text, cls, age = "") {
+  setText("status-text", text);
+  setText("status-age", age);
   statusEl.className = `status ${cls || ""}`;
 }
 
@@ -648,7 +645,10 @@ function keepOpenAndFocused(container, render) {
   const focusedId = container.contains(document.activeElement) ? document.activeElement.id : "";
   render();
   for (const details of container.querySelectorAll("details")) details.open = openWarnings.has(details.dataset.warning);
-  if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
+  if (!focusedId) return;
+  const focused = document.getElementById(focusedId);
+  if (focused && !focused.disabled) focused.focus({ preventScroll: true });
+  else focusPage();
 }
 
 const TROPHY_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h6v1.5h2V4a2.5 2.5 0 0 1-2.2 2.5A3 3 0 0 1 6.8 8.4V10H8.5v1h-5v-1h1.7V8.4a3 3 0 0 1-2-1.9A2.5 2.5 0 0 1 1 4V2.5h2zm-1 2.5V4a1.5 1.5 0 0 0 1 1.4V3.5zm8 0H9v1.9A1.5 1.5 0 0 0 10 4z"/></svg>`;
@@ -844,9 +844,65 @@ function ngLabel(entry) {
   return ng === 0 ? "NG" : `NG+${ng}`;
 }
 
-function slotLabel(id) {
-  const names = (lastData && lastData.names) || {};
-  return names[id] || `Slot ${Number(id) + 1}`;
+const slotNumber = (id) => `Slot ${Number(id) + 1}`;
+const characterIn = (id) => lastData?.characters?.[id];
+const slotLabel = (id) => characterIn(id)?.name || slotNumber(id);
+
+const questionEl = document.getElementById("question");
+const copiedNotice = document.getElementById("copied-notice");
+let questionId = null;
+let questionKey = null;
+
+const keptText = ({ name, ticks }) => [name && `the name “${name}”`, ticks && `${ticks} ending tick${ticks === 1 ? "" : "s"}`].filter(Boolean).join(" and ");
+
+async function answerQuestion(slot, character, answer, label) {
+  const { ok } = await save(label, "/api/characters", { slot, character, answer });
+  await poller.refresh();
+  return ok;
+}
+
+function renderQuestion(slots) {
+  const asked = (id) => id in slots && characterIn(id)?.ask;
+  const slot = asked(selectedSlot) ? selectedSlot : Object.keys(slots).find(asked);
+  const character = characterIn(slot);
+  const id = character?.id ?? null;
+  const key = character ? JSON.stringify([id, character.ask]) : null;
+  if (key === questionKey) return;
+  questionKey = key;
+  questionId = id;
+  questionEl.innerHTML = "";
+  if (!character) return;
+  const { name } = character.ask;
+  questionEl.innerHTML =
+    `<p><strong>${esc(name ? `Is ${slotNumber(slot)} still “${name}”?` : `Is ${slotNumber(slot)} still the same character?`)}</strong> ` +
+    `It looks different from last time. “Same” keeps ${esc(keptText(character.ask))}, and is also right if you restored a backup. “New” starts blank, and you can undo it in Settings.</p>` +
+    `<div class="answers"><button type="button" class="button plain" id="${esc(controlId("same", slot, character))}" data-answer="same">Same character</button>` +
+    `<button type="button" class="button plain" id="${esc(controlId("new", slot, character))}" data-answer="new">New character</button></div>`;
+  for (const button of questionEl.querySelectorAll("button")) {
+    button.addEventListener("click", async () => {
+      const buttons = questionEl.querySelectorAll("button");
+      for (const b of buttons) b.setAttribute("aria-disabled", "true");
+      const hadFocus = questionEl.contains(document.activeElement);
+      await answerQuestion(slot, id, button.dataset.answer, `your answer for ${slotNumber(slot)}`);
+      if (questionId === id) for (const b of buttons) b.removeAttribute("aria-disabled");
+      else if (hadFocus) document.getElementById(`slot-tab-${slot}`)?.focus();
+    });
+  }
+}
+
+function renderCopiedNotice() {
+  if (Boolean(lastData.copied_notice) === copiedNotice.hasChildNodes()) return;
+  copiedNotice.innerHTML = lastData.copied_notice
+    ? `<p>Each character has their own endings checklist now. Your old ticks were copied to every character in this save, so untick anything that doesn't fit.</p>` +
+      `<div class="answers"><button id="got-it" type="button" class="button plain">Got it</button></div>`
+    : "";
+  copiedNotice.querySelector("button")?.addEventListener("click", async () => {
+    const { ok } = await save("that you read the message", "/api/characters/notice", {});
+    if (!ok) return;
+    lastData.copied_notice = false;
+    renderCopiedNotice();
+    focusPage();
+  });
 }
 
 function renderTabs(slots) {
@@ -859,7 +915,7 @@ function renderTabs(slots) {
     btn.className = "tab" + (id === selectedSlot ? " active" : "");
     btn.setAttribute("aria-pressed", id === selectedSlot);
     const ng = ngLabel(entry);
-    btn.innerHTML = esc(slotLabel(id)) + (ng ? `<span class="ng">${ng}</span>` : "");
+    btn.innerHTML = esc(slotLabel(id)) + (characterIn(id)?.ask ? `<span class="ng" title="Same character or a new one?">?</span>` : "") + (ng ? `<span class="ng">${ng}</span>` : "");
     btn.addEventListener("click", () => {
       selectedSlot = id;
       saveSetting("your selected character for next time", "selectedSlot", id);
@@ -869,7 +925,6 @@ function renderTabs(slots) {
   }
 }
 
-let settingsKey = null;
 let openPage = null;
 let stateChecked = false;
 const pages = [...document.querySelectorAll("[data-page]")];
@@ -893,7 +948,6 @@ function showPage() {
   const focusInPage = pages.some((page) => page.contains(document.activeElement));
   openPage = name;
   openMenu(false);
-  settingsKey = null;
   for (const page of pages) page.hidden = page.dataset.page !== name;
   for (const link of sidebar.querySelectorAll("a")) {
     if (link.hash === `#/${name}`) link.setAttribute("aria-current", "page");
@@ -907,6 +961,7 @@ function showPage() {
 
 function focusPage() {
   const heading = document.querySelector(`[data-page="${openPage}"] h2`);
+  if (!heading) return;
   heading.focus({ preventScroll: true });
   heading.scrollIntoView({ block: "nearest" });
 }
@@ -927,49 +982,72 @@ sidebar.addEventListener("click", (event) => {
   focusPage();
 });
 
-async function saveSlotName(id, input, savedEl) {
+function say(el, text) {
+  el.textContent = text;
+  clearTimeout(el.timer);
+  el.timer = setTimeout(() => { el.textContent = ""; }, 3000);
+}
+
+async function saveSlotName(id, character, input, savedEl) {
+  if (characterIn(id)?.id !== character.id) return;
   const submitted = input.value;
-  const { ok, body } = await save(`the name for Slot ${Number(id) + 1}`, "/api/slot-names", { slot: id, name: submitted });
-  if (!ok) {
-    if (input.value === submitted) input.value = (lastData.names || {})[id] || "";
-    return;
-  }
-  lastData.names = { ...lastData.names };
-  if (body.name) lastData.names[id] = body.name;
-  else delete lastData.names[id];
-  renderTabs(lastData.slots || {});
-  if (input.value !== submitted) return;
-  input.value = body.name;
-  savedEl.textContent = "Saved";
-  setTimeout(() => { savedEl.textContent = ""; }, 1200);
+  const { ok, body } = await save(`the name for ${slotNumber(id)}`, "/api/slot-names", { slot: id, character: character.id, name: submitted });
+  const now = characterIn(id);
+  if (now?.id !== character.id) return;
+  if (ok) now.name = body.name;
+  if (input.value === submitted) input.value = now.name;
+  renderAll();
+  if (ok) say(savedEl, "Saved");
+}
+
+async function bringBack(id, { id: character, previous }, button) {
+  button.setAttribute("aria-disabled", "true");
+  const ok = await answerQuestion(id, character, "undo", `the change to ${slotNumber(id)}`);
+  button.removeAttribute("aria-disabled");
+  if (ok) say(document.getElementById("brought-back"), `Brought back ${keptText(previous)} for ${slotNumber(id)}`);
+}
+
+function newNameRow(id, character) {
+  const li = document.createElement("li");
+  li.id = controlId("name-row", id, character);
+  const inputId = controlId("name", id, character);
+  li.innerHTML = `<label for="${esc(inputId)}">${slotNumber(id)}<span class="ng"></span></label>` +
+                 `<input id="${esc(inputId)}" type="text" maxlength="32" autocomplete="off" placeholder="${slotNumber(id)}">` +
+                 `<span class="saved" aria-live="polite"></span>` +
+                 `<button id="${esc(controlId("undo", id, character))}" type="button" class="button plain" hidden></button>`;
+  const input = li.querySelector("input");
+  const button = li.querySelector("button");
+  input.disabled = !character || Boolean(character.ask);
+  input.addEventListener("keydown", (event) => { if (event.key === "Enter") input.blur(); });
+  input.addEventListener("change", () => saveSlotName(id, character, input, li.querySelector(".saved")));
+  button.addEventListener("click", () => {
+    if (!button.hasAttribute("aria-disabled")) bringBack(id, characterIn(id), button);
+  });
+  return li;
+}
+
+function renderNameRow(li, id, entry) {
+  const { name = "", previous } = characterIn(id) ?? {};
+  const input = li.querySelector("input");
+  const button = li.querySelector("button");
+  const typing = document.activeElement === input && input.value !== input.dataset.name;
+  if (!typing && input.value !== name) input.value = name;
+  input.dataset.name = name;
+  li.querySelector(".ng").textContent = ngLabel(entry);
+  button.hidden = !previous;
+  button.textContent = previous ? `Bring back ${keptText(previous)}` : "";
 }
 
 function renderSettings(slots) {
   const ids = Object.keys(slots);
-  const key = ids.join(",");
   const list = document.getElementById("slot-names");
-  if (key === settingsKey || list.contains(document.activeElement)) return;
-  settingsKey = key;
-
-  list.innerHTML = "";
-  if (ids.length === 0) {
-    list.innerHTML = `<li class="settings-empty">No saves found yet.</li>`;
-    return;
-  }
-  const names = lastData.names || {};
-  for (const id of ids) {
-    const li = document.createElement("li");
-    const inputId = `slot-name-${id}`;
-    const ng = ngLabel(slots[id]);
-    li.innerHTML = `<label for="${inputId}">Slot ${Number(id) + 1}${ng ? `<span class="ng">${ng}</span>` : ""}</label>` +
-                   `<input id="${inputId}" type="text" maxlength="32" autocomplete="off" placeholder="Slot ${Number(id) + 1}">` +
-                   `<span class="saved" aria-live="polite"></span>`;
-    const input = li.querySelector("input");
-    input.value = names[id] || "";
-    input.addEventListener("keydown", (event) => { if (event.key === "Enter") input.blur(); });
-    input.addEventListener("change", () => saveSlotName(id, input, li.querySelector(".saved")));
-    list.appendChild(li);
-  }
+  const rowIds = ids.map((id) => controlId("name-row", id, characterIn(id)));
+  for (const row of [...list.children]) if (!rowIds.includes(row.id)) row.remove();
+  ids.forEach((id, index) => {
+    if (list.children[index]?.id !== rowIds[index]) list.insertBefore(newNameRow(id, characterIn(id)), list.children[index] ?? null);
+    renderNameRow(list.children[index], id, slots[id]);
+  });
+  if (!ids.length) list.innerHTML = `<li class="settings-empty">No saves found yet.</li>`;
 }
 
 function renderAll() {
@@ -993,9 +1071,13 @@ function renderView() {
   const ids = Object.keys(slots);
   if (ids.length && !(selectedSlot in slots)) selectedSlot = ids[0];
   renderTabs(slots);
+  renderQuestion(slots);
+  renderCopiedNotice();
 
+  setText("slot-names-note", ids.length && lastData.characters_error ? `${lastData.characters_error}.` : "");
   if (openPage === "settings") renderSettings(slots);
-  slotHistory = ids.length ? (historyBySlot[selectedSlot] ??= newHistory()) : newHistory();
+  slotHistory = ids.length ? (historyBySlot[characterIn(selectedSlot)?.id ?? selectedSlot] ??= newHistory()) : newHistory();
+  if (endings.length) renderEndings();
 
   renderRun(slots[selectedSlot]);
   renderAreas(slots[selectedSlot]?.report?.areas);
@@ -1049,70 +1131,90 @@ let connected = false;
 
 function renderConnected() {
   if (!connected || !lastData) return;
+  if (lastData.waiting) {
+    setStatus("Waiting for this save to be read…");
+    return;
+  }
   if (!Object.keys(lastData.slots || {}).length) {
     setStatus("no active save slots found", "error");
     return;
   }
   const file = lastData.save_file || "save file";
   const updated = lastData.updated ? ` · updated ${agoText(Date.now() / 1000 - lastData.updated)}` : "";
-  setStatus(`Watching ${file}${updated}`, "ok");
+  setStatus(`Watching ${file}`, "ok", updated);
 }
 
-async function refreshState() {
+async function readState() {
   try {
     const res = await fetch("/api/state", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-    if (syncAfterPoll) syncSaved();
-    if (!res.ok) {
-      connected = false;
-      const body = await res.json().catch(() => ({}));
-      setStatus(body.error || `error ${res.status}`, "error");
-      if (res.status === 404 && body.achievements) {
-        lastData = { slots: {}, achievements: body.achievements, bosses: body.bosses };
-        renderAll();
-      }
-      return;
-    }
-    lastData = await res.json();
-    connected = true;
-    renderConnected();
-    renderAll();
+    return { ok: res.ok, status: res.status, body: await (res.ok ? res.json() : res.json().catch(() => ({}))) };
   } catch (err) {
-    connected = false;
-    setStatus("server unreachable, is server.py running?", "error");
-  } finally {
-    stateChecked = true;
-    showPage();
-    loadEndings();
+    return null;
   }
 }
 
-function syncSaved() {
-  if (postsPending) return;
-  const started = postsStarted;
-  const recover = (url, apply) => fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
-    .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-    .then((saved) => { if (postsStarted === started) apply(saved); })
-    .catch(() => {});
-  recover("/api/settings", (info) => {
-    showSavedPath(info);
-    for (const [key, apply] of Object.entries(applySetting)) apply(savedSettings[key] = info.settings[key]);
-    settingsKey = null;
+function applyState(result) {
+  connected = Boolean(result?.ok);
+  if (result && syncAfterPoll) syncSaved();
+  if (!result) setStatus("server unreachable, is server.py running?", "error");
+  else if (connected) {
+    lastData = result.body;
+    renderConnected();
     renderAll();
-  });
-  recover("/api/endings", (saved) => {
-    if (JSON.stringify(saved.endings) === JSON.stringify(endings)) return;
-    endings = saved.endings;
-    renderEndings();
-  });
+  } else {
+    setStatus(result.body.error || `error ${result.status}`, "error");
+    if (result.status === 404 && result.body.achievements) {
+      lastData = { slots: {}, achievements: result.body.achievements, bosses: result.body.bosses };
+      renderAll();
+    }
+  }
+  stateChecked = true;
+  showPage();
+  loadEndings();
+}
+
+const poller = createPoller({
+  read: readState,
+  apply: applyState,
+  edits: () => postsStarted,
+  idle: async () => {
+    let post;
+    do await (post = lastPost); while (post !== lastPost);
+  },
+  delay: () => Number(setting("refresh", "3")) * 1000,
+});
+
+function syncSaved() {
+  const started = postsStarted;
+  fetch("/api/settings", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+    .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+    .then((info) => {
+      if (postsStarted !== started) return;
+      showSavedPath(info);
+      for (const [key, apply] of Object.entries(applySetting)) apply(savedSettings[key] = info.settings[key]);
+      renderAll();
+    })
+    .catch(() => {});
+}
+
+function setTick(character, id, checked) {
+  character.endings = character.endings.filter((ticked) => ticked !== id).concat(checked ? id : []);
 }
 
 async function toggleRequirement(ending, req, checked) {
-  const { ok } = await save(`“${req.text.trim()}” for the ${ending.name}`, "/api/endings", { id: req.id, checked });
-  if (ok) req.checked = checked;
+  const slot = selectedSlot;
+  const character = characterIn(slot);
+  const edit = latestEdit[req.id] = {};
+  setTick(character, req.id, checked);
+  renderEndings();
+  const { ok } = await save(`“${req.text.trim()}” for the ${ending.name}`, "/api/endings", { slot, character: character.id, id: req.id, checked });
+  if (ok || latestEdit[req.id] !== edit) return;
+  setTick(character, req.id, !checked);
   renderEndings();
 }
 
 let endings = [];
+let endingsKey = null;
 let loadingEndings = false;
 const endingsError = document.getElementById("endings-error");
 
@@ -1138,8 +1240,24 @@ async function loadEndings() {
   if (endingsError.textContent !== text) endingsError.textContent = text;
 }
 
+function endingsNote(character) {
+  if (character?.ask) return "Your ticks are kept. Answer the question at the top to use this checklist.";
+  if (lastData?.characters_error) return `${lastData.characters_error}.`;
+  return character ? "" : "You can tick these once the tracker can read a character.";
+}
+
+function setText(id, text) {
+  const el = document.getElementById(id);
+  if (el.textContent !== (text || "")) el.textContent = text || "";
+}
+
 function renderEndings() {
   const container = document.getElementById("endings");
+  const character = characterIn(selectedSlot);
+  setText("endings-note", endingsNote(character));
+  const key = JSON.stringify([character?.id, character?.endings, character?.ask]);
+  if (key === endingsKey) return;
+  endingsKey = key;
   keepOpenAndFocused(container, () => drawEndings(container));
 }
 
@@ -1147,17 +1265,20 @@ function drawEndings(container) {
   container.innerHTML = "";
   endingsError.textContent = "";
 
+  const character = characterIn(selectedSlot);
+  const usable = character && !character.ask;
+  const ticked = new Set(character?.endings);
   const results = [];
   for (const ending of endings) {
-    const doneCount = ending.requirements.filter((r) => r.checked).length;
+    const doneCount = ending.requirements.filter((r) => ticked.has(r.id)).length;
     const complete = ending.requirements.length > 0 && doneCount === ending.requirements.length;
-    results.push({ collected: complete });
+    results.push({ collected: usable ? complete : null });
 
     const block = document.createElement("div");
     block.className = "ending" + (complete ? " complete" : "");
     const progress = complete
       ? `<span class="count done">Complete</span>`
-      : `<span class="count">${doneCount} / ${ending.requirements.length}</span>`;
+      : `<span class="count">${usable ? doneCount : "–"} / ${ending.requirements.length}</span>`;
     const guide = ending.video && ending.video.startsWith("https://")
       ? `<a class="guide" href="${esc(ending.video)}" target="_blank" rel="noopener" id="${esc(`video-ending:${ending.name}`)}" data-video-key="${esc(`ending:${ending.name}`)}">${PLAY_ICON}Watch the ending guide</a>`
       : "";
@@ -1167,8 +1288,8 @@ function drawEndings(container) {
     const ul = document.createElement("ul");
     for (const req of ending.requirements) {
       const li = document.createElement("li");
-      const checkboxId = `req-${req.id}`;
-      li.innerHTML = `<input type="checkbox" id="${esc(checkboxId)}" ${req.checked ? "checked" : ""}>` +
+      const checkboxId = controlId(`req-${req.id}`, selectedSlot, character);
+      li.innerHTML = `<input type="checkbox" id="${esc(checkboxId)}" ${ticked.has(req.id) ? "checked" : ""} ${usable ? "" : "disabled"}>` +
                       `<label for="${esc(checkboxId)}">${esc(req.text)}</label>`;
       ul.appendChild(li);
 
@@ -1206,14 +1327,7 @@ updateButton.addEventListener("click", async () => {
   updateButton.textContent = "Try again";
 });
 
-let pollTimer = null;
-function startPolling() {
-  clearInterval(pollTimer);
-  pollTimer = setInterval(refreshState, Number(setting("refresh", "3")) * 1000);
-}
-
 syncSidebar();
 showPage();
-refreshState();
+poller.refresh();
 loadEndings();
-startPolling();

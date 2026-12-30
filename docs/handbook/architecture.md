@@ -6,9 +6,9 @@ The current target is Windows with Steam. The source uses Python 3.12+, Flask, p
 
 1. [SekiroApp.py](../../SekiroApp.py) starts the watcher and a threaded local server on a dynamically assigned loopback port. A desktop webview opens the local page.
 2. [tracker.py](../../sekiro_tracker/tracker.py) checks the configured path, modification time, and size. It retries any failed save discovery or incomplete read on the next poll and keeps the previous snapshot until every active slot is read. [save_reader.py](../../sekiro_tracker/save_reader.py) prefers the signed-in account during automatic discovery and falls back to the most recently modified save.
-3. For each active slot, [achievements.py](../../sekiro_tracker/achievements.py) builds the collectible, prosthetic, quantity, [collected material](../../sekiro_tracker/material_map.py), [current run](../../sekiro_tracker/playthrough.py), and [areas and idols](../../sekiro_tracker/idol_map.py) report. The watcher adds character stats, updates the [account record](../../sekiro_tracker/account_materials.py) for scales and Lapis Lazuli, and writes the snapshot.
-4. [server.py](../../sekiro_tracker/server.py) serves the snapshot through `GET /api/state`, adding names, the full achievement list from the [built-in catalog](../../sekiro_tracker/achievement_catalog.py), and account boss progress from [Steam's local cache](../../sekiro_tracker/steam_achievements.py) and the snapshot's boss kills. Endings have a separate endpoint.
-5. [app.js](../../web/app.js) polls for state, renders the selected slot, and sends edits to Flask. [index.html](../../web/index.html) holds one `data-page` block per category, and [style.css](../../web/style.css) defines the layout. The address hash, such as `#/beads`, picks the page. Every refresh updates all pages but never changes which one is open. The save age in the header also changes only on a refresh, so it follows the frequency chosen in Settings.
+3. For each active slot, [achievements.py](../../sekiro_tracker/achievements.py) builds the collectible, prosthetic, quantity, [collected material](../../sekiro_tracker/material_map.py), [current run](../../sekiro_tracker/playthrough.py), and [areas and idols](../../sekiro_tracker/idol_map.py) report. The watcher adds character stats, updates the [account record](../../sekiro_tracker/account_materials.py) for scales and Lapis Lazuli and the [character record](../../sekiro_tracker/characters.py) for names and ending ticks, and writes the snapshot. The snapshot notes which save file and account it came from. The page never gets either.
+4. [server.py](../../sekiro_tracker/server.py) serves the snapshot through `GET /api/state`, adding names, the full achievement list from the [built-in catalog](../../sekiro_tracker/achievement_catalog.py), and account boss progress from [Steam's local cache](../../sekiro_tracker/steam_achievements.py) and the snapshot's boss kills. If the snapshot came from another save file than the one in use now, it sends a waiting state with no characters instead. The ending steps have a separate endpoint, and their ticks come with the state.
+5. [app.js](../../web/app.js) polls for state through [poll.js](../../web/poll.js), which starts a read only after the last one finished and throws away any read that began before an edit. It renders the selected slot, and sends edits to Flask. [index.html](../../web/index.html) holds one `data-page` block per category, and [style.css](../../web/style.css) defines the layout. The address hash, such as `#/beads`, picks the page. Every refresh updates all pages but never changes which one is open. The save age in the header also changes only on a refresh, so it follows the frequency chosen in Settings.
 
 The sidebar choice is a normal setting. The server writes it into the first HTML it sends, like the theme, so nothing flashes on load. Without a saved theme the page is light, and the window behind it starts in the same color. The video player sits outside the pages, because a refresh rebuilds the lists and would restart it. The page positions it over a gap below the item and handles Tab so that keyboard order matches.
 
@@ -21,10 +21,30 @@ Source runs use the repository root. The packaged executable redirects persisten
 | `achievement_state.json` | Latest generated snapshot with slots from one save |
 | `account_materials.json` | Highest scale and Lapis Lazuli totals, and every place found, per Steam account. Neither is ever lowered. It also holds what was last seen in each slot, to notice a deleted or replaced character. |
 | `account_materials.backup.json` | Full copy of the account record, written right after it. On each read the two are joined and the higher counts win, so a crash between the writes or an older file loses nothing. A missing file is restored from the other. A damaged one is left alone. |
-| `slot_names.json` | Slot number across all saves |
+| `characters.json` | Name, ending ticks, and last play time per Steam account and slot. It also holds earlier names and ticks that a "new character" answer set aside. |
+| `slot_names.json` | Old names by slot number. Copied once into `characters.json`, then left on disk so v1.0.0 still works. |
 | `boss_state.json` | Old manual checks per Steam account. No longer read or written, and left on disk. |
-| `ending_state.json` | Shared requirement IDs |
+| `ending_state.json` | Old ending ticks shared by every save. Copied once in the same way. |
 | `settings.json` | Application preferences and optional save path |
+
+### Which character is it
+
+A save has no [character ID](character-identity.md), so the tracker asks when a slot looks reused.
+
+- **It asks when** the slot was seen empty, or its play time went down, and the slot has a name or ticks to lose. Until the player answers, the page shows no name or ticks for it and accepts no edits. "Same" keeps everything. "New" starts blank and sets the old name and ticks aside, and Settings can swap them back.
+- **It can't tell** when the replacement has already played longer than the old character and was made while the tracker was closed. The old name and ticks stay on it. The player can clear them by hand.
+- **Edits name their character.** Each character has a random ID that changes when the tracker asks and when the player answers. An edit or answer with an older ID is refused, so a slow click can't land on another character or account.
+- **The account** is the save folder's Steam ID, or the owner stored in the save when the folder isn't one. If neither is clear, the page says so and saves nothing.
+
+**The first read after the update** copies the old files in one write, so a crash leaves either nothing or all of it. Old names go to the slots of that save's account. A name for an empty slot is kept, and the tracker asks before using it. Old ticks are copied to every character in the save, and a message says so until it is dismissed.
+
+**The old files belong to one account.** The first read that has a known account and at least one character marks those characters as the owners of the old files that exist then, in the same write as the copy and even if a file is damaged. A damaged file is reported and left alone. The tracker tries it again at every check, without waiting for a new game save, and the mark stays until the file has been read. If the file goes missing, the tracker says nothing and keeps waiting. A slot that looks reused is not asked about when an unread file is all its character has. The mark is set aside, and what the file holds can be brought back in Settings once it is read. Once it is repaired, it goes only to the marked characters, never to another account or to a new character in the same slot. A name the player has typed or a step they have ticked or unticked is kept.
+
+A read without characters doesn't claim anything, because there is nobody to give the data to. The review suggested claiming on any known read. That could give the names to an account with no characters and leave the player's real one without them, while waiting loses nothing.
+
+**One check covers reading and editing.** The page shows characters, and accepts edits, answers, and a dismissed message, only when the last snapshot came from the save in use now. If the save changed or can't be found, nothing from the old one is shown and edits are refused.
+
+**Controls belong to a character, not a slot.** Name boxes, answer buttons, the undo button, and ending checkboxes carry the character's ID. When the character behind one changes, the control and any unsaved text are removed and focus moves to the page heading. The next key press can't change someone else.
 
 Each file is written to a temporary `.tmp` file first. Git ignores both, because some hold Steam IDs. The local server only serves files from the `web` folder, and `/api/state` includes the totals but not the account they belong to.
 

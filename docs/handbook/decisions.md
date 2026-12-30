@@ -59,6 +59,8 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **Ending ticks stay in New Game+.** The ending steps a player has ticked stay as they are when the character starts New Game+. Nothing resets, and there is no separate checklist for each run.
 
+**Names and ending ticks belong to one character.** They are kept per Steam account and slot. When a slot looks reused, the tracker asks the player once and never decides by itself, because [no save field identifies a character](character-identity.md). Nothing is deleted after "new", so a wrong answer can be undone in Settings. The endings checklist used to be shared, so the old ticks were copied to every character. We can't know whose they were.
+
 **No screenshots in the app.** Guides are the timestamped videos in the app. "See pictures" links to wiki pages are planned, not built yet.
 
 ## Proposed design test

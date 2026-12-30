@@ -131,8 +131,7 @@ def test_explicit_zero_is_not_yet(stats_dir: Path) -> None:
 def test_api_always_returns_the_full_list(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: dict | None
 ) -> None:
-    for key in ("STATE_PATH", "SLOT_NAMES_PATH"):
-        monkeypatch.setattr(server, key, tmp_path / key)
+    monkeypatch.setattr(server, "STATE_PATH", tmp_path / "state.json")
     monkeypatch.setattr(server.app_settings, "save_path", lambda: None)
     if state is not None:
         server.STATE_PATH.write_text(json.dumps(state))
