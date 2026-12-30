@@ -241,7 +241,7 @@ function markFor(value) {
   return "unknown";
 }
 
-const MARK_LABELS = { yes: "Collected", no: "Not yet", unknown: "Flag not mapped" };
+const MARK_LABELS = { yes: "Collected", no: "Not yet", unknown: "Unknown, can't be read from the save" };
 
 function videoLink(url, keepSpace, key) {
   if (!url || !url.startsWith("https://")) {
@@ -360,6 +360,7 @@ function markNew(li, key) {
 }
 
 function upgradeMeter({ have, total }) {
+  if (have === null) return `<span class="upgrade"><span class="upgrade-count">Unknown</span></span>`;
   const pct = total ? (have / total) * 100 : 0;
   return `<span class="upgrade${have === total ? " done" : ""}" title="${have} of ${total} upgrades">` +
          `<span class="upgrade-track"><span class="upgrade-fill" style="width:${pct}%"></span></span>` +
@@ -372,7 +373,7 @@ function renderChecklist(listEl, rows, { tag, videos, group = listEl.id } = {}) 
     const li = document.createElement("li");
     const mark = markFor(row.collected);
     li.className = mark;
-    if (row.upgrades && row.upgrades.have < row.upgrades.total) li.classList.add("upgrading");
+    if (row.upgrades && row.upgrades.have !== null && row.upgrades.have < row.upgrades.total) li.classList.add("upgrading");
     let tagHtml = "";
     if (tag === "source" && row.source) tagHtml = `<span class="source">${esc(row.source)}</span>`;
     if (tag === "region" && row.region) tagHtml = `<span class="region-tag">${esc(row.region)}</span>`;
@@ -390,11 +391,17 @@ function renderChecklist(listEl, rows, { tag, videos, group = listEl.id } = {}) 
 function countText(done, rows) {
   const left = rows.length - done;
   if (left === 0) return "Complete";
-  const unmapped = rows.filter((r) => r.collected === null).length;
-  return `${left} left` + (unmapped ? ` · ${unmapped} unmapped` : "");
+  const unknown = rows.filter((r) => r.collected === null).length;
+  if (unknown === rows.length) return "Unknown";
+  return `${left} left` + (unknown ? ` · ${unknown} unknown` : "");
 }
 
-function renderTotal(id, done, total) {
+function renderTotal(id, done, total, readable = true) {
+  if (!readable) {
+    document.getElementById(`${id}-total`).innerHTML = `–<small> / ${total}</small> <span class="stat-left">Unknown</span>`;
+    document.getElementById(`${id}-bar`).style.width = "0";
+    return;
+  }
   const left = total - done;
   document.getElementById(`${id}-total`).innerHTML = `${done}<small> / ${total}</small>` +
     ` <span class="stat-left">${left ? `${left} left` : "Complete"}</span>`;
@@ -443,7 +450,7 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities) {
   for (const [name, info] of entries.filter(([, info]) => !info.checkbox)) {
     const li = document.createElement("li");
     li.innerHTML = `
-      <div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${info.have} held now</span>${videoLink(info.video, true, `qty:${name}`)}</div>
+      <div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${info.have === null ? "Held now: unknown" : `${info.have} held now`}</span>${videoLink(info.video, true, `qty:${name}`)}</div>
       <p class="held-note">This drops when you spend them, so a lower number isn't lost progress.${info.context ? ` ${esc(info.context)}` : ""}</p>
       ${runDetails(name, info.run)}
     `;
@@ -661,6 +668,7 @@ const ACHIEVEMENT_STATUS = { yes: "Complete", no: "Not yet", unknown: "Unknown" 
 function piecesText(rows, label) {
   const found = rows.filter((r) => r.collected === true).length;
   const unreadable = rows.filter((r) => markFor(r.collected) === "unknown").length;
+  if (unreadable === rows.length) return `Can't read ${label} on this character`;
   return `${found} / ${rows.length} ${label} on this character` + (unreadable ? ` · ${unreadable} unreadable` : "");
 }
 
@@ -838,12 +846,13 @@ function renderView() {
   const toolRows = Object.entries(report.prosthetic_tools.owned)
     .map(([name, collected]) => ({ name, collected, video: toolVideos[name], upgrades: toolUpgrades[name] }));
   const tools = renderChecklist(document.getElementById("tools-list"), toolRows, { videos: true });
+  const toolsReadable = toolRows.some((r) => r.collected !== null);
   const upgradeTotals = Object.values(toolUpgrades);
   const upgradesDone = upgradeTotals.reduce((sum, u) => sum + u.have, 0);
   const upgradesMax = upgradeTotals.reduce((sum, u) => sum + u.total, 0);
   document.getElementById("tools-count").textContent = countText(tools, toolRows) +
-    (upgradesMax ? ` · ${upgradesDone} / ${upgradesMax} upgrades` : "");
-  renderTotal("tools", tools, toolRows.length);
+    (upgradesMax && toolsReadable ? ` · ${upgradesDone} / ${upgradesMax} upgrades` : "");
+  renderTotal("tools", tools, toolRows.length, toolsReadable);
 
   renderQuantities(document.getElementById("texts-list"), document.getElementById("quantities-list"),
                    document.getElementById("ninjutsu-list"), report.quantity_targets);

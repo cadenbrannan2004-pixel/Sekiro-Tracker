@@ -38,7 +38,7 @@ def get_quantity_state(slot_data: bytes) -> dict[str, dict]:
             "group": item.group,
         }
         if item.checkbox:
-            result[item.name]["complete"] = have >= 1
+            result[item.name]["complete"] = None if have is None else have >= 1
         else:
             result[item.name]["context"] = item.context
     return result

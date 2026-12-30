@@ -20,7 +20,7 @@ def build_report(slot_data: bytes) -> dict:
         "gourd_seeds": get_gourd_state(slot_data),
         "prosthetic_tools": {
             "owned": owned,
-            "missing": [name for name, has in owned.items() if not has],
+            "missing": [name for name, has in owned.items() if has is False],
             "upgrades": get_prosthetic_upgrades(slot_data),
             "videos": get_prosthetic_videos(),
         },

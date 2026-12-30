@@ -4,6 +4,7 @@ import struct
 from pathlib import Path
 
 import pytest
+from save_layout import blank_slot
 
 from sekiro_tracker import playthrough, server, tracker
 from sekiro_tracker.achievements import build_report
@@ -39,7 +40,7 @@ SHURA = ["emma", "isshin_ashina"]
 
 
 def slot(*beaten: str, items: tuple[int, ...] = (), ng: int = 0) -> bytes:
-    data = bytearray(SLOT_SIZE)
+    data = blank_slot()
     for boss in beaten:
         bit = FLAGS[boss] - 9000
         word = 0x4B4 + bit // 32 * 4
