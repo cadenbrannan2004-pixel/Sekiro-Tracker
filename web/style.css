@@ -52,21 +52,6 @@ a { color: var(--accent-text); text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--highlight); outline-offset: 2px; }
 ::placeholder { color: var(--dim); opacity: 1; }
 
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background-size: cover;
-  background-position: center;
-}
-.backdrop.has-gif { opacity: 0.45; }
-
-@media (prefers-reduced-motion: reduce) {
-  .backdrop.has-gif { display: none; }
-}
-
 html { scroll-padding: calc(var(--bar) + 8px) 0 var(--notice, 0); }
 body { padding: var(--bar) 0 var(--notice, 0); }
 
