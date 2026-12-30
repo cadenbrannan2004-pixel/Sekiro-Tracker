@@ -43,11 +43,13 @@ const REQUEST_TIMEOUT_MS = 10_000;
 let syncAfterPoll = false;
 let postsStarted = 0;
 
+const POST_HEADERS = { "Content-Type": "application/json", "X-Tracker-Token": document.documentElement.dataset.token };
+
 async function sendPost(url, payload) {
   try {
     const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: POST_HEADERS,
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
@@ -1373,7 +1375,7 @@ updateButton.addEventListener("click", async () => {
   for (const button of [updateButton, laterButton]) button.setAttribute("aria-disabled", "true");
   const res = await fetch("/api/update", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: POST_HEADERS,
     body: JSON.stringify({ version: offered }),
   }).catch(() => null);
   if (res?.ok) {
@@ -1386,6 +1388,7 @@ updateButton.addEventListener("click", async () => {
   for (const button of [updateButton, laterButton]) button.removeAttribute("aria-disabled");
   updating = false;
   positionPlayer();
+  if (res?.status === 409) checkForUpdate(false);
 });
 
 checkForUpdate(false);

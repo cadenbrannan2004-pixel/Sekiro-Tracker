@@ -247,7 +247,7 @@ def test_old_names_and_ticks_move_to_the_first_save(app: App) -> None:
     assert content(shown["0"]) == WOLF
     assert content(shown["1"]) == ("", [STEP_A])
     assert app.state()["copied_notice"] is True
-    assert app.client.post("/api/characters/notice").status_code == 200
+    assert app.client.post("/api/characters/notice", json={}).status_code == 200
     assert app.state()["copied_notice"] is False
 
     app.tick(STEP_A, False)
@@ -422,7 +422,7 @@ def test_nothing_is_shown_or_changed_unless_its_save_is_current(app: App, curren
     assert app.post("slot-names", id=old, name="Owl") == 409
     assert app.tick(STEP_B, id=old) == 409
     assert app.post("characters", id=old, answer="undo") == 409
-    assert app.client.post("/api/characters/notice").status_code == 409
+    assert app.client.post("/api/characters/notice", json={}).status_code == 409
     assert app.file.read_bytes() == before
 
 

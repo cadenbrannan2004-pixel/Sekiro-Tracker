@@ -4,8 +4,18 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
+import time
+import urllib.error
 import urllib.request
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
+
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
 
 VERSION = "2.0.0"
 LATEST_RELEASE = (
@@ -15,6 +25,35 @@ RELEASES = "https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/releases/"
 DOWNLOADS = RELEASES + "download/"
 ASSET_NAME = "SekiroTracker.exe"
 FROZEN = getattr(sys, "frozen", False)
+MAX_BYTES = 200 * 1024 * 1024
+MAX_SECONDS = 15 * 60
+CLEANUP_TRIES = 10
+
+
+class AlreadyRunning(Exception):
+    pass
+
+
+class _SecureRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.lower().startswith("https://"):
+            raise urllib.error.URLError("The download was sent to an address that isn't secure")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_opener = urllib.request.build_opener(_SecureRedirects)
+
+
+def _open(url: str, timeout: int):
+    return _opener.open(url, timeout=timeout)
+
+
+def _identity(exe: Path) -> tuple[int, ...]:
+    stat = exe.stat()
+    return stat.st_size, stat.st_mtime_ns
+
+
+STARTED = _identity(Path(sys.executable)) if FROZEN else None
 
 
 def _parse(tag: str) -> tuple[int, ...]:
@@ -22,6 +61,8 @@ def _parse(tag: str) -> tuple[int, ...]:
 
 
 def _read_release(release: dict) -> dict:
+    if release.get("draft") or release.get("prerelease"):
+        raise ValueError("not a full release")
     tag = release["tag_name"]
     if not re.fullmatch(r"v[0-9]{1,6}(\.[0-9]{1,6}){2}", tag):
         raise ValueError("unexpected version")
@@ -44,44 +85,126 @@ def check() -> dict:
     if not FROZEN:
         return {"status": "source"}
     try:
-        with urllib.request.urlopen(LATEST_RELEASE, timeout=5) as res:
+        with _open(LATEST_RELEASE, 5) as res:
             return _read_release(json.loads(res.read(1 << 20)))
     except Exception:
         return {"status": "failed"}
 
 
-def install(update: dict) -> None:
-    exe = Path(sys.executable)
-    new = exe.with_name(exe.name + ".new")
-    old = exe.with_name(exe.name + ".old")
+@contextmanager
+def _only_one(exe: Path) -> Iterator[None]:
+    with open(exe.with_name(exe.name + ".lock"), "ab") as file:
+        file.seek(0)
+        try:
+            if sys.platform == "win32":
+                msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise AlreadyRunning("An update is already running in another copy of the app") from exc
+        yield
 
-    sha = hashlib.sha256()
-    with urllib.request.urlopen(update["url"], timeout=60) as res, open(new, "wb") as f:
-        while chunk := res.read(1 << 16):
-            sha.update(chunk)
-            f.write(chunk)
-    if sha.hexdigest() != update["sha256"]:
-        new.unlink()
-        raise ValueError(
-            "The download didn't match GitHub's checksum, so it was discarded"
-        )
 
+def _backup(exe: Path) -> Path:
+    return exe.with_name(exe.name + ".old")
+
+
+def _downloads(exe: Path) -> list[Path]:
+    name = re.compile(re.escape(exe.name) + r"\.update-[a-z0-9_]{8}\.new")
+    return [path for path in exe.parent.iterdir() if name.fullmatch(path.name)]
+
+
+def _move(source: Path, target: Path) -> None:
+    for wait in (0.1, 0.2, 0.5, 1, 0):
+        try:
+            source.rename(target)
+            return
+        except PermissionError:
+            if not wait:
+                raise
+            time.sleep(wait)
+
+
+def _tidy(exe: Path) -> bool:
+    old = _backup(exe)
+    if old.exists() and not exe.exists():
+        _move(old, exe)
+    if _identity(exe) != STARTED:
+        return False
     old.unlink(missing_ok=True)
-    exe.rename(old)
-    try:
-        new.rename(exe)
-    except OSError:
-        old.rename(exe)
-        raise
+    for path in _downloads(exe):
+        path.unlink(missing_ok=True)
+    return True
 
-    subprocess.Popen(
+
+def _download(update: dict, new: Path) -> None:
+    deadline = time.monotonic() + MAX_SECONDS
+    size = 0
+    with _open(update["url"], 30) as res, open(new, "r+b") as file:
+        while chunk := res.read1(1 << 16):
+            size += len(chunk)
+            if size > MAX_BYTES:
+                raise ValueError("The download is too big, so it was stopped")
+            if time.monotonic() > deadline:
+                raise ValueError("The download took too long, so it was stopped")
+            file.write(chunk)
+        file.flush()
+        os.fsync(file.fileno())
+        file.seek(0)
+        if hashlib.file_digest(file, "sha256").hexdigest() != update["sha256"]:
+            raise ValueError("The download didn't match GitHub's checksum, so it was discarded")
+
+
+def _launch(exe: Path) -> None:
+    process = subprocess.Popen(
         [str(exe)], env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}
     )
+    try:
+        process.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        return
+    raise ValueError("The new version closed as soon as it started")
+
+
+def _swap(exe: Path, new: Path) -> None:
+    old = _backup(exe)
+    _move(exe, old)
+    try:
+        _move(new, exe)
+        _launch(exe)
+    except Exception:
+        if exe.exists():
+            _move(exe, new)
+        _move(old, exe)
+        raise
+
+
+def install(update: dict) -> None:
+    exe = Path(sys.executable)
+    with _only_one(exe):
+        if not _tidy(exe):
+            raise ValueError("The app was already updated. Close it and open it again")
+        handle, name = tempfile.mkstemp(".new", f"{exe.name}.update-", exe.parent)
+        os.close(handle)
+        new = Path(name)
+        try:
+            _download(update, new)
+            _swap(exe, new)
+        finally:
+            try:
+                new.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 def remove_leftover() -> None:
-    for suffix in (".old", ".new"):
+    exe = Path(sys.executable)
+    if not _backup(exe).exists() and not _downloads(exe):
+        return
+    for _ in range(CLEANUP_TRIES):
         try:
-            Path(sys.executable + suffix).unlink(missing_ok=True)
-        except OSError:
-            pass
+            with _only_one(exe):
+                _tidy(exe)
+            return
+        except (AlreadyRunning, OSError):
+            time.sleep(1)

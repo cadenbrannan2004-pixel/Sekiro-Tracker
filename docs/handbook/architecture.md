@@ -50,7 +50,18 @@ Each file is written to a temporary `.tmp` file first. Git ignores both, because
 
 The [updater](../../sekiro_tracker/updater.py) asks GitHub for the latest release in packaged builds, when the app opens, every four hours while it stays open, and when the player presses **Check for updates**. The app asks at most once a minute after a check that worked. The request says nothing about the player. The answer is one of four: up to date, update available, couldn't check, or running from source. An automatic check that fails stays quiet.
 
-The release is treated as untrusted. Only a plain `vMAJOR.MINOR.PATCH` tag, a SHA-256 checksum, and this repository's own download address for that tag are accepted, and anything else counts as a failed check. The page never gets the download address. Choosing **Update now** names the version shown, and only one update can run at a time. No check can change it once it has started. The updater then verifies the checksum, replaces the executable, and launches the replacement. If any step fails, the old executable stays. [The Windows workflow](../../.github/workflows/windows.yml) builds the executable.
+The release is treated as untrusted. Only a plain `vMAJOR.MINOR.PATCH` tag, a SHA-256 checksum, and this repository's own download address for that tag are accepted, and anything else counts as a failed check. The page never gets the download address. Choosing **Update now** names the version shown, and only one update can run at a time. No check can change it once it has started. Drafts and pre-releases are refused.
+
+**How an update is installed**
+
+- An OS lock on `SekiroTracker.exe.lock`, beside the exe, covers installing and cleaning up. A second copy of the app is told an update is already running. Windows frees the lock if the app dies. The empty file stays.
+- Each download gets its own name. It stops at 200 MB or 15 minutes, and its checksum is read back from the disk before anything is replaced.
+- The running exe is renamed to `.old` and the new one takes its name. Windows can't replace a running exe in one step, so for a moment there is no exe with the normal name. If the PC loses power exactly then, renaming `SekiroTracker.exe.old` back fixes it. Any copy still running also repairs it at its next update or cleanup.
+- If the new version can't start, or closes within three seconds, the old one is put back.
+- `.old` is deleted only by the new version, once its window has loaded. A copy that is no longer the exe on disk refuses to update and asks to be reopened.
+- Redirects must stay on HTTPS. The host isn't checked, because GitHub has [moved its download host before](https://github.com/lleontor705/cortex-ia/pull/98) and a fixed list could block every later update. The checksum decides what is installed.
+
+**Only the app's own page can change anything.** Every request must name `127.0.0.1` or `localhost`. Every edit and install must also be JSON, come from the page's own address, and carry a random token made at each launch. A web page in the player's browser has none of these. Other pages can't show the tracker in a frame. [The Windows workflow](../../.github/workflows/windows.yml) builds the executable.
 
 ## Quick checks from the repository root
 

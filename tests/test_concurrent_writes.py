@@ -35,12 +35,19 @@ def post(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Post]:
     server.STATE_PATH.write_text(json.dumps(snapshot))
     (tmp_path / characters.FILE_NAME).write_text(RECORD)
     httpd = make_server("127.0.0.1", 0, server.app, threaded=True)
+    page = f"http://127.0.0.1:{httpd.server_port}"
     thread = threading.Thread(target=httpd.serve_forever, args=(0.01,))
     thread.start()
 
     def send(url: str, payload: dict) -> int:
         request = urllib.request.Request(
-            f"http://127.0.0.1:{httpd.server_port}{url}", json.dumps(payload).encode()
+            f"{page}{url}",
+            json.dumps(payload).encode(),
+            {
+                "Content-Type": "application/json",
+                "Origin": page,
+                "X-Tracker-Token": server.TOKEN,
+            },
         )
         with urllib.request.urlopen(request, timeout=10) as response:
             return response.status

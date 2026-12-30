@@ -31,7 +31,7 @@ def release(tag: object = NEWER, **changes: object) -> dict:
 def github(monkeypatch: pytest.MonkeyPatch) -> Mock:
     request = Mock(side_effect=OSError("offline"))
     monkeypatch.setattr(updater, "FROZEN", True)
-    monkeypatch.setattr(updater.urllib.request, "urlopen", request)
+    monkeypatch.setattr(updater, "_open", request)
     return request
 
 
@@ -58,6 +58,16 @@ def test_newer_same_and_older(github: Mock, tag: str, status: str) -> None:
     assert updater.check()["status"] == status
 
 
+@pytest.mark.parametrize("tag", ["v2.10.0", "v2.0.10", "v10.0.0"])
+def test_versions_compare_as_numbers(
+    github: Mock, monkeypatch: pytest.MonkeyPatch, tag: str
+) -> None:
+    monkeypatch.setattr(updater, "VERSION", "2.0.9")
+    asset = {"browser_download_url": f"{updater.DOWNLOADS}{tag}/{updater.ASSET_NAME}"}
+    answer(github, release(tag, **asset))
+    assert updater.check()["status"] == "available"
+
+
 def test_an_available_update_links_only_to_this_repository(github: Mock) -> None:
     answer(github, release())
     update = updater.check()
@@ -73,6 +83,8 @@ def test_an_available_update_links_only_to_this_repository(github: Mock) -> None
         b"[]",
         {},
         {"message": "API rate limit exceeded"},
+        release() | {"draft": True},
+        release() | {"prerelease": True},
         release("v99"),
         release("v99.0.0-beta"),
         release("v99.0.0/../../x"),
@@ -106,7 +118,7 @@ def test_source_runs_never_ask_github(github: Mock, monkeypatch: pytest.MonkeyPa
 
 def test_the_request_says_nothing_about_the_player(github: Mock) -> None:
     updater.check()
-    github.assert_called_once_with(updater.LATEST_RELEASE, timeout=5)
+    github.assert_called_once_with(updater.LATEST_RELEASE, 5)
 
 
 def test_page_gets_only_what_it_shows(client: FlaskClient, github: Mock) -> None:
@@ -185,6 +197,88 @@ def test_a_double_click_and_a_check_leave_the_running_install_alone(
         assert first.result(10).status_code == 200
     assert installed == [NEWER]
     assert post().status_code == 409
+
+
+def test_a_check_in_progress_cannot_replace_the_version_being_installed(
+    client: FlaskClient, github: Mock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answer(github, release())
+    client.get("/api/update")
+    monkeypatch.setattr(server, "RECHECK_SECONDS", 0)
+    checking, answered = threading.Event(), threading.Event()
+
+    def slow(*_args, **_kwargs):
+        checking.set()
+        assert answered.wait(10)
+        return io.BytesIO(json.dumps(release("v100.0.0")).encode())
+
+    github.side_effect = slow
+    installed = []
+
+    def install(update: dict) -> None:
+        installed.append(update["version"])
+        answered.set()
+        assert late.result(10).get_json()["latest"] == NEWER
+
+    monkeypatch.setattr(updater, "install", install)
+    with ThreadPoolExecutor(1) as pool:
+        late = pool.submit(lambda: server.app.test_client().get("/api/update"))
+        assert checking.wait(10)
+        assert client.post("/api/update", json={"version": NEWER}).status_code == 200
+    assert installed == [NEWER]
+    assert server._update["version"] == NEWER
+
+
+def test_another_copy_updating_is_explained(
+    client: FlaskClient, github: Mock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(updater, "install", Mock(side_effect=updater.AlreadyRunning("busy")))
+    answer(github, release())
+    client.get("/api/update")
+    for _ in range(2):
+        response = client.post("/api/update", json={"version": NEWER})
+        assert (response.status_code, response.get_json()) == (409, {"error": "busy"})
+
+
+PAGE = {"Origin": "http://localhost", "X-Tracker-Token": server.TOKEN}
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {},
+        {"Origin": "http://localhost"},
+        {"X-Tracker-Token": server.TOKEN},
+        PAGE | {"X-Tracker-Token": "guess"},
+        PAGE | {"X-Tracker-Token": "gu\u00e9ss"},
+        PAGE | {"Origin": "https://example.com"},
+        PAGE | {"Origin": "http://localhost:81"},
+        PAGE | {"Origin": "null"},
+        PAGE | {"Host": "example.com", "Origin": "http://example.com"},
+        PAGE | {"Content-Type": "text/plain"},
+    ],
+)
+def test_other_web_pages_cannot_change_anything(
+    client: FlaskClient, github: Mock, monkeypatch: pytest.MonkeyPatch, headers: dict
+) -> None:
+    install = Mock()
+    monkeypatch.setattr(updater, "install", install)
+    answer(github, release())
+    client.get("/api/update")
+    outside = FlaskClient(server.app, server.app.response_class)
+    urls = [rule.rule for rule in server.app.url_map.iter_rules() if "POST" in (rule.methods or ())]
+    assert len(urls) == 7
+    sent = {"Content-Type": "application/json"} | headers
+    for url in urls:
+        response = outside.post(url, data=json.dumps({"version": NEWER}), headers=sent)
+        assert response.status_code == 403
+    install.assert_not_called()
+
+
+def test_a_renamed_host_reads_nothing(client: FlaskClient) -> None:
+    for url in ("/", "/api/state", "/app.js"):
+        assert client.get(url, headers={"Host": "example.com"}).status_code == 403
+    assert client.get("/", headers={"Host": "127.0.0.1:5000"}).status_code == 200
 
 
 def test_a_failed_install_can_be_tried_again(
