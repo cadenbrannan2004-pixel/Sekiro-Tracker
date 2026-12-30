@@ -57,7 +57,7 @@
         <h2>Tracking</h2>
       </div>
       <label class="switch-row">
-        <span>Hide collected items<small>Show only what's still missing. Achievements, this run's bosses and endings stay visible.</small></span>
+        <span>Hide collected items<small>Show only what's still missing. Achievements, this run and endings stay visible.</small></span>
         <input class="switch" type="checkbox" role="switch" data-setting="hideCollected" data-default="off">
       </label>
       <label class="switch-row">
@@ -82,7 +82,7 @@
       <div class="panel-head sub-head">
         <h2>Sections</h2>
       </div>
-      <label class="switch-row"><span>This Run's Bosses</span><input class="switch" type="checkbox" role="switch" data-section-toggle="run"></label>
+      <label class="switch-row"><span>This Run</span><input class="switch" type="checkbox" role="switch" data-section-toggle="run"></label>
       <label class="switch-row"><span>Bosses</span><input class="switch" type="checkbox" role="switch" data-section-toggle="bosses"></label>
       <label class="switch-row"><span>Prayer Beads</span><input class="switch" type="checkbox" role="switch" data-section-toggle="beads"></label>
       <label class="switch-row"><span>Gourd Seeds</span><input class="switch" type="checkbox" role="switch" data-section-toggle="gourds"></label>
@@ -127,12 +127,18 @@
     <div id="tracker-view">
     <section class="panel" data-section="run">
       <div class="panel-head">
-        <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-bosses"/></svg>This Run's Bosses</h2>
+        <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-bosses"/></svg>This Run</h2>
         <span id="run-count" class="count"></span>
       </div>
       <p id="run-now" class="run-now">This run's bosses can't be read yet.</p>
-      <p class="panel-note">The selected character's current run only. This list starts over in New Game+.</p>
+      <p class="panel-note">The selected character's current run only. It starts over in New Game+.</p>
       <ol id="run-list" class="checklist run-list"></ol>
+      <div class="panel-head sub-head">
+        <h3>Areas and Idols</h3>
+        <span id="areas-count" class="count"></span>
+      </div>
+      <p class="panel-note">An area counts as reached once you light an idol there in this run. This isn't progress for Ashina Traveler, because what that achievement checks isn't known.</p>
+      <ul id="areas-list" class="checklist areas"></ul>
     </section>
 
     <section class="summary" aria-label="Totals">

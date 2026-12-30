@@ -7,9 +7,10 @@ These are the current parser assumptions. Record the game version and evidence w
 | Question | Implementation |
 | --- | --- |
 | Which characters exist? | [Save reader](../../sekiro_tracker/save_reader.py) reads ten active bytes at `0xA00484`. Slots start at `0x310`, with size `0x100000` and stride `0x100010`. Deleted slots can retain data. Files too short to hold these bytes, or with an all-zero header, are rejected as incomplete. |
-| Was a location collected? | [Flag reader](../../sekiro_tracker/event_flags.py) maps block 6 at slot offset `0x334` and block 9 at `0x4B4`. It reads little-endian 32-bit words with the highest bit first. Unknown blocks and data too short to hold the flag return `None`. See [beads](../../sekiro_tracker/bead_map.py) and [seeds](../../sekiro_tracker/gourd_map.py). |
+| Was a location collected? | [Flag reader](../../sekiro_tracker/event_flags.py) maps block 6 at slot offset `0x334`, block 9 at `0x4B4`, and the map blocks that hold [idol flags](#idol-flags). It reads little-endian 32-bit words with the highest bit first. Unknown blocks and data too short to hold the flag return `None`. See [beads](../../sekiro_tracker/bead_map.py) and [seeds](../../sekiro_tracker/gourd_map.py). |
 | What does the character own? | [Inventory reader](../../sekiro_tracker/inventory_reader.py) uses 16-byte records across carried inventory, key items, and storage. See [prosthetics](../../sekiro_tracker/prosthetic_map.py) and [held materials and texts](../../sekiro_tracker/quantity_targets.py). A material's quantity is what is held now, not what was ever collected. |
 | Was an achievement unlocked? | [Steam reader](../../sekiro_tracker/steam_achievements.py) associates local schema entries with account stats using English names. [Boss mappings](../../sekiro_tracker/boss_map.py) use these for bosses with an achievement, and the save for the other three. Account unlocks do not establish current-run kills. |
+| Which idols are found this run? | [The idol map](../../sekiro_tracker/idol_map.py) reads the [idol flags](#idol-flags) and takes route closures from the run view. |
 | Which bosses are beaten this run? | [The run view](../../sekiro_tracker/playthrough.py) reads the [boss flags](#boss-flags) for the selected character. |
 
 [Character identity and NG+ research](character-identity.md) covers account ownership, play time, checksums, and slot reuse.
@@ -65,6 +66,46 @@ Each main boss sets one flag when beaten, and the flags clear when New Game+ sta
 **Not visible** — Siding with Owl sets none of these flags. The route is known only once a boss found on one route is beaten.
 
 **How the app reads a route** — Any boss found on only one route proves that route, even if an earlier boss on it has no flag. That earlier boss then shows as unknown, because the story should already be past it. Gyoubu is treated the same way once any later boss before Owl's question is beaten. Lady Butterfly doesn't count, because her fight is separate. Genichiro is not assumed beaten when a boss listed after him is, because PowerPyx describes visiting Senpou Temple before him. No public save shows one of those bosses beaten first. If bosses from both routes are beaten, or any boss flag can't be read, the app shows only what is beaten and marks the rest unknown.
+
+## Idol flags
+
+Each Sculptor's Idol sets one flag when found, and the flags clear when New Game+ starts. **This is confirmed on the same public saves as the boss flags, but not yet on the owner's PC.**
+
+**Where the IDs come from** — [SoulSplitter's idol list](https://github.com/FrankvdStam/SoulSplitter/blob/main/src/SoulMemory/Sekiro/Idol.cs) names 55 idols with eight-digit flags. The first five digits are the map block and the last three are the flag. Each map has a group of `0x500` bytes at slot offset `0x34 + n * 0x500`. Within a block, bits are read as for every other flag.
+
+| Map block | n | Area | Idols | Snapshots with the area reached | Least seen idol |
+| --- | --- | --- | --- | --- | --- |
+| 11100 | 3 | Ashina Outskirts | 8 | 24 | Flames of Hatred, 3 |
+| 11000 | 2 | Hirata Estate | 6 | 16 | Hidden Temple, 4 |
+| 11110, 11120 | 4, 5 | Ashina Castle | 10 | 21 | Near Secret Passage, 6 |
+| 11300 | 8 | Abandoned Dungeon | 2 | 15 | Bottomless Hole, 14 |
+| 12000 | 13 | Senpou Temple | 7 | 16 | Sunken Valley Cavern, 11 |
+| 11700 | 11 | Sunken Valley | 6 | 17 | Guardian Ape's Watering Hole, 14 |
+| 11500, 11700 | 9, 11 | Ashina Depths | 7 | 14 | Guardian Ape's Burrow, 12 |
+| 12500 | 14 | Fountainhead Palace | 9 | 8 | Feeding Grounds, 3 |
+
+**Evidence** — the same 26 snapshots:
+
+- All 55 flags are set in at least one save, at the predicted position.
+- The order fits the story. Saves from before Gyoubu have only Outskirts idols. Fountainhead Palace appears only after Great Shinobi Owl.
+- One NG+4 character who holds every Remnant has idols in only three areas, so the flags clear.
+- [Hold To Reset's list](https://holdtoreset.com/all-sculptors-idols-locations-list-in-sekiro-shadows-die-twice/) has the same 55 idols in the same areas. No missing idol was found. The app uses its name for Ashina Castle Gate Fortress.
+
+| Claim | Confidence |
+| --- | --- |
+| Block positions and areas | High for all eight areas. |
+| Idol names within an area | Medium. They come from SoulSplitter. No save shows one idol being lit on its own. |
+| Flames of Hatred and Near Secret Passage open after the Divine Dragon | Medium. 3 and 6 snapshots have them, all with that boss beaten. |
+| Hirata Estate's Hidden Temple opens after Owl (Father) | Medium. All 4 snapshots with it have that boss beaten. |
+| Flags clear in New Game+ | High. |
+
+**Idols that stop working** — [Fandom](https://sekiro.fandom.com/wiki/Mortal_Blade) says every castle idol except Abandoned Dungeon Entrance is unavailable during the first invasion. In these saves the found flag stays set, so the app still shows them as found and adds a short note. The only other bits in these ranges are at the idol's ID plus 10. They appear in 12 snapshots, on castle and outskirts idols and Guardian Ape's Burrow, then clear in later saves. This fits an idol being out of use. The found flag was also set each time, except for Near Secret Passage before it opens. This is a candidate only, and the app doesn't use it.
+
+**How the app reads areas** — No idol found means "not reached yet", even if the player walked through. Fountainhead Palace is cut off only when the save proves the Shura route. If boss flags contradict each other, idols that depend on a boss are unknown unless found. An idol never decides the route.
+
+## Item pickup flags · candidates only
+
+Nothing in the app uses these. Pickup flags such as 51000xxx follow the same layout with `n + 66`, so 51000xxx is at `0x34 + 68 * 0x500`. Area 0 is at n = 67. They matched SoulSplitter's wiki pickup list on the same saves, with 640 IDs found and one stray, and they clear in New Game+. Most entries have no item name, so each would need to be identified before use.
 
 ## Verify a candidate mapping
 
