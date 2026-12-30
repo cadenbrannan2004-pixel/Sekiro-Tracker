@@ -18,12 +18,13 @@ Source runs use the repository root. The packaged executable redirects persisten
 | --- | --- |
 | `achievement_state.json` | Latest generated snapshot with slots from one save |
 | `account_materials.json` | Highest scale and Lapis Lazuli totals, and every place found, per Steam account. Neither is ever lowered. It also holds what was last seen in each slot, to notice a deleted or replaced character. |
+| `account_materials.backup.json` | Full copy of the account record, written right after it. On each read the two are joined and the higher counts win, so a crash between the writes or an older file loses nothing. A missing file is restored from the other. A damaged one is left alone. |
 | `slot_names.json` | Slot number across all saves |
 | `boss_state.json` | Old manual checks per Steam account. No longer read or written, and left on disk. |
 | `ending_state.json` | Shared requirement IDs |
 | `settings.json` | Application preferences and optional save path |
 
-Each file is written to a temporary `.tmp` file first. Git ignores both, because some hold Steam IDs.
+Each file is written to a temporary `.tmp` file first. Git ignores both, because some hold Steam IDs. The local server only serves files from the `web` folder, and `/api/state` includes the totals but not the account they belong to.
 
 The [updater](../../sekiro_tracker/updater.py) checks GitHub releases in packaged builds, verifies the asset digest, replaces the executable, and launches the replacement. [The Windows workflow](../../.github/workflows/windows.yml) builds the executable.
 

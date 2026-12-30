@@ -1,9 +1,11 @@
+from collections.abc import Callable
 from pathlib import Path
 
 from . import STATE_LOCK, StateFileError, load_json, save_json
 from .material_map import MATERIALS
 
 FILE_NAME = "account_materials.json"
+COPY_NAME = "account_materials.backup.json"
 EMPTY = {"total": 0, "at_least": False, "places": {}}
 
 
@@ -35,12 +37,17 @@ def _is_entry(entry) -> bool:
     )
 
 
-def _load(path: Path) -> dict:
-    records = load_json(path, {})
-    for account in records.values():
-        if not isinstance(account, dict) or not all(map(_is_entry, account.values())):
-            raise StateFileError(f"{path.name} is damaged or can't be read")
-    return records
+def _load(path: Path) -> tuple[dict | None, StateFileError | None]:
+    try:
+        records = load_json(path, None)
+        if records is None:
+            return None, None
+        for account in records.values():
+            if not isinstance(account, dict) or not all(map(_is_entry, account.values())):
+                raise StateFileError(f"{path.name} is damaged or can't be read")
+    except StateFileError as exc:
+        return None, exc
+    return records, None
 
 
 def _account(save_owner: int | None, slots: dict[str, dict]) -> str | None:
@@ -124,28 +131,31 @@ def _merge(old: dict, now: dict) -> dict:
     }
 
 
-def _last_shown(state_path: Path, account: str | None) -> dict[str, dict]:
-    try:
-        state = load_json(state_path, {})
-    except StateFileError:
-        return {}
-    shown = state.get("account_materials")
-    if not account or state.get("account") != account or not isinstance(shown, dict):
-        return {}
-    return {name: entry for name, entry in shown.items() if _is_entry(entry)}
-
-
-def _recover(record: dict | None, shown: dict | None) -> dict:
-    record = record or EMPTY
-    if not shown:
-        return record
-    if shown["total"] <= record["total"] and not _dropped(shown["places"], record["places"]):
-        return record
-    return record | {
-        "total": max(record["total"], shown["total"]),
-        "at_least": True,
-        "places": _raise_counts(record["places"], shown["places"]),
+def _join_slots(one: dict, other: dict) -> dict:
+    return {
+        "amount": max(one["amount"], other["amount"]),
+        "play_time": max(one["play_time"] or 0, other["play_time"] or 0),
+        "places": _raise_counts(one["places"], other["places"]),
     }
+
+
+def _join_entries(one: dict, other: dict) -> dict:
+    if one == other:
+        return one
+    return {
+        "total": max(one["total"], other["total"]),
+        "at_least": one["at_least"] or other["at_least"],
+        "places": _raise_counts(one["places"], other["places"]),
+        "slots": _join(one.get("slots", {}), other.get("slots", {}), _join_slots),
+    }
+
+
+def _join_accounts(one: dict, other: dict) -> dict:
+    return _join(one, other, _join_entries)
+
+
+def _join(one: dict, other: dict, both: Callable[[dict, dict], dict]) -> dict:
+    return one | {key: both(one[key], row) if key in one else row for key, row in other.items()}
 
 
 def _show(entry: dict, now: dict, saved: bool) -> dict:
@@ -161,24 +171,24 @@ def _show(entry: dict, now: dict, saved: bool) -> dict:
 
 
 def update(
-    path: Path, state_path: Path, save_owner: int | None, slots: dict[str, dict]
-) -> tuple[dict, StateFileError | None]:
+    path: Path, save_owner: int | None, slots: dict[str, dict]
+) -> tuple[dict[str, dict], StateFileError | None]:
+    copy_path = path.with_name(COPY_NAME)
     account = _account(save_owner, slots)
     now = {name: _seen_now(name, slots) for name in MATERIALS}
     with STATE_LOCK:
-        shown = _last_shown(state_path, account)
-        try:
-            records = _load(path)
-            error = None
-        except StateFileError as exc:
-            records, error = {}, exc
+        record, record_error = _load(path)
+        copy, copy_error = _load(copy_path)
+        error = record_error or copy_error
+        records = _join(record or {}, copy or {}, _join_accounts)
         old = records.get(account, {}) if account else {}
-        merged = {
-            name: _merge(_recover(old.get(name), shown.get(name)), row)
-            for name, row in now.items()
-        }
-        saved = account is not None and error is None
-        if saved and old | merged != old:
-            save_json(path, records | {account: old | merged})
-    materials = {name: _show(merged[name], now[name], saved) for name in now}
-    return {"account": account, "account_materials": materials}, error
+        merged = {name: _merge(old.get(name, EMPTY), row) for name, row in now.items()}
+        usable = record is not None or copy is not None or error is None
+        if account and usable:
+            records |= {account: old | merged}
+            if record_error is None and record != records:
+                save_json(path, records)
+            if copy_error is None and copy != records:
+                save_json(copy_path, records)
+    saved = account is not None and usable and record_error is None
+    return {name: _show(merged[name], now[name], saved) for name in now}, error

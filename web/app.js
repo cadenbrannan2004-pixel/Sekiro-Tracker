@@ -462,7 +462,7 @@ function characterNote({ have, needed, collected }) {
 
 function recordWarning(account) {
   return account && !account.saved
-    ? `<p class="held-note record-warning">The tracker can't read or save its record for this account right now, so this total may be too low.</p>`
+    ? `<p class="held-note record-warning">There's a problem with the tracker's record for this account, so this total may be too low.</p>`
     : "";
 }
 

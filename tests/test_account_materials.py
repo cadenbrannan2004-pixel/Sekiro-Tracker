@@ -59,6 +59,7 @@ class Tracker:
         self.root = root
         self.state = root / "achievement_state.json"
         self.record = root / "account_materials.json"
+        self.copy = root / "account_materials.backup.json"
         monkeypatch.setattr(tracker, "OUTPUT_PATH", self.state)
 
     def read(self, *characters: bytes, account: int | str = ACCOUNT) -> dict:
@@ -72,6 +73,11 @@ class Tracker:
         save.parent.mkdir(exist_ok=True)
         save.write_bytes(data)
         tracker.update_snapshot(save, None)
+        return self.shown()
+
+    def read_with_error(self, *characters: bytes, account: int | str = ACCOUNT) -> dict:
+        with pytest.raises(StateFileError):
+            self.read(*characters, account=account)
         return self.shown()
 
     def shown(self) -> dict:
@@ -225,7 +231,7 @@ def test_a_damaged_record_is_reported_and_left_alone(app: Tracker, damage: str) 
     app.record.write_text(damage)
     with pytest.raises(StateFileError, match="account_materials.json"):
         app.read(character(SHORE))
-    assert app.record.read_text() == damage
+    assert app.record.read_text() == damage and not app.copy.exists()
     shown = app.shown()
     assert total(shown) == (1, True) and shown[SCALE]["saved"] is False
     assert total(shown, LAPIS) == (None, True)
@@ -321,35 +327,131 @@ def test_a_record_without_slots_still_loads(app: Tracker) -> None:
 
 
 @pytest.mark.parametrize("damage", ["{", '{"1": []}'])
-def test_a_damaged_record_keeps_the_last_total(app: Tracker, damage: str) -> None:
+def test_a_damaged_record_uses_the_copy_for_every_account(app: Tracker, damage: str) -> None:
     app.read(character(SHORE), character(CARP))
     app.record.write_text(damage)
-    for _ in range(2):
-        with pytest.raises(StateFileError):
-            app.read(character(SHORE))
-        shown = app.shown()[SCALE]
-        assert (shown["total"], shown["at_least"], shown["saved"]) == (2, True, False)
-        assert shown["places"] == {str(SHORE): 1, str(CARP): 1}
+    warned = app.read_with_error(character(SHORE))
+    assert total(warned) == (2, True) and warned[SCALE]["saved"] is False
+    assert warned[SCALE]["places"] == {str(SHORE): 1, str(CARP): 1}
+    assert total(app.read_with_error(character(MOAT), account=OTHER)) == (1, True)
+    assert total(app.read_with_error(character(SHORE))) == (2, True)
+    assert app.record.read_text() == damage
     app.record.unlink()
     assert total(app.read(character(SHORE))) == (2, True)
-    assert total(app.read(character(SHORE))) == (2, True)
+    assert total(app.read(character(MOAT), account=OTHER)) == (1, False)
+    assert app.shown()[SCALE]["saved"] is True
+    assert app.record.read_text() == app.copy.read_text()
 
 
-def test_a_damaged_record_never_uses_another_accounts_total(app: Tracker) -> None:
-    app.read(character(SHORE, CARP, MOAT))
+def test_progress_made_while_the_record_is_damaged_is_kept(app: Tracker) -> None:
+    app.read(character(SHORE))
+    good = app.record.read_text()
     app.record.write_text("{")
-    with pytest.raises(StateFileError):
-        app.read(character(SHORE), account=OTHER)
-    assert total(app.shown()) == (1, True)
+    assert total(app.read_with_error(character(SHORE, CARP, MOAT))) == (3, True)
+    app.record.write_text(good)
+    assert total(app.read(character(SHORE, CARP, MOAT))) == (3, False)
+    assert total(app.read(character(SHORE, ng=1))) == (3, True)
 
 
-@pytest.mark.parametrize("state", ["{", "{}", '{"account": "76561197960265729"}'])
-def test_a_missing_or_damaged_state_file_is_not_needed(app: Tracker, state: str) -> None:
+@pytest.mark.parametrize("missing", ["record", "copy"])
+def test_a_missing_file_is_restored_from_the_other(app: Tracker, missing: str) -> None:
+    app.read(character(SHORE, CARP))
+    app.read(character(MOAT), account=OTHER)
+    before = app.record.read_text()
+    getattr(app, missing).unlink()
+    assert total(app.read(character(MOAT), account=OTHER)) == (1, False)
+    assert app.record.read_text() == app.copy.read_text() == before
+
+
+@pytest.mark.parametrize(("record", "copy"), [("{", "{"), ("{", None), (None, "{")])
+def test_nothing_usable_is_never_exact_and_changes_nothing(
+    app: Tracker, record: str | None, copy: str | None
+) -> None:
+    for path, text in ((app.record, record), (app.copy, copy)):
+        if text:
+            path.write_text(text)
+    shown = app.read_with_error(character(SHORE))
+    assert total(shown) == (1, True) and total(shown, LAPIS) == (None, True)
+    assert shown[SCALE]["saved"] is False
+    for path, text in ((app.record, record), (app.copy, copy)):
+        assert path.read_text() == text if text else not path.exists()
+
+
+def test_a_damaged_copy_is_left_alone_while_the_record_works(app: Tracker) -> None:
+    app.read(character(SHORE))
+    app.copy.write_text("{")
+    shown = app.read_with_error(character(SHORE, CARP))
+    assert total(shown) == (2, False) and shown[SCALE]["saved"] is True
+    assert app.copy.read_text() == "{"
+    assert json.loads(app.record.read_text())[str(ACCOUNT)][SCALE]["total"] == 2
+
+
+def test_a_crash_between_the_two_writes_loses_nothing(
+    app: Tracker, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app.read(character(SHORE))
+    save = account_materials.save_json
+
+    def crash(path: Path, data: dict) -> None:
+        if path == app.copy:
+            raise OSError
+        save(path, data)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(account_materials, "save_json", crash)
+        with pytest.raises(OSError):
+            app.read(character(SHORE, CARP))
+    assert app.record.read_text() != app.copy.read_text()
+    assert total(app.read(character(SHORE, ng=1))) == (2, True)
+    assert app.record.read_text() == app.copy.read_text()
+
+
+@pytest.mark.parametrize("older", ["record", "copy"])
+def test_an_older_file_never_lowers_the_other(app: Tracker, older: str) -> None:
+    app.read(character(SHORE, play_time=10))
+    app.read(character(MOAT), account=OTHER)
+    path = getattr(app, older)
+    before = path.read_text()
+    app.read(character(SHORE, CARP, play_time=20))
+    path.write_text(before)
+    app.read(character(MOAT), account=OTHER)
+    entry = json.loads(app.record.read_text())[str(ACCOUNT)][SCALE]
+    assert (entry["total"], entry["at_least"]) == (2, False)
+    assert entry["places"] == {str(SHORE): 1, str(CARP): 1}
+    assert app.record.read_text() == app.copy.read_text()
+
+
+def test_a_loss_is_noticed_when_only_an_older_copy_is_left(app: Tracker) -> None:
+    app.read(character(SHORE), character(CARP))
+    older = app.copy.read_text()
+    app.read(character(SHORE, MOAT))
     app.record.write_text("{")
-    app.state.write_text(state)
-    with pytest.raises(StateFileError):
-        app.read(character(SHORE))
-    assert total(app.shown()) == (1, True)
+    app.copy.write_text(older)
+    app.read_with_error(character(SHORE, MOAT))
+    app.record.unlink()
+    assert total(app.read(character(SHORE, MOAT))) == (2, True)
+
+
+def test_the_page_never_gets_the_record_or_its_account(
+    app: Tracker, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    web = app.root / "web"
+    web.mkdir()
+    monkeypatch.setattr(server, "WEB_DIR", web)
+    monkeypatch.setattr(server, "STATE_PATH", app.state)
+    monkeypatch.setattr(server, "SLOT_NAMES_PATH", app.root / "slot_names.json")
+    monkeypatch.setattr(app_settings, "save_path", lambda: None)
+    app.read(character(SHORE))
+    app.read()
+    client = server.app.test_client()
+    response = client.get("/api/state")
+    assert response.status_code == 200
+    assert str(ACCOUNT) not in response.text
+    assert total(response.get_json()["account_materials"]) == (1, True)
+    for name in (app.record.name, app.copy.name):
+        assert (app.root / name).exists()
+        for url in (f"/{name}", f"/../{name}", f"/%2e%2e/{name}", f"/..%2f{name}"):
+            assert client.get(url).status_code == 404
 
 
 def test_state_files_and_their_temporary_files_are_ignored_by_git() -> None:
@@ -359,6 +461,7 @@ def test_state_files_and_their_temporary_files_are_ignored_by_git() -> None:
         server.SLOT_NAMES_PATH,
         app_settings.SETTINGS_PATH,
         PROJECT_ROOT / account_materials.FILE_NAME,
+        PROJECT_ROOT / account_materials.COPY_NAME,
         PROJECT_ROOT / "boss_state.json",
     ]
     names = [name for path in paths for name in (path.name, path.with_suffix(".tmp").name)]
