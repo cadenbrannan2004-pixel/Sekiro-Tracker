@@ -400,7 +400,7 @@ function videoStops() {
 
 player.querySelector(".video-end").addEventListener("focus", () => videoStops().next?.focus());
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Tab" || !openVideoKey) return;
+  if (event.key !== "Tab" || !openVideoKey || player.inert) return;
   const { link, next, last } = videoStops();
   const first = player.querySelector(".video-external");
   const jumps = event.shiftKey
@@ -1090,6 +1090,7 @@ async function refreshState() {
   } finally {
     stateChecked = true;
     showPage();
+    loadEndings();
   }
 }
 
@@ -1120,11 +1121,29 @@ async function toggleRequirement(ending, req, checked) {
 }
 
 let endings = [];
+let loadingEndings = false;
+const endingsError = document.getElementById("endings-error");
 
 async function loadEndings() {
-  const res = await fetch("/api/endings");
-  endings = (await res.json()).endings;
-  renderEndings();
+  if (endings.length || loadingEndings) return;
+  loadingEndings = true;
+  let loaded = null;
+  let reason = "The tracker isn't responding.";
+  try {
+    const res = await fetch("/api/endings", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    const body = await res.json().catch(() => ({}));
+    if (res.ok && body.endings) loaded = body.endings;
+    else reason = body.error ? `Reason: ${body.error}.` : `The tracker reported error ${res.status}.`;
+  } catch (e) {}
+  loadingEndings = false;
+  if (endings.length) return;
+  if (loaded) {
+    endings = loaded;
+    renderEndings();
+    return;
+  }
+  const text = `Couldn't load the endings checklist. ${reason} This page will keep trying.`;
+  if (endingsError.textContent !== text) endingsError.textContent = text;
 }
 
 function renderEndings() {
@@ -1134,6 +1153,7 @@ function renderEndings() {
 
 function drawEndings(container) {
   container.innerHTML = "";
+  endingsError.textContent = "";
 
   const results = [];
   for (const ending of endings) {
