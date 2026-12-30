@@ -12,7 +12,7 @@ body:
     id: tracker
     attributes:
       label: Tracker version
-      description: "At the bottom of the sidebar. If there is no sidebar, write v1.0.0."
+      description: "At the bottom of the sidebar. If the sidebar is hidden, open it with the button at the top left. Can't find a version? Write \"not sure\"."
     validations:
       required: true
   - type: input

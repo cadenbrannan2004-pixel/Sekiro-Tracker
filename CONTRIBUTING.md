@@ -89,13 +89,13 @@ Want to know how it all fits together? Read the [architecture page](docs/handboo
 - For game facts, how you know: you saw it in your own game, or a link to a source
 - What you tested, and what you couldn't
 
-**What happens next:** automatic checks run and build a test version of the app. GitHub may wait for me to start them if it's your first time here. Then your change gets a review, and I might ask for some changes. Once it's merged, I test it on Windows together with everything else in `dev`. When that build is ready, it goes out as a new release, and players get it through the app's own update button!
+**What happens next:** automatic checks run and build a test version of the app. GitHub may wait for me to start them if it's your first time here. Then your change gets a review, and I might ask for some changes. Once it's merged, I test it on Windows together with everything else in `dev`. When that build is ready, it goes out as a new release, and players on v2.0.0 or later get it through the app's own update button! v1.0.0 doesn't have the button, so those players download the new version themselves.
 
 ## The firm rules
 
 - **Saves are read-only.** The tracker never writes to a player's save.
 - **No personal data.** No saves, Steam IDs, or files the tracker made for you, in code, tests, or screenshots.
 - **No copied screenshots or wiki text.** Use your own words and link to the source.
-- **No AI credit.** Don't list AI tools as authors or co-authors in commits or pull requests. Some tools add that line by themselves, so check before you push.
+- **No co-author lines or AI credit.** Please leave co-author lines out of your commits, and don't credit AI tools in commits or pull requests. Some tools add those lines by themselves, so check before you push.
 
 The project uses the [MIT license](LICENSE), and your contribution will be shared under it too.
