@@ -1,6 +1,6 @@
 # Current handoff
 
-**2026-12-29 · M0, M1, and M2.1 merged · M2.2a research merged, live Windows checks pending · Achievement list in review**
+**2026-12-29 · M0, M1, and M2.1 merged · M2.2a research merged, live Windows checks pending · Achievement list and reliable edits in review**
 
 The owner approved the handbook, and [PR #13](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/13) merged it into main. [PR #14](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/14) merged the M1 regression tests, scoped checks, and contributor setup. At the owner's request it also removed explanatory comments and docstrings across the code, keeping only disclaimers, source credit, the save-data warning, runtime help text, and formatter directives. [PR #12](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/12) was closed unmerged and its dashboard branch was deleted. The original interface remains. Future design work starts fresh.
 
@@ -12,7 +12,9 @@ The owner approved M2.2a only, which is research. [PR #16](https://github.com/ca
 
 The owner then approved one piece of M3, the full achievement list. It is on the `feature/achievement-list` branch, awaiting review. All 34 achievements come from a [built-in catalog](research.md#achievement-catalog), so the list stays when Steam's files are missing or damaged. Steam supplies only the status: complete, not yet, or unknown. Missing Steam values show as unknown, never as not yet. "Hide collected items" does not affect this list. After a Steam account switch, the list can briefly mix two accounts, as recorded in [H03](issues.md). The rest of M3 is not approved.
 
-**Next step** — Review the achievement list, then check it on Windows against a real Steam cache (check 10). Also schedule the [live Windows checks](character-identity.md#live-windows-checks) with the owner. Neither has been run. Use a fresh clone on the Windows desktop, because main's history was rewritten on 2026-12-29 at the owner's request. Do not merge branches created before then. M2.2b, M2.2c, and M2.3 on the [roadmap](roadmap.md) still need approval. M2.2b should wait for those results. Until slot ownership is defined, a character created in a reused slot shows the previous character's custom name.
+The owner asked for a run of PRs that need no game or Windows desktop, to review later. Nothing is merged without the owner. The first, `fix/reliable-edits`, fixes [H05 and H06](issues.md): simultaneous edits no longer overwrite each other, and a failed edit shows a message and puts the control back. Damaged files are reported instead of replaced. It is stacked on the achievement list ([PR #18](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/18)) and must be merged after it.
+
+**Next step** — Review the achievement list and reliable edits PRs in that order, then check the list on Windows against a real Steam cache (check 10). Also schedule the [live Windows checks](character-identity.md#live-windows-checks) with the owner. Neither has been run. Use a fresh clone on the Windows desktop, because main's history was rewritten on 2026-12-29 at the owner's request. Do not merge branches created before then. M2.2b, M2.2c, and M2.3 on the [roadmap](roadmap.md) still need approval. M2.2b should wait for those results. Until slot ownership is defined, a character created in a reused slot shows the previous character's custom name.
 
 ## What players have today
 
@@ -30,4 +32,4 @@ Tracking the requirements behind the other achievements, skill tracking, route p
 
 ## Verification boundary
 
-The [PR checks](../../CONTRIBUTING.md) passed on macOS with Python 3.12 and Node 22. All 58 tests passed on the achievement list branch, including missing, damaged, and mismatched Steam data. The list was also viewed in a browser with synthetic state at wide and narrow widths. The suite uses synthetic bytes, temporary state, and mocked updates. The achievement list has not been tested on live Windows or with real Steam files. Gameplay accuracy, live Windows and Steam cache behavior, NG+ transitions, and packaged updates still need testing.
+The [PR checks](../../CONTRIBUTING.md) passed on macOS with Python 3.12 and Node 22. All 87 tests passed on the reliable edits branch, including missing, damaged, and mismatched Steam data and overlapping edits. The list was also viewed in a browser with synthetic state at wide and narrow widths, and failed edits were simulated there for each control. The suite uses synthetic bytes, temporary state, and mocked updates. The achievement list has not been tested on live Windows or with real Steam files. Gameplay accuracy, live Windows and Steam cache behavior, NG+ transitions, and packaged updates still need testing.

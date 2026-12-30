@@ -137,6 +137,10 @@ h1 {
 .status.ok::before { background: var(--heading); }
 .status.error { color: var(--accent-text); }
 
+.notice { position: fixed; bottom: 16px; left: 16px; right: 16px; z-index: 10; display: flex; justify-content: center; pointer-events: none; }
+.notice .status { max-width: 560px; border-color: var(--accent-text); border-radius: var(--radius); box-shadow: var(--shadow); font-size: 13px; pointer-events: auto; }
+.notice .status::before, .notice .video-close { flex-shrink: 0; }
+
 .update { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--text); }
 .update[hidden] { display: none; }
 
