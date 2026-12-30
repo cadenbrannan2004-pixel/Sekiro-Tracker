@@ -37,7 +37,6 @@ def _account(save_owner: int | None, slots: dict[str, dict]) -> str | None:
 def _seen_now(name: str, slots: dict[str, dict]) -> dict:
     rows = [slot["report"]["quantity_targets"][name] for slot in slots.values()]
     collected = [row["collected"] for row in rows]
-    amounts = [character["amount"] for character in collected]
     places: dict[str, int] = {}
     for row in rows:
         for area in row["run"]["areas"]:
@@ -45,8 +44,7 @@ def _seen_now(name: str, slots: dict[str, dict]) -> dict:
                 if place["found"]:
                     places[place["id"]] = max(place["found"], places.get(place["id"], 0))
     return {
-        "total": sum(amount or 0 for amount in amounts),
-        "known": not amounts or any(amount is not None for amount in amounts),
+        "total": sum(character["amount"] or 0 for character in collected),
         "at_least": any(character["at_least"] for character in collected),
         "readable": all(character["readable"] for character in collected),
         "places": places,
@@ -70,7 +68,7 @@ def _merge(old: dict, now: dict) -> dict:
 
 def _show(entry: dict, now: dict, saved: bool) -> dict:
     return {
-        "total": entry["total"] if entry["total"] or now["known"] else None,
+        "total": entry["total"] if entry["total"] or now["readable"] else None,
         "at_least": entry["at_least"] or now["at_least"] or now["total"] < entry["total"],
         "places": entry["places"],
         "saved": saved,

@@ -168,6 +168,6 @@ def get_collected(slot_data: bytes, material: str, found: int | None, held: int 
     first_run = slot_data[NG_PLUS_OFFSET : NG_PLUS_OFFSET + 1] == b"\0"
     return {
         "amount": max((n for n in (found, kept) if n is not None), default=None),
-        "at_least": not first_run or found is None or (kept or 0) > found,
+        "at_least": not first_run or found is None or kept is None or kept > found,
         "readable": found is not None and kept is not None,
     }

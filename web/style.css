@@ -536,7 +536,7 @@ h2, h3 { color: var(--heading); }
 :is(.areas, .held) .area ul li { gap: 10px; min-height: 28px; padding: 2px 0; margin: 0; border: 0; }
 :is(.areas, .held) .area ul li:hover { background: none; }
 .area :is(.found, .closed) { color: var(--dim); }
-.area .closed span:not(.region-tag, .mark) { text-decoration: line-through; }
+.areas .area .closed span:not(.region-tag, .mark) { text-decoration: line-through; }
 
 .lower {
   display: grid;

@@ -445,6 +445,7 @@ function amountText({ amount, at_least: atLeast }) {
 
 function accountText(account) {
   if (!account || account.total === null) return "Account total: unknown";
+  if (!account.total && account.at_least) return "None recorded yet";
   const text = `${amountText({ amount: account.total, at_least: account.at_least })} collected`;
   return text[0].toUpperCase() + text.slice(1);
 }
@@ -454,7 +455,8 @@ function characterNote({ have, needed, collected }) {
     ? "Held now on this character: unknown."
     : `${have} held now on this character. This drops when you spend them, so a lower number isn't lost progress.`;
   if (!needed) return held;
-  if (!collected || collected.amount === null) return `${held} How many this character has collected is unknown.`;
+  if (!collected || (!collected.amount && !collected.readable)) return `${held} How many this character has collected is unknown.`;
+  if (!collected.amount && collected.at_least) return `${held} None of the ${needed} needed have been seen on this character yet.`;
   return `${held} This character has collected ${collected.amount >= needed ? `all ${needed}` : `${amountText(collected)} of the ${needed}`} needed.`;
 }
 
@@ -509,7 +511,7 @@ function placeDetails(name, run, account) {
   const places = run.areas.flatMap((a) => a.places);
   const done = places.filter((p) => everFound(p) === p.total).length;
   const cutOff = places.filter((p) => p.status === "closed").reduce((sum, p) => sum + p.total - p.found, 0);
-  const text = `${done} of ${places.length} places found`;
+  const text = run.found === null && !done ? "Places found: unknown" : `${done} of ${places.length} places found`;
   const thisRun = run.found === null
     ? "Found by this character this run: unknown."
     : `Found by this character this run: ${run.found} of ${run.total}.${cutOff ? ` ${cutOff} can't be reached in this run.` : ""}`;

@@ -240,3 +240,15 @@ def test_unknown_entries_in_the_record_are_kept(app: Tracker) -> None:
     after = json.loads(app.record.read_text())
     assert after[str(OTHER)] == {"Something else": extra}
     assert after[str(ACCOUNT)]["Something else"] == extra
+
+
+def test_an_unreadable_character_with_nothing_found_is_unknown(app: Tracker) -> None:
+    assert total(app.read(unreadable())) == (None, True)
+    assert total(app.read(unreadable(), character(SHORE))) == (1, True)
+    assert total(app.read(character(SHORE), character())) == (1, False)
+
+
+def test_lapis_says_how_many_one_character_needs(app: Tracker) -> None:
+    app.read(character())
+    rows = json.loads(app.state.read_text())["slots"]["0"]["report"]["quantity_targets"]
+    assert (rows[LAPIS]["needed"], rows[SCALE]["needed"]) == (10, 0)

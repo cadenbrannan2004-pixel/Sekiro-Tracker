@@ -6,7 +6,7 @@ The current target is Windows with Steam. The source uses Python 3.12+, Flask, p
 
 1. [SekiroApp.py](../../SekiroApp.py) starts the watcher and a threaded local server on a dynamically assigned loopback port. A desktop webview opens the local page.
 2. [tracker.py](../../sekiro_tracker/tracker.py) checks the configured path, modification time, and size. It retries any failed save discovery or incomplete read on the next poll and keeps the previous snapshot until every active slot is read. [save_reader.py](../../sekiro_tracker/save_reader.py) prefers the signed-in account during automatic discovery and falls back to the most recently modified save.
-3. For each active slot, [achievements.py](../../sekiro_tracker/achievements.py) builds the collectible, prosthetic, quantity, [collected material](../../sekiro_tracker/material_map.py), [current run](../../sekiro_tracker/playthrough.py), and [areas and idols](../../sekiro_tracker/idol_map.py) report. The watcher adds character stats and writes the snapshot.
+3. For each active slot, [achievements.py](../../sekiro_tracker/achievements.py) builds the collectible, prosthetic, quantity, [collected material](../../sekiro_tracker/material_map.py), [current run](../../sekiro_tracker/playthrough.py), and [areas and idols](../../sekiro_tracker/idol_map.py) report. The watcher adds character stats, updates the [account record](../../sekiro_tracker/account_materials.py) for scales and Lapis Lazuli, and writes the snapshot.
 4. [server.py](../../sekiro_tracker/server.py) serves the snapshot through `GET /api/state`, adding names, the full achievement list from the [built-in catalog](../../sekiro_tracker/achievement_catalog.py), and account boss progress from [Steam's local cache](../../sekiro_tracker/steam_achievements.py) and the snapshot's boss kills. Endings have a separate endpoint.
 5. [app.js](../../web/app.js) polls for state, renders the selected slot, and sends edits to Flask. [index.html](../../web/index.html) and [style.css](../../web/style.css) define the existing layout.
 
@@ -17,6 +17,7 @@ Source runs use the repository root. The packaged executable redirects persisten
 | File | Current scope |
 | --- | --- |
 | `achievement_state.json` | Latest generated snapshot with slots from one save |
+| `account_materials.json` | Highest scale and Lapis Lazuli totals, and every place found, per Steam account. Nothing in it is ever lowered. |
 | `slot_names.json` | Slot number across all saves |
 | `boss_state.json` | Old manual checks per Steam account. No longer read or written, and left on disk. |
 | `ending_state.json` | Shared requirement IDs |
