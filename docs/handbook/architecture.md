@@ -36,7 +36,13 @@ A save has no [character ID](character-identity.md), so the tracker asks when a 
 - **Edits name their character.** Each character has a random ID that changes when the tracker asks and when the player answers. An edit or answer with an older ID is refused, so a slow click can't land on another character or account.
 - **The account** is the save folder's Steam ID, or the owner stored in the save when the folder isn't one. If neither is clear, the page says so and saves nothing.
 
-**The first read after the update** copies the old files in one write, so a crash leaves either nothing or all of it. Old names go to the slots of that save's account. A name for an empty slot is kept, and the tracker asks before using it. Old ticks are copied to every character in the save, and a message says so until it is dismissed. A damaged old file is reported and left alone. It is copied after it is repaired.
+**The first read after the update** copies the old files in one write, so a crash leaves either nothing or all of it. Old names go to the slots of that save's account. A name for an empty slot is kept, and the tracker asks before using it. Old ticks are copied to every character in the save, and a message says so until it is dismissed.
+
+**The old files belong to one account.** The first read that has a known account and at least one character marks those characters as the owners, in the same write as the copy and even if a file is damaged. A damaged file is reported and left alone. The tracker tries it again at every check, without waiting for a new game save. Once it is repaired, it goes only to the marked characters, never to another account or to a new character in the same slot. A name the player has typed or a step they have ticked or unticked is kept.
+
+A read without characters doesn't claim anything, because there is nobody to give the data to. The review suggested claiming on any known read. That could give the names to an account with no characters and leave the player's real one without them, while waiting loses nothing.
+
+**One check covers reading and editing.** The page shows characters, and accepts edits, answers, and a dismissed message, only when the last snapshot came from the save in use now. If the save changed or can't be found, nothing from the old one is shown and edits are refused.
 
 Each file is written to a temporary `.tmp` file first. Git ignores both, because some hold Steam IDs. The local server only serves files from the `web` folder, and `/api/state` includes the totals but not the account they belong to.
 

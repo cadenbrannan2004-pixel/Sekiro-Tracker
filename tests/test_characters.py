@@ -1,6 +1,7 @@
 import json
 import struct
 from pathlib import Path
+from typing import Any
 
 import pytest
 from flask.testing import FlaskClient
@@ -20,7 +21,7 @@ class App:
         self.file = root / characters.FILE_NAME
         self.names = root / characters.OLD_NAMES
         self.endings = root / characters.OLD_ENDINGS
-        self.save = root / str(ACCOUNT) / "S0000.sl2"
+        self.save: Any = root / str(ACCOUNT) / "S0000.sl2"
         monkeypatch.setattr(tracker, "OUTPUT_PATH", root / "achievement_state.json")
         monkeypatch.setattr(server, "STATE_PATH", root / "achievement_state.json")
         monkeypatch.setattr(server.app_settings, "SETTINGS_PATH", root / "settings.json")
@@ -127,7 +128,7 @@ def test_a_reused_slot_asks_and_new_starts_blank(app: App, between: str | None) 
     assert content(character) == ("", [])
     assert "ask" not in character
     assert character["previous"] == {"name": "Wolf", "ticks": 1}
-    assert app.record()["previous"] == [{"name": "Wolf", "endings": {STEP_A: True}}]
+    assert app.record()["previous"] == [{"name": "Wolf", "endings": {STEP_A: True}, "owed": []}]
 
 
 def test_a_restored_backup_keeps_everything_after_same(app: App) -> None:
@@ -262,7 +263,7 @@ def test_old_names_and_ticks_move_to_the_first_save(app: App) -> None:
 def test_a_new_player_gets_no_notice(app: App) -> None:
     app.play(100)
     assert app.state()["copied_notice"] is False
-    assert json.loads(app.file.read_text())["copied"] == [app.names.name, app.endings.name]
+    assert json.loads(app.file.read_text())["claimed"] is True
 
 
 @pytest.mark.parametrize("damage", ["{", "[]", '{"0": 1}'])
@@ -287,6 +288,102 @@ def test_a_damaged_old_file_is_reported_and_copied_once_repaired(
     assert app.state()["characters_error"] == ""
 
 
+GOOD = {"names": '{"0": "Wolf"}', "endings": json.dumps({STEP_A: True})}
+
+
+@pytest.mark.parametrize("broken", [["names"], ["endings"], ["names", "endings"]])
+def test_repaired_old_files_go_to_the_first_account_only(app: App, broken: list[str]) -> None:
+    for name, text in GOOD.items():
+        getattr(app, name).write_text("{" if name in broken else text)
+    app.play(100)
+    for name in broken:
+        getattr(app, name).write_text(GOOD[name])
+    assert content(app.play(5, 6, account=OTHER)["0"]) == ("", [])
+    assert app.state()["characters_error"] == ""
+    shown = app.play(100, 200)
+    assert content(shown["0"]) == WOLF
+    assert content(shown["1"]) == ("", [])
+
+
+def test_a_read_without_characters_does_not_claim_the_old_files(app: App) -> None:
+    for name in GOOD:
+        getattr(app, name).write_text("{")
+    assert app.play(account=OTHER) == {}
+    app.play(100)
+    for name, text in GOOD.items():
+        getattr(app, name).write_text(text)
+    assert content(app.play(5, account=OTHER)["0"]) == ("", [])
+    assert content(app.play(100)["0"]) == WOLF
+
+
+@pytest.mark.parametrize("answer", ["same", "new"])
+@pytest.mark.parametrize("broken", [["names"], ["names", "endings"]])
+def test_repaired_old_files_follow_the_character_not_the_slot(
+    app: App, broken: list[str], answer: str
+) -> None:
+    for name, text in GOOD.items():
+        getattr(app, name).write_text("{" if name in broken else text)
+    app.play(100)
+    assert "ask" in app.play(5)["0"]
+    assert app.post("characters", answer=answer) == 200
+    for name in broken:
+        getattr(app, name).write_text(GOOD[name])
+    character = app.play(6)["0"]
+    if answer == "new":
+        assert content(character) == ("", [])
+        assert app.post("characters", answer="undo") == 200
+    assert content(app.shown()["0"]) == WOLF
+
+
+def test_a_late_copy_keeps_what_the_player_did(app: App) -> None:
+    app.names.write_text("{")
+    app.endings.write_text("{")
+    app.play(100, 200, 300)
+    assert app.post("slot-names", name="Owl") == 200
+    assert app.post("slot-names", slot="1", name="") == 200
+    assert app.tick(STEP_A) == app.tick(STEP_A, False) == 200
+    app.names.write_text('{"0": "Wolf", "1": "Wolf", "2": "Wolf"}')
+    app.endings.write_text(json.dumps({STEP_A: True, STEP_B: True}))
+    shown = app.play(101, 201, 301)
+    assert content(shown["0"]) == ("Owl", [STEP_B])
+    assert [shown[slot]["name"] for slot in "12"] == ["", "Wolf"]
+
+
+def test_a_repaired_file_is_copied_without_a_new_game_save(app: App) -> None:
+    for name in GOOD:
+        getattr(app, name).write_text("{")
+    app.write(100)
+    version = tracker.update_snapshot(app.save, None)
+    snapshot = server.STATE_PATH.read_bytes()
+    assert tracker.update_snapshot(app.save, version) == version
+    for name, text in GOOD.items():
+        getattr(app, name).write_text(text)
+    assert tracker.update_snapshot(app.save, version) == version
+    assert content(app.shown()["0"]) == WOLF
+    assert server.STATE_PATH.read_bytes() == snapshot
+
+
+@pytest.mark.parametrize("current", ["other account", "no save"])
+def test_nothing_is_shown_or_changed_unless_its_save_is_current(app: App, current: str) -> None:
+    app.endings.write_text(json.dumps({STEP_A: True}))
+    old = app.play(100)["0"]["id"]
+    app.fill()
+    before = app.file.read_bytes()
+    if current == "no save":
+        app.save = None
+    else:
+        app.write(5, account=OTHER)
+    state = app.state()
+    assert state["slots"] == state["characters"] == {}
+    assert state["copied_notice"] is False
+    assert state["waiting"] is (current == "other account")
+    assert app.post("slot-names", id=old, name="Owl") == 409
+    assert app.tick(STEP_B, id=old) == 409
+    assert app.post("characters", id=old, answer="undo") == 409
+    assert app.client.post("/api/characters/notice").status_code == 409
+    assert app.file.read_bytes() == before
+
+
 def test_a_crash_while_copying_changes_nothing(app: App, monkeypatch: pytest.MonkeyPatch) -> None:
     app.names.write_text('{"0": "Wolf"}')
     app.endings.write_text(json.dumps({STEP_A: True}))
@@ -304,7 +401,7 @@ def _fail(*_args) -> None:
     raise PermissionError("in use")
 
 
-@pytest.mark.parametrize("damage", ["{", "[]", '{"copied": [], "accounts": {"1": {}}}'])
+@pytest.mark.parametrize("damage", ["{", "[]", '{"claimed": true, "accounts": {"1": {}}}'])
 def test_a_damaged_record_is_left_alone_and_the_rest_still_shows(app: App, damage: str) -> None:
     app.play(100)
     app.fill()

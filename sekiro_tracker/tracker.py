@@ -20,6 +20,7 @@ def _file_version(path: Path) -> tuple[int, int]:
 def update_snapshot(save_path: Path, last_version: tuple[int, int] | None) -> tuple[int, int]:
     version = _file_version(save_path)
     if version == last_version:
+        characters.retry_old_files(OUTPUT_PATH.parent)
         return version
 
     data = read_save_file(save_path)

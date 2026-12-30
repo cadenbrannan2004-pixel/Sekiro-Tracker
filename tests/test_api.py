@@ -69,3 +69,9 @@ def test_every_section_has_a_switch_a_page_and_a_sidebar_entry(client: FlaskClie
         assert f'data-section-toggle="{section}"' in page
         assert f'data-page="{section}"' in page
         assert f'<li data-section="{section}"><a href="#/{section}">' in page
+
+
+def test_the_status_is_announced_without_the_save_age(client: FlaskClient) -> None:
+    page = client.get("/").get_data(as_text=True)
+    assert '<span id="status" class="status" aria-live="polite">' in page
+    assert '<span id="status-age" aria-live="off">' in page

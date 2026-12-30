@@ -97,6 +97,22 @@ def static_files(filename):
     return send_from_directory(WEB_DIR, filename)
 
 
+def _read_snapshot(save_path) -> dict | None:
+    state = load_json(STATE_PATH, None)
+    if state is not None and (save_path is None or state.get("source") != str(save_path)):
+        return {"waiting": save_path is not None, "slots": {}}
+    return state
+
+
+def _editable_snapshot() -> dict:
+    state = _read_snapshot(app_settings.save_path()) or {}
+    if not state.get("slots"):
+        raise characters.ChangedError("The tracker hasn't read this save yet")
+    if state.get("characters_error"):
+        raise StateFileError(state["characters_error"])
+    return state
+
+
 @app.route("/api/state")
 def api_state():
     save_path = app_settings.save_path()
@@ -104,18 +120,16 @@ def api_state():
     achievements = read_achievements(steam_id) if steam_id else None
     achievement_list = get_achievement_list(achievements)
 
-    state = load_json(STATE_PATH, None)
+    state = _read_snapshot(save_path)
     if state is None:
         return jsonify({"error": "achievement_state.json not found yet -- "
                                   "is tracker.py running?",
                         "achievements": achievement_list,
                         "bosses": get_account_bosses(achievements, [])}), 404
 
-    source = state.pop("source", None)
+    state.pop("source", None)
     account = state.pop("account", None)
     error = state.pop("characters_error", "")
-    if save_path and source != str(save_path):
-        state = {"waiting": True, "slots": {}}
     slots = state.get("slots", {})
     state |= characters.show(STATE_PATH.parent, account, slots)
     if error:
@@ -127,11 +141,9 @@ def api_state():
 
 
 def _edit_character(payload: dict, change) -> None:
-    state = load_json(STATE_PATH, {})
-    if payload["slot"] not in state.get("slots", {}):
+    state = _editable_snapshot()
+    if payload["slot"] not in state["slots"]:
         raise characters.ChangedError("The character in this slot changed")
-    if state.get("characters_error"):
-        raise StateFileError(state["characters_error"])
     characters.edit(STATE_PATH.parent, state.get("account"), payload["slot"], payload["character"], change)
 
 
@@ -163,8 +175,7 @@ def api_characters_post():
 
 @app.route("/api/characters/notice", methods=["POST"])
 def api_characters_notice_post():
-    state = load_json(STATE_PATH, {})
-    characters.dismiss_notice(STATE_PATH.parent, state.get("account"))
+    characters.dismiss_notice(STATE_PATH.parent, _editable_snapshot().get("account"))
     return jsonify({"ok": True})
 
 

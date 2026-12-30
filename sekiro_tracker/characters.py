@@ -23,6 +23,7 @@ def _is_content(value) -> bool:
         isinstance(value, dict)
         and isinstance(value.get("name"), str)
         and _is_ticks(value.get("endings"))
+        and isinstance(value.get("owed"), list)
     )
 
 
@@ -45,9 +46,9 @@ def _is_account(value) -> bool:
 
 
 def _load(folder: Path) -> dict:
-    data = load_json(folder / FILE_NAME, {"copied": [], "accounts": {}})
+    data = load_json(folder / FILE_NAME, {"claimed": False, "accounts": {}})
     if not (
-        isinstance(data.get("copied"), list)
+        isinstance(data.get("claimed"), bool)
         and isinstance(data.get("accounts"), dict)
         and all(map(_is_account, data["accounts"].values()))
     ):
@@ -64,13 +65,13 @@ def _load_old(folder: Path, name: str) -> dict:
 
 
 def _new_character(play_time: int | None) -> dict:
-    return {"id": token_hex(8), "name": "", "endings": {}, "play_time": play_time, "previous": []}
+    return {"id": token_hex(8), "name": "", "endings": {}, "owed": [], "play_time": play_time, "previous": []}
 
 
 def _content(character: dict) -> dict | None:
-    if not character["name"] and not any(character["endings"].values()):
+    if not character["name"] and not any(character["endings"].values()) and not character["owed"]:
         return None
-    return {"name": character["name"], "endings": character["endings"]}
+    return {key: character[key] for key in ("name", "endings", "owed")}
 
 
 def _notice_change(character: dict, play_time: int | None) -> None:
@@ -84,25 +85,55 @@ def _notice_change(character: dict, play_time: int | None) -> None:
         character["play_time"] = play_time
 
 
-def _copy_old_files(folder: Path, data: dict, account: dict, slots: dict[str, dict]) -> None:
+def _claim_old_files(folder: Path, data: dict, account: dict) -> None:
+    data["claimed"] = True
     characters = account["slots"]
+    for character in characters.values():
+        character["owed"] = [OLD_NAMES, OLD_ENDINGS]
+    try:
+        names = _load_old(folder, OLD_NAMES)
+    except StateFileError:
+        return
+    for slot in names.keys() - characters.keys():
+        characters[slot] = _new_character(None) | {"empty": True, "owed": [OLD_NAMES]}
+
+
+def _owed(account: dict, file: str) -> list[tuple[str, dict]]:
+    return [(slot, content)
+            for slot, character in account["slots"].items()
+            for content in (character, *character["previous"])
+            if file in content["owed"]]
+
+
+def _copy_old_files(folder: Path, data: dict) -> None:
     for file in (OLD_NAMES, OLD_ENDINGS):
-        if file in data["copied"]:
+        owed = [(account, *row) for account in data["accounts"].values() for row in _owed(account, file)]
+        if not owed:
             continue
         try:
             old = _load_old(folder, file)
         except StateFileError:
             continue
-        if file == OLD_NAMES:
-            for slot, name in old.items():
-                if slot not in characters:
-                    characters[slot] = _new_character(None) | {"empty": True}
-                characters[slot]["name"] = characters[slot]["name"] or name
-        elif any(old.values()):
-            for slot in slots:
-                characters[slot]["endings"] = old | characters[slot]["endings"]
-            account["notice"] = True
-        data["copied"].append(file)
+        for account, slot, content in owed:
+            content["owed"].remove(file)
+            if file == OLD_NAMES:
+                content["name"] = old.get(slot, "")
+            elif any(old.values()):
+                content["endings"] = old | content["endings"]
+                account["notice"] = True
+            character = account["slots"][slot]
+            character["previous"] = list(filter(_content, character["previous"]))
+            if not _content(character):
+                character.pop("ask", None)
+
+
+def retry_old_files(folder: Path) -> None:
+    with STATE_LOCK:
+        data = _load(folder)
+        before = deepcopy(data)
+        _copy_old_files(folder, data)
+        if data != before:
+            save_json(folder / FILE_NAME, data)
 
 
 def update(folder: Path, account: str | None, slots: dict[str, dict]) -> None:
@@ -121,8 +152,9 @@ def update(folder: Path, account: str | None, slots: dict[str, dict]) -> None:
                 _notice_change(record["slots"][slot], play_time)
             else:
                 record["slots"][slot] = _new_character(play_time)
-        if slots:
-            _copy_old_files(folder, data, record, slots)
+        if slots and not data["claimed"]:
+            _claim_old_files(folder, data, record)
+        _copy_old_files(folder, data)
         if data != before:
             save_json(folder / FILE_NAME, data)
 
@@ -155,12 +187,9 @@ def show(folder: Path, account: str | None, slots: dict[str, dict]) -> dict:
     record = data["accounts"].get(account, {"slots": {}})
     result["characters"] = {id: _show(row) for id, row in record["slots"].items() if id in slots}
     result["copied_notice"] = record.get("notice", False)
-    for file in (OLD_NAMES, OLD_ENDINGS):
-        if file not in data["copied"]:
-            try:
-                _load_old(folder, file)
-            except StateFileError as exc:
-                result["characters_error"] = f"Your earlier {'names' if file == OLD_NAMES else 'ending ticks'} couldn't be copied. {exc}"
+    result["characters_error"] = ". ".join(
+        f"Your earlier {what} couldn't be copied. {file} is damaged or can't be read"
+        for file, what in ((OLD_NAMES, "names"), (OLD_ENDINGS, "ending ticks")) if _owed(record, file))
     return result
 
 
@@ -185,6 +214,7 @@ def rename(name: str):
     def change(character: dict) -> None:
         _need_no_question(character)
         character["name"] = name
+        character["owed"] = [file for file in character["owed"] if file != OLD_NAMES]
 
     return change
 
@@ -212,7 +242,7 @@ def same(character: dict) -> None:
 
 def new(character: dict) -> None:
     same(character)
-    _set_aside(character, {"name": "", "endings": {}})
+    _set_aside(character, {"name": "", "endings": {}, "owed": []})
 
 
 def undo(character: dict) -> None:

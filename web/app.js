@@ -253,10 +253,9 @@ themeSwitch.addEventListener("change", () => {
   saveSetting(rowLabel(themeSwitch), "theme", themeSwitch.checked ? "dark" : "light");
 });
 
-function setStatus(text, cls) {
-  if (statusEl.textContent === text) return;
-  statusEl.setAttribute("aria-live", cls === "error" ? "polite" : "off");
-  statusEl.textContent = text;
+function setStatus(text, cls, age = "") {
+  setText("status-text", text);
+  setText("status-age", age);
   statusEl.className = `status ${cls || ""}`;
 }
 
@@ -849,8 +848,9 @@ const slotLabel = (id) => characterIn(id)?.name || slotNumber(id);
 const questionEl = document.getElementById("question");
 const copiedNotice = document.getElementById("copied-notice");
 let questionId = null;
+let questionKey = null;
 
-const keptText = ({ name, ticks }) => [name && `the name “${name}”`, ticks && `${ticks} ending tick${ticks === 1 ? "" : "s"}`].filter(Boolean).join(" and ");
+const keptText = ({ name, ticks }) => [name && `the name “${name}”`, ticks && `${ticks} ending tick${ticks === 1 ? "" : "s"}`].filter(Boolean).join(" and ") || "anything in the damaged file";
 
 async function answerQuestion(slot, character, answer, label) {
   const { ok } = await save(label, "/api/characters", { slot, character, answer });
@@ -863,7 +863,9 @@ function renderQuestion(slots) {
   const slot = asked(selectedSlot) ? selectedSlot : Object.keys(slots).find(asked);
   const character = characterIn(slot);
   const id = character?.id ?? null;
-  if (id === questionId) return;
+  const key = character ? JSON.stringify([id, character.ask]) : null;
+  if (key === questionKey) return;
+  questionKey = key;
   questionId = id;
   questionEl.innerHTML = "";
   if (!character) return;
@@ -871,8 +873,8 @@ function renderQuestion(slots) {
   questionEl.innerHTML =
     `<p><strong>${esc(name ? `Is ${slotNumber(slot)} still “${name}”?` : `Is ${slotNumber(slot)} still the same character?`)}</strong> ` +
     `It looks different from last time. “Same” keeps ${esc(keptText(character.ask))}, and is also right if you restored a backup. “New” starts blank, and you can undo it in Settings.</p>` +
-    `<div class="answers"><button type="button" class="button plain" data-answer="same">Same character</button>` +
-    `<button type="button" class="button plain" data-answer="new">New character</button></div>`;
+    `<div class="answers"><button type="button" class="button plain" id="answer-same" data-answer="same">Same character</button>` +
+    `<button type="button" class="button plain" id="answer-new" data-answer="new">New character</button></div>`;
   for (const button of questionEl.querySelectorAll("button")) {
     button.addEventListener("click", async () => {
       const buttons = questionEl.querySelectorAll("button");
@@ -920,7 +922,6 @@ function renderTabs(slots) {
   }
 }
 
-let settingsKey = null;
 let openPage = null;
 let stateChecked = false;
 const pages = [...document.querySelectorAll("[data-page]")];
@@ -944,7 +945,6 @@ function showPage() {
   const focusInPage = pages.some((page) => page.contains(document.activeElement));
   openPage = name;
   openMenu(false);
-  settingsKey = null;
   for (const page of pages) page.hidden = page.dataset.page !== name;
   for (const link of sidebar.querySelectorAll("a")) {
     if (link.hash === `#/${name}`) link.setAttribute("aria-current", "page");
@@ -978,56 +978,74 @@ sidebar.addEventListener("click", (event) => {
   focusPage();
 });
 
-async function saveSlotName(id, character, input, savedEl) {
+function say(el, text) {
+  el.textContent = text;
+  clearTimeout(el.timer);
+  el.timer = setTimeout(() => { el.textContent = ""; }, 3000);
+}
+
+async function saveSlotName(id, input, savedEl) {
+  const character = characterIn(id);
+  if (!character || character.id !== input.dataset.character) return;
   const submitted = input.value;
   const { ok, body } = await save(`the name for ${slotNumber(id)}`, "/api/slot-names", { slot: id, character: character.id, name: submitted });
-  if (!ok) {
-    if (input.value === submitted) input.value = character.name;
-    return;
-  }
-  character.name = body.name;
-  renderTabs(lastData.slots || {});
-  if (input.value !== submitted) return;
-  input.value = body.name;
-  savedEl.textContent = "Saved";
-  setTimeout(() => { savedEl.textContent = ""; }, 1200);
+  if (ok) character.name = body.name;
+  if (input.dataset.character !== character.id) return;
+  if (input.value === submitted) input.value = character.name;
+  renderAll();
+  if (ok) say(savedEl, "Saved");
+}
+
+async function bringBack(id, row) {
+  const [input, button, savedEl] = ["input", "button", ".saved"].map((part) => row.querySelector(part));
+  const { id: character, previous } = characterIn(id);
+  button.disabled = true;
+  const ok = await answerQuestion(id, character, "undo", `the change to ${slotNumber(id)}`);
+  button.disabled = false;
+  if (ok) say(savedEl, `Brought back ${keptText(previous)}`);
+  if ([document.body, button].includes(document.activeElement)) input.focus();
+}
+
+function newNameRow(id) {
+  const li = document.createElement("li");
+  li.dataset.slot = id;
+  li.innerHTML = `<label for="slot-name-${id}">${slotNumber(id)}<span class="ng"></span></label>` +
+                 `<input id="slot-name-${id}" type="text" maxlength="32" autocomplete="off" placeholder="${slotNumber(id)}">` +
+                 `<span class="saved" aria-live="polite"></span>` +
+                 `<button type="button" class="button plain" hidden></button>`;
+  const input = li.querySelector("input");
+  input.addEventListener("keydown", (event) => { if (event.key === "Enter") input.blur(); });
+  input.addEventListener("change", () => saveSlotName(id, input, li.querySelector(".saved")));
+  li.querySelector("button").addEventListener("click", () => bringBack(id, li));
+  return li;
+}
+
+function renderNameRow(li, id, entry) {
+  const character = characterIn(id);
+  const { id: characterId = "", name = "", previous, ask } = character ?? {};
+  const input = li.querySelector("input");
+  const button = li.querySelector("button");
+  const typing = document.activeElement === input && input.dataset.character === characterId && input.value !== input.dataset.name;
+  if (!typing && input.value !== name) input.value = name;
+  input.dataset.character = characterId;
+  input.dataset.name = name;
+  input.disabled = !character || Boolean(ask);
+  li.querySelector(".ng").textContent = ngLabel(entry);
+  button.hidden = !previous;
+  button.textContent = previous ? `Bring back ${keptText(previous)}` : "";
 }
 
 function renderSettings(slots) {
   const ids = Object.keys(slots);
-  const key = JSON.stringify([ids, ids.map((id) => [characterIn(id)?.id, characterIn(id)?.previous])]);
   const list = document.getElementById("slot-names");
-  if (key === settingsKey || list.contains(document.activeElement)) return;
-  settingsKey = key;
-
-  list.innerHTML = "";
-  if (ids.length === 0) {
-    list.innerHTML = `<li class="settings-empty">No saves found yet.</li>`;
-    return;
-  }
-  for (const id of ids) {
-    const character = characterIn(id);
-    const previous = character?.previous;
-    const li = document.createElement("li");
-    const inputId = `slot-name-${id}`;
-    const ng = ngLabel(slots[id]);
-    li.innerHTML = `<label for="${inputId}">${slotNumber(id)}${ng ? `<span class="ng">${ng}</span>` : ""}</label>` +
-                   `<input id="${inputId}" type="text" maxlength="32" autocomplete="off" placeholder="${slotNumber(id)}">` +
-                   `<span class="saved" aria-live="polite"></span>` +
-                   (previous ? `<button type="button" class="button plain">Bring back ${esc(keptText(previous))}</button>` : "");
-    const input = li.querySelector("input");
-    input.value = character?.name || "";
-    input.disabled = !character || Boolean(character.ask);
-    input.addEventListener("keydown", (event) => { if (event.key === "Enter") input.blur(); });
-    input.addEventListener("change", () => saveSlotName(id, character, input, li.querySelector(".saved")));
-    li.querySelector("button")?.addEventListener("click", async (event) => {
-      event.target.blur();
-      settingsKey = null;
-      await answerQuestion(id, character.id, "undo", `the change to ${slotNumber(id)}`);
-      document.getElementById(inputId)?.focus();
-    });
-    list.appendChild(li);
-  }
+  const hadFocus = list.contains(document.activeElement);
+  for (const row of [...list.children]) if (!(row.dataset.slot in slots)) row.remove();
+  ids.forEach((id, index) => {
+    if (list.children[index]?.dataset.slot !== id) list.insertBefore(newNameRow(id), list.children[index] ?? null);
+    renderNameRow(list.children[index], id, slots[id]);
+  });
+  if (!ids.length) list.innerHTML = `<li class="settings-empty">No saves found yet.</li>`;
+  if (hadFocus && (!list.contains(document.activeElement) || document.activeElement.disabled)) focusPage();
 }
 
 function renderAll() {
@@ -1121,7 +1139,7 @@ function renderConnected() {
   }
   const file = lastData.save_file || "save file";
   const updated = lastData.updated ? ` · updated ${agoText(Date.now() / 1000 - lastData.updated)}` : "";
-  setStatus(`Watching ${file}${updated}`, "ok");
+  setStatus(`Watching ${file}`, "ok", updated);
 }
 
 async function readState() {
@@ -1172,7 +1190,6 @@ function syncSaved() {
       if (postsStarted !== started) return;
       showSavedPath(info);
       for (const [key, apply] of Object.entries(applySetting)) apply(savedSettings[key] = info.settings[key]);
-      settingsKey = null;
       renderAll();
     })
     .catch(() => {});

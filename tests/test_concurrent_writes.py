@@ -17,9 +17,9 @@ from sekiro_tracker.endings import ENDINGS
 ACCOUNT = "76561197960265729"
 REQ_A, REQ_B = [req.id for ending in ENDINGS for req in ending.requirements][:2]
 
-BLANK = {"name": "", "endings": {}, "play_time": 1, "previous": []}
+BLANK = {"name": "", "endings": {}, "play_time": 1, "previous": [], "owed": []}
 SLOTS = {slot: BLANK | {"id": f"id{slot}"} for slot in "01"}
-RECORD = json.dumps({"copied": [], "accounts": {ACCOUNT: {"slots": SLOTS}}})
+RECORD = json.dumps({"claimed": True, "accounts": {ACCOUNT: {"slots": SLOTS}}})
 FIRST, SECOND = [{"slot": slot, "character": f"id{slot}"} for slot in "01"]
 
 Post = Callable[[str, dict], int]
@@ -29,8 +29,10 @@ Post = Callable[[str, dict], int]
 def post(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Post]:
     monkeypatch.setattr(server, "STATE_PATH", tmp_path / "state.json")
     monkeypatch.setattr(app_settings, "SETTINGS_PATH", tmp_path / "settings.json")
-    monkeypatch.setattr(app_settings, "save_path", lambda: tmp_path / ACCOUNT / "S0000.sl2")
-    server.STATE_PATH.write_text(json.dumps({"account": ACCOUNT, "slots": {"0": {}, "1": {}}}))
+    save = tmp_path / ACCOUNT / "S0000.sl2"
+    monkeypatch.setattr(app_settings, "save_path", lambda: save)
+    snapshot = {"source": str(save), "account": ACCOUNT, "slots": {"0": {}, "1": {}}}
+    server.STATE_PATH.write_text(json.dumps(snapshot))
     (tmp_path / characters.FILE_NAME).write_text(RECORD)
     httpd = make_server("127.0.0.1", 0, server.app, threaded=True)
     thread = threading.Thread(target=httpd.serve_forever, args=(0.01,))

@@ -460,7 +460,8 @@ def test_the_page_never_gets_the_record_or_its_account(
     web.mkdir()
     monkeypatch.setattr(server, "WEB_DIR", web)
     monkeypatch.setattr(server, "STATE_PATH", app.state)
-    monkeypatch.setattr(app_settings, "save_path", lambda: None)
+    save = app.root / str(ACCOUNT) / "S0000.sl2"
+    monkeypatch.setattr(app_settings, "save_path", lambda: save)
     app.read(character(SHORE))
     app.read()
     client = server.app.test_client()
