@@ -19,7 +19,7 @@ The owner asked for a run of PRs that need no game or Windows desktop, to review
 | 1 | [#18](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/18) | `feature/achievement-list` | Always lists all 34 achievements |
 | 2 | [#19](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/19) | `fix/reliable-edits` | Protects simultaneous and failed edits |
 | 3 | [#21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21) | `chore/windows-build` | Builds and smoke-tests the exe, aligns versions |
-| 4 | Requirements research | `research/m3-achievement-requirements` | Handbook only |
+| 4 | [#22](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/22) | `research/m3-achievement-requirements` | Handbook only |
 
 `fix/reliable-edits` fixes [H05 and H06](issues.md): simultaneous edits no longer overwrite each other, and a failed edit shows a message and puts the control back. Damaged files are reported instead of replaced.
 
