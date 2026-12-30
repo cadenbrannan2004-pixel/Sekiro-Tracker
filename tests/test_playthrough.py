@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from sekiro_tracker import server, tracker
+from sekiro_tracker import playthrough, server, tracker
 from sekiro_tracker.achievements import build_report
 from sekiro_tracker.boss_map import REQUIRED_BOSSES, get_account_bosses, get_boss_kills
 from sekiro_tracker.event_flags import read_flag
@@ -142,12 +142,53 @@ def test_owl_father_is_disputed_after_the_dragon() -> None:
     assert statuses(*BEFORE_CHOICE, *LOYAL[:3], "owl_father")["owl_father"] == "beaten"
 
 
-def test_both_routes_at_once_is_unknown() -> None:
-    run = get_playthrough(slot(*BEFORE_CHOICE, "great_shinobi_owl", "emma"))
+@pytest.mark.parametrize("loyal", sorted(LOYAL_ONLY))
+@pytest.mark.parametrize("shura", SHURA)
+def test_bosses_from_both_routes_prove_nothing(loyal: str, shura: str) -> None:
+    beaten = {"gyoubu", loyal, shura}
+    run = get_playthrough(slot(*beaten))
+    status = {row["id"]: row["status"] for row in run["bosses"]}
+    assert {id for id, value in status.items() if value == "beaten"} == beaten
+    assert {value for id, value in status.items() if id not in beaten} == {"unknown"}
+    assert run["route"] is run["choice"] is None
+    assert not run["finished"] and not run["choice_next"]
+
+
+@pytest.mark.parametrize(
+    ("boss", "up_next", "passed"),
+    [
+        ("owl_father", {LOYAL[1]}, LOYAL[:1]),
+        ("true_corrupted_monk", {LOYAL[2]}, LOYAL[:1]),
+        ("divine_dragon", {LOYAL[3]}, LOYAL[:2]),
+        ("demon_of_hatred", {LOYAL[3]}, LOYAL[:3]),
+        ("isshin_sword_saint", set(), LOYAL[:3]),
+    ],
+)
+def test_loyal_boss_without_owl_proves_the_route(
+    boss: str, up_next: set[str], passed: list[str]
+) -> None:
+    beaten = [*BEFORE_CHOICE, boss]
+    run = get_playthrough(slot(*beaten))
+    assert run["route"] == "loyal"
+    assert run["finished"] is (boss == "isshin_sword_saint")
+    assert having("closed", *beaten) == set(SHURA)
+    assert having("next", *beaten) == up_next
+    assert having("unknown", *beaten) == set(passed)
+
+
+@pytest.mark.parametrize("unreadable", FLAGS)
+@pytest.mark.parametrize("beaten", [[], [*BEFORE_CHOICE, *LOYAL], [*BEFORE_CHOICE, *SHURA]])
+def test_one_unreadable_flag_prevents_claims(
+    monkeypatch: pytest.MonkeyPatch, unreadable: str, beaten: list[str]
+) -> None:
+    def read(data: bytes, flag: int) -> bool | None:
+        return None if flag == FLAGS[unreadable] else read_flag(data, flag)
+
+    monkeypatch.setattr(playthrough, "read_flag", read)
+    run = get_playthrough(slot(*beaten))
+    assert {row["status"] for row in run["bosses"]} <= {"beaten", "unknown"}
     assert run["route"] is None
-    assert run["choice"] is None
-    assert having("closed", *BEFORE_CHOICE, "great_shinobi_owl", "emma") == set()
-    assert "isshin_ashina" in having("unknown", *BEFORE_CHOICE, "great_shinobi_owl", "emma")
+    assert not run["finished"] and not run["choice_next"]
 
 
 def test_run_lines_do_not_name_the_choice() -> None:
@@ -166,6 +207,13 @@ def test_short_data_is_unknown(length: int) -> None:
     assert {row["status"] for row in run["bosses"]} == {"unknown"}
     assert not run["finished"] and not run["choice_next"] and run["choice"] is None
     assert set(account(data).values()) == {None}
+
+
+def test_missing_inventory_is_unknown_unless_the_flag_is_set() -> None:
+    for length in (0x4B4 + 40, INVENTORY_START, INVENTORY_START + 20):
+        assert set(account(slot()[:length]).values()) == {None}
+        beaten = account(slot("emma")[:length])
+        assert beaten == {"corrupted_monk_ghost": None, "headless_ape": None, "emma": True}
 
 
 @pytest.mark.parametrize(

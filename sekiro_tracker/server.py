@@ -110,7 +110,8 @@ def api_state():
     if state is None:
         return jsonify({"error": "achievement_state.json not found yet -- "
                                   "is tracker.py running?",
-                        "achievements": achievement_list}), 404
+                        "achievements": achievement_list,
+                        "bosses": get_account_bosses(achievements, [])}), 404
 
     state["names"] = load_json(SLOT_NAMES_PATH, {})
     state["achievements"] = achievement_list

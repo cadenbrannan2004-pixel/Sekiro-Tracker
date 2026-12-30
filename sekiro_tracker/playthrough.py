@@ -10,63 +10,77 @@ SHARED_STAGES = [
     ["folding_screen_monkeys", "guardian_ape", "corrupted_monk_ghost"],
 ]
 LOYAL_STAGES = [
-    ["great_shinobi_owl"],
+    ["great_shinobi_owl", "owl_father"],
     ["true_corrupted_monk"],
-    ["divine_dragon"],
+    ["divine_dragon", "demon_of_hatred"],
     ["isshin_sword_saint"],
 ]
 SHURA_STAGES = [["emma"], ["isshin_ashina"]]
 OPTIONAL = {"lady_butterfly", "headless_ape", "owl_father", "demon_of_hatred"}
-SHURA_ONLY = {"emma", "isshin_ashina"}
-LOYAL_ONLY = {
-    "great_shinobi_owl",
-    "owl_father",
-    "true_corrupted_monk",
-    "divine_dragon",
-    "demon_of_hatred",
-    "isshin_sword_saint",
-}
-ROUTE_BOSSES = SHURA_ONLY | LOYAL_ONLY
+SHURA_ONLY = {id for stage in SHURA_STAGES for id in stage}
+LOYAL_ONLY = {id for stage in LOYAL_STAGES for id in stage}
+ROUTE_STAGES = {"loyal": LOYAL_STAGES, "shura": SHURA_STAGES}
+CLOSED = {"loyal": SHURA_ONLY, "shura": LOYAL_ONLY}
 
 
-def _next_stage(stages: list[list[str]], beaten: dict[str, bool | None]) -> list[str]:
-    for stage in stages:
-        left = [id for id in stage if beaten[id] is not True]
-        if left:
-            return left
-    return []
+def _find_route(beaten: dict[str, bool | None]) -> str | None:
+    if None in beaten.values():
+        return None
+    loyal = any(beaten[id] for id in LOYAL_ONLY)
+    shura = any(beaten[id] for id in SHURA_ONLY)
+    if loyal and shura:
+        return None
+    return "loyal" if loyal else "shura" if shura else "open"
 
 
-def _status(id: str, beaten: dict[str, bool | None], route: str | None, up_next: list[str]) -> str:
+def _split_stages(
+    route: str | None, beaten: dict[str, bool | None]
+) -> tuple[list[list[str]], list[list[str]]]:
+    if route == "open":
+        done = next(
+            (i for i, stage in enumerate(SHARED_STAGES) if not all(beaten[id] for id in stage)),
+            len(SHARED_STAGES),
+        )
+        return SHARED_STAGES[:done], SHARED_STAGES[done:]
+    if route is None:
+        return [], []
+    stages = ROUTE_STAGES[route]
+    done = max(i for i, stage in enumerate(stages) if any(beaten[id] for id in stage)) + 1
+    return SHARED_STAGES + stages[:done], stages[done:]
+
+
+def _status(
+    id: str,
+    beaten: dict[str, bool | None],
+    route: str | None,
+    passed: list[list[str]],
+    ahead: list[list[str]],
+) -> str:
     if beaten[id] is True:
         return "beaten"
-    if beaten[id] is None or (route is None and id in ROUTE_BOSSES):
+    if route is None:
         return "unknown"
-    if route == "open" and id in ROUTE_BOSSES:
+    if route == "open" and id in LOYAL_ONLY | SHURA_ONLY:
         return "choice"
-    if id in (SHURA_ONLY if route == "loyal" else LOYAL_ONLY if route == "shura" else ()):
+    if id in CLOSED.get(route, ()):
         return "closed"
-    if id == "owl_father" and beaten["divine_dragon"]:
+    if id == "owl_father" and any("divine_dragon" in stage for stage in passed):
         return "maybe_closed"
     if id in OPTIONAL:
         return "optional"
-    return "next" if id in up_next else "ahead"
+    if any(id in stage for stage in passed):
+        return "unknown"
+    return "next" if id in ahead[0] else "ahead"
 
 
 def get_playthrough(slot_data: bytes) -> dict:
     beaten = {boss.id: read_flag(slot_data, boss.flag) for boss in REQUIRED_BOSSES}
-    refused = beaten["great_shinobi_owl"]
-    sided = beaten["emma"] or beaten["isshin_ashina"]
-    route = None
-    if refused is not None and sided is not None and not (refused and sided):
-        route = "loyal" if refused else "shura" if sided else "open"
-
-    stages = SHARED_STAGES + {"loyal": LOYAL_STAGES, "shura": SHURA_STAGES}.get(route or "", [])
-    up_next = _next_stage(stages, beaten)
+    route = _find_route(beaten)
+    passed, ahead = _split_stages(route, beaten)
     warning = {"open": CHOICE_OPEN, "loyal": OWL_REFUSED, "shura": OWL_SIDED}.get(route or "")
     rows = []
     for boss in REQUIRED_BOSSES:
-        status = _status(boss.id, beaten, route, up_next)
+        status = _status(boss.id, beaten, route, passed, ahead)
         rows.append(
             {
                 "id": boss.id,
@@ -80,7 +94,6 @@ def get_playthrough(slot_data: bytes) -> dict:
         "bosses": rows,
         "route": route,
         "choice": asdict(warning) if warning else None,
-        "choice_next": route == "open" and not up_next,
-        "finished": bool(beaten["isshin_sword_saint"] or beaten["isshin_ashina"])
-        and route is not None,
+        "choice_next": route == "open" and not ahead,
+        "finished": route in ROUTE_STAGES and not ahead,
     }

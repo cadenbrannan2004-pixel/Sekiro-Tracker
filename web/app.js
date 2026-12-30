@@ -342,8 +342,8 @@ new ResizeObserver(positionPlayer).observe(document.body);
 addEventListener("resize", positionPlayer);
 
 const seenBySlot = {};
-let seen = null;
-let firstLook = false;
+let seen = new Set();
+let firstLook = true;
 const newSince = {};
 const HIGHLIGHT_MS = { "1m": 60_000, "5m": 300_000 };
 
@@ -714,15 +714,16 @@ function renderView() {
     renderSettings(slots);
     return;
   }
+  firstLook = !(selectedSlot in seenBySlot);
+  seen = seenBySlot[selectedSlot] ??= new Set();
+
   renderRun(slots[selectedSlot]);
+  renderBosses(lastData.bosses || {});
   if (ids.length === 0) {
     renderAchievements(lastData.achievements);
     setStatus("no active save slots found", "error");
     return;
   }
-
-  firstLook = !(selectedSlot in seenBySlot);
-  seen = seenBySlot[selectedSlot] ??= new Set();
 
   const report = slots[selectedSlot].report;
 
@@ -754,7 +755,6 @@ function renderView() {
     gourd_seeds: piecesText(gourdRows, "seeds found"),
     prosthetic_tools: piecesText(toolRows, "tools fitted"),
   });
-  renderBosses(lastData.bosses || {});
 }
 
 function agoText(seconds) {
@@ -781,6 +781,7 @@ async function refreshState() {
       const body = await res.json().catch(() => ({}));
       setStatus(body.error || `error ${res.status}`, "error");
       if (body.achievements) renderAchievements(body.achievements);
+      if (body.bosses) keepOpenAndFocused(document.querySelector(".page"), () => renderBosses(body.bosses));
       return;
     }
     lastData = await res.json();

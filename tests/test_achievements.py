@@ -138,5 +138,6 @@ def test_api_always_returns_the_full_list(
         server.STATE_PATH.write_text(json.dumps(state))
     response = server.app.test_client().get("/api/state")
     assert response.status_code == (404 if state is None else 200)
-    rows = response.get_json()["achievements"]
-    assert [row["name"] for row in rows] == list(ACHIEVEMENTS)
+    body = response.get_json()
+    assert [row["name"] for row in body["achievements"]] == list(ACHIEVEMENTS)
+    assert all(row["defeated"] is None for row in body["bosses"]["required"])

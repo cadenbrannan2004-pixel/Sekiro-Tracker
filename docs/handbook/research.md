@@ -62,7 +62,9 @@ Each main boss sets one flag when beaten, and the flags clear when New Game+ sta
 
 **Item order** — Memories are goods 5200 to 5213 and Remnants 5300 to 5313, with matching last digits: 00 Gyoubu, 01 Lady Butterfly, 02 Genichiro, 03 Folding Screen Monkeys, 04 Guardian Ape, 05 Corrupted Monk in Ashina Depths, 06 Great Shinobi Owl, 07 Owl (Father), 08 True Corrupted Monk, 09 Divine Dragon, 10 Demon of Hatred, 11 Isshin the Sword Saint, 12 Isshin Ashina, 13 Headless Ape. The [published names](achievement-requirements.md#candidate-ids) settle 10 and 11, because every save here has both or neither. The app uses only 05, 12, and 13. Emma has no item.
 
-**Not visible** — Siding with Owl sets none of these flags. The route is known only once Owl, Emma, or Isshin Ashina is beaten.
+**Not visible** — Siding with Owl sets none of these flags. The route is known only once a boss found on one route is beaten.
+
+**How the app reads a route** — Any boss found on only one route proves that route, even if an earlier boss on it has no flag. That earlier boss then shows as unknown, because the story should already be past it. If bosses from both routes are beaten, or any boss flag can't be read, the app shows only what is beaten and marks the rest unknown.
 
 ## Verify a candidate mapping
 

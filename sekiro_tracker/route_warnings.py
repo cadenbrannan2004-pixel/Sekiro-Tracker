@@ -67,7 +67,7 @@ CHOICE_OPEN = RouteWarning(
 
 OWL_REFUSED = RouteWarning(
     "A story choice closed some of these",
-    "You refused Owl and beat him, so Emma and Isshin Ashina are closed until New Game+.",
+    "You refused Owl, so Emma and Isshin Ashina are closed until New Game+.",
 )
 
 OWL_SIDED = RouteWarning(
