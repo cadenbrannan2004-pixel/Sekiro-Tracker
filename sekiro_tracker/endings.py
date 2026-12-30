@@ -41,6 +41,7 @@ ENDINGS: list[Ending] = [
         EndingRequirement("return_persimmon", "Gave the Divine Child the Persimmon and acquired Kuro's Rice"),
         EndingRequirement("return_sweet_rice_balls", "Acquired Sweet Rice Balls from Kuro "),
         EndingRequirement("return_rice_ball_eaten", "Ate a Sweet Rice Ball, then told the Divine Child about it"),
+        EndingRequirement("return_infested_given", "Gave Holy Chapter: Infested to the Divine Child"),
         EndingRequirement("return_illusory_hall", "Spoke to the Divine Child in Illusory Hall"),
         EndingRequirement("return_dragons_return", "Acquired Holy Chapter: Dragon's Return and gave it to Divine Child"),
         EndingRequirement("return_serpent_viscera", "Collected both Serpent Viscera and gave it to Divine Child"),
