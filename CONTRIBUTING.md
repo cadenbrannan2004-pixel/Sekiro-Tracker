@@ -50,7 +50,7 @@ To release, with the owner's approval:
 2. Open the PR from `dev` to `main`, download its exe, and test it on Windows with the game. Then merge it with a merge commit.
 3. Tag that merge commit on main as `vMAJOR.MINOR.PATCH` and push the tag. The workflow stops if the tag and versions differ. Otherwise it builds the app and creates a draft release with the exe attached. It never publishes.
 4. Download the exe from the draft and check it on Windows once more, because that is the file players get.
-5. Edit the generated notes and remove any AI credit. For v2.0.0 they start at PR #16 and have no comparison with v1.0.0, because main's history was rewritten after that release. The owner then publishes the draft by hand as the latest release, not a pre-release. The in-app updater offers it only after that.
+5. Edit the generated notes and remove any AI credit. Check which PRs they cover and correct the range by hand. For v2.0.0, the first new PR is #16. GitHub may pick a different start, because main's history was rewritten after v1.0.0 and the tag workflow has never run. The owner then publishes the draft by hand as the latest release, not a pre-release. The in-app updater offers it only after that.
 
 The updater asks GitHub for the latest published release, so it never sees a draft or a pre-release. v1.0.0 has no updater at all. Its players must download v2.0.0 by hand, and v2.0.0 is the first version that can update itself.
 

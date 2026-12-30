@@ -1,6 +1,6 @@
 # Save research
 
-These are the current parser assumptions. Record the game version and evidence when verifying a mapping. The public README reports testing on game version 1.06.
+These are the current parser assumptions. Record the game version and evidence when verifying a mapping. The public README says the earlier version was tested on game version 1.06.
 
 ## Where to investigate
 

@@ -59,7 +59,7 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **Ending ticks stay in New Game+.** The ending steps a player has ticked stay as they are when the character starts New Game+. Nothing resets, and there is no separate checklist for each run.
 
-**No screenshots in the app.** Guides are the timestamped videos in the app, plus "See pictures" links to wiki pages.
+**No screenshots in the app.** Guides are the timestamped videos in the app. "See pictures" links to wiki pages are planned, not built yet.
 
 ## Proposed design test
 

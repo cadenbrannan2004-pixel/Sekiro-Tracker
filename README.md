@@ -29,7 +29,7 @@ The app isn't code-signed, so Windows SmartScreen may warn you the first time. C
  
 - Windows PC with Sekiro: Shadows Die Twice on Steam
 - The game has saved at least once (your save is found automatically at `%APPDATA%\Sekiro\<your Steam ID>\S0000.sl2`)
-- Tested on game version 1.06
+- The earlier version was tested on game version 1.06. This one still needs to be checked in game
 
 It tracks:
 - **This Run** (the bosses and idols for the playthrough you're on right now, starts over in New Game+)
@@ -56,7 +56,7 @@ No game files are modified. Everything is read-only
 
 ## Status
 
-Gourd seeds are finished, all 9 have their flags now! Next up is testing and a need for input over what should be added or changed in the final product. A full dashboard is made and working with MY save file so that's where the testing comes in. It has a sidebar you can hide, a page for each category with the video guides right next to the items, and your current run as the home page. It starts in light mode, but dark mode is in the settings! The newer parts (bosses, idols, achievements, and the lapis and carp scale counts) need the most testing. The executable and download process are done too, and screenshots will be added here in the readme.
+Gourd seeds are finished, all 9 have their flags now! Next up is testing and a need for input over what should be added or changed in the final product. The old dashboard was working with MY save file, but I still need to try this new one in game so that's where the testing comes in. It has a sidebar you can hide, a page for each category with the video guides right next to the items, and your current run as the home page. It starts in light mode, but dark mode is in the settings! The newer parts (bosses, idols, achievements, and the lapis and carp scale counts) need the most testing. The executable and download process are done too, and screenshots will be added here in the readme.
 
 # Google Sheet for all triggered event flags for each prayer bead/gourd seed drop in the game: 
 
