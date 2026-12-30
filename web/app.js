@@ -42,7 +42,7 @@ async function sendPost(url, payload) {
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    const body = await res.json().catch(() => ({}));
+    const body = await (res.ok ? res.json() : res.json().catch(() => ({})));
     return { ok: res.ok, body, reason: body.error ? `Reason: ${body.error}.` : `The tracker reported error ${res.status}.` };
   } catch (e) {
     syncAfterPoll = true;
@@ -734,23 +734,24 @@ async function refreshState() {
   }
 }
 
-async function syncSaved() {
+function syncSaved() {
   if (postsPending) return;
   const started = postsStarted;
-  const read = (url) => fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
-    .then((res) => (res.ok ? res.json() : Promise.reject(res.status)));
-  try {
-    const [info, saved] = await Promise.all([read("/api/settings"), read("/api/endings")]);
-    if (postsStarted !== started) return;
+  const recover = (url, apply) => fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+    .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+    .then((saved) => { if (postsStarted === started) apply(saved); })
+    .catch(() => {});
+  recover("/api/settings", (info) => {
     showSavedPath(info);
     for (const [key, apply] of Object.entries(applySetting)) apply(savedSettings[key] = info.settings[key]);
-    if (JSON.stringify(saved.endings) !== JSON.stringify(endings)) {
-      endings = saved.endings;
-      renderEndings();
-    }
     settingsKey = null;
     renderAll();
-  } catch (err) {}
+  });
+  recover("/api/endings", (saved) => {
+    if (JSON.stringify(saved.endings) === JSON.stringify(endings)) return;
+    endings = saved.endings;
+    renderEndings();
+  });
 }
 
 async function toggleRequirement(ending, req, checked) {
