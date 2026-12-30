@@ -89,6 +89,13 @@ def test_boss_flags_do_not_touch_beads_or_seeds() -> None:
         (["gyoubu"], {"genichiro"}),
         (["gyoubu", "genichiro"], set(MIDDLE)),
         (["gyoubu", "genichiro", "guardian_ape"], {MIDDLE[0], MIDDLE[2]}),
+        (["genichiro"], set(MIDDLE)),
+        ([MIDDLE[0]], {"genichiro"}),
+        (["gyoubu", *MIDDLE], {"genichiro"}),
+        (MIDDLE, {"genichiro"}),
+        (["genichiro", *MIDDLE], set()),
+        (["headless_ape"], {"genichiro"}),
+        (["lady_butterfly"], {"gyoubu"}),
         (BEFORE_CHOICE, set()),
         ([*BEFORE_CHOICE, *LOYAL[:1]], {LOYAL[1]}),
         ([*BEFORE_CHOICE, *LOYAL[:2]], {LOYAL[2]}),
@@ -100,6 +107,14 @@ def test_boss_flags_do_not_touch_beads_or_seeds() -> None:
 )
 def test_up_next(beaten: list[str], up_next: set[str]) -> None:
     assert having("next", *beaten) == up_next
+
+
+@pytest.mark.parametrize("later", ["genichiro", *MIDDLE, "headless_ape"])
+def test_gyoubu_is_unknown_once_the_story_is_past_him(later: str) -> None:
+    status = statuses(later)
+    assert status["gyoubu"] == "unknown"
+    assert status["genichiro"] == ("beaten" if later == "genichiro" else "next")
+    assert get_playthrough(slot(later))["route"] == "open"
 
 
 def test_optional_bosses_are_never_required() -> None:

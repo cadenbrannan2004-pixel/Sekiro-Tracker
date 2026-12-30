@@ -64,7 +64,7 @@ Each main boss sets one flag when beaten, and the flags clear when New Game+ sta
 
 **Not visible** — Siding with Owl sets none of these flags. The route is known only once a boss found on one route is beaten.
 
-**How the app reads a route** — Any boss found on only one route proves that route, even if an earlier boss on it has no flag. That earlier boss then shows as unknown, because the story should already be past it. If bosses from both routes are beaten, or any boss flag can't be read, the app shows only what is beaten and marks the rest unknown.
+**How the app reads a route** — Any boss found on only one route proves that route, even if an earlier boss on it has no flag. That earlier boss then shows as unknown, because the story should already be past it. Gyoubu is treated the same way once any later boss before Owl's question is beaten. Lady Butterfly doesn't count, because her fight is separate. Genichiro is not assumed beaten when a boss listed after him is, because PowerPyx describes visiting Senpou Temple before him. No public save shows one of those bosses beaten first. If bosses from both routes are beaten, or any boss flag can't be read, the app shows only what is beaten and marks the rest unknown.
 
 ## Verify a candidate mapping
 

@@ -7,7 +7,7 @@ from .route_warnings import CHOICE_OPEN, OWL_FATHER_LATE, OWL_REFUSED, OWL_SIDED
 SHARED_STAGES = [
     ["gyoubu"],
     ["genichiro"],
-    ["folding_screen_monkeys", "guardian_ape", "corrupted_monk_ghost"],
+    ["folding_screen_monkeys", "guardian_ape", "corrupted_monk_ghost", "headless_ape"],
 ]
 LOYAL_STAGES = [
     ["great_shinobi_owl", "owl_father"],
@@ -37,11 +37,13 @@ def _split_stages(
     route: str | None, beaten: dict[str, bool | None]
 ) -> tuple[list[list[str]], list[list[str]]]:
     if route == "open":
-        done = next(
-            (i for i, stage in enumerate(SHARED_STAGES) if not all(beaten[id] for id in stage)),
-            len(SHARED_STAGES),
-        )
-        return SHARED_STAGES[:done], SHARED_STAGES[done:]
+        past_gyoubu = any(beaten[id] for stage in SHARED_STAGES[1:] for id in stage)
+        ahead = [
+            stage
+            for stage in SHARED_STAGES[past_gyoubu:]
+            if not all(beaten[id] or id in OPTIONAL for id in stage)
+        ]
+        return [stage for stage in SHARED_STAGES if stage not in ahead], ahead
     if route is None:
         return [], []
     stages = ROUTE_STAGES[route]

@@ -457,11 +457,16 @@ function warningDetails(key, name, warning) {
          `<p>${esc(warning.detail)}</p></details>`;
 }
 
+const openWarnings = new Set();
+
 function keepOpenAndFocused(container, render) {
-  const open = new Set([...container.querySelectorAll("details[open]")].map((d) => d.dataset.warning));
+  for (const { open, dataset } of container.querySelectorAll("details")) {
+    if (open) openWarnings.add(dataset.warning);
+    else openWarnings.delete(dataset.warning);
+  }
   const focusedId = container.contains(document.activeElement) ? document.activeElement.id : "";
   render();
-  for (const details of container.querySelectorAll("details")) details.open = open.has(details.dataset.warning);
+  for (const details of container.querySelectorAll("details")) details.open = openWarnings.has(details.dataset.warning);
   if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
 }
 
@@ -701,11 +706,22 @@ function renderAll() {
   placeVideo();
 }
 
+function clearCharacter() {
+  for (const id of ["beads-regions", "gourds-list", "gourds-count", "tools-list", "tools-count",
+                    "texts-list", "quantities-list", "ninjutsu-list", "ninjutsu-count"]) {
+    document.getElementById(id).innerHTML = "";
+  }
+  for (const id of ["beads", "gourds", "tools"]) {
+    document.getElementById(`${id}-total`).textContent = "–";
+    document.getElementById(`${id}-bar`).style.width = "0";
+  }
+}
+
 function renderView() {
   if (!lastData) return;
   const slots = lastData.slots || {};
   const ids = Object.keys(slots);
-  if (!(selectedSlot in slots)) selectedSlot = ids[0] ?? null;
+  if (ids.length && !(selectedSlot in slots)) selectedSlot = ids[0];
   renderTabs(slots);
 
   document.getElementById("settings-view").hidden = !showingSettings;
@@ -714,14 +730,14 @@ function renderView() {
     renderSettings(slots);
     return;
   }
-  firstLook = !(selectedSlot in seenBySlot);
-  seen = seenBySlot[selectedSlot] ??= new Set();
+  firstLook = !ids.length || !(selectedSlot in seenBySlot);
+  seen = ids.length ? (seenBySlot[selectedSlot] ??= new Set()) : new Set();
 
   renderRun(slots[selectedSlot]);
   renderBosses(lastData.bosses || {});
   if (ids.length === 0) {
     renderAchievements(lastData.achievements);
-    setStatus("no active save slots found", "error");
+    clearCharacter();
     return;
   }
 
@@ -767,6 +783,10 @@ let connected = false;
 
 function renderConnected() {
   if (!connected || !lastData) return;
+  if (!Object.keys(lastData.slots || {}).length) {
+    setStatus("no active save slots found", "error");
+    return;
+  }
   const file = lastData.save_file || "save file";
   const updated = lastData.updated ? ` · updated ${agoText(Date.now() / 1000 - lastData.updated)}` : "";
   setStatus(`Watching ${file}${updated}`, "ok");
@@ -780,8 +800,10 @@ async function refreshState() {
       connected = false;
       const body = await res.json().catch(() => ({}));
       setStatus(body.error || `error ${res.status}`, "error");
-      if (body.achievements) renderAchievements(body.achievements);
-      if (body.bosses) keepOpenAndFocused(document.querySelector(".page"), () => renderBosses(body.bosses));
+      if (res.status === 404 && body.achievements) {
+        lastData = { slots: {}, achievements: body.achievements, bosses: body.bosses };
+        renderAll();
+      }
       return;
     }
     lastData = await res.json();
