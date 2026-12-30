@@ -34,7 +34,10 @@ def main():
     url = f"http://127.0.0.1:{httpd.server_port}"
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
-    webview.create_window("Sekiro Tracker", url, width=1280, height=860, min_size=(480, 400))
+    background = "#0D1015" if app_settings.load().get("theme") == "dark" else "#F2EFE8"
+    webview.create_window(
+        "Sekiro Tracker", url, width=1280, height=860, min_size=(480, 400), background_color=background
+    )
     webview.start(icon=str(server.WEB_DIR / "DeathKanji.ico"))
     httpd.shutdown()
 

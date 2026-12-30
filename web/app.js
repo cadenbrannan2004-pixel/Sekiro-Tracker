@@ -13,6 +13,13 @@ const PLAY_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8
 
 const noticeEl = document.getElementById("notice");
 let noticeLabel = null;
+let beforeNotice = null;
+noticeEl.addEventListener("focusin", (event) => { beforeNotice = event.relatedTarget; });
+new ResizeObserver(() => {
+  const { offsetHeight } = noticeEl;
+  root.style.setProperty("--notice", offsetHeight ? `${offsetHeight + 24}px` : "0px");
+  if (offsetHeight) document.activeElement.closest(".page *")?.scrollIntoView({ block: "nearest" });
+}).observe(noticeEl);
 
 function clearNotice() {
   noticeEl.innerHTML = "";
@@ -26,7 +33,10 @@ function showNotice(label, { unknown, reason }) {
   noticeLabel = label;
   noticeEl.innerHTML = `<div class="status error"><span>${esc(text)}</span>` +
                        `<button type="button" class="video-close" aria-label="Dismiss message">×</button></div>`;
-  noticeEl.querySelector("button").addEventListener("click", clearNotice);
+  noticeEl.querySelector("button").addEventListener("click", () => {
+    clearNotice();
+    (document.getElementById(beforeNotice?.id) || beforeNotice)?.focus();
+  });
 }
 
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -108,6 +118,61 @@ for (const input of document.querySelectorAll("[data-setting]")) {
   });
 }
 
+const topbar = document.querySelector(".topbar");
+new ResizeObserver(() => root.style.setProperty("--bar", `${topbar.offsetHeight}px`)).observe(topbar);
+
+const narrow = matchMedia("(max-width: 900px)");
+const sidebar = document.getElementById("sidebar");
+const sidebarToggle = document.getElementById("sidebar-toggle");
+
+const sidebarOpen = () => (narrow.matches ? root.classList.contains("nav-open") : setting("sidebar", "open") === "open");
+
+function syncSidebar() {
+  const open = sidebarOpen();
+  sidebarToggle.setAttribute("aria-expanded", open);
+  sidebarToggle.title = open ? "Hide sidebar" : "Show sidebar";
+  document.querySelector(".page").inert = player.inert = open && narrow.matches;
+  if (!open && sidebar.contains(document.activeElement)) sidebarToggle.focus();
+  positionPlayer();
+}
+
+function openMenu(open) {
+  root.classList.toggle("nav-open", open);
+  syncSidebar();
+}
+
+applySetting.sidebar = (value) => {
+  setData("sidebar", value);
+  syncSidebar();
+};
+sidebarToggle.addEventListener("click", () => {
+  if (narrow.matches) openMenu(!sidebarOpen());
+  else saveSetting("the sidebar choice", "sidebar", sidebarOpen() ? "closed" : "open");
+});
+document.getElementById("scrim").addEventListener("click", () => openMenu(false));
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (narrow.matches && sidebarOpen()) openMenu(false);
+  else if (openVideoKey) dismissVideo();
+});
+const skipLink = document.getElementById("skip-link");
+skipLink.addEventListener("click", (event) => {
+  event.preventDefault();
+  openMenu(false);
+  focusPage();
+});
+let lastFocused = null;
+document.addEventListener("focusin", (event) => { lastFocused = event.target; });
+narrow.addEventListener("change", () => {
+  openMenu(false);
+  if (document.activeElement === document.body && sidebar.contains(lastFocused)) sidebarToggle.focus({ preventScroll: true });
+});
+
+for (const id of ["beads-regions", "gourds-list", "tools-list", "texts-list", "ninjutsu-list", "boss-cards", "hidden-boss-cards"]) {
+  document.getElementById(id).insertAdjacentHTML("afterend",
+    `<p class="hidden-note">Nothing left here. "Hide collected items" is on, so finished items are hidden.</p>`);
+}
+
 const sectionToggles = [...document.querySelectorAll("[data-section-toggle]")];
 savedSettings.hiddenSections = (root.dataset.hiddenSections || "").split(" ");
 
@@ -119,7 +184,7 @@ function showSections(hidden = []) {
 showSections(savedSettings.hiddenSections);
 applySetting.hiddenSections = (hidden) => {
   showSections(hidden);
-  placeVideo();
+  showPage();
 };
 for (const input of sectionToggles) {
   input.addEventListener("change", () => {
@@ -181,52 +246,26 @@ document.getElementById("reset-settings").addEventListener("click", async () => 
 });
 
 const themeSwitch = document.getElementById("theme-toggle");
-const darkQuery = matchMedia("(prefers-color-scheme: dark)");
-
-function isDark() {
-  const pinned = root.dataset.theme;
-  return pinned ? pinned === "dark" : darkQuery.matches;
-}
-
-function syncThemeSwitch() {
-  const dark = isDark();
-  root.classList.toggle("dark", dark);
-  themeSwitch.checked = dark;
-}
-
 applySetting.theme = (theme) => {
   setData("theme", theme);
-  syncThemeSwitch();
+  themeSwitch.checked = theme === "dark";
 };
+applySetting.theme(root.dataset.theme);
 themeSwitch.addEventListener("change", () => {
   saveSetting(rowLabel(themeSwitch), "theme", themeSwitch.checked ? "dark" : "light");
 });
-darkQuery.addEventListener("change", syncThemeSwitch);
-syncThemeSwitch();
 
-const PETAL_COUNT = 10;
 const backdrop = document.getElementById("backdrop");
 const bgImage = new Image();
 bgImage.onload = () => {
   backdrop.style.backgroundImage = "url(background.gif)";
   backdrop.classList.add("has-gif");
 };
-bgImage.onerror = () => {
-  for (let i = 0; i < PETAL_COUNT; i++) {
-    const petal = document.createElement("span");
-    petal.className = "petal";
-    petal.style.left = `${i % 2 ? 88 + Math.random() * 10 : Math.random() * 10}%`;
-    petal.style.setProperty("--size", `${14 + Math.random() * 6}px`);
-    petal.style.setProperty("--y", `${10 + Math.random() * 80}%`);
-    petal.style.setProperty("--r", `${Math.random() * 360}deg`);
-    petal.style.animationDuration = `${16 + Math.random() * 12}s`;
-    petal.style.animationDelay = `${-Math.random() * 28}s`;
-    backdrop.appendChild(petal);
-  }
-};
 bgImage.src = "background.gif";
 
 function setStatus(text, cls) {
+  if (statusEl.textContent === text) return;
+  statusEl.setAttribute("aria-live", cls === "error" ? "polite" : "off");
   statusEl.textContent = text;
   statusEl.className = `status ${cls || ""}`;
 }
@@ -243,19 +282,21 @@ function markFor(value) {
 
 const MARK_LABELS = { yes: "Collected", no: "Not yet", unknown: "Unknown, can't be read from the save" };
 
-function videoLink(url, keepSpace, key) {
+function videoLink(url, keepSpace, key, name) {
   if (!url || !url.startsWith("https://")) {
     return keepSpace ? `<span class="video placeholder" aria-hidden="true"></span>` : "";
   }
-  return `<a class="video" href="${esc(url)}" target="_blank" rel="noopener" data-video-key="${esc(key)}" title="Watch video" aria-label="Watch video">${PLAY_ICON}</a>`;
+  return `<a class="video" href="${esc(url)}" target="_blank" rel="noopener" id="${esc(`video-${key}`)}" data-video-key="${esc(key)}" title="Watch video" aria-label="${esc(`Watch video: ${name}`)}">${PLAY_ICON}</a>`;
 }
 
 const player = document.createElement("div");
 player.id = "video-player";
 player.hidden = true;
+player.setAttribute("role", "region");
+player.setAttribute("aria-label", "Video guide");
 player.innerHTML = `<div class="video-bar"><a class="video-external" target="_blank" rel="noopener">Open on YouTube</a>` +
                    `<button type="button" class="video-close" aria-label="Close video">×</button></div>` +
-                   `<iframe title="Video guide" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+                   `<iframe title="Video guide" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><span class="video-end" tabindex="0"></span>`;
 document.body.appendChild(player);
 const playerFrame = player.querySelector("iframe");
 let openVideoKey = null;
@@ -292,6 +333,7 @@ function closeVideo(animate = false) {
     playerFrame.src = "about:blank";
     player.hidden = true;
     placeVideo();
+    if (document.activeElement.matches("a[data-video-key]")) document.activeElement.scrollIntoView({ block: "nearest" });
   };
   const anim = animate && slot ? slideVideo(slot, true) : null;
   if (anim) anim.finished.then(finish, () => {});
@@ -313,13 +355,18 @@ function placeVideo(animate = false) {
   const link = document.querySelector(`a[data-video-key="${CSS.escape(openVideoKey)}"]`);
   if (!link || !link.getClientRects().length) { closeVideo(); return; }
   link.classList.add("playing");
-  const after = link.closest(".boss-scroller") || link.closest("li") || link;
+  const after = link.closest("li") || link;
   const slot = document.createElement(after.tagName === "LI" ? "li" : "div");
   slot.className = "video-slot";
   slot.innerHTML = `<div class="video-slot-bar"></div><div class="video-slot-frame"></div>`;
   after.after(slot);
+  player.querySelector(".video-end").tabIndex = videoStops().next ? 0 : -1;
   positionPlayer();
-  if (animate) slideVideo(slot, false);
+  if (!animate) return;
+  const show = () => document.querySelector(".video-slot")?.scrollIntoView({ block: "nearest" });
+  const anim = slideVideo(slot, false);
+  if (anim) anim.finished.then(show, () => {});
+  else show();
 }
 
 document.addEventListener("click", (event) => {
@@ -336,8 +383,38 @@ document.addEventListener("click", (event) => {
   player.querySelector(".video-external").href = link.href;
   player.hidden = false;
   placeVideo(true);
+  if (event.detail === 0) player.querySelector(".video-close").focus();
 });
-player.querySelector(".video-close").addEventListener("click", () => closeVideo(true));
+function dismissVideo() {
+  document.querySelector("a.playing")?.focus();
+  closeVideo(true);
+}
+
+player.querySelector(".video-close").addEventListener("click", dismissVideo);
+
+function videoStops() {
+  const stops = [...document.querySelectorAll(".page :is(a, button, input, select, summary)")].filter((el) => el.getClientRects().length);
+  const link = document.querySelector("a.playing");
+  return { link, next: stops[stops.indexOf(link) + 1], last: stops.at(-1) };
+}
+
+player.querySelector(".video-end").addEventListener("focus", () => videoStops().next?.focus());
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Tab" || !openVideoKey || player.inert) return;
+  const { link, next, last } = videoStops();
+  const first = player.querySelector(".video-external");
+  const jumps = event.shiftKey
+    ? [[first, link], [next, player.querySelector(".video-close")], [next && skipLink, last]]
+    : [[link, first]];
+  const jump = jumps.find(([from]) => from === document.activeElement);
+  if (jump) {
+    event.preventDefault();
+    jump[1].focus();
+  } else if (next && !event.shiftKey && document.activeElement === last) {
+    player.inert = true;
+    setTimeout(syncSidebar);
+  }
+});
 new ResizeObserver(positionPlayer).observe(document.body);
 addEventListener("resize", positionPlayer);
 
@@ -353,8 +430,9 @@ function markNew(li, key, collected) {
   if (collected !== true || seen.has(key)) return;
   const mode = setting("newHighlight", "seen");
   if (!missing.has(key) || mode === "off") { seen.add(key); return; }
-  const since = newSince[`${selectedSlot}:${key}`] ??= Date.now();
-  if (Date.now() - since > HIGHLIGHT_MS[mode]) { seen.add(key); return; }
+  const id = `${selectedSlot}:${key}`;
+  if (!li.closest("[data-page][hidden]")) newSince[id] ??= Date.now();
+  if (Date.now() - newSince[id] > HIGHLIGHT_MS[mode]) { seen.add(key); return; }
   li.classList.add("new");
   const clear = () => { seen.add(key); li.classList.replace("new", "just-seen"); };
   li.addEventListener("pointerenter", clear, { once: true });
@@ -383,9 +461,9 @@ function renderChecklist(listEl, rows, { tag, videos, group = listEl.id } = {}) 
                     `<span class="item-name">${esc(row.name || "(unnamed)")}</span>` +
                     tagHtml +
                     (row.upgrades ? upgradeMeter(row.upgrades) : "") +
-                    (videos ? videoLink(row.video, true, `${group}:${row.name}`) : "");
-    markNew(li, `${group}:${row.name}`, row.collected);
+                    (videos ? videoLink(row.video, true, `${group}:${row.name}`, row.name) : "");
     listEl.appendChild(li);
+    markNew(li, `${group}:${row.name}`, row.collected);
   }
   return rows.filter((r) => r.collected === true).length;
 }
@@ -403,15 +481,21 @@ function remainingText({ done, left, unknown, total }) {
 
 const countText = (rows) => remainingText(tally(rows));
 
+function showTotal(id, html, done, unknown) {
+  for (const total of document.querySelectorAll(`[data-total="${id}"]`)) {
+    total.querySelector(".stat-value").innerHTML = html;
+    total.querySelector(".bar-fill").style.width = done;
+    total.querySelector(".bar-track").style.setProperty("--unknown", unknown);
+  }
+}
+
 function renderTotal(id, rows) {
   const counts = tally(rows);
   const { done, unknown, total } = counts;
   const percent = (n) => `${total ? (n / total) * 100 : 0}%`;
-  document.getElementById(`${id}-total`).innerHTML = `${total && unknown === total ? "–" : done}<small> / ${total}</small>` +
+  const html = `${total && unknown === total ? "–" : done}<small> / ${total}</small>` +
     ` <span class="stat-left">${remainingText(counts)}</span>`;
-  const bar = document.getElementById(`${id}-bar`);
-  bar.style.width = percent(done);
-  bar.parentElement.style.setProperty("--unknown", percent(unknown));
+  showTotal(id, html, percent(done), percent(unknown));
 }
 
 const normalizeRegion = (name) => (name || "Other").replace(/\s+/g, " ").trim();
@@ -426,16 +510,26 @@ function renderRegions(container, beads) {
   const rank = (r) => (REGION_ORDER.includes(r) ? REGION_ORDER.indexOf(r) : REGION_ORDER.length);
   const regions = [...groups.keys()].sort((a, b) => rank(a) - rank(b));
 
-  container.innerHTML = "";
+  const hide = setting("hideCollected", "off") === "on";
+  const size = (region) => {
+    const shown = groups.get(region).filter((bead) => !hide || bead.collected !== true).length;
+    return shown && shown + 2;
+  };
+  const half = regions.reduce((sum, region) => sum + size(region), 0) / 2;
+  let above = 0;
+
+  container.innerHTML = "<div></div><div></div>";
   for (const region of regions) {
     const rows = groups.get(region);
+    const column = container.children[above + size(region) / 2 <= half ? 0 : 1];
+    above += size(region);
     const block = document.createElement("div");
     block.className = "region";
     block.innerHTML = `<h3><span>${esc(region)}</span><span class="count"></span></h3><ul class="checklist"></ul>`;
+    column.appendChild(block);
     const regionDone = renderChecklist(block.querySelector("ul"), rows, { tag: "source", videos: true, group: `beads:${region}` });
     block.querySelector(".count").textContent = countText(rows);
     block.classList.toggle("complete", regionDone === rows.length);
-    container.appendChild(block);
   }
 }
 
@@ -453,7 +547,7 @@ function accountText(account) {
 function characterNote({ have, needed, collected }) {
   const held = have === null
     ? "Held now on this character: unknown."
-    : `${have} held now on this character. This drops when you spend them, so a lower number isn't lost progress.`;
+    : `${have} held now on this character. Spending lowers this, not the total.`;
   if (!needed) return held;
   if (!collected || (!collected.amount && !collected.readable)) return `${held} How many this character has collected is unknown.`;
   if (!collected.amount && collected.at_least) return `${held} None of the ${needed} needed have been seen on this character yet.`;
@@ -486,9 +580,9 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities, materials) {
   for (const [name, info] of entries.filter(([, info]) => !info.checkbox)) {
     const li = document.createElement("li");
     li.innerHTML = `
-      <div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${esc(accountText(materials[name]))}</span>${videoLink(info.video, true, `qty:${name}`)}</div>
+      <div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${esc(accountText(materials[name]))}</span>${videoLink(info.video, false, `qty:${name}`, name)}</div>
       ${recordWarning(materials[name])}
-      <p class="held-note">All characters and runs on this account.${info.context ? ` ${esc(info.context)}` : ""}</p>
+      <p class="held-note">Whole account.${info.context ? ` ${esc(info.context)}` : ""}</p>
       <p class="held-note">${esc(characterNote(info))}</p>
       ${placeDetails(name, info.run, materials[name])}
     `;
@@ -524,8 +618,8 @@ function placeDetails(name, run, account) {
     : `Found by this character this run: ${run.found} of ${run.total}.${cutOff ? ` ${cutOff} can't be reached in this run.` : ""}`;
   const atLeast = account?.at_least;
   const notes = [
-    "The account total counts every character and run the tracker has seen, and never goes down.",
-    atLeast && "The total may be higher. Places from runs finished before the tracker was installed, or while it was closed, can't be known.",
+    "The total counts every character and run the tracker has seen, and never goes down.",
+    atLeast && "It may be higher, because runs finished before the tracker was installed, or while it was closed, can't be known.",
     done === places.length && "Every place has been found at least once.",
     thisRun,
     ...run.notes,
@@ -540,7 +634,7 @@ function placeDetails(name, run, account) {
     notes.map((note) => `<p>${esc(note)}</p>`).join("") +
     run.areas.map((area) => {
       const rows = area.places.map(row).sort((a, b) => (a.kind === "found") - (b.kind === "found"));
-      return `<h3>${esc(area.name)}</h3><ul>${rows.map((r) => r.html).join("")}</ul>`;
+      return `<h4>${esc(area.name)}</h4><ul>${rows.map((r) => r.html).join("")}</ul>`;
     }).join("") +
     `</details>`;
 }
@@ -582,14 +676,14 @@ function renderBossCards(listEl, bosses) {
     const mark = markFor(boss.defeated);
     li.className = `boss-card ${mark}`;
     const status = `<span class="mark ${mark}" role="img" aria-label="${BOSS_MARK_LABELS[mark]}"></span>`;
-    li.innerHTML = `<div class="boss-top">${status}${videoLink(boss.video, false, `boss:${boss.id}`)}</div>` +
+    li.innerHTML = `<div class="boss-top">${status}${videoLink(boss.video, false, `boss:${boss.id}`, boss.name)}</div>` +
                    `<h3>${esc(boss.name)}</h3>` +
                    `<span class="region-tag">${esc(boss.region)}</span>` +
                    achievementLine(boss.achievement) +
                    (boss.note ? `<span class="boss-note">${esc(boss.note)}</span>` : "") +
                    warningDetails(`boss-${boss.id}`, boss.name, boss.warning);
-    markNew(li, `bosses:${boss.name}`, boss.defeated);
     listEl.appendChild(li);
+    markNew(li, `bosses:${boss.name}`, boss.defeated);
   }
 }
 
@@ -600,9 +694,9 @@ function renderBosses(account) {
 
   renderBossCards(document.getElementById("boss-cards"), required);
   renderTotal("bosses", results(required));
-  let count = countText(results(required));
+  let count = "";
   if (account.man_without_equal === true) count = "Man Without Equal unlocked";
-  else if (!account.steam_available) count += " · Steam achievements not found";
+  else if (!account.steam_available) count = "Steam achievements not found";
   document.getElementById("bosses-count").textContent = count;
 
   renderBossCards(document.getElementById("hidden-boss-cards"), hidden);
@@ -744,19 +838,9 @@ function renderAchievements(achievements, pieces = {}) {
                    `</span><span class="region-tag">${ACHIEVEMENT_STATUS[mark]}</span>`;
     listEl.appendChild(li);
   }
-  const done = achievements.filter((a) => a.complete === true).length;
-  const unknown = achievements.filter((a) => markFor(a.complete) === "unknown").length;
-  document.getElementById("achievements-count").textContent = unknown === achievements.length
-    ? `${unknown} achievements · Steam status not found`
-    : `${done} / ${achievements.length} complete` + (unknown ? ` · ${unknown} unknown` : "");
-}
-
-for (const btn of document.querySelectorAll(".scroll-btn")) {
-  btn.addEventListener("click", () => {
-    const strip = document.getElementById(btn.dataset.target);
-    const dir = btn.classList.contains("next") ? 1 : -1;
-    strip.scrollBy({ left: dir * strip.clientWidth * 0.8, behavior: "smooth" });
-  });
+  renderTotal("achievements", achievements.map((ach) => ({ collected: ach.complete })));
+  document.getElementById("achievements-count").textContent =
+    achievements.every((ach) => markFor(ach.complete) === "unknown") ? "Steam status not found" : "";
 }
 
 let selectedSlot = root.dataset.selectedSlot ?? null;
@@ -780,27 +864,75 @@ function renderTabs(slots) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = `slot-tab-${id}`;
-    btn.className = "tab" + (id === selectedSlot && !showingSettings ? " active" : "");
+    btn.className = "tab" + (id === selectedSlot ? " active" : "");
+    btn.setAttribute("aria-pressed", id === selectedSlot);
     const ng = ngLabel(entry);
     btn.innerHTML = esc(slotLabel(id)) + (ng ? `<span class="ng">${ng}</span>` : "");
     btn.addEventListener("click", () => {
       selectedSlot = id;
-      showingSettings = false;
       saveSetting("your selected character for next time", "selectedSlot", id);
       renderAll();
     });
     nav.appendChild(btn);
   }
-  document.getElementById("settings-tab").classList.toggle("active", showingSettings);
 }
 
-let showingSettings = false;
 let settingsKey = null;
+let openPage = null;
+let stateChecked = false;
+const pages = [...document.querySelectorAll("[data-page]")];
+const noData = document.getElementById("no-data");
+const CHARACTER_PAGES = ["beads", "gourds", "tools", "materials"];
 
-document.getElementById("settings-tab").addEventListener("click", () => {
-  showingSettings = true;
+function showPage() {
+  const hidden = setting("hiddenSections", "").split(" ");
+  const names = pages.map((page) => page.dataset.page).filter((name) => !hidden.includes(name));
+  const wanted = location.hash.slice(2);
+  const name = names.includes(wanted) ? wanted : names[0];
+  if (name !== wanted) history.replaceState(null, "", `#/${name}`);
+
+  const missing = CHARACTER_PAGES.includes(name) ? !Object.keys(lastData?.slots || {}).length
+                                                 : ["bosses", "achievements"].includes(name) && !lastData;
+  const accountOnly = name === "materials" && document.getElementById("quantities-list").children.length;
+  noData.hidden = !(stateChecked && missing && !accountOnly);
+  if (!noData.hidden) document.querySelector(`[data-page="${name}"] .panel-head`).after(noData);
+  if (name === openPage) return;
+
+  const focusInPage = pages.some((page) => page.contains(document.activeElement));
+  openPage = name;
+  openMenu(false);
   settingsKey = null;
+  for (const page of pages) page.hidden = page.dataset.page !== name;
+  for (const link of sidebar.querySelectorAll("a")) {
+    if (link.hash === `#/${name}`) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  document.title = `${sidebar.querySelector("[aria-current]").textContent} · Sekiro Tracker`;
   renderAll();
+  scrollTo(0, 0);
+  if (focusInPage) focusPage();
+}
+
+function focusPage() {
+  const heading = document.querySelector(`[data-page="${openPage}"] h2`);
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ block: "nearest" });
+}
+
+addEventListener("hashchange", showPage);
+sidebar.addEventListener("click", (event) => {
+  const link = event.target.closest("a");
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!narrow.matches) {
+    if (link.hash === `#/${openPage}`) scrollTo(0, 0);
+    return;
+  }
+  event.preventDefault();
+  openMenu(false);
+  location.hash = link.hash;
+  showPage();
+  scrollTo(0, 0);
+  focusPage();
 });
 
 async function saveSlotName(id, input, savedEl) {
@@ -816,8 +948,8 @@ async function saveSlotName(id, input, savedEl) {
   renderTabs(lastData.slots || {});
   if (input.value !== submitted) return;
   input.value = body.name;
-  savedEl.classList.add("show");
-  setTimeout(() => savedEl.classList.remove("show"), 1200);
+  savedEl.textContent = "Saved";
+  setTimeout(() => { savedEl.textContent = ""; }, 1200);
 }
 
 function renderSettings(slots) {
@@ -839,7 +971,7 @@ function renderSettings(slots) {
     const ng = ngLabel(slots[id]);
     li.innerHTML = `<label for="${inputId}">Slot ${Number(id) + 1}${ng ? `<span class="ng">${ng}</span>` : ""}</label>` +
                    `<input id="${inputId}" type="text" maxlength="32" autocomplete="off" placeholder="Slot ${Number(id) + 1}">` +
-                   `<span class="saved" aria-live="polite">Saved</span>`;
+                   `<span class="saved" aria-live="polite"></span>`;
     const input = li.querySelector("input");
     input.value = names[id] || "";
     input.addEventListener("keydown", (event) => { if (event.key === "Enter") input.blur(); });
@@ -849,21 +981,18 @@ function renderSettings(slots) {
 }
 
 function renderAll() {
+  const top = scrollY;
   keepOpenAndFocused(document.querySelector(".page"), renderView);
   placeVideo();
+  if (scrollY !== top) scrollTo(0, top);
 }
 
 function clearCharacter() {
-  for (const id of ["beads-regions", "gourds-list", "gourds-count", "tools-list", "tools-count",
+  for (const id of ["beads-regions", "gourds-list", "tools-list", "tools-count",
                     "texts-list", "quantities-list", "ninjutsu-list", "ninjutsu-count"]) {
     document.getElementById(id).innerHTML = "";
   }
-  for (const id of ["beads", "gourds", "tools"]) {
-    document.getElementById(`${id}-total`).textContent = "–";
-    const bar = document.getElementById(`${id}-bar`);
-    bar.style.width = "0";
-    bar.parentElement.style.setProperty("--unknown", "0%");
-  }
+  for (const id of ["beads", "gourds", "tools"]) showTotal(id, "–", "0", "0%");
 }
 
 function renderView() {
@@ -873,12 +1002,7 @@ function renderView() {
   if (ids.length && !(selectedSlot in slots)) selectedSlot = ids[0];
   renderTabs(slots);
 
-  document.getElementById("settings-view").hidden = !showingSettings;
-  document.getElementById("tracker-view").hidden = showingSettings;
-  if (showingSettings) {
-    renderSettings(slots);
-    return;
-  }
+  if (openPage === "settings") renderSettings(slots);
   slotHistory = ids.length ? (historyBySlot[selectedSlot] ??= newHistory()) : newHistory();
 
   renderRun(slots[selectedSlot]);
@@ -898,7 +1022,6 @@ function renderView() {
 
   const gourdRows = report.gourd_seeds;
   renderChecklist(document.getElementById("gourds-list"), gourdRows, { tag: "region", videos: true });
-  document.getElementById("gourds-count").textContent = countText(gourdRows);
   renderTotal("gourds", gourdRows);
 
   const toolVideos = report.prosthetic_tools.videos || {};
@@ -910,8 +1033,8 @@ function renderView() {
   const upgradeTotals = Object.values(toolUpgrades);
   const upgradesDone = upgradeTotals.reduce((sum, u) => sum + u.have, 0);
   const upgradesMax = upgradeTotals.reduce((sum, u) => sum + u.total, 0);
-  document.getElementById("tools-count").textContent = countText(toolRows) +
-    (upgradesMax && toolsReadable ? ` · ${upgradesDone} / ${upgradesMax} upgrades` : "");
+  document.getElementById("tools-count").textContent =
+    upgradesMax && toolsReadable ? `${upgradesDone} / ${upgradesMax} upgrades` : "";
   renderTotal("tools", toolRows);
 
   renderQuantities(document.getElementById("texts-list"), document.getElementById("quantities-list"),
@@ -964,6 +1087,10 @@ async function refreshState() {
   } catch (err) {
     connected = false;
     setStatus("server unreachable, is server.py running?", "error");
+  } finally {
+    stateChecked = true;
+    showPage();
+    loadEndings();
   }
 }
 
@@ -994,11 +1121,29 @@ async function toggleRequirement(ending, req, checked) {
 }
 
 let endings = [];
+let loadingEndings = false;
+const endingsError = document.getElementById("endings-error");
 
 async function loadEndings() {
-  const res = await fetch("/api/endings");
-  endings = (await res.json()).endings;
-  renderEndings();
+  if (endings.length || loadingEndings) return;
+  loadingEndings = true;
+  let loaded = null;
+  let reason = "The tracker isn't responding.";
+  try {
+    const res = await fetch("/api/endings", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    const body = await res.json().catch(() => ({}));
+    if (res.ok && body.endings) loaded = body.endings;
+    else reason = body.error ? `Reason: ${body.error}.` : `The tracker reported error ${res.status}.`;
+  } catch (e) {}
+  loadingEndings = false;
+  if (endings.length) return;
+  if (loaded) {
+    endings = loaded;
+    renderEndings();
+    return;
+  }
+  const text = `Couldn't load the endings checklist. ${reason} This page will keep trying.`;
+  if (endingsError.textContent !== text) endingsError.textContent = text;
 }
 
 function renderEndings() {
@@ -1008,6 +1153,7 @@ function renderEndings() {
 
 function drawEndings(container) {
   container.innerHTML = "";
+  endingsError.textContent = "";
 
   const results = [];
   for (const ending of endings) {
@@ -1021,7 +1167,7 @@ function drawEndings(container) {
       ? `<span class="count done">Complete</span>`
       : `<span class="count">${doneCount} / ${ending.requirements.length}</span>`;
     const guide = ending.video && ending.video.startsWith("https://")
-      ? `<a class="guide" href="${esc(ending.video)}" target="_blank" rel="noopener" data-video-key="${esc(`ending:${ending.name}`)}">${PLAY_ICON}Watch the ending guide</a>`
+      ? `<a class="guide" href="${esc(ending.video)}" target="_blank" rel="noopener" id="${esc(`video-ending:${ending.name}`)}" data-video-key="${esc(`ending:${ending.name}`)}">${PLAY_ICON}Watch the ending guide</a>`
       : "";
     block.innerHTML = `<h3><span>${esc(ending.name)}</span>${progress}</h3>${guide}` +
                       warningDetails(`ending-${ending.id}`, ending.name, ending.warning);
@@ -1074,7 +1220,8 @@ function startPolling() {
   pollTimer = setInterval(refreshState, Number(setting("refresh", "3")) * 1000);
 }
 
+syncSidebar();
+showPage();
 refreshState();
 loadEndings();
 startPolling();
-setInterval(renderConnected, 1000);
