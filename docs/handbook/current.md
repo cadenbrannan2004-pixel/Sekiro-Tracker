@@ -1,8 +1,8 @@
 # Current handoff
 
-**2026-12-30 · Dashboard redesign in review · #25 to #29 merged · M2.2a live Windows checks pending**
+**2026-12-30 · Dashboard merged · v1.1.0 release prep started · M2.2a live Windows checks pending**
 
-The owner approved the handbook, and [PR #13](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/13) merged it into main. [PR #14](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/14) merged the M1 regression tests, scoped checks, and contributor setup. At the owner's request it also removed explanatory comments and docstrings across the code, keeping only disclaimers, source credit, the save-data warning, runtime help text, and formatter directives. [PR #12](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/12) was closed unmerged and its dashboard branch was deleted. The dashboard redesign below is separate work.
+The owner approved the handbook, and [PR #13](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/13) merged it into main. [PR #14](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/14) merged the M1 regression tests, scoped checks, and contributor setup. At the owner's request it also removed explanatory comments and docstrings across the code, keeping only disclaimers, source credit, the save-data warning, runtime help text, and formatter directives. [PR #12](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/12) was closed unmerged and its dashboard branch was deleted. The dashboard merged in #31 is separate work.
 
 [PR #15](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/15) merged M2.1 and fixed [H01 and H02](issues.md). Reading state no longer deletes custom names. The watcher retries failed or incomplete reads and keeps the last valid snapshot until a read succeeds.
 
@@ -25,10 +25,21 @@ These PRs are also in main.
 | [#27](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/27) | Uses those flags to show the scales and Lapis Lazuli found this run. |
 | [#28](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/28) | Fixes [H08](issues.md). Saves from older game versions showed no tools. |
 | [#29](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/29) | Makes the scale and Lapis Lazuli totals [account-wide](decisions.md). |
+| [#31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31) | Gives the tracker [a sidebar the player can hide and a page for each category](decisions.md#accepted-direction--2026-12-30), with This Run as the home page. The app starts in the light theme, and the petals are gone. |
+| [#32](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/32) | Removes an unused 7.5 MB GIF and the hidden custom background. The built exe went from 21.6 MB to 14.2 MB. |
 
-**In review** — The dashboard redesign, on `feature/dashboard-layout`. It adds a sidebar the player can hide and gives each category its own page, with [This Run as the home page](decisions.md#accepted-direction--2026-12-30). It keeps every existing setting, [starts in the light theme](decisions.md#accepted-direction--2026-12-30), and removes the falling petals. It is [PR #31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31), and is not merged.
+**Approved on 2026-12-30** — The owner approved four pieces of work. Release prep has started, and the others follow.
 
-**Next step** — Review the redesign's PR, then ask the owner to try it on Windows. In the same visit, run the [live Windows checks](character-identity.md#live-windows-checks), check the achievement list against a real Steam cache (check 10), check the run's bosses and idols against the owner's own characters, and [check a few scales or Lapis Lazuli](research.md#check-one-scale-or-lapis-lazuli). None of these has been run. Use a fresh clone on the Windows desktop, because main's history was rewritten on 2026-12-29 at the owner's request. Do not merge branches created before then. The other [follow-up cards](achievement-requirements.md#proposed-follow-up-cards), the rest of M3, M2.2b, M2.2c, and the rest of M2.3 on the [roadmap](roadmap.md) still need approval. M2.2b should wait for the live results. Until slot ownership is defined, a character created in a reused slot shows the previous character's custom name.
+- Prepare v1.1.0. The public README and the [release steps](../../CONTRIBUTING.md#windows-builds-and-releases) are being updated first. Nothing has been tagged or published.
+- Fix the character mix-up: M2.2b, and the checklist part of M2.2c, on the [roadmap](roadmap.md).
+- Review every tip in the app against several wikis.
+- Make prototypes for visuals.
+
+Reviews go back to the Astra review chat, now that its allowance should have reset.
+
+**Next step** — Finish the release prep, then test the draft build on Windows with the game before the owner publishes it. v1.0.0 has no updater, so its players must download v1.1.0 by hand. The update button can be [tried without publishing](../../CONTRIBUTING.md#try-the-update-button-before-publishing). In the same visit, run the [live Windows checks](character-identity.md#live-windows-checks), check the achievement list against a real Steam cache (check 10), check the run's bosses and idols against the owner's own characters, and [check a few scales or Lapis Lazuli](research.md#check-one-scale-or-lapis-lazuli). No results are recorded yet. The character mix-up fix was approved before those results exist, so it can't rely on a [permanent character ID](character-identity.md). Until it lands, a character created in a reused slot shows the previous character's custom name.
+
+Use a fresh clone on the Windows desktop, because main's history was rewritten on 2026-12-29 at the owner's request. Do not merge branches created before then. The other [follow-up cards](achievement-requirements.md#proposed-follow-up-cards), the rest of M3, the rest of M2.2c, and the rest of M2.3 still need approval.
 
 ## What players have today
 
@@ -43,8 +54,8 @@ These PRs are also in main.
 | Endings | Four manual requirement lists shared across saves, each with a warning |
 | Guidance | Video links attached to individual entries |
 
-The requirements behind the other achievements are researched but not tracked. Skill tracking, route planning, and progress-aware advice remain future work. The public README has stale status notes about gourd seeds and distribution. Its rewrite is deferred.
+The requirements behind the other achievements are researched but not tracked. Skill tracking, route planning, and progress-aware advice remain future work.
 
 ## Verification boundary
 
-The [PR checks](../../CONTRIBUTING.md) passed on macOS with Python 3.12 and Node 22. All 468 tests passed on the dashboard branch, including the account record, both save layouts, every scale and Lapis Lazuli flag, every idol flag, boss flags, both routes, New Game+, and missing, damaged, and mismatched Steam data and overlapping edits. The list was also viewed in a browser with synthetic state at wide and narrow widths, and failed edits were simulated there for each control. Opened warnings, the run's boss list, and opened areas were checked across refreshes, in both themes, and at 390 px. On 2026-12-30 the dashboard was checked in Chrome with synthetic state, in both themes, at 1280x860, 480x860, and 480x400. That covered every page, keyboard use, refreshes, videos, hidden sections, the saved sidebar and theme choices, and missing or unreadable data. It has not been opened in the Windows app, with a real contrast theme, or with a screen reader. The suite uses synthetic bytes, temporary state, and mocked updates. The achievement list has not been tested on live Windows or with real Steam files. Gameplay accuracy, live Windows and Steam cache behavior, NG+ transitions, the packaged app with a real save, and packaged updates still need testing.
+The [PR checks](../../CONTRIBUTING.md) passed on macOS with Python 3.12 and Node 22. All 468 tests passed with the dashboard, including the account record, both save layouts, every scale and Lapis Lazuli flag, every idol flag, boss flags, both routes, New Game+, and missing, damaged, and mismatched Steam data and overlapping edits. The list was also viewed in a browser with synthetic state at wide and narrow widths, and failed edits were simulated there for each control. Opened warnings, the run's boss list, and opened areas were checked across refreshes, in both themes, and at 390 px. On 2026-12-30 the dashboard was checked in Chrome with synthetic state, in both themes, at 1280x860, 480x860, and 480x400. That covered every page, keyboard use, refreshes, videos, hidden sections, the saved sidebar and theme choices, and missing or unreadable data. It has not been opened in the Windows app, with a real contrast theme, or with a screen reader. The suite uses synthetic bytes, temporary state, and mocked updates. The achievement list has not been tested on live Windows or with real Steam files. Gameplay accuracy, live Windows and Steam cache behavior, NG+ transitions, the packaged app with a real save, and packaged updates still need testing.
