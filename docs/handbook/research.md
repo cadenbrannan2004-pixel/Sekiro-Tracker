@@ -194,7 +194,7 @@ New Game+ snapshots can't be checked this way, because held scales and one-time 
 
 - 50006366, Koremori's reward, is never set. It comes from the notes alone.
 - 50006361, 50002040, 50006281, and 11500562 are set in only two snapshots, both of which have all 42 scales. The totals show the group is right, but not which flag is which.
-- 11000453, 11000459, 11000460, and four of the seven Fountainhead carp are set in only those same two snapshots.
+- 11000453, 11000459, 11000460, and five of the seven Fountainhead carp (12500610, 12500611, 12500621, 12500622, 12500627) are set in only those same two snapshots.
 - The two shop counts are never seen at 1, only at 0 or 2. Reading a count of 1 relies on how other shops behave.
 
 **Shop flags** — 7xxxxxxx flags use the same map groups with `n + 132`. Each entry counts how many were bought, in binary with the lowest bit first, so 71501070 adds 1 and 71501071 adds 2. Read this way, no shop in any snapshot sold more than its stock. Read the other way, 16 did. One-time purchases such as Floating Passage stay set in New Game+. The scale and Lapis Lazuli counts appear to start over, but no before and after pair shows it.
