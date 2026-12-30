@@ -445,9 +445,39 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities) {
     li.innerHTML = `
       <div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${info.have} held now</span>${videoLink(info.video, true, `qty:${name}`)}</div>
       <p class="held-note">This drops when you spend them, so a lower number isn't lost progress.${info.context ? ` ${esc(info.context)}` : ""}</p>
+      ${runDetails(name, info.run)}
     `;
     listEl.appendChild(li);
   }
+}
+
+function placeStatus({ found, total, status, after }) {
+  if (status === "found") return { label: total > 1 ? `Found all ${total}` : "Found", mark: "yes" };
+  const { label, mark } = FOUND_STATUS[status];
+  const text = after ? `${label} ${after}` : label;
+  if (found) return { label: `${found} of ${total} found${status === "not_found" ? "" : ` · ${text}`}`, mark: "part" };
+  return { label: total > 1 ? `${text} · ${total} here` : text, mark };
+}
+
+function statusItem(name, { label, mark }, kind) {
+  return `<li class="${kind}"><span class="mark ${mark}" aria-hidden="true"></span>` +
+         `<span>${esc(name)}</span> <span class="region-tag">${esc(label)}</span></li>`;
+}
+
+function runDetails(name, run) {
+  if (!run) return "";
+  const cutOff = run.areas.flatMap((a) => a.places).filter((p) => p.status === "closed").reduce((sum, p) => sum + p.total - p.found, 0);
+  const text = run.found === null
+    ? "Found this run: unknown"
+    : `${run.found} of ${run.total} found this run${cutOff ? ` · ${cutOff} cut off` : ""}`;
+  return `<details class="area" data-warning="${esc(`run:${name}`)}">` +
+    `<summary id="${esc(`run-${name}`)}" aria-label="${esc(`${name}: ${text}`)}">${esc(text)}</summary>` +
+    `<p>This number doesn't drop when you spend them. The places you find them start over in New Game+.</p>` +
+    (run.found === run.total ? `<p>All ${run.total} are counted as found this run.</p>` : "") +
+    run.notes.map((note) => `<p>${esc(note)}</p>`).join("") +
+    run.areas.map((area) => `<h3>${esc(area.name)}</h3>` +
+      `<ul>${area.places.map((p) => statusItem(p.name, placeStatus(p), p.status)).join("")}</ul>`).join("") +
+    `</details>`;
 }
 
 function warningDetails(key, name, warning) {
@@ -575,7 +605,7 @@ function renderRun(entry) {
   }
 }
 
-const IDOL_STATUS = {
+const FOUND_STATUS = {
   found: { label: "Found", mark: "yes" },
   not_found: { label: "Not found yet", mark: "no" },
   later: { label: "Opens after", mark: "no" },
@@ -619,9 +649,8 @@ function renderAreas(areas) {
       `<summary id="${esc(`area-${area.id}`)}">${esc(area.name)} <span class="region-tag">${esc(label)}</span></summary>` +
       (area.note ? `<p>${esc(area.note)}</p>` : "") +
       `<ul>${area.idols.map((idol) => {
-        const { label, mark } = IDOL_STATUS[idol.status];
-        return `<li class="${idol.status}"><span class="mark ${mark}" aria-hidden="true"></span>` +
-               `<span>${esc(idol.name)}</span> <span class="region-tag">${esc(idol.after ? `${label} ${idol.after}` : label)}</span></li>`;
+        const { label, mark } = FOUND_STATUS[idol.status];
+        return statusItem(idol.name, { label: idol.after ? `${label} ${idol.after}` : label, mark }, idol.status);
       }).join("")}</ul></details>`;
     listEl.appendChild(li);
   }

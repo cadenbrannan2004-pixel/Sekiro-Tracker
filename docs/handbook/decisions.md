@@ -18,7 +18,9 @@
 
 **Warnings are light by default.** A warning is one short line that does not name the choice or its outcome. Opening it shows the choice or deadline, and what the player would give up. Uncertain or conflicting claims say so in the opened text. Ending steps and boss names stay visible.
 
-**Finite materials show what is held.** The page keeps 42 Treasure Carp Scales as a reference, and says that the count is what the player holds now. The same applies to every material whose amount drops when used. A held amount is never shown as a completed or lost milestone.
+**Finite materials show what is held.** The page keeps 42 Treasure Carp Scales as a reference, and labels the held amount as what the player has now. The same applies to every material whose amount drops when used. A held amount is never shown as a completed or lost milestone.
+
+**Scales and Lapis Lazuli also show what was found this run.** That count sits beside the held amount, doesn't drop when they are spent, and its places start over in New Game+. Purchases may carry over, and the page says so when that applies. Opening it lists the places by area, missing ones first. "Hide collected items" hides the places already found. The page never suggests that all 42 scales are needed, and says so where the total could be wrong.
 
 **Bosses are read automatically.** No boss is ticked by hand. The three without an achievement count as beaten when any character in the save has beaten them. If the save can't show it, the boss is unknown.
 

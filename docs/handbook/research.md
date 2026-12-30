@@ -7,9 +7,10 @@ These are the current parser assumptions. Record the game version and evidence w
 | Question | Implementation |
 | --- | --- |
 | Which characters exist? | [Save reader](../../sekiro_tracker/save_reader.py) reads ten active bytes at `0xA00484`. Slots start at `0x310`, with size `0x100000` and stride `0x100010`. Deleted slots can retain data. Files too short to hold these bytes, or with an all-zero header, are rejected as incomplete. |
-| Was a location collected? | [Flag reader](../../sekiro_tracker/event_flags.py) maps block 6 at slot offset `0x334`, block 9 at `0x4B4`, and the map blocks that hold [idol flags](#idol-flags). It reads little-endian 32-bit words with the highest bit first. Unknown blocks and data too short to hold the flag return `None`. See [beads](../../sekiro_tracker/bead_map.py) and [seeds](../../sekiro_tracker/gourd_map.py). |
+| Was a location collected? | [Flag reader](../../sekiro_tracker/event_flags.py) maps block 6 at slot offset `0x334`, block 9 at `0x4B4`, and the map, pickup, and shop blocks described under [idol flags](#idol-flags) and [scale flags](#scale-and-lapis-lazuli-flags). It reads little-endian 32-bit words with the highest bit first. Unknown blocks and data too short to hold the flag return `None`. See [beads](../../sekiro_tracker/bead_map.py) and [seeds](../../sekiro_tracker/gourd_map.py). |
 | What does the character own? | [Inventory reader](../../sekiro_tracker/inventory_reader.py) uses 16-byte records across carried inventory, key items, and storage. See [prosthetics](../../sekiro_tracker/prosthetic_map.py) and [held materials and texts](../../sekiro_tracker/quantity_targets.py). A material's quantity is what is held now, not what was ever collected. |
 | Was an achievement unlocked? | [Steam reader](../../sekiro_tracker/steam_achievements.py) associates local schema entries with account stats using English names. [Boss mappings](../../sekiro_tracker/boss_map.py) use these for bosses with an achievement, and the save for the other three. Account unlocks do not establish current-run kills. |
+| Which scales and Lapis Lazuli were collected this run? | [The material map](../../sekiro_tracker/material_map.py) reads the [scale and Lapis Lazuli flags](#scale-and-lapis-lazuli-flags). |
 | Which idols are found this run? | [The idol map](../../sekiro_tracker/idol_map.py) reads the [idol flags](#idol-flags) and takes route closures from the run view. |
 | Which bosses are beaten this run? | [The run view](../../sekiro_tracker/playthrough.py) reads the [boss flags](#boss-flags) for the selected character. |
 
@@ -108,9 +109,9 @@ Each Sculptor's Idol sets one flag when found, and the flags clear when New Game
 
 **How the app reads areas** — No idol found means only "No idols found yet". The player may still have walked through, so the app never says an area was not reached. Fountainhead Palace is cut off only when the save proves the Shura route. If boss flags contradict each other, idols that depend on a boss are unknown unless found. An idol never decides the route.
 
-## Item pickup flags · candidates only
+## Item pickup flags · mostly candidates
 
-Nothing in the app uses these. Pickup flags such as 51000xxx follow the same layout with `n + 66`, so 51000xxx is at `0x34 + 68 * 0x500`. Area 0 is at n = 67. They clear in New Game+.
+The app uses only the [scale and Lapis Lazuli flags](#scale-and-lapis-lazuli-flags) from this group. Pickup flags such as 51000xxx follow the same layout with `n + 66`, so 51000xxx is at `0x34 + 68 * 0x500`. Area 0 is at n = 67. They clear in New Game+.
 
 They were compared with [SoulSplitter's wiki pickup list](https://github.com/FrankvdStam/SoulSplitter/wiki/Sekiro-item-pickup-flags), counting each flag set in at least one of the 26 snapshots:
 
@@ -123,7 +124,7 @@ So the layout is sound, but these blocks also hold flags the list does not name.
 
 ## Scale and Lapis Lazuli flags
 
-**All 42 Treasure Carp Scales and all 6 Lapis Lazuli in a run have a flag that fits the public saves.** One alternative Lapis Lazuli flag has never been seen set, and nothing is confirmed on the owner's PC. The app doesn't use any of these yet.
+**All 42 Treasure Carp Scales and all 6 Lapis Lazuli in a run have a flag that fits the public saves.** One alternative Lapis Lazuli flag has never been seen set, and nothing is confirmed on the owner's PC. [The material map](../../sekiro_tracker/material_map.py) uses them for the counts in Materials & Texts.
 
 | Place | Scales | Flag | Seen set | Confidence |
 | --- | --- | --- | --- | --- |
@@ -139,8 +140,8 @@ So the layout is sound, but these blocks also hold flags the list does not name.
 | Mibu Village, Exiled Memorial Mob's shop | 2 | 71501070 and 71501071, a count | 6 | Medium |
 | Mibu Village, Head Priest's drop | 5 | 50006281 | 2 | Medium |
 | Mibu Manor, three pickups through the hole in the floor | 3 | 52500100, 52500120, 52500570 | 5 | High for the set |
-| Feeding Grounds, first feeding | 1 | 50006250 | 3 | Medium |
-| Feeding Grounds, second feeding | 3 | 50006251 | 3 | Medium |
+| Feeding Grounds, the attendant's first reward | 1 | 50006250 | 3 | Medium |
+| Feeding Grounds, the attendant's second reward | 3 | 50006251 | 3 | Medium |
 | Fountainhead lake, sunken building | 3 | 52500440, 52500450, 52500460 | 3 | High for the set |
 | Fountainhead lake, by the giant skeleton | 2 | 52500480, 52500490 | 3 | High for the set |
 | Fountainhead lake, seven carp | 7 | 12500610, 12500611, 12500612, 12500621, 12500622, 12500623, 12500627 | 2 to 3 | High for the set |
@@ -190,6 +191,10 @@ So the layout is sound, but these blocks also hold flags the list does not name.
 
 New Game+ snapshots can't be checked this way, because held scales and one-time purchases carry over. The Red Lump sold in New Game+ has no count flag. For Lapis Lazuli, compare flags with goods ID 6400 held plus the cost of the Lazulite upgrades owned.
 
+The attendant's two rewards usually come from feeding the Great Carp Precious Bait. They can also be received when his quest ends or when he dies, so these flags show the reward was received, not that the carp was fed.
+
+**What matching totals can't show** — Errors that cancel each other out would still give a matching total. Flags that are always set together are told apart only by the community lists. That covers the attendant's two rewards, the two pickups by the giant skeleton, the three in the sunken building, the three below Mibu Manor, and several of the Fountainhead carp.
+
 **Weaker than the rest**
 
 - 50006366, Koremori's reward, is never set. It comes from the notes alone.
@@ -204,6 +209,10 @@ New Game+ snapshots can't be checked this way, because held scales and one-time 
 - A carp's flag records its death. If a player kills one and leaves the scale behind, the flag would probably still be set.
 - The Head Priest's scales are a drop, so the same question applies.
 - Koremori's reward, and everything here on the owner's PC.
+
+**How the app counts** — It adds units, not places. Either noble's reward counts as the same one. Spots whose flags can't be told apart share one line, such as the two carp in the temple pond. If any flag can't be read, the total is unknown.
+
+Places that need Fountainhead Palace, including the Head Priest's drop and everything that gives Lapis Lazuli, follow the boss view: they depend on Owl's question, and are cut off only when the save proves the Shura route. The Demon of Hatred's two open after the Divine Dragon. The page says where its total could be wrong: a carp killed without taking its scale, Koremori's reward, and purchases in New Game+.
 
 ### Check one scale or Lapis Lazuli
 

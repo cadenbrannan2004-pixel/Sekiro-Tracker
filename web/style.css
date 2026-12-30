@@ -533,8 +533,8 @@ h2, h3 { color: var(--heading); }
 .area summary .region-tag { margin-left: 8px; font-size: 12px; }
 .area p { margin: 2px 0; font-size: 12px; color: var(--dim); }
 .area ul { list-style: none; margin: 2px 0 6px; padding: 0; }
-.areas .area ul li { gap: 10px; min-height: 28px; padding: 2px 0; margin: 0; border: 0; }
-.areas .area ul li:hover { background: none; }
+:is(.areas, .held) .area ul li { gap: 10px; min-height: 28px; padding: 2px 0; margin: 0; border: 0; }
+:is(.areas, .held) .area ul li:hover { background: none; }
 .area :is(.found, .closed) { color: var(--dim); }
 .area .closed span:not(.region-tag, .mark) { text-decoration: line-through; }
 
@@ -550,6 +550,9 @@ h2, h3 { color: var(--heading); }
 .held-label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .held-label .qty { color: var(--heading); font-weight: 600; }
 .held-note { margin: 2px 0 0; font-size: 12px; color: var(--dim); }
+.held .area { margin-top: 4px; }
+.held .area li { display: flex; align-items: center; }
+.held .area h3 { margin: 10px 0 2px; font-size: 13px; }
 
 .bar-track {
   background: var(--border);
@@ -743,7 +746,10 @@ footer {
 
 :root[data-hide-collected="on"] .checklist:not(#achievements-list) li.yes:not(.new, .just-seen, .upgrading),
 :root[data-hide-collected="on"] .boss-card.yes:not(.new, .just-seen),
-:root[data-hide-collected="on"] .region.complete:not(:has(.new, .just-seen)) { display: none; }
+:root[data-hide-collected="on"] .region.complete:not(:has(.new, .just-seen)),
+:root[data-hide-collected="on"] .held .area li.found,
+:root[data-hide-collected="on"] .held .area h3:not(:has(+ ul > li:not(.found))),
+:root[data-hide-collected="on"] .held .area ul:not(:has(> li:not(.found))) { display: none; }
 
 @media (max-width: 1000px) {
   .summary { grid-template-columns: repeat(3, 1fr); }
