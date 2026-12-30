@@ -341,16 +341,18 @@ player.querySelector(".video-close").addEventListener("click", () => closeVideo(
 new ResizeObserver(positionPlayer).observe(document.body);
 addEventListener("resize", positionPlayer);
 
-const seenBySlot = {};
-let seen = new Set();
-let firstLook = true;
+const historyBySlot = {};
+const newHistory = () => ({ seen: new Set(), missing: new Set() });
+let slotHistory = newHistory();
 const newSince = {};
 const HIGHLIGHT_MS = { "1m": 60_000, "5m": 300_000 };
 
-function markNew(li, key) {
+function markNew(li, key, collected) {
+  const { seen, missing } = slotHistory;
+  if (collected === false) missing.add(key);
+  if (collected !== true || seen.has(key)) return;
   const mode = setting("newHighlight", "seen");
-  if (firstLook || mode === "off") { seen.add(key); return; }
-  if (seen.has(key)) return;
+  if (!missing.has(key) || mode === "off") { seen.add(key); return; }
   const since = newSince[`${selectedSlot}:${key}`] ??= Date.now();
   if (Date.now() - since > HIGHLIGHT_MS[mode]) { seen.add(key); return; }
   li.classList.add("new");
@@ -382,30 +384,34 @@ function renderChecklist(listEl, rows, { tag, videos, group = listEl.id } = {}) 
                     tagHtml +
                     (row.upgrades ? upgradeMeter(row.upgrades) : "") +
                     (videos ? videoLink(row.video, true, `${group}:${row.name}`) : "");
-    if (row.collected === true) markNew(li, `${group}:${row.name}`);
+    markNew(li, `${group}:${row.name}`, row.collected);
     listEl.appendChild(li);
   }
   return rows.filter((r) => r.collected === true).length;
 }
 
-function countText(done, rows) {
-  const left = rows.length - done;
-  if (left === 0) return "Complete";
-  const unknown = rows.filter((r) => r.collected === null).length;
-  if (unknown === rows.length) return "Unknown";
-  return `${left} left` + (unknown ? ` · ${unknown} unknown` : "");
+function tally(rows) {
+  const count = (mark) => rows.filter((r) => markFor(r.collected) === mark).length;
+  return { done: count("yes"), left: count("no"), unknown: count("unknown"), total: rows.length };
 }
 
-function renderTotal(id, done, total, readable = true) {
-  if (!readable) {
-    document.getElementById(`${id}-total`).innerHTML = `–<small> / ${total}</small> <span class="stat-left">Unknown</span>`;
-    document.getElementById(`${id}-bar`).style.width = "0";
-    return;
-  }
-  const left = total - done;
-  document.getElementById(`${id}-total`).innerHTML = `${done}<small> / ${total}</small>` +
-    ` <span class="stat-left">${left ? `${left} left` : "Complete"}</span>`;
-  document.getElementById(`${id}-bar`).style.width = `${total ? (done / total) * 100 : 0}%`;
+function remainingText({ done, left, unknown, total }) {
+  if (done === total) return "Complete";
+  if (unknown === total) return "Unknown";
+  return [left && `${left} left`, unknown && `${unknown} unknown`].filter(Boolean).join(" · ");
+}
+
+const countText = (rows) => remainingText(tally(rows));
+
+function renderTotal(id, rows) {
+  const counts = tally(rows);
+  const { done, unknown, total } = counts;
+  const percent = (n) => `${total ? (n / total) * 100 : 0}%`;
+  document.getElementById(`${id}-total`).innerHTML = `${total && unknown === total ? "–" : done}<small> / ${total}</small>` +
+    ` <span class="stat-left">${remainingText(counts)}</span>`;
+  const bar = document.getElementById(`${id}-bar`);
+  bar.style.width = percent(done);
+  bar.parentElement.style.setProperty("--unknown", percent(unknown));
 }
 
 const normalizeRegion = (name) => (name || "Other").replace(/\s+/g, " ").trim();
@@ -421,19 +427,16 @@ function renderRegions(container, beads) {
   const regions = [...groups.keys()].sort((a, b) => rank(a) - rank(b));
 
   container.innerHTML = "";
-  let done = 0;
   for (const region of regions) {
     const rows = groups.get(region);
     const block = document.createElement("div");
     block.className = "region";
     block.innerHTML = `<h3><span>${esc(region)}</span><span class="count"></span></h3><ul class="checklist"></ul>`;
     const regionDone = renderChecklist(block.querySelector("ul"), rows, { tag: "source", videos: true, group: `beads:${region}` });
-    block.querySelector(".count").textContent = countText(regionDone, rows);
+    block.querySelector(".count").textContent = countText(rows);
     block.classList.toggle("complete", regionDone === rows.length);
-    done += regionDone;
     container.appendChild(block);
   }
-  return done;
 }
 
 function renderQuantities(textsEl, listEl, ninjutsuEl, quantities) {
@@ -443,8 +446,8 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities) {
     .map(([name, info]) => ({ name, collected: info.complete, video: info.video }));
   renderChecklist(textsEl, checkRows(""), { videos: true });
   const ninjutsuRows = checkRows("ninjutsu");
-  const ninjutsu = renderChecklist(ninjutsuEl, ninjutsuRows, { videos: true });
-  document.getElementById("ninjutsu-count").textContent = countText(ninjutsu, ninjutsuRows);
+  renderChecklist(ninjutsuEl, ninjutsuRows, { videos: true });
+  document.getElementById("ninjutsu-count").textContent = countText(ninjutsuRows);
 
   listEl.innerHTML = "";
   for (const [name, info] of entries.filter(([, info]) => !info.checkbox)) {
@@ -530,26 +533,25 @@ function renderBossCards(listEl, bosses) {
                    achievementLine(boss.achievement) +
                    (boss.note ? `<span class="boss-note">${esc(boss.note)}</span>` : "") +
                    warningDetails(`boss-${boss.id}`, boss.name, boss.warning);
-    if (boss.defeated === true) markNew(li, `bosses:${boss.name}`);
+    markNew(li, `bosses:${boss.name}`, boss.defeated);
     listEl.appendChild(li);
   }
-  return bosses.filter((b) => b.defeated === true).length;
 }
 
 function renderBosses(account) {
-  const countFor = (done, rows) => countText(done, rows.map((b) => ({ collected: b.defeated })));
+  const results = (rows) => rows.map((b) => ({ collected: b.defeated }));
   const required = account.required || [];
   const hidden = account.hidden || [];
 
-  const done = renderBossCards(document.getElementById("boss-cards"), required);
-  renderTotal("bosses", done, required.length);
-  let count = countFor(done, required);
+  renderBossCards(document.getElementById("boss-cards"), required);
+  renderTotal("bosses", results(required));
+  let count = countText(results(required));
   if (account.man_without_equal === true) count = "Man Without Equal unlocked";
   else if (!account.steam_available) count += " · Steam achievements not found";
   document.getElementById("bosses-count").textContent = count;
 
-  const hiddenDone = renderBossCards(document.getElementById("hidden-boss-cards"), hidden);
-  document.getElementById("hidden-bosses-count").textContent = countFor(hiddenDone, hidden);
+  renderBossCards(document.getElementById("hidden-boss-cards"), hidden);
+  document.getElementById("hidden-bosses-count").textContent = countText(results(hidden));
 }
 
 const RUN_STATUS = {
@@ -643,10 +645,11 @@ function renderAreas(areas) {
     count.textContent = "";
     return;
   }
+  const unknown = areas.flatMap((a) => a.idols).filter((i) => i.status === "unknown").length;
   const readable = areas.some((a) => a.status !== "unknown");
   const withIdols = areas.filter((a) => a.found).length;
   count.textContent = readable
-    ? `${areas.reduce((sum, a) => sum + a.found, 0)} idols found in ${withIdols} of ${areas.length} areas`
+    ? `${areas.reduce((sum, a) => sum + a.found, 0)} idols found in ${withIdols} of ${areas.length} areas` + (unknown ? ` · ${unknown} unknown` : "")
     : "Can't be read from the save";
   for (const area of areas) {
     const { label, mark } = areaSummary(area);
@@ -802,7 +805,9 @@ function clearCharacter() {
   }
   for (const id of ["beads", "gourds", "tools"]) {
     document.getElementById(`${id}-total`).textContent = "–";
-    document.getElementById(`${id}-bar`).style.width = "0";
+    const bar = document.getElementById(`${id}-bar`);
+    bar.style.width = "0";
+    bar.parentElement.style.setProperty("--unknown", "0%");
   }
 }
 
@@ -819,8 +824,7 @@ function renderView() {
     renderSettings(slots);
     return;
   }
-  firstLook = !ids.length || !(selectedSlot in seenBySlot);
-  seen = ids.length ? (seenBySlot[selectedSlot] ??= new Set()) : new Set();
+  slotHistory = ids.length ? (historyBySlot[selectedSlot] ??= newHistory()) : newHistory();
 
   renderRun(slots[selectedSlot]);
   renderAreas(slots[selectedSlot]?.report?.areas);
@@ -833,26 +837,26 @@ function renderView() {
 
   const report = slots[selectedSlot].report;
 
-  const beads = renderRegions(document.getElementById("beads-regions"), report.prayer_beads);
-  renderTotal("beads", beads, report.prayer_beads.length);
+  renderRegions(document.getElementById("beads-regions"), report.prayer_beads);
+  renderTotal("beads", report.prayer_beads);
 
   const gourdRows = report.gourd_seeds;
-  const gourds = renderChecklist(document.getElementById("gourds-list"), gourdRows, { tag: "region", videos: true });
-  document.getElementById("gourds-count").textContent = countText(gourds, gourdRows);
-  renderTotal("gourds", gourds, gourdRows.length);
+  renderChecklist(document.getElementById("gourds-list"), gourdRows, { tag: "region", videos: true });
+  document.getElementById("gourds-count").textContent = countText(gourdRows);
+  renderTotal("gourds", gourdRows);
 
   const toolVideos = report.prosthetic_tools.videos || {};
   const toolUpgrades = report.prosthetic_tools.upgrades || {};
   const toolRows = Object.entries(report.prosthetic_tools.owned)
     .map(([name, collected]) => ({ name, collected, video: toolVideos[name], upgrades: toolUpgrades[name] }));
-  const tools = renderChecklist(document.getElementById("tools-list"), toolRows, { videos: true });
+  renderChecklist(document.getElementById("tools-list"), toolRows, { videos: true });
   const toolsReadable = toolRows.some((r) => r.collected !== null);
   const upgradeTotals = Object.values(toolUpgrades);
   const upgradesDone = upgradeTotals.reduce((sum, u) => sum + u.have, 0);
   const upgradesMax = upgradeTotals.reduce((sum, u) => sum + u.total, 0);
-  document.getElementById("tools-count").textContent = countText(tools, toolRows) +
+  document.getElementById("tools-count").textContent = countText(toolRows) +
     (upgradesMax && toolsReadable ? ` · ${upgradesDone} / ${upgradesMax} upgrades` : "");
-  renderTotal("tools", tools, toolRows.length, toolsReadable);
+  renderTotal("tools", toolRows);
 
   renderQuantities(document.getElementById("texts-list"), document.getElementById("quantities-list"),
                    document.getElementById("ninjutsu-list"), report.quantity_targets);
@@ -949,11 +953,11 @@ function renderEndings() {
 function drawEndings(container) {
   container.innerHTML = "";
 
-  let completeCount = 0;
+  const results = [];
   for (const ending of endings) {
     const doneCount = ending.requirements.filter((r) => r.checked).length;
     const complete = ending.requirements.length > 0 && doneCount === ending.requirements.length;
-    if (complete) completeCount++;
+    results.push({ collected: complete });
 
     const block = document.createElement("div");
     block.className = "ending" + (complete ? " complete" : "");
@@ -979,7 +983,7 @@ function drawEndings(container) {
     block.appendChild(ul);
     container.appendChild(block);
   }
-  renderTotal("endings", completeCount, endings.length);
+  renderTotal("endings", results);
   placeVideo();
 }
 
