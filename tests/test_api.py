@@ -10,7 +10,7 @@ from sekiro_tracker import server
 
 @pytest.fixture
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FlaskClient:
-    for key in ("STATE_PATH", "SLOT_NAMES_PATH", "BOSS_STATE_PATH", "ENDING_STATE_PATH"):
+    for key in ("STATE_PATH", "SLOT_NAMES_PATH", "ENDING_STATE_PATH"):
         monkeypatch.setattr(server, key, tmp_path / getattr(server, key).name)
     monkeypatch.setattr(server.app_settings, "SETTINGS_PATH", tmp_path / "settings.json")
     monkeypatch.setattr(server.app_settings, "save_path", lambda: None)

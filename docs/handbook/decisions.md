@@ -20,6 +20,12 @@
 
 **Finite materials show what is held.** The page keeps 42 Treasure Carp Scales as a reference, and says that the count is what the player holds now. The same applies to every material whose amount drops when used. A held amount is never shown as a completed or lost milestone.
 
+**Bosses are read automatically.** No boss is ticked by hand. The three without an achievement count as beaten when any character in the save has beaten them. If the save can't show it, the boss is unknown.
+
+**The current run has its own boss list.** It follows the selected character and stays separate from the account-wide achievement bosses. Players said they like seeing current run progress. It shows what is beaten, up next, optional, and cut off, and starts over in New Game+. A boss is shown as cut off only when the save proves it. Uncertain cases say so.
+
+**Hidden achievements keep their names.** Showing their names with the short descriptions is fine as it is.
+
 ## Proposed design test
 
 Imagine a player missing one gourd seed. Can they find the location, read directions from the nearest idol, open a timestamped video if needed, and see the pickup reflected after the next save? Use this scenario to compare mockups before committing to a layout.

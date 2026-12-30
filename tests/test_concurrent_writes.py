@@ -12,11 +12,9 @@ from werkzeug.serving import make_server
 
 import sekiro_tracker
 from sekiro_tracker import app_settings, server
-from sekiro_tracker.boss_map import MANUAL_IDS
 from sekiro_tracker.endings import ENDINGS
 
 ACCOUNT = "76561197960265729"
-BOSS_A, BOSS_B = sorted(MANUAL_IDS)[:2]
 REQ_A, REQ_B = [req.id for ending in ENDINGS for req in ending.requirements][:2]
 
 Post = Callable[[str, dict], int]
@@ -24,7 +22,7 @@ Post = Callable[[str, dict], int]
 
 @pytest.fixture
 def post(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Post]:
-    for key in ("STATE_PATH", "SLOT_NAMES_PATH", "BOSS_STATE_PATH", "ENDING_STATE_PATH"):
+    for key in ("STATE_PATH", "SLOT_NAMES_PATH", "ENDING_STATE_PATH"):
         monkeypatch.setattr(server, key, tmp_path / f"{key}.json")
     monkeypatch.setattr(app_settings, "SETTINGS_PATH", tmp_path / "settings.json")
     monkeypatch.setattr(app_settings, "save_path", lambda: tmp_path / ACCOUNT / "S0000.sl2")
@@ -101,14 +99,6 @@ def overlap(monkeypatch: pytest.MonkeyPatch, module, name: str, second: Callable
         ),
         (
             server,
-            "BOSS_STATE_PATH",
-            "/api/bosses",
-            {"id": BOSS_A, "checked": True},
-            {"id": BOSS_B, "checked": True},
-            {ACCOUNT: {BOSS_A: True, BOSS_B: True}},
-        ),
-        (
-            server,
             "SLOT_NAMES_PATH",
             "/api/slot-names",
             {"slot": "0", "name": "Wolf"},
@@ -124,7 +114,7 @@ def overlap(monkeypatch: pytest.MonkeyPatch, module, name: str, second: Callable
             {"theme": "dark", "refresh": "5"},
         ),
     ],
-    ids=["endings", "bosses", "slot-names", "settings"],
+    ids=["endings", "slot-names", "settings"],
 )
 def test_simultaneous_edits_both_survive(
     post: Post,
@@ -186,7 +176,6 @@ def test_failed_write_keeps_the_previous_file(
 
 EDITS = [
     (server, "ENDING_STATE_PATH", "/api/endings", {"id": REQ_A, "checked": True}),
-    (server, "BOSS_STATE_PATH", "/api/bosses", {"id": BOSS_A, "checked": True}),
     (server, "SLOT_NAMES_PATH", "/api/slot-names", {"slot": "0", "name": "Wolf"}),
     (app_settings, "SETTINGS_PATH", "/api/settings", {"theme": "dark"}),
 ]

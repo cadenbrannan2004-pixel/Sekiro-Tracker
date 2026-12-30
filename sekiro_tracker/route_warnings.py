@@ -56,3 +56,28 @@ RETURN_ENDING = RouteWarning(
     "finishing later steps afterwards. If you leave them too late, you may lose this ending for the run. "
     "Eating the rice ball and reporting back may not be required.",
 )
+
+CHOICE_OPEN = RouteWarning(
+    "A story choice decides the rest of this run",
+    "Owl asks you to side with him on the castle roof. Refusing leads to him, Fountainhead Palace and the "
+    "Sword Saint, and closes Emma and Isshin Ashina for the run. Siding with him leads to those two and ends the run "
+    f"at the Shura ending. That gives up {OWL_LOSSES}. Your answer can't be read from the save until you "
+    "beat the first boss after it, so this stays open until then.",
+)
+
+OWL_REFUSED = RouteWarning(
+    "A story choice closed some of these",
+    "You refused Owl, so Emma and Isshin Ashina are closed until New Game+.",
+)
+
+OWL_SIDED = RouteWarning(
+    "A story choice closed some of these",
+    "You sided with Owl, so Great Shinobi Owl, Owl (Father), True Corrupted Monk, Divine Dragon, "
+    "Demon of Hatred and the Sword Saint are closed until New Game+.",
+)
+
+OWL_FATHER_LATE = RouteWarning(
+    "May no longer be available",
+    "The Divine Dragon is beaten. Without the Father's Bell Charm, Owl (Father) is lost for this run. "
+    "With it, sources disagree on whether you can still fight him.",
+)

@@ -489,7 +489,7 @@ h2, h3 { color: var(--heading); }
 }
 .video-close:hover { background: var(--accent); color: var(--on-accent); }
 
-.check-icon, .mark.yes::after, .ending input[type="checkbox"]:checked::after, .boss-card input[type="checkbox"]:checked::after {
+.check-icon, .mark.yes::after, .ending input[type="checkbox"]:checked::after {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6l4.5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6l4.5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
@@ -507,6 +507,22 @@ h2, h3 { color: var(--heading); }
 .mark.no { border: 1.5px solid var(--dim); }
 .mark.unknown { border: 1.5px dashed var(--muted); }
 .mark.unknown::after { content: "?"; font-size: 10px; font-weight: 700; line-height: 1; color: var(--dim); }
+
+.mark.next { border: 5px solid var(--accent-text); }
+.mark.closed { border: 1.5px solid var(--muted); }
+.mark.closed::after { content: "×"; font-size: 13px; font-weight: 700; line-height: 1; color: var(--dim); }
+
+.run-now { margin: 0 0 14px; font-size: 13px; color: var(--dim); }
+.run-now strong { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; color: var(--heading); }
+.run-list { columns: 2; column-gap: 32px; }
+.run-list li { break-inside: avoid; min-height: 34px; padding: 4px 8px; margin: 0; }
+.run-list .run-choice { column-span: all; margin: 6px 0; }
+.run-list .run-choice .warning { font-size: 13px; }
+.run-list .next { background: var(--accent-soft); }
+.run-choice.next summary, .run-list .next .item-name, .run-list .next .region-tag { font-weight: 650; color: var(--heading); }
+.run-list .next small { font-weight: 400; }
+.run-list :is(.beaten, .closed) .item-name { color: var(--dim); }
+.run-list .closed .item-name { text-decoration: line-through; }
 
 .lower {
   display: grid;
@@ -573,7 +589,6 @@ h2, h3 { color: var(--heading); }
 
 .boss-top { display: flex; justify-content: space-between; align-items: center; min-height: 24px; margin-bottom: 4px; }
 .boss-card h3 { margin: 0; font-size: 14px; font-weight: 650; line-height: 1.3; }
-.boss-card label { cursor: pointer; }
 
 .achievement {
   display: inline-flex;
@@ -672,7 +687,7 @@ h2, h3 { color: var(--heading); }
 .ending label { cursor: pointer; }
 .ending input:checked + label { color: var(--dim); }
 
-.ending input[type="checkbox"], .boss-card input[type="checkbox"] {
+.ending input[type="checkbox"] {
   appearance: none;
   flex-shrink: 0;
   width: 16px;
@@ -686,9 +701,9 @@ h2, h3 { color: var(--heading); }
   place-content: center;
   transition: background-color 150ms ease-out, border-color 150ms ease-out;
 }
-.ending input[type="checkbox"]:hover, .boss-card input[type="checkbox"]:hover { border-color: var(--accent-text); }
-.ending input[type="checkbox"]:checked, .boss-card input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
-.ending input[type="checkbox"]:checked::after, .boss-card input[type="checkbox"]:checked::after { content: ""; width: 11px; height: 11px; background: var(--on-accent); }
+.ending input[type="checkbox"]:hover { border-color: var(--accent-text); }
+.ending input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+.ending input[type="checkbox"]:checked::after { content: ""; width: 11px; height: 11px; background: var(--on-accent); }
 
 footer {
   display: flex;
@@ -704,6 +719,7 @@ footer {
 
 :root[data-new-highlight="off"] .legend-new { display: none; }
 
+:root[data-hidden-sections~="run"] [data-section="run"],
 :root[data-hidden-sections~="bosses"] [data-section="bosses"],
 :root[data-hidden-sections~="beads"] [data-section="beads"],
 :root[data-hidden-sections~="gourds"] [data-section="gourds"],
@@ -712,7 +728,7 @@ footer {
 :root[data-hidden-sections~="endings"] [data-section="endings"] { display: none; }
 
 :root[data-hide-collected="on"] .checklist:not(#achievements-list) li.yes:not(.new, .just-seen, .upgrading),
-:root[data-hide-collected="on"] .boss-card.yes:not(.manual, .new, .just-seen),
+:root[data-hide-collected="on"] .boss-card.yes:not(.new, .just-seen),
 :root[data-hide-collected="on"] .region.complete:not(:has(.new, .just-seen)) { display: none; }
 
 @media (max-width: 1000px) {
@@ -730,7 +746,7 @@ footer {
   .stat { padding: 12px 14px 14px; }
   .stat-value { font-size: 26px; }
   .stat-left { font-size: 11px; }
-  .regions { columns: 1; }
+  .regions, .run-list { columns: 1; }
   .panel { padding: 18px 16px; }
   .scroll-btn { display: none; }
   .boss-card { flex-basis: 170px; }
