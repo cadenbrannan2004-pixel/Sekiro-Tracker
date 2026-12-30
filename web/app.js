@@ -441,14 +441,28 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities) {
 
   listEl.innerHTML = "";
   for (const [name, info] of entries.filter(([, info]) => !info.checkbox)) {
-    const pct = info.target > 0 ? Math.min(100, (info.have / info.target) * 100) : 0;
     const li = document.createElement("li");
     li.innerHTML = `
-      <div class="bar-label"><span class="item-name">${esc(name)}</span><span class="qty">${info.have} / ${info.target}</span>${videoLink(info.video, true, `qty:${name}`)}</div>
-      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${info.have} held now</span>${videoLink(info.video, true, `qty:${name}`)}</div>
+      <p class="held-note">This drops when you spend them, so a lower number isn't lost progress.${info.context ? ` ${esc(info.context)}` : ""}</p>
     `;
     listEl.appendChild(li);
   }
+}
+
+function warningDetails(key, name, warning) {
+  if (!warning) return "";
+  return `<details class="warning" data-warning="${esc(key)}">` +
+         `<summary id="${esc(`warning-${key}`)}" aria-label="${esc(`${warning.summary}: ${name}`)}">${esc(warning.summary)}</summary>` +
+         `<p>${esc(warning.detail)}</p></details>`;
+}
+
+function keepOpenAndFocused(container, render) {
+  const open = new Set([...container.querySelectorAll("details[open]")].map((d) => d.dataset.warning));
+  const focusedId = container.contains(document.activeElement) ? document.activeElement.id : "";
+  render();
+  for (const details of container.querySelectorAll("details")) details.open = open.has(details.dataset.warning);
+  if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
 }
 
 const TROPHY_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h6v1.5h2V4a2.5 2.5 0 0 1-2.2 2.5A3 3 0 0 1 6.8 8.4V10H8.5v1h-5v-1h1.7V8.4a3 3 0 0 1-2-1.9A2.5 2.5 0 0 1 1 4V2.5h2zm-1 2.5V4a1.5 1.5 0 0 0 1 1.4V3.5zm8 0H9v1.9A1.5 1.5 0 0 0 10 4z"/></svg>`;
@@ -486,7 +500,8 @@ function renderBossCards(listEl, bosses) {
                    (boss.manual
                      ? `<span class="achievement none">No Steam achievement so check it yourself</span>`
                      : achievementLine(boss.achievement)) +
-                   (boss.note ? `<span class="boss-note">${esc(boss.note)}</span>` : "");
+                   (boss.note ? `<span class="boss-note">${esc(boss.note)}</span>` : "") +
+                   warningDetails(`boss-${boss.id}`, boss.name, boss.warning);
     if (boss.manual) {
       li.querySelector("input").addEventListener("change", (event) => toggleBoss(boss, event.target.checked));
     } else if (boss.defeated === true) {
@@ -570,6 +585,7 @@ function renderTabs(slots) {
   for (const [id, entry] of Object.entries(slots)) {
     const btn = document.createElement("button");
     btn.type = "button";
+    btn.id = `slot-tab-${id}`;
     btn.className = "tab" + (id === selectedSlot && !showingSettings ? " active" : "");
     const ng = ngLabel(entry);
     btn.innerHTML = esc(slotLabel(id)) + (ng ? `<span class="ng">${ng}</span>` : "");
@@ -639,7 +655,7 @@ function renderSettings(slots) {
 }
 
 function renderAll() {
-  renderView();
+  keepOpenAndFocused(document.querySelector(".page"), renderView);
   placeVideo();
 }
 
@@ -770,6 +786,10 @@ async function loadEndings() {
 
 function renderEndings() {
   const container = document.getElementById("endings");
+  keepOpenAndFocused(container, () => drawEndings(container));
+}
+
+function drawEndings(container) {
   container.innerHTML = "";
 
   let completeCount = 0;
@@ -786,7 +806,8 @@ function renderEndings() {
     const guide = ending.video && ending.video.startsWith("https://")
       ? `<a class="guide" href="${esc(ending.video)}" target="_blank" rel="noopener" data-video-key="${esc(`ending:${ending.name}`)}">${PLAY_ICON}Watch the ending guide</a>`
       : "";
-    block.innerHTML = `<h3><span>${esc(ending.name)}</span>${progress}</h3>${guide}`;
+    block.innerHTML = `<h3><span>${esc(ending.name)}</span>${progress}</h3>${guide}` +
+                      warningDetails(`ending-${ending.id}`, ending.name, ending.warning);
 
     const ul = document.createElement("ul");
     for (const req of ending.requirements) {

@@ -343,7 +343,7 @@ h2, h3 { color: var(--heading); }
 
 .panel-note { margin: -8px 0 12px; font-size: 12px; line-height: 1.45; color: var(--dim); }
 
-#texts-list:not(:empty) + .bars { margin-top: 12px; }
+#texts-list:not(:empty) + .held { margin-top: 12px; }
 
 .legend {
   list-style: none;
@@ -439,7 +439,7 @@ h2, h3 { color: var(--heading); }
 
 .video-slot,
 .checklist li.video-slot,
-.bars li.video-slot {
+.held li.video-slot {
   display: block;
   width: 100%;
   max-width: 640px;
@@ -515,11 +515,11 @@ h2, h3 { color: var(--heading); }
   align-items: start;
 }
 
-.bars { list-style: none; margin: 0; padding: 0; }
-.bars li { padding: 8px 0 4px; font-size: 13px; }
-.bars .bar-label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
-.bars .bar-label .qty { color: var(--heading); font-weight: 600; }
-.bars .bar-fill { background: var(--accent); }
+.held { list-style: none; margin: 0; padding: 0; }
+.held li { padding: 8px 0 4px; font-size: 13px; }
+.held-label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.held-label .qty { color: var(--heading); font-weight: 600; }
+.held-note { margin: 2px 0 0; font-size: 12px; color: var(--dim); }
 
 .bar-track {
   background: var(--border);
@@ -587,6 +587,13 @@ h2, h3 { color: var(--heading); }
 .achievement svg { flex-shrink: 0; width: 12px; height: 12px; fill: currentColor; }
 .achievement.none { color: var(--dim); font-weight: 400; }
 .boss-note { font-size: 11px; line-height: 1.4; color: var(--dim); }
+.boss-card:has(.warning[open]) { flex-basis: 300px; }
+
+.warning { font-size: 12px; line-height: 1.45; color: var(--dim); }
+.warning summary { padding: 4px 0; border-radius: 4px; cursor: pointer; }
+.warning summary:hover { color: var(--text); }
+.warning p { margin: 2px 0 4px; color: var(--text); }
+.ending .warning { margin-bottom: 8px; }
 
 .scroll-btn {
   position: absolute;
@@ -727,4 +734,5 @@ footer {
   .panel { padding: 18px 16px; }
   .scroll-btn { display: none; }
   .boss-card { flex-basis: 170px; }
+  .boss-card:has(.warning[open]) { flex-basis: 280px; }
 }

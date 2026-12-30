@@ -44,9 +44,9 @@ def main():
         for name, owned in report["prosthetic_tools"]["owned"].items():
             print(f"  {'YES' if owned else ' no'}  {name}")
 
-        print("\nQuantity targets:")
+        print("\nMaterials and texts held now:")
         for name, info in report["quantity_targets"].items():
-            print(f"  {name}: {info['have']} / {info['target']}")
+            print(f"  {name}: {info['have']}")
 
         beads_mapped = sum(
             1 for b in report["prayer_beads"] if b["collected"] is not None
