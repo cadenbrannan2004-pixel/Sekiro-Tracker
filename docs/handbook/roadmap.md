@@ -35,6 +35,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 - [ ] Approved. Show the idols found in each area in the current run, with the missing ones named. Built and in review in [PR #25](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/25). The [idol flags](research.md#idol-flags) have the same limits as the boss flags.
 - [ ] Approved as research only. Find the flags for Treasure Carp Scales and Lapis Lazuli. In review in [PR #26](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/26). [Every source has a flag](research.md#scale-and-lapis-lazuli-flags) that fits the public saves.
 - [ ] Approved. Show how many scales and Lapis Lazuli were collected this run, and where the rest are. Built and in review in [PR #27](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/27). Not yet confirmed on the owner's PC.
+- [ ] Approved. Read tools, ninjutsu, and held goods from saves made by older game versions ([H08](issues.md)). In review in [PR #28](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/28).
 - [ ] Proposed. Show missing-piece details for the remaining achievements from the selected character's save, as set out in the [accepted direction](decisions.md).
 - [ ] Proposed. Investigate skills, upgrade paths, minibosses, and ending prerequisites using the [research protocol](research.md).
 

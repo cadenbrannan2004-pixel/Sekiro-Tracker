@@ -1,7 +1,7 @@
 
 from dataclasses import dataclass
 
-from .inventory_reader import owned_weapon_ids, owns_weapon
+from .inventory_reader import owned_weapon_ids
 
 UPGRADE_ID_STEP = 100
 
@@ -33,14 +33,18 @@ PROSTHETIC_TOOLS: list[ProstheticTool] = [
 ]
 
 
-def get_prosthetic_state(slot_data: bytes) -> dict[str, bool]:
-    return {tool.name: owns_weapon(slot_data, tool.item_id) for tool in PROSTHETIC_TOOLS}
+def get_prosthetic_state(slot_data: bytes) -> dict[str, bool | None]:
+    owned = owned_weapon_ids(slot_data)
+    return {tool.name: None if owned is None else tool.item_id in owned for tool in PROSTHETIC_TOOLS}
 
 
 def get_prosthetic_upgrades(slot_data: bytes) -> dict[str, dict]:
     owned = owned_weapon_ids(slot_data)
     return {
-        tool.name: {"have": sum(1 for i in tool.upgrade_ids if i in owned), "total": tool.upgrades}
+        tool.name: {
+            "have": None if owned is None else sum(i in owned for i in tool.upgrade_ids),
+            "total": tool.upgrades,
+        }
         for tool in PROSTHETIC_TOOLS
     }
 

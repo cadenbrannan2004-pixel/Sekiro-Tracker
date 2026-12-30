@@ -1,5 +1,4 @@
 
-import struct
 from dataclasses import asdict, dataclass
 
 from .event_flags import read_flag
@@ -58,10 +57,8 @@ def get_boss_kills(slot_data: bytes) -> dict[str, bool | None]:
         if boss.items:
             beaten = read_flag(slot_data, boss.flag)
             if beaten is False:
-                try:
-                    beaten = any(get_good_quantity(slot_data, item) for item in boss.items)
-                except struct.error:
-                    beaten = None
+                held = [get_good_quantity(slot_data, item) for item in boss.items]
+                beaten = None if None in held else any(held)
             kills[boss.id] = beaten
     return kills
 

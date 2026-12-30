@@ -3,6 +3,7 @@ import struct
 from pathlib import Path
 
 import pytest
+from save_layout import blank_slot
 
 from sekiro_tracker import material_map, tracker
 from sekiro_tracker.achievements import build_report
@@ -51,7 +52,7 @@ MOB = "Buy from the Exiled Memorial Mob"
 
 
 def slot(*flags: int, ng: int = 0, scales: int = 0) -> bytes:
-    data = bytearray(SLOT_SIZE)
+    data = blank_slot()
     for flag in flags:
         bit = flag % 1000
         word = BLOCK_STARTS[flag // 1000] + bit // 32 * 4

@@ -36,7 +36,8 @@ def update_snapshot(save_path: Path, last_version: tuple[int, int] | None) -> tu
         r = slot["report"]
         beads = sum(1 for b in r["prayer_beads"] if b["collected"])
         texts = [item for item in r["quantity_targets"].values() if item["checkbox"]]
-        found = sum(1 for item in texts if item["complete"])
+        unread = any(item["complete"] is None for item in texts)
+        found = "unknown" if unread else sum(1 for item in texts if item["complete"])
         print(f"Slot {idx}: {beads} prayer beads collected, "
               f"{found} / {len(texts)} texts and ninjutsu found")
     return version

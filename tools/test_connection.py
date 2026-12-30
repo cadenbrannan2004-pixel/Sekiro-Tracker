@@ -42,11 +42,11 @@ def main():
         report = build_report(slot)
         print("\nProsthetic tools owned:")
         for name, owned in report["prosthetic_tools"]["owned"].items():
-            print(f"  {'YES' if owned else ' no'}  {name}")
+            print(f"  {'  ?' if owned is None else 'YES' if owned else ' no'}  {name}")
 
         print("\nMaterials and texts held now:")
         for name, info in report["quantity_targets"].items():
-            print(f"  {name}: {info['have']}")
+            print(f"  {name}: {'unknown' if info['have'] is None else info['have']}")
 
         beads_mapped = sum(
             1 for b in report["prayer_beads"] if b["collected"] is not None
