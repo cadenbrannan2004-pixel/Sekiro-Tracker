@@ -48,12 +48,15 @@ Checked on 2026-12-30. This is a record, not legal advice.
 | [Paramdex](https://github.com/soulsmods/Paramdex) | Item and skill IDs to compare. No code or files. | None stated |
 | [Bonfire](https://github.com/aparke15/bonfire), [ER Save Manager](https://github.com/Hapfel1/er-save-manager), [Omnexa](https://github.com/harshit51290/Omnexa), [SoulsSaveManager](https://github.com/soarqin/SoulsSaveManager) | Save layout notes to compare. No code. | Apache 2.0, its own license, MIT, MIT |
 
-**In the exe** — **Settings > Licenses** opens one page with every text. [tools/licenses.py](../../tools/licenses.py) writes it on Windows just before the build, from the license files inside the installed packages and Python. It then opens the finished exe and fails if a module or file in it has no license on the page. Four texts are kept by hand in [licenses](../../licenses), because the packages don't include them:
+**In the exe** — **Settings > Licenses** opens one page with every text. [tools/licenses.py](../../tools/licenses.py) writes it on Windows just before the build, from the license files inside the installed packages and Python. It then opens the finished exe and fails if a module or file in it has no license on the page. It also reads every bundled script, and fails if one names a copyright owner, or a license without an owner, that its package's part of the page doesn't cover. It can't spot copied code that names nobody, look inside DLLs, or check Python's own library. Seven texts are kept by hand in [licenses](../../licenses), because the packages don't include them:
 
 | Text | Copied from |
 | --- | --- |
 | `proxy_tools.txt` | [Its repository](https://github.com/jtushman/proxy_tools/blob/master/LICENSE.txt). The package says MIT, but the license file there is BSD. |
-| `domJSON.txt` | [Its repository](https://github.com/azaslavsky/domJSON/blob/master/LICENSE.md). pywebview includes this script. |
+| `domJSON.txt` | [Its repository](https://github.com/azaslavsky/domJSON/blob/master/LICENSE.md). pywebview includes this script. Its header says 2013 and the repository says 2014, so both are kept. |
+| `native-promise-only.txt` | The header in pywebview's `polyfill.js`, and [the license page](https://getify.mit-license.org) that [Native Promise Only](https://github.com/getify/native-promise-only) by Kyle Simpson points to. MIT. |
+| `symbol-es6.txt` | The header in pywebview's `polyfill.js`, and the license in [Symbol-ES6](https://github.com/rousan/symbol-es6/blob/master/LICENSE) by Rousan Ali. MIT. |
+| `optparse.txt` | [Python's optparse module](https://github.com/python/cpython/blob/3.12/Lib/optparse.py), by Gregory P. Ward and the Python Software Foundation. click's `parser.py` uses parts of it. BSD 3-Clause. |
 | `WebView2.txt` | LICENSE.txt and NOTICE.txt in [Microsoft.Web.WebView2 1.0.3856.49](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3856.49), the version of the DLLs in pywebview. Check it when pywebview is updated. |
 | `Python components.txt` | [Python 3.12's own list](https://github.com/python/cpython/blob/3.12/Doc/license.rst) of software it includes, such as OpenSSL and expat |
 
