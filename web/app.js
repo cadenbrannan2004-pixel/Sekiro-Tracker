@@ -301,13 +301,13 @@ document.body.appendChild(player);
 const playerFrame = player.querySelector("iframe");
 let openVideoKey = null;
 
-function embedUrl(url) {
+function embedUrl(url, autoplay = true) {
   let u;
   try { u = new URL(url); } catch (e) { return null; }
   const id = u.hostname === "youtu.be" ? u.pathname.slice(1) : null;
   if (!id || !/^[\w-]+$/.test(id)) return null;
   const start = parseInt(u.searchParams.get("t"), 10) || 0;
-  return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` + (start ? `&start=${start}` : "");
+  return `https://www.youtube-nocookie.com/embed/${id}?${autoplay ? "autoplay=1&" : ""}rel=0` + (start ? `&start=${start}` : "");
 }
 
 function slideVideo(slot, closing) {
@@ -1336,6 +1336,7 @@ const farmOpen = document.getElementById("farm-open");
 const farmRoutes = document.getElementById("farm-routes");
 let farming = null;
 let farmItem = "skill-xp";
+let farmRoute = null;
 let farmKey = null;
 
 const itemPicture = (key) => key === "skill-xp"
@@ -1351,22 +1352,47 @@ function openFarmPicker(open) {
   farmOpen.setAttribute("aria-expanded", open);
 }
 
+function routePicker(routes, chosen) {
+  if (routes.length < 2) return "";
+  return `<div class="route-picks" role="group" aria-label="Choose a route">${routes.map(({ id, name, area }) =>
+    `<button type="button" id="${esc(`pick-${id}`)}" data-route="${esc(id)}" aria-pressed="${id === chosen.id}">${esc(name)}<small>${esc(area)}</small></button>`).join("")}</div>`;
+}
+
+function routeVideo({ id, name }) {
+  const key = `farm:${id}`;
+  const { video } = linksFor(key);
+  if (!video) return picturesLink(key, name);
+  const inPage = setting("videos", "inline") === "inline" && embedUrl(video);
+  const link = `href="${esc(video)}" target="_blank" rel="noopener"`;
+  return inPage
+    ? `<div class="farm-video" data-src="${esc(embedUrl(video, false))}" data-name="${esc(name)}"></div>` +
+      `<div class="farm-video-links"><a ${link}>Open on YouTube</a>${picturesLink(key, name)}</div>`
+    : `<a class="button farm-watch" ${link}>${PLAY_ICON}Watch on YouTube</a><div class="farm-video-links">${picturesLink(key, name)}</div>`;
+}
+
+function showFarmVideo() {
+  const box = farmRoutes.querySelector(".farm-video");
+  const open = openPage === "farming";
+  if (!box || open === Boolean(box.firstChild)) return;
+  box.innerHTML = open
+    ? `<iframe src="${esc(box.dataset.src)}" title="${esc(`Video: ${box.dataset.name}`)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+    : "";
+}
+
 function routeCard(route) {
-  const key = `farm:${route.id}`;
-  const facts = [
-    ["Start at", `<strong>${esc(route.idol)}</strong>`, route.area], ["Enemies", esc(route.enemies.join(", "))],
-    ["Needs first", esc(route.first)], ["Skill XP", esc(route.xp)], ["Sen", esc(route.sen)], ["Time", esc(route.time)],
-  ].filter(([, value]) => value);
   const drops = [...route.drops].sort((a, b) => (b.key === farmItem) - (a.key === farmItem) || b.farm - a.farm);
-  return `<article class="route" aria-labelledby="${esc(`route-${route.id}`)}">` +
-    `<div class="route-head"><h4 id="${esc(`route-${route.id}`)}">${esc(route.name)}</h4><span class="region-tag">${esc(stageName(route.stage))}</span></div>` +
-    `<div class="opened-links">${guideLinks(key, route.name, "Watch the route")}</div>` +
-    `<dl>${facts.map(([name, value, extra]) => `<div${name === "Needs first" ? ` class="wide"` : ""}><dt>${name}</dt><dd>${value}${extra ? `<small>${esc(extra)}</small>` : ""}</dd></div>`).join("")}</dl>` +
-    `<p>${esc(route.summary)}</p>` +
+  const numbers = [["Skill XP", route.xp], ["Sen", route.sen], ["Time", route.time]].filter(([, value]) => value);
+  return `<article class="route" aria-labelledby="route-name">` +
+    routeVideo(route) +
+    `<h4 id="route-name">${esc(route.name)}</h4>` +
+    `<p class="route-summary">${esc(route.summary)}</p>` +
+    `<dl><div><dt>Start at</dt><dd><strong>${esc(route.idol)}</strong><small>${esc(route.area)}</small></dd></div>` +
+    (route.first ? `<div><dt>Needs first</dt><dd>${esc(route.first)}</dd></div>` : "") + `</dl>` +
+    (numbers.length ? `<p class="route-numbers">${numbers.map(([name, value]) => `<span><b>${name}</b> ${esc(value)}</span>`).join("")}</p>` : "") +
     (route.note ? `<p class="route-note">${esc(route.note)}</p>` : "") +
     (drops.length ? `<h5>Possible drops</h5><ul class="drops">${drops.map(({ key: drop }) =>
       `<li${drop === farmItem ? ` class="wanted"` : ""}>${itemPicture(drop)}<span>${esc(farming.items[drop])}</span></li>`).join("")}</ul>` : "") +
-    warningDetails(key, route.name, route.ends && { summary: "Availability later in the game", detail: route.ends }) +
+    warningDetails(`farm:${route.id}`, route.name, route.ends && { summary: "Availability later in the game", detail: route.ends }) +
     `</article>`;
 }
 
@@ -1387,8 +1413,8 @@ function farmNeed({ key, kind, need }) {
 function renderFarming() {
   if (!farming) return;
   const stage = farmStage();
-  const key = JSON.stringify([stage, farmItem, setting("videos", "inline")]);
-  if (key === farmKey) return;
+  const key = JSON.stringify([stage, farmItem, farmRoute, setting("videos", "inline")]);
+  if (key === farmKey) { showFarmVideo(); return; }
   farmKey = key;
   for (const input of farmStages.querySelectorAll("input")) input.checked = input.value === stage;
   for (const button of farmItems.querySelectorAll("button")) {
@@ -1411,12 +1437,15 @@ function renderFarming() {
   document.getElementById("farm-summary").textContent = [
     canFarm(material) && `${routeCount(routes.length)}, ${stageName(stage).toLowerCase()}`, farmNeed(material)].filter(Boolean).join(" · ");
   document.getElementById("farm-boosts").hidden = !routes.length;
-  farmRoutes.innerHTML = routes.map(routeCard).join("") +
-    (routes.length && material.note ? `<p class="route-note other-ways">${esc(material.note)}</p>` : "") || noRoute(material, name, stage);
-  placeVideo();
+  const route = routes.find(({ id }) => id === farmRoute) || routes[0];
+  farmRoutes.innerHTML = route
+    ? routePicker(routes, route) + routeCard(route) + (material.note ? `<p class="route-note other-ways">${esc(material.note)}</p>` : "")
+    : noRoute(material, name, stage);
+  showFarmVideo();
 }
 
 applySetting.farmStage = (stage) => {
+  if (stage !== root.dataset.farmStage) farmRoute = null;
   setData("farmStage", stage);
   renderFarming();
 };
@@ -1457,15 +1486,25 @@ farmItems.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
   farmItem = button.value;
+  farmRoute = null;
   const narrow = farmOpen.checkVisibility();
   openFarmPicker(false);
   renderFarming();
-  if (!narrow) return;
-  farmOpen.focus();
-  farmOpen.scrollIntoView();
+  if (narrow) {
+    farmOpen.focus({ preventScroll: true });
+    document.querySelector(".farm-head").scrollIntoView();
+  }
+  farmRoutes.querySelector(".farm-video, .farm-watch, .no-route")?.scrollIntoView({ block: "nearest" });
 });
 farmOpen.addEventListener("click", () => openFarmPicker(farmOpen.getAttribute("aria-expanded") !== "true"));
 farmRoutes.addEventListener("click", (event) => {
+  const pick = event.target.closest("[data-route]");
+  if (pick) {
+    farmRoute = pick.dataset.route;
+    renderFarming();
+    document.getElementById(pick.id).focus({ preventScroll: true });
+    return;
+  }
   const { stage } = event.target.dataset;
   if (!stage) return;
   chooseStage(stage);

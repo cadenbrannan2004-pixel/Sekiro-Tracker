@@ -20,7 +20,7 @@ A link that still needs a look can have a `check` note on its line. None do now.
 
 Checked on 2026-12-30. Nothing in the app needed fixing.
 
-- **The click starts it.** The browser allows sound because the player just clicked, and the player's `allow="autoplay"` passes that on to YouTube. Keep that attribute. Without it the video waits, and one click on it starts it.
+- **The click starts it.** The browser allows sound because the player just clicked, and the player's `allow="autoplay"` passes that on to YouTube. Keep that attribute. Without it the video waits, and one click on it starts it. The Farming page leaves it out on purpose, since its video is already showing and should wait for a click.
 - **Late start times are fine.** Videos starting from 1:12 to 14:06 played with sound in a macOS app window. They also played in normal Chrome, one after another in one player.
 - **Automated Chrome is different.** YouTube asks it to pass a browser check and sends no video past about the first minute. A click doesn't help. Don't use it to judge whether a video plays.
 - **A covered window can wait.** In normal Chrome, videos didn't start while the test window was in the background.

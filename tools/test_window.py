@@ -48,18 +48,31 @@ CHECK_LINKS = """(() => {
     }
     for (const { key } of farming.materials) {
       document.getElementById(`farm-${key}`).click();
-      const routes = shown(".route");
       const what = `farming ${key}, ${stage}`;
+      const routes = farming.routes.filter((route) => route.stage === stage && route.goals.includes(key));
       expect(`${what}: no route and no reason`, routes.length || shown(".no-route").length === 1);
-      expect(`${what}: a route has no video, or more than one`, routes.every((route) => route.querySelectorAll("a[data-video-key]").length === 1));
+      expect(`${what}: the routes to pick from are wrong`, shown(".route-picks button").length === (routes.length > 1 ? routes.length : 0));
+      for (const { id } of routes) {
+        if (routes.length > 1) document.getElementById(`pick-${id}`).click();
+        const frames = shown(".route .farm-video iframe");
+        expect(`${id}: not exactly one route with its own video`, shown(".route").length === 1 && frames.length === 1 && frames[0].src === embedUrl(LINKS[`farm:${id}`].video, false));
+        expect(`${id}: no summary`, shown(".route-summary").length === 1 && document.querySelector(".route-summary").textContent.trim());
+      }
       expect(`${what}: a route says for certain that it ends`, [...document.querySelectorAll(".route .warning summary")].every((line) =>
         line.textContent === "Availability later in the game" && line.getAttribute("aria-label").startsWith(`${line.textContent}: `)));
       expect(`${what}: a drop has no name`, [...document.querySelectorAll(".drops li")].every((li) => li.textContent.trim()));
     }
   }
   expect("farming: the late warning is missing", shown("#farm-stage-warning details").length === 1);
+  root.dataset.videos = "youtube";
+  renderAll();
+  document.getElementById("farm-skill-xp").click();
+  expect("farming: no YouTube button when videos open there", shown(".farm-watch").length === 1 && !document.querySelector(".farm-video"));
+  root.dataset.videos = "inline";
+  renderAll();
   applySetting.farmStage(undefined);
   go("endings");
+  expect("farming: a video stays loaded on another page", !document.querySelector(".farm-video iframe"));
   const bell = document.querySelector(`[id="video-step:purification_bell_charm"]`);
   expect("the boxes can be ticked without a known account", bell.closest("li").nextElementSibling.querySelector("input").disabled);
   bell.classList.add("playing");

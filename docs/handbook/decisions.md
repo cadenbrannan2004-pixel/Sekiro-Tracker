@@ -87,7 +87,15 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - When only one source says something, the text says so or doesn't sound certain. [Every route's sources](farming.md) are recorded.
 - It doesn't read the save. Tracking materials would be a separate decision.
 - The player picks a stage, then what they need. The stage is remembered, and skill XP is picked first. Only the chosen stage's routes are shown, so later places stay out of sight.
-- General tips for more drops sit behind one closed line, so they don't push the routes down.
+- General tips for more drops sit behind one closed line below the route.
+
+**The video leads each farming route.** In the owner's words: "The videos need to be more front and center while the written guides are show to be more of a short explanation or the route itself and not listed instructions. A player can piece that together themselves."
+
+- The video fills the column at the top of the route. One short paragraph describes the route, with no numbered steps.
+- The video carries the detail, so each one should show the whole run. [The weaker ones are listed](farming.md#videos).
+- The starting idol, what's needed first, the numbers, and the possible drops are below it. Enemies are left out, because the video shows them.
+- Only one route shows at a time, so players never face a stack of large videos. When there are more, buttons above the video name each route and its area.
+- Nothing plays until the player clicks. If videos are set to open on YouTube, a large button takes the video's place.
 
 **The game's own item icons, and nothing made by AI.** In the owner's words: "just use the games images already. This doesn't make money or has any ads so I am not worried out that. Absolutely do not use any as generated images."
 
