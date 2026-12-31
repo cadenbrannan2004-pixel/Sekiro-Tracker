@@ -52,3 +52,17 @@ def test_the_page_gets_the_ids_the_links_use() -> None:
     items = {str(info["id"]) for info in report["quantity_targets"].values()}
     assert idols == KNOWN["idol"]
     assert items == KNOWN["item"]
+
+
+def test_every_video_creator_is_credited_in_the_readme() -> None:
+    root = server.WEB_DIR.parent
+    app = SOURCE + "".join(p.read_text("utf-8") for p in (root / "sekiro_tracker").glob("*.py"))
+    page = (root / "docs/handbook/credits.md").read_text("utf-8")
+    rows = re.findall(
+        r"\| \[.+?\]\((\S+/@\w+)\) \| \[.+\]\(https://youtu\.be/([\w-]{11})\) \|", page
+    )
+    assert {video for _, video in rows} == set(re.findall(r"youtu\.be/([\w-]{11})", app))
+    readme = (root / "README.md").read_text("utf-8")
+    assert {channel for channel, _ in rows} == set(
+        re.findall(r"https://www\.youtube\.com/@\w+", readme)
+    )

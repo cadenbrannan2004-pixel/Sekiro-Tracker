@@ -14,6 +14,7 @@ Sekiro Tracker helps players reach 100% achievements while they play. The goal i
 | Change a tip, or see where one comes from | [Tips and sources](tips.md) |
 | Map an item or verify a flag | [Save research](research.md) |
 | Change or check a video or picture link | [Video and picture links](guide-links.md) |
+| Credit a creator, or see every video and license | [Videos and sources](credits.md) |
 | Build, version, or release the app | [Releasing and maintaining](releasing.md) |
 | Welcome or point someone to a first change | [Contributor guide](../../CONTRIBUTING.md) |
 

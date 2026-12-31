@@ -87,11 +87,43 @@ https://docs.google.com/spreadsheets/d/1BUwN0m1CTA2TQ7v4epO_x-rUQetOO8YpWVOXCfMX
 
 ## Credits
 
-- Save file container structure adapted from [alfizari/Sekiro-Save-Editor](https://github.com/alfizari/Sekiro-Save-Editor)
-- Event flag discovery informed by [SoulSplitter](https://github.com/FrankvdStam/SoulSplitter)'s wiki and live logger tooling
-- Youtubers I used for the guides:
-   - https://www.youtube.com/@Kenjidarou
-   - https://www.youtube.com/@GuidesForUsAll
-   - https://www.youtube.com/@Fextralife
-   - https://www.youtube.com/@DarcbladeGuides
-   - https://www.youtube.com/@GoldenOrder
+Thank you to everyone here! This project wouldn't exist without your guides and research. None of these creators are involved with this project or endorse it, I just used their work and want you to find them.
+
+**What the app links to**
+
+- Youtubers I used for the guides ([every video is listed here](docs/handbook/credits.md)):
+   - [Kenjidarou](https://www.youtube.com/@Kenjidarou): all the prayer beads, the Return and Purification endings, and the Demon Bell
+   - [GuidesForUsAll](https://www.youtube.com/@GuidesForUsAll): all the gourd seeds
+   - [Fextralife](https://www.youtube.com/@Fextralife): all the endings, plus pictures and tips from [their wiki](https://sekiroshadowsdietwice.wiki.fextralife.com/)
+   - [Darcblade](https://www.youtube.com/@DarcbladeGuides): all the esoteric texts
+   - [Golden Order](https://www.youtube.com/@GoldenOrder): all the prosthetic tools
+   - [100% Guides](https://www.youtube.com/@100Guides): ending steps, Lapis Lazuli, the Great Colored Carp, and Bestowal Ninjutsu
+   - [HarryNinetyFour](https://www.youtube.com/@HarryNinetyFour): all 42 Treasure Carp Scales
+   - [Green3Eagle](https://www.youtube.com/@Green3Eagle): Ashina Castle idols
+   - [Ziggy](https://www.youtube.com/@ziggy12): the way to the Demon of Hatred
+   - [AmericanPsyFox](https://www.youtube.com/@AmericanPsyFox): the way to the Near Secret Passage idol
+   - [SoLtronkV](https://www.youtube.com/@SoLtronkV): the Underbridge Valley idol
+   - [Gachahub](https://www.youtube.com/@GachaHubs): the Riven Cave idol
+- Pictures: [Gamepressure](https://www.gamepressure.com/sekiro-shadows-die-twice/), who I also used to check the tips
+
+**Guides I used to write and check the tips**
+
+- [PowerPyx](https://www.powerpyx.com/): collectibles, endings, bosses, and trophies
+- [Sekiro Wiki on Fandom](https://sekiro.fandom.com/) and everyone who edits it: items, bosses, and endings
+- [GameWith](https://gamewith.net/sekiro/): locations and endings
+- [Samurai Gamers](https://samurai-gamers.com/): walkthroughs and item lists
+- [Hold To Reset](https://holdtoreset.com/): endings, idols, and Lapis Lazuli
+- [Game Save Lab](https://gamesavelab.com/): achievements and endings you can miss
+- [EzzyGameStats](https://ezzygamestats.com/): skills, and what to do before the Divine Dragon
+- Chief Queef's [Man Without Equal guide](https://steamcommunity.com/sharedfiles/filedetails/?id=2771103177) on Steam, and the players in the Steam discussions: which bosses count
+
+**Save file and event flag research**
+
+- Save file container structure adapted from [alfizari/Sekiro-Save-Editor](https://github.com/alfizari/Sekiro-Save-Editor), and so is the inventory reader
+- Event flag discovery informed by [SoulSplitter](https://github.com/FrankvdStam/SoulSplitter)'s wiki and live logger tooling, plus its boss and idol lists
+- [thefifthmatt/SoulsRandomizers](https://github.com/thefifthmatt/SoulsRandomizers): notes on what each item and event flag means
+- [yenix4/ArchipelagoSekiro](https://github.com/yenix4/ArchipelagoSekiro): a second list to check the carp scales and Lapis Lazuli against
+- [soulsmods/Paramdex](https://github.com/soulsmods/Paramdex): item and skill IDs
+- [Bonfire](https://github.com/aparke15/bonfire) by aparke15, [ER Save Manager](https://github.com/Hapfel1/er-save-manager) by Hapfel1, [Omnexa](https://github.com/harshit51290/Omnexa) by harshit51290, and [SoulsSaveManager](https://github.com/soarqin/SoulsSaveManager) by soarqin: how each character is stored in the save
+
+The diagram above is made with [GitDiagram](https://gitdiagram.com/). Sekiro: Shadows Die Twice belongs to FromSoftware and its publishers, and this is an unofficial fan project.

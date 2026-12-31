@@ -10,17 +10,11 @@ The links added for v2.0.0 are all in [links.js](../../web/links.js), one line e
 - **Pictures:** Fextralife and Gamepressure pages only. The player's browser opens them. Never copy or embed their images.
 - **Tests:** [test_links.py](../../tests/test_links.py) checks every ID, address, and start time. [test_window.py](../../tools/test_window.py) checks in a real app window that spoiler links stay hidden until opened, that no row has two play buttons, and that a pictures link goes to the browser.
 
-## For the owner to check
+## Checked by the owner
 
-These five have a `check` note in the file. Remove the note once a link is right.
+On 2026-12-30 the owner confirmed the videos for Underbridge Valley, Riven Cave, Flames of Hatred, Near Secret Passage, and the Demon of Hatred. That covers the videos only. Nothing was tested in the game.
 
-| Item | What to check |
-| --- | --- |
-| Underbridge Valley | Video has no speech, so only its title confirms it. |
-| Riven Cave | Video has no speech, so only its title and description confirm it. |
-| Flames of Hatred | Video has no speech, so only its title confirms it. |
-| Near Secret Passage | The speaker never names the idol. Check that 6:22 is Near Secret Passage. |
-| Demon of Hatred | Video has no speech, so only its title confirms it. |
+A link that still needs a look can have a `check` note on its line. None do now.
 
 ## If a video doesn't start
 
@@ -34,7 +28,7 @@ Checked on 2026-12-30. Nothing in the app needed fixing.
 
 ## How each link was confirmed
 
-Checked on 2026-12-30. Video starts come from chapters, descriptions, and transcripts. Nobody watched the videos through or checked them in the game. Every wiki page was opened, and its pictures were looked at, up to eight on the longer pages.
+Checked on 2026-12-30. Video starts come from chapters, descriptions, and transcripts. Nobody checked them in the game, and only [the five above](#checked-by-the-owner) were checked by the owner. Every wiki page was opened, and its pictures were looked at, up to eight on the longer pages.
 
 | Item | Video | How the start was confirmed | Pictures |
 | --- | --- | --- | --- |
