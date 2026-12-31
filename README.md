@@ -38,6 +38,8 @@ The app isn't code-signed, so Windows SmartScreen may warn you the first time. C
 ## Requirements
  
 - Windows PC with Sekiro: Shadows Die Twice on Steam
+- Most PCs don't need anything else installed. The app's window uses Microsoft's WebView2 Runtime, which comes with Windows 11 and is already on most Windows 10 PCs
+- If the window stays blank or gets stuck on "Connecting…", install the **Evergreen Bootstrapper** from [Microsoft's WebView2 page](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download), then open the app again
 - The game has saved at least once (your save is found automatically at `%APPDATA%\Sekiro\<your Steam ID>\S0000.sl2`)
 - The earlier version was tested on game version 1.06. This one still needs to be checked in game
 
