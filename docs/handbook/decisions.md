@@ -55,13 +55,15 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **The next release is v2.0.0.** In the owner's words: "Also the 1.0 needs to change to a 2.0 since this is a complete appplication redo." It was going to be v1.1.0, which was never tagged or published. v1.0.0 stays as the name of the release published on 2026-11-12.
 
-**Work is tested together on `dev` before it reaches `main`.** The owner approved a test branch. Every branch starts from `dev` and its PR goes there. The combined build is tested on Windows, then one PR brings it to `main`, where the release is tagged. From v2.0.0 on, this keeps `main` at what has been released. It also shows problems that appear only when changes meet. [The steps are in CONTRIBUTING.md](../../CONTRIBUTING.md#branches).
+**Work is tested together on `dev` before it reaches `main`.** The owner approved a test branch. Every branch starts from `dev` and its PR goes there. The combined build is tested on Windows, then one PR brings it to `main`, where the release is tagged. From v2.0.0 on, this keeps `main` at what has been released. It also shows problems that appear only when changes meet. [The steps are in the release guide](releasing.md#branches).
 
 **Ending ticks stay in New Game+.** The ending steps a player has ticked stay as they are when the character starts New Game+. Nothing resets, and there is no separate checklist for each run.
 
 **Names and ending ticks belong to one character.** They are kept per Steam account and slot. When a slot looks reused, the tracker asks the player once and never decides by itself, because [no save field identifies a character](character-identity.md). Nothing is deleted after "new", so a wrong answer can be undone in Settings. The endings checklist used to be shared, so the old ticks were copied to every character. We can't know whose they were.
 
 **An old version says so, and never forces an update.** In the owner's words: "when any new additions or features could be made then that button will appear so that user will be able to Download the latest features. This also means that the applications needs a warning to players that it is an old version with an update button." A message on every page gives both versions, with Update now, What's new, and Later. Later hides it until the next launch, or until a newer version comes out. The sidebar shows the version and a button to check by hand.
+
+**Outside contributors are welcome.** In the owner's words: "I do plan on advocating for people to help make this application better." [CONTRIBUTING.md](../../CONTRIBUTING.md) is written for a player or developer arriving for the first time. Steps only the owner uses are in [releasing](releasing.md).
 
 **No screenshots in the app.** Guides are the timestamped videos in the app. Taking new screenshots would take too long, and other people's are not copied. The owner approved these instead:
 

@@ -1,0 +1,77 @@
+name: Something looks wrong
+description: The tracker doesn't match your game, or something in the app doesn't work
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping! Fill in what you can, and write "not sure" for anything you don't know.
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public.** Please never upload your save file or your Steam ID. Check screenshots first, because the save location on the Settings page contains your Steam ID.
+  - type: input
+    id: tracker
+    attributes:
+      label: Tracker version
+      description: "At the bottom of the sidebar. If the sidebar is hidden, open it with the button at the top left. Can't find a version? Write \"not sure\"."
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game version
+      description: "Usually shown on the title screen, for example 1.06."
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: "For example Windows 11 24H2. Press the Windows key, type winver, and press Enter to find it."
+    validations:
+      required: true
+  - type: dropdown
+    id: page
+    attributes:
+      label: Page
+      description: Where in the tracker did you see it?
+      options:
+        - "This Run"
+        - "Prayer Beads"
+        - "Gourd Seeds"
+        - "Prosthetic Tools"
+        - "Materials & Texts"
+        - "Bosses"
+        - "Achievements"
+        - "Endings"
+        - "Settings"
+        - "All of them, or the app itself"
+    validations:
+      required: true
+  - type: textarea
+    id: game-shows
+    attributes:
+      label: What does the game show?
+      description: "For example: I have the prayer bead from the Chained Ogre."
+    validations:
+      required: true
+  - type: textarea
+    id: tracker-shows
+    attributes:
+      label: What does the tracker show?
+      description: "For example: that bead still says Not yet."
+    validations:
+      required: true
+  - type: textarea
+    id: before
+    attributes:
+      label: What happened just before?
+      description: "Anything that could help, like New Game+, a second Steam account, a deleted character, or a restored backup."
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Private information
+      options:
+        - label: I didn't include my save file or Steam ID, and I checked my screenshots for them.
+          required: true

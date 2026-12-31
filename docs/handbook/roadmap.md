@@ -12,7 +12,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 - [x] Add synthetic save fixtures, parser tests, and a temporary-directory API test. Include the existing updater checks.
 - [x] Adopt scoped Ruff formatting and linting, basic Pyright checks, and Node syntax validation.
-- [x] Run checks on pull requests and document [local setup, contributions, and versioning](../../CONTRIBUTING.md).
+- [x] Run checks on pull requests and document [local setup and contributions](../../CONTRIBUTING.md), and [versioning](releasing.md#versioning).
 
 **Done when** a clean checkout can run the same checks as CI without a personal save or Steam account.
 
@@ -68,7 +68,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 ## M7 · Distribution — v2.0.0 release prep started, rest proposed
 
 - [ ] Automate a tagged Windows build with a consistent version and release notes. Merged in [PR #21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21). Pull requests build and smoke-test the exe. The tag path, which creates a draft release, has not been run.
-- [ ] Approved on 2026-12-30. Prepare v2.0.0. Correct the public README without changing the owner's voice, and check the [release steps](../../CONTRIBUTING.md#windows-builds-and-releases). Tagging and publishing wait for the owner.
+- [ ] Approved on 2026-12-30. Prepare v2.0.0. Correct the public README without changing the owner's voice, and check the [release steps](releasing.md#windows-builds-and-releases). Tagging and publishing wait for the owner.
 - [ ] Approved on 2026-12-30. Warn players on an old version, with an update button and a way to check by hand. Built and in review.
 - [ ] Proposed. Test clean installation, updates, failure recovery, and preservation of user data.
 
