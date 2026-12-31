@@ -1,4 +1,3 @@
-from copy import deepcopy
 from pathlib import Path
 from secrets import token_hex
 
@@ -9,6 +8,7 @@ OLD_NAMES = "slot_names.json"
 OLD_ENDINGS = "ending_state.json"
 VERSION = 2
 SPLIT_STEP, NEW_STEP = "purification_owl_father", "purification_bell_charm"
+NEWER_FILE = f"{FILE_NAME} was saved by a newer version of the app. Your names and ending ticks are safe, but this version can't show or change them. Get the newer version to use them"
 UNKNOWN_ACCOUNT = "The tracker can't tell which Steam account this save belongs to, so names and ending ticks can't be shown or saved"
 
 
@@ -59,17 +59,30 @@ def _upgrade(data: dict) -> None:
     data["version"] = VERSION
 
 
+def _read(folder: Path) -> dict:
+    return load_json(folder / FILE_NAME, {"version": VERSION, "claimed": False, "accounts": {}})
+
+
 def _load(folder: Path) -> dict:
-    data = load_json(folder / FILE_NAME, {"version": VERSION, "claimed": False, "accounts": {}})
+    data = _read(folder)
+    version = data.get("version")
+    if type(version) is int and version > VERSION:
+        raise StateFileError(NEWER_FILE)
     if not (
-        isinstance(data.get("claimed"), bool)
+        version in (None, VERSION)
+        and isinstance(data.get("claimed"), bool)
         and isinstance(data.get("accounts"), dict)
         and all(map(_is_account, data["accounts"].values()))
     ):
         raise StateFileError(f"{FILE_NAME} is damaged or can't be read")
-    if data.get("version") != VERSION:
+    if version is None:
         _upgrade(data)
     return data
+
+
+def _save_changes(folder: Path, data: dict) -> None:
+    if data != _read(folder):
+        save_json(folder / FILE_NAME, data)
 
 
 def _load_old(folder: Path, name: str) -> dict:
@@ -161,10 +174,8 @@ def _copy_old_files(folder: Path, data: dict) -> None:
 def retry_old_files(folder: Path) -> None:
     with STATE_LOCK:
         data = _load(folder)
-        before = deepcopy(data)
         _copy_old_files(folder, data)
-        if data != before:
-            save_json(folder / FILE_NAME, data)
+        _save_changes(folder, data)
 
 
 def update(folder: Path, account: str | None, slots: dict[str, dict]) -> None:
@@ -172,7 +183,6 @@ def update(folder: Path, account: str | None, slots: dict[str, dict]) -> None:
         return
     with STATE_LOCK:
         data = _load(folder)
-        before = deepcopy(data)
         record = data["accounts"].setdefault(account, {"slots": {}})
         for slot, character in record["slots"].items():
             if slot not in slots:
@@ -186,8 +196,7 @@ def update(folder: Path, account: str | None, slots: dict[str, dict]) -> None:
         if slots and not data["claimed"]:
             _claim_old_files(folder, data, record)
         _copy_old_files(folder, data)
-        if data != before:
-            save_json(folder / FILE_NAME, data)
+        _save_changes(folder, data)
 
 
 def _summary(content: dict) -> dict:

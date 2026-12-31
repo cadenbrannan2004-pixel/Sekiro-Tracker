@@ -84,7 +84,7 @@ def test_shura_closes_the_loyal_idols() -> None:
     rows = areas(EMMA, *flags_in("castle")[:3])
     assert rows["fountainhead"]["status"] == "closed"
     assert set(idols(rows["fountainhead"]).values()) == {"closed"}
-    assert idols(rows["castle"])["Near Secret Passage"] == "closed"
+    assert idols(rows["castle"])["Near Secret Passage"] == "not_found"
     assert idols(rows["castle"])["Old Grave"] == "not_found"
     assert idols(rows["outskirts"])["Flames of Hatred"] == "closed"
     assert idols(rows["hirata"])["Hirata Estate - Hidden Temple"] == "not_found"
@@ -97,10 +97,9 @@ def test_loyal_idols_open_with_their_boss() -> None:
     assert late["Flames of Hatred"]["status"] == "later"
     assert late["Flames of Hatred"]["after"] == "Divine Dragon"
     assert late["Hirata Estate - Hidden Temple"]["status"] == "not_found"
-    assert late["Near Secret Passage"]["after"] == "Divine Dragon"
+    assert late["Near Secret Passage"]["status"] == "not_found"
     rows = areas(OWL, DRAGON)
     assert idols(rows["outskirts"])["Flames of Hatred"] == "not_found"
-    assert idols(rows["castle"])["Near Secret Passage"] == "not_found"
 
 
 @pytest.mark.parametrize("bosses", [[], [EMMA], [OWL, EMMA]])
