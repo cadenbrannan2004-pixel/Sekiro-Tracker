@@ -131,7 +131,7 @@ The owner hasn't settled any of these.
 | Text before | Verdict | Sources | Why it changed |
 | --- | --- | --- | --- |
 | Castle note: When the castle is invaded, most idols here stop working for a while. | Confirmed. **Check in game** | [Gamepressure][gp-4], [Fandom][fd-5], [PowerPyx][px-8], [GameWith][gw-2] | Says which one still works and what to do. Gamepressure and Samurai Gamers say you light them again as you go. GameWith says you have to beat the bosses first. |
-| Near Secret Passage (no "opens after" rule today) | Wrong. **Check in game** | [Gamepressure][gp-2], [PowerPyx][px-2], [Samurai Gamers][sg-2], [Fandom][fd-16] | The app shows it as simply not found, even early on. Gamepressure calls it a new idol at the end of the game. The other two only reach it then, using a key Emma gives you after the dragon. Check once in the game before adding the rule. |
+| Near Secret Passage (no "opens after" rule) | Not settled. **Check in game** | [Gamepressure][gp-2], [PowerPyx][px-2], [Samurai Gamers][sg-2], [Fandom][fd-16] | Gamepressure calls it a new idol at the end of the game. The other two reach it then, using a key Emma gives you after the dragon. None proves it's closed earlier or on the Shura route, so the app has a note and no rule. |
 
 ### Prayer beads
 
@@ -194,7 +194,7 @@ The owner hasn't settled any of these.
 
 **What siding with Owl costs** — Two of the eight beads are in the second Hirata Estate, three are in Fountainhead Palace, and three come after the Divine Dragon. That count is ours.
 
-**Where the app differs from the review** — The gourd seed in Mibu Village is listed under Ashina Depths, like the bead there and the idols. Bead regions keep the invasion they belong to, except Shigekichi's. Near Secret Passage opens after the Divine Dragon in the app, but its note says that hasn't been checked in the game.
+**Where the app differs from the review** — The gourd seed in Mibu Village is listed under Ashina Depths, like the bead there and the idols. Bead regions keep the invasion they belong to, except Shigekichi's. Near Secret Passage never shows as closed. A note says guides reach it after the Divine Dragon and that we haven't confirmed whether it opens sooner.
 
 ## Tips that are new
 

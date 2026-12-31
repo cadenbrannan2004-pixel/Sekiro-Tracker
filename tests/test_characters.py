@@ -1,4 +1,5 @@
 import json
+import os
 import struct
 from pathlib import Path
 from typing import Any
@@ -300,6 +301,84 @@ def test_no_credit_without_the_combined_tick(app: App, ticks: dict[str, bool]) -
     assert app.play(101)["0"]["endings"] == [FATHER]
 
 
+def saved(app: App) -> dict:
+    return json.loads(app.file.read_text())
+
+
+@pytest.mark.parametrize("restarted", [True, False])
+def test_an_older_record_is_saved_once_without_new_play_time(app: App, restarted: bool) -> None:
+    app.play(100)
+    before_the_split(app, {FATHER: True})
+    seen = None if restarted else tracker._file_version(app.save)
+    tracker.update_snapshot(app.save, seen)
+    assert saved(app)["version"] == characters.VERSION
+    row = app.record()
+    assert row["endings"] == row["previous"][0]["endings"] == {BELL: True, FATHER: True}
+    written = app.file.stat().st_mtime_ns
+    tracker.update_snapshot(app.save, None)
+    assert app.file.stat().st_mtime_ns == written
+    assert app.tick(BELL, False) == 200
+    tracker.update_snapshot(app.save, None)
+    assert app.shown()["0"]["endings"] == [FATHER]
+
+
+@pytest.mark.parametrize("restarted", [True, False])
+def test_a_failed_conversion_keeps_the_record_and_tries_again(
+    app: App, monkeypatch: pytest.MonkeyPatch, restarted: bool
+) -> None:
+    app.play(100)
+    before_the_split(app, {FATHER: True, STEP_A: True})
+    old = app.file.read_bytes()
+    seen = None if restarted else tracker._file_version(app.save)
+    replace = os.replace
+
+    def fail_for_the_record(source: Path, target: Path) -> None:
+        if target == app.file:
+            raise PermissionError("in use")
+        replace(source, target)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "replace", fail_for_the_record)
+        for _ in range(2):
+            with pytest.raises((StateFileError, PermissionError)):
+                tracker.update_snapshot(app.save, seen)
+            assert app.file.read_bytes() == old
+            assert not list(app.root.glob("*.tmp"))
+    tracker.update_snapshot(app.save, seen)
+    assert saved(app)["version"] == characters.VERSION
+    assert set(app.shown()["0"]["endings"]) == {BELL, FATHER, STEP_A}
+    assert app.tick(BELL, False) == 200
+    tracker.update_snapshot(app.save, None)
+    assert set(app.shown()["0"]["endings"]) == {FATHER, STEP_A}
+
+
+@pytest.mark.parametrize("changed_format", [True, False])
+def test_a_record_from_a_newer_version_is_never_changed(app: App, changed_format: bool) -> None:
+    id = app.play(100)["0"]["id"]
+    app.fill()
+    data = saved(app) | {"version": characters.VERSION + 1}
+    if changed_format:
+        data = {"version": characters.VERSION + 1, "people": []}
+    app.file.write_text(json.dumps(data))
+    newer = app.file.read_bytes()
+
+    def refuses_everything() -> None:
+        state = app.state()
+        assert state["characters"] == {}
+        assert "newer version" in state["characters_error"]
+        assert state["slots"]["0"]["stats"]["play_time"] == 100
+        assert app.tick(STEP_B, id=id) == app.post("slot-names", id=id, name="Owl") == 500
+        assert app.post("characters", id=id, answer="undo") == 500
+        assert app.client.post("/api/characters/notice", json={}).status_code == 500
+        assert app.file.read_bytes() == newer
+
+    refuses_everything()
+    for seen in (tracker._file_version(app.save), None):
+        with pytest.raises(StateFileError, match="newer version"):
+            tracker.update_snapshot(app.save, seen)
+        refuses_everything()
+
+
 def test_a_set_aside_character_gets_the_credit_too(app: App) -> None:
     app.play(100)
     before_the_split(app, {FATHER: True})
@@ -503,7 +582,15 @@ def _fail(*_args) -> None:
     raise PermissionError("in use")
 
 
-@pytest.mark.parametrize("damage", ["{", "[]", '{"claimed": true, "accounts": {"1": {}}}'])
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "{",
+        "[]",
+        '{"claimed": true, "accounts": {"1": {}}}',
+        '{"version": "3", "claimed": true, "accounts": {}}',
+    ],
+)
 def test_a_damaged_record_is_left_alone_and_the_rest_still_shows(app: App, damage: str) -> None:
     app.play(100)
     app.fill()

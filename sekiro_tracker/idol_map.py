@@ -60,11 +60,11 @@ AREAS = [
             Idol("Great Serpent Shrine", 11110004),
             Idol("Abandoned Dungeon Entrance", 11110005),
             Idol("Ashina Reservoir", 11120001),
-            Idol("Near Secret Passage", 11120000, "divine_dragon"),
+            Idol("Near Secret Passage", 11120000),
         ),
         note="When the castle is invaded, every idol here stops working except Abandoned Dungeon Entrance. "
         "Travel there, walk back in, and touch each one again. One guide says you have to beat the bosses there first. "
-        "Guides only reach Near Secret Passage after the Divine Dragon, but we haven't checked that in the game.",
+        "Guides reach Near Secret Passage after the Divine Dragon. We haven't confirmed whether it opens sooner.",
     ),
     Area(
         "dungeon",
