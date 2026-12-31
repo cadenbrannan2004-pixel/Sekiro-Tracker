@@ -18,7 +18,7 @@ Source runs use the repository root. The packaged executable redirects persisten
 
 | File | Current scope |
 | --- | --- |
-| `achievement_state.json` | Latest generated snapshot with slots from one save |
+| `achievement_state.json` | Latest generated snapshot with slots from one save. It has a format number, and the page waits for a new read when the number is different. Raise `SNAPSHOT_FORMAT` in [tracker.py](../../sekiro_tracker/tracker.py) when the meaning of saved results changes, such as a corrected flag. |
 | `account_materials.json` | Highest scale and Lapis Lazuli totals, and every place found, per Steam account. Neither is ever lowered. It also holds what was last seen in each slot, to notice a deleted or replaced character. |
 | `account_materials.backup.json` | Full copy of the account record, written right after it. On each read the two are joined and the higher counts win, so a crash between the writes or an older file loses nothing. A missing file is restored from the other. A damaged one is left alone. |
 | `characters.json` | Name, ending ticks, and last play time per Steam account and slot. It also holds earlier names and ticks that a "new character" answer set aside. |

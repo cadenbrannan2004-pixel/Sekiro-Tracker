@@ -11,7 +11,7 @@ import pytest
 from werkzeug.serving import make_server
 
 import sekiro_tracker
-from sekiro_tracker import app_settings, characters, server
+from sekiro_tracker import app_settings, characters, server, tracker
 from sekiro_tracker.endings import ENDINGS
 
 ACCOUNT = "76561197960265729"
@@ -31,7 +31,12 @@ def post(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Post]:
     monkeypatch.setattr(app_settings, "SETTINGS_PATH", tmp_path / "settings.json")
     save = tmp_path / ACCOUNT / "S0000.sl2"
     monkeypatch.setattr(app_settings, "save_path", lambda: save)
-    snapshot = {"source": str(save), "account": ACCOUNT, "slots": {"0": {}, "1": {}}}
+    snapshot = {
+        "format": tracker.SNAPSHOT_FORMAT,
+        "source": str(save),
+        "account": ACCOUNT,
+        "slots": {"0": {}, "1": {}},
+    }
     server.STATE_PATH.write_text(json.dumps(snapshot))
     (tmp_path / characters.FILE_NAME).write_text(RECORD)
     httpd = make_server("127.0.0.1", 0, server.app, threaded=True)

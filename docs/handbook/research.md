@@ -133,6 +133,25 @@ Each Sculptor's Idol sets one flag when found, and the flags clear when New Game
 
 **How the app reads areas** — No idol found means only "No idols found yet". The player may still have walked through, so the app never says an area was not reached. Fountainhead Palace is cut off only when the save proves the Shura route. If boss flags contradict each other, idols that depend on a boss are unknown unless found. An idol never decides the route.
 
+## Bead and gourd seed flags
+
+Each of the 40 prayer beads and 9 gourd seeds has its own flag: 6760 to 6799 for beads, and 6721 to 6729 for seeds. **Five of them were corrected from public data, and no real save has confirmed the correction yet.**
+
+| Reward | Flag before | Flag now | What the old flag means |
+| --- | --- | --- | --- |
+| General Naomori Kawarada's bead | 6723 | 6760 | His gourd seed |
+| General Naomori Kawarada's seed | 6760 | 6723 | His prayer bead |
+| Chained Ogre's bead | 6710 | 6761 | Shinobi Medicine Rank 1 |
+| Blazing Bull's bead | 6711 | 6765 | Shinobi Medicine Rank 2 |
+| Armored Warrior's bead | 6715 | 6771 | Breath of Nature: Shadow |
+
+- The randomizer's [item notes](https://github.com/thefifthmatt/SoulsRandomizers/blob/master/dists/Base/annotations.txt) name the rewards. Its [event notes](https://github.com/thefifthmatt/SoulsRandomizers/blob/master/dists/Base/events.txt) tie Kawarada's two Offering Box items to 6760 and 6723, and set 6710, 6711 and 6715 when the skill is granted.
+- [SoulSplitter's list](https://github.com/FrankvdStam/SoulSplitter/wiki/Sekiro-item-pickup-flags) pairs the same drops with the same flags, without naming the items. The two may share a source.
+- With the correction, both ranges are full and nothing overlaps. Before it, the beads missed exactly 6760, 6761, 6765 and 6771, and the seeds missed 6723.
+- [Fandom's Offering Box prices](https://sekiro.fandom.com/wiki/Offering_Box) don't settle it. It lists Kawarada's bead and seed at 2,200 sen each, while the item notes say 2,200 for the bead and 2,400 for the seed.
+
+Beating Kawarada sets both of his flags. The difference shows only for a character who skipped him and bought one of the two. Buying the seed should set 6723 and 71102250. Buying the bead should set 6760 and 71102270. For the other three bosses, the bead and the skill drop together, so both flags should match. Whether any of these flags clear in New Game+ is unknown.
+
 ## Item pickup flags · mostly candidates
 
 The app uses only the [scale and Lapis Lazuli flags](#scale-and-lapis-lazuli-flags) from this group. Pickup flags such as 51000xxx follow the same layout with `n + 66`, so 51000xxx is at `0x34 + 68 * 0x500`. Area 0 is at n = 67. They clear in New Game+.

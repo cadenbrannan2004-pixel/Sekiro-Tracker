@@ -22,6 +22,16 @@ These five have a `check` note in the file. Remove the note once a link is right
 | Near Secret Passage | The speaker never names the idol. Check that 6:22 is Near Secret Passage. |
 | Demon of Hatred | Video has no speech, so only its title confirms it. |
 
+## If a video doesn't start
+
+Checked on 2026-12-30. Nothing in the app needed fixing.
+
+- **The click starts it.** The browser allows sound because the player just clicked, and the player's `allow="autoplay"` passes that on to YouTube. Keep that attribute. Without it the video waits, and one click on it starts it.
+- **Late start times are fine.** Videos starting from 1:12 to 14:06 played with sound in a macOS app window. They also played in normal Chrome, one after another in one player.
+- **Automated Chrome is different.** YouTube asks it to pass a browser check and sends no video past about the first minute. A click doesn't help. Don't use it to judge whether a video plays.
+- **A covered window can wait.** In normal Chrome, videos didn't start while the test window was in the background.
+- **Not checked:** the Windows app window. Play a few videos there with late start times.
+
 ## How each link was confirmed
 
 Checked on 2026-12-30. Video starts come from chapters, descriptions, and transcripts. Nobody watched the videos through or checked them in the game. Every wiki page was opened, and its pictures were looked at, up to eight on the longer pages.
