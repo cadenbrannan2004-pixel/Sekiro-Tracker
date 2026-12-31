@@ -98,13 +98,13 @@ MATERIALS = [
         "late": "Buy it for 150 sen each, or go back to the Gun Fort.",
     }),
     Material("yellow-gunpowder", 29, note="The Toxic Memorial Mob in Sunken Valley sells 2, for 270 sen each.", gaps={
-        "early": "Gunners can drop it, but it's rare until you beat Genichiro on the castle roof.",
+        "early": "Gunners can drop it, but it's rare this early.",
     }),
     Material("fulminated-mercury", 19, note="This is the slowest one. Up to seven can also be picked up in a run, most of them late.", gaps={
         "early": "We found no sign of it dropping.",
     }),
     Material("lump-of-fat-wax", 40, gaps={
-        "early": "It almost never drops until you beat Genichiro on the castle roof.",
+        "early": "One player got none before beating Genichiro on the castle roof. Try after that fight.",
     }),
     Material("lump-of-grave-wax", 17, note="Doujun in the Abandoned Dungeon gives you 2 for the Red Carp Eyes.", gaps={
         "early": "A few enemies can drop it, but very rarely.",
@@ -135,7 +135,8 @@ ROUTES = [
         "The route follows the path up from the Senpou Temple, Mt. Kongo idol, with Divine Abduction for the groups of monks around the stairs. A Homeward Idol or a walk takes you back to rest.",
         ("Senpou monks",),
         ("akos-sugar", "ungos-sugar", "lump-of-fat-wax", "black-gunpowder"),
-        first="Get Divine Abduction. It's made from the Large Fan, which the Long-arm Centipede in the Gun Fort drops.",
+        first="Pick up the Large Fan at the statue in the Long-arm Centipede's room, past the Gun Fort idol, and take it to the Sculptor for Divine Abduction.",
+        note="The video appears to use the Golden Vortex upgrade, but its creator calls it optional.",
         xp="87 for each monk, about 1,100 in one player's run", sen="About 450 in the same run", time="Under 2 minutes",
     ),
     Route(
@@ -185,7 +186,7 @@ ROUTES = [
         "The route follows the path up from the Senpou Temple, Mt. Kongo idol through every monk on the way, because the unarmed ones drop the wax. A Homeward Idol or a walk takes you back to rest.",
         ("Senpou monks",),
         ("lump-of-fat-wax*", "akos-sugar", "ungos-sugar", "black-gunpowder"),
-        first="Beat Genichiro on the castle roof. Before that, this wax almost never drops here.",
+        first="Beat Genichiro on the castle roof. One player got none of this wax here before that fight.",
         xp="87 for each monk", sen="About 450 to 1,000, from two players", time="About 2 minutes",
         note="The video uses Bestowal Ninjutsu on the groups. Divine Abduction works too.",
     ),
@@ -197,7 +198,7 @@ ROUTES = [
         ("scrap-iron", "scrap-magnetite", "adamantite-scrap", "lump-of-fat-wax", "black-gunpowder", "dousing-powder", "ministry-dousing-powder", "pacifying-agent", "fistful-of-ash", "ceramic-shard"),
         first="Reach the Mibu Village idol. Gachiin's Sugar or the quiet footsteps skill helps if the ninja keeps turning around.",
         xp="784 for the ninja", time="About 30 seconds for the ninja alone",
-        note="More villagers hide under the petals further in, so stop before them.",
+        note="More villagers hide under the petals further in, so stop before them. The video uses the Loaded Spear on some of the villagers.",
     ),
     Route(
         "antechamber-mid", "mid", "Ashina Castle after the first attack", ("skill-xp", "scrap-magnetite", "adamantite-scrap"),
@@ -216,7 +217,7 @@ ROUTES = [
         "Two guards stand back to back outside the door by the Main Hall idol. You backstab one, use Bloodsmoke to get the other, and rest inside, where they can't follow.",
         ("Spear Adepts (straw coats and twin blades)",),
         ("scrap-iron*", "scrap-magnetite*", "adamantite-scrap*", "gokans-sugar", "light-coin-purse", "bulging-coin-purse"),
-        first="Beat Genichiro on the castle roof for Bloodsmoke. Gachiin's Sugar helps you sneak up. For Magnetite and Adamantite, use the Demon Bell and Virtuous Deed too. Without the skill, one player only got iron.",
+        first="Beat Genichiro on the castle roof for Bloodsmoke. Use Gachiin's Sugar and crouch before you leave the hall. For Magnetite and Adamantite, ring the Demon Bell and learn Virtuous Deed too. Without the skill, one player only got iron.",
         xp="186 for each guard", sen="52 for each guard",
         note="Players disagree on Magnetite and Adamantite, from almost every kill to nearly never. Some say Adamantite only starts after the Guardian Ape, but that isn't certain.",
     ),
@@ -228,6 +229,7 @@ ROUTES = [
         ("black-gunpowder*", "yellow-gunpowder*", "fulminated-mercury", "lump-of-fat-wax", "antidote-powder", "pellet"),
         first="Ring the Demon Bell. If you don't get Yellow Gunpowder, beat more of the main bosses and come back.",
         xp="160 to 297 for each gunner, about 1,600 a minute in players' videos",
+        note="The video uses Divine Abduction in the tunnel if the last gunner spots you.",
     ),
     Route(
         "poison-pool-mid", "mid", "Poison Pool cannoneers", ("fulminated-mercury", "yellow-gunpowder"),
