@@ -42,6 +42,10 @@ CHECK_LINKS = """(() => {
   go("farming");
   for (const { id: stage } of farming.stages) {
     applySetting.farmStage(stage);
+    for (const warning of shown("#farm-stage-warning details")) {
+      warning.open = true;
+      expect(`farming ${stage}: the warning is squeezed`, warning.offsetWidth > warning.closest(".stages").clientWidth / 2);
+    }
     for (const { key } of farming.materials) {
       document.getElementById(`farm-${key}`).click();
       const routes = shown(".route");
@@ -53,6 +57,7 @@ CHECK_LINKS = """(() => {
       expect(`${what}: a drop has no name`, [...document.querySelectorAll(".drops li")].every((li) => li.textContent.trim()));
     }
   }
+  expect("farming: the late warning is missing", shown("#farm-stage-warning details").length === 1);
   applySetting.farmStage(undefined);
   go("endings");
   const bell = document.querySelector(`[id="video-step:purification_bell_charm"]`);
