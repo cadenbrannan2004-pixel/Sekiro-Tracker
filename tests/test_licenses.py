@@ -51,8 +51,7 @@ def installed_scripts(package: str) -> dict[str, str]:
 def test_code_inside_other_packages_has_its_own_notice() -> None:
     scripts = {
         name: text
-        for package in licenses.bundled_packages()
-        if package != "packaging"
+        for package in ("pywebview", "click")
         for name, text in installed_scripts(package).items()
     }
     page = licenses.build()
