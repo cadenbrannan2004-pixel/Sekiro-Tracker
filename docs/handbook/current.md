@@ -32,7 +32,7 @@ These PRs are also in main.
 
 - Prepare v2.0.0. The public README and the [release steps](releasing.md#windows-builds-and-releases) are being updated first. Nothing has been tagged or published.
 - Fix the character mix-up: M2.2b, and the checklist part of M2.2c, on the [roadmap](roadmap.md). Built and in review. [How it works](architecture.md#which-character-is-it).
-- Review every tip in the app against several wikis. The review is written, and the owner is going over the wording.
+- Review every tip in the app against several wikis. The owner approved the new wording, and it is built and in review. [Verdicts and sources](tips.md).
 - Make prototypes for visuals.
 - Make it obvious when the app is out of date, with [a message and a button to check](decisions.md#accepted-direction--2026-12-30). Built and in review. It was checked in a browser with a faked release. A real download, restart, and rollback still need Windows.
 - Make the repository welcoming to outside contributors, with [a new guide](../../CONTRIBUTING.md) and issue and PR templates. In review. GitHub shows the templates only once they reach `main`.

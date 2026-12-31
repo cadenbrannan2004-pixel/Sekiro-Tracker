@@ -44,7 +44,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 ## M4 · Guides and resources — Tip review approved, rest proposed
 
-- [ ] Approved on 2026-12-30. Review every tip in the app against several wikis. The review is written, and the owner is going over the wording.
+- [ ] Approved on 2026-12-30. Review every tip in the app against several wikis. The owner approved the new wording. Built and in review, with [verdicts and sources](tips.md).
 - [ ] Pilot one owner-written boss strategy, one gear location, and one farming route.
 - [ ] Connect each guide to stable objective IDs, prerequisites, spoiler information, and optional timestamped video links.
 

@@ -1,4 +1,5 @@
 import json
+import os
 import struct
 from pathlib import Path
 from typing import Any
@@ -260,6 +261,244 @@ def test_old_names_and_ticks_move_to_the_first_save(app: App) -> None:
     assert later["ask"] == {"name": "Owl", "ticks": 0}
 
 
+BELL, FATHER = "purification_bell_charm", "purification_owl_father"
+
+
+def before_the_split(app: App, ticks: dict[str, bool]) -> None:
+    data = json.loads(app.file.read_text())
+    data.pop("version")
+    (account,) = data["accounts"].values()
+    account["slots"]["0"]["endings"] = dict(ticks)
+    account["slots"]["0"]["previous"] = [{"name": "Old", "endings": dict(ticks), "owed": []}]
+    app.file.write_text(json.dumps(data))
+
+
+@pytest.mark.parametrize("source", ["old file", "old record"])
+@pytest.mark.parametrize("unticked", [BELL, FATHER])
+def test_the_combined_step_gives_credit_for_both_once(app: App, source: str, unticked: str) -> None:
+    if source == "old file":
+        app.endings.write_text(json.dumps({FATHER: True}))
+        app.play(100)
+    else:
+        app.play(100)
+        before_the_split(app, {FATHER: True})
+    assert set(app.shown()["0"]["endings"]) == {BELL, FATHER}
+    assert set(app.play(101)["0"]["endings"]) == {BELL, FATHER}
+    left = [step for step in (BELL, FATHER) if step != unticked]
+    assert app.tick(unticked, False) == 200
+    assert app.shown()["0"]["endings"] == left
+    assert app.play(102)["0"]["endings"] == left
+    assert app.tick(left[0], False) == 200
+    assert app.play(103)["0"]["endings"] == []
+
+
+@pytest.mark.parametrize("ticks", [{}, {FATHER: False}])
+def test_no_credit_without_the_combined_tick(app: App, ticks: dict[str, bool]) -> None:
+    app.play(100)
+    before_the_split(app, ticks)
+    assert app.shown()["0"]["endings"] == []
+    assert app.tick(FATHER) == 200
+    assert app.play(101)["0"]["endings"] == [FATHER]
+
+
+def saved(app: App) -> dict:
+    return json.loads(app.file.read_text())
+
+
+@pytest.mark.parametrize("restarted", [True, False])
+def test_an_older_record_is_saved_once_without_new_play_time(app: App, restarted: bool) -> None:
+    app.play(100)
+    before_the_split(app, {FATHER: True})
+    seen = None if restarted else tracker._file_version(app.save)
+    tracker.update_snapshot(app.save, seen)
+    assert saved(app)["version"] == characters.VERSION
+    row = app.record()
+    assert row["endings"] == row["previous"][0]["endings"] == {BELL: True, FATHER: True}
+    written = app.file.stat().st_mtime_ns
+    tracker.update_snapshot(app.save, None)
+    assert app.file.stat().st_mtime_ns == written
+    assert app.tick(BELL, False) == 200
+    tracker.update_snapshot(app.save, None)
+    assert app.shown()["0"]["endings"] == [FATHER]
+
+
+@pytest.mark.parametrize("restarted", [True, False])
+def test_a_failed_conversion_keeps_the_record_and_tries_again(
+    app: App, monkeypatch: pytest.MonkeyPatch, restarted: bool
+) -> None:
+    app.play(100)
+    before_the_split(app, {FATHER: True, STEP_A: True})
+    old = app.file.read_bytes()
+    seen = None if restarted else tracker._file_version(app.save)
+    replace = os.replace
+
+    def fail_for_the_record(source: Path, target: Path) -> None:
+        if target == app.file:
+            raise PermissionError("in use")
+        replace(source, target)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "replace", fail_for_the_record)
+        for _ in range(2):
+            with pytest.raises((StateFileError, PermissionError)):
+                tracker.update_snapshot(app.save, seen)
+            assert app.file.read_bytes() == old
+            assert not list(app.root.glob("*.tmp"))
+    tracker.update_snapshot(app.save, seen)
+    assert saved(app)["version"] == characters.VERSION
+    assert set(app.shown()["0"]["endings"]) == {BELL, FATHER, STEP_A}
+    assert app.tick(BELL, False) == 200
+    tracker.update_snapshot(app.save, None)
+    assert set(app.shown()["0"]["endings"]) == {FATHER, STEP_A}
+
+
+@pytest.mark.parametrize("changed_format", [True, False])
+def test_a_record_from_a_newer_version_is_never_changed(app: App, changed_format: bool) -> None:
+    id = app.play(100)["0"]["id"]
+    app.fill()
+    data = saved(app) | {"version": characters.VERSION + 1}
+    if changed_format:
+        data = {"version": characters.VERSION + 1, "people": []}
+    app.file.write_text(json.dumps(data))
+    newer = app.file.read_bytes()
+
+    def refuses_everything() -> None:
+        state = app.state()
+        assert state["characters"] == {}
+        assert "newer version" in state["characters_error"]
+        assert state["slots"]["0"]["stats"]["play_time"] == 100
+        assert app.tick(STEP_B, id=id) == app.post("slot-names", id=id, name="Owl") == 500
+        assert app.post("characters", id=id, answer="undo") == 500
+        assert app.client.post("/api/characters/notice", json={}).status_code == 500
+        assert app.file.read_bytes() == newer
+
+    refuses_everything()
+    for seen in (tracker._file_version(app.save), None):
+        with pytest.raises(StateFileError, match="newer version"):
+            tracker.update_snapshot(app.save, seen)
+        refuses_everything()
+
+
+def replaced_after_the_first_read(
+    app: App, monkeypatch: pytest.MonkeyPatch, replacement: str
+) -> None:
+    load_json = characters.load_json
+    reads = []
+
+    def read(path: Path, default: Any) -> Any:
+        data = load_json(path, default)
+        if path == app.file and not reads:
+            reads.append(path)
+            app.file.write_text(replacement)
+        return data
+
+    monkeypatch.setattr(characters, "load_json", read)
+
+
+def replacements(app: App) -> dict[str, str]:
+    same_version = saved(app)
+    (account,) = same_version["accounts"].values()
+    account["slots"]["0"]["name"] = "Someone else"
+    newer = {"version": characters.VERSION + 1, "people": []}
+    return {
+        "newer": json.dumps(newer),
+        "same version": json.dumps(same_version),
+        "damaged": "{",
+    }
+
+
+@pytest.mark.parametrize("kind", ["newer", "same version", "damaged"])
+@pytest.mark.parametrize("old_record", [True, False])
+@pytest.mark.parametrize("read_before", [True, False])
+def test_a_check_never_writes_over_a_file_someone_else_changed(
+    app: App, monkeypatch: pytest.MonkeyPatch, kind: str, old_record: bool, read_before: bool
+) -> None:
+    app.play(100)
+    app.fill()
+    replacement = replacements(app)[kind]
+    if old_record:
+        before_the_split(app, {FATHER: True})
+    seen = tracker._file_version(app.save) if read_before else None
+    with monkeypatch.context() as patch:
+        replaced_after_the_first_read(app, patch, replacement)
+        if old_record:
+            with pytest.raises(StateFileError):
+                tracker.update_snapshot(app.save, seen)
+        else:
+            tracker.update_snapshot(app.save, seen)
+    assert app.file.read_text() == replacement
+    if kind == "same version":
+        tracker.update_snapshot(app.save, seen)
+        assert app.shown()["0"]["name"] == "Someone else"
+        assert app.state()["characters_error"] == ""
+    else:
+        with pytest.raises(StateFileError):
+            tracker.update_snapshot(app.save, seen)
+    assert app.file.read_text() == replacement
+
+
+@pytest.mark.parametrize("kind", ["newer", "same version", "damaged"])
+@pytest.mark.parametrize("edit", ["tick", "name", "undo"])
+def test_an_edit_is_refused_when_someone_else_changed_the_file(
+    app: App, monkeypatch: pytest.MonkeyPatch, kind: str, edit: str
+) -> None:
+    app.play(100)
+    app.fill()
+    app.play(5)
+    assert app.post("characters", answer="new") == 200
+    id = app.shown()["0"]["id"]
+    body = {"slot": "0", "character": id}
+    url, body = {
+        "tick": ("endings", body | {"id": STEP_B, "checked": True}),
+        "name": ("slot-names", body | {"name": "Owl"}),
+        "undo": ("characters", body | {"answer": "undo"}),
+    }[edit]
+    replacement = replacements(app)[kind]
+    with monkeypatch.context() as patch:
+        replaced_after_the_first_read(app, patch, replacement)
+        response = app.client.post(f"/api/{url}", json=body)
+    assert response.status_code == 500
+    if kind != "damaged":
+        assert "nothing was saved" in response.get_json()["error"]
+    assert app.file.read_text() == replacement
+    if kind == "same version":
+        assert app.client.post(f"/api/{url}", json=body).status_code == 200
+        assert app.file.read_text() != replacement
+
+
+def test_an_empty_version_is_damage_not_an_old_record(app: App) -> None:
+    app.play(100)
+    before_the_split(app, {FATHER: True})
+    damaged = json.dumps(saved(app) | {"version": None})
+    app.file.write_text(damaged)
+    for seen in (tracker._file_version(app.save), None):
+        with pytest.raises(StateFileError, match="damaged"):
+            tracker.update_snapshot(app.save, seen)
+    assert "damaged" in app.state()["characters_error"]
+    assert app.tick(BELL, id="x") == 500
+    assert app.file.read_text() == damaged
+
+
+def test_a_set_aside_character_gets_the_credit_too(app: App) -> None:
+    app.play(100)
+    before_the_split(app, {FATHER: True})
+    assert app.post("characters", answer="undo") == 200
+    shown = app.shown()["0"]
+    assert (shown["name"], set(shown["endings"])) == ("Old", {BELL, FATHER})
+
+
+@pytest.mark.parametrize("old", [True, False])
+def test_a_late_copy_splits_only_what_the_old_file_says(app: App, old: bool) -> None:
+    app.endings.write_text("{")
+    app.play(100, 200)
+    assert app.tick(FATHER) == 200
+    assert app.tick(BELL, slot="1") == app.tick(BELL, False, slot="1") == 200
+    app.endings.write_text(json.dumps({FATHER: old, STEP_A: True}))
+    shown = app.play(101, 201)
+    assert set(shown["0"]["endings"]) == {STEP_A, FATHER} | ({BELL} if old else set())
+    assert set(shown["1"]["endings"]) == {STEP_A} | ({FATHER} if old else set())
+
+
 def test_a_new_player_gets_no_notice(app: App) -> None:
     app.play(100)
     assert app.state()["copied_notice"] is False
@@ -443,7 +682,15 @@ def _fail(*_args) -> None:
     raise PermissionError("in use")
 
 
-@pytest.mark.parametrize("damage", ["{", "[]", '{"claimed": true, "accounts": {"1": {}}}'])
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "{",
+        "[]",
+        '{"claimed": true, "accounts": {"1": {}}}',
+        '{"version": "3", "claimed": true, "accounts": {}}',
+    ],
+)
 def test_a_damaged_record_is_left_alone_and_the_rest_still_shows(app: App, damage: str) -> None:
     app.play(100)
     app.fill()

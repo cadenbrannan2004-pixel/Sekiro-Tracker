@@ -6,8 +6,10 @@ from .inventory_reader import owned_weapon_ids
 from .stats_reader import NG_PLUS_OFFSET
 
 OWL = "great_shinobi_owl"
-NOBLE_REWARD = "Quest: reward for using a Pot Noble's bait"
+NOBLE_REWARD = "Quest: use a Pot Noble's Truly Precious Bait, then check where his pot was"
 CARP_NOTE = "A Treasure Carp counts once it's killed, so remember to pick up its scale."
+DIVE_NOTE = "You can't dive until you beat the Corrupted Monk in Ashina Depths."
+ATTENDANT_NOTE = "Get both of the attendant's rewards before you poison the Great Carp. Guides don't agree on whether you can still get them afterwards."
 SHOP_NOTE = "What you bought may include an earlier run, because we haven't confirmed that shops start over in New Game+."
 REWARD_NOTE = "The reward for Koremori's bait hasn't been seen in a save yet, so it may not count here."
 
@@ -35,32 +37,32 @@ SCALES = {
         _place("Carp near the first bridge", 11000450),
         _place("Carp near Pot Noble Harunaga", 11000451),
         _place("Carp under the bamboo slope bridge", 11000452),
-        _place("Deep carp under the bamboo slope bridge", 11000453),
-        _place("Two deep carp in the first lake", 11000459, 11000460),
+        _place("Deep carp under the bamboo slope bridge (needs diving)", 11000453),
+        _place("Two deep carp in the first lake (needs diving)", 11000459, 11000460),
     ],
     "Ashina Castle": [
-        _place("Bottom of the moat", 51110460),
-        _place("Deep carp in the moat", 11110652),
+        _place("Bottom of the moat (needs diving)", 51110460),
+        _place("Deep carp in the moat (needs diving)", 11110652),
     ],
     "Senpou Temple, Mt. Kongo": [
         _place("Two carp in the temple pond", 12000690, 12000691),
     ],
     "Sunken Valley": [
-        _place("Bottom of the lake before Riven Cave", 51700920),
-        _place("Two deep carp in the lake before Riven Cave", 11700450, 11700451),
+        _place("Bottom of the lake before Riven Cave (needs diving)", 51700920),
+        _place("Two deep carp in the lake before Riven Cave (needs diving)", 11700450, 11700451),
     ],
     "Ashina Depths": [
         _place("Down the river from Mibu Village", 51500230),
-        _place("Deep carp up the river from Water Mill", 11500562),
-        _shop("Buy from the Exiled Memorial Mob", 71501070),
-        _place("Quest: give the Head Priest Water of the Palace, reload, then kill him", 50006281, each=5, needs=OWL),
+        _place("Deep carp up the river from Water Mill (needs diving)", 11500562),
+        _shop("Buy from the Exiled Memorial Mob (500 sen each)", 71501070),
+        _place("Quest: give the Head Priest Water of the Palace (from the chest in Mibu Manor's hidden room), reload, then kill him", 50006281, each=5, needs=OWL),
     ],
     "Fountainhead Palace": [
-        _place("Hidden room below Mibu Manor", 52500100, 52500120, 52500570, needs=OWL),
-        _place("Quest: first reward from the Great Carp's attendant", 50006250, needs=OWL),
-        _place("Quest: second reward from the Great Carp's attendant", 50006251, each=3, needs=OWL),
-        _place("Sunken house in the lake", 52500440, 52500450, 52500460, needs=OWL),
-        _place("Giant skeleton in the lake", 52500480, 52500490, needs=OWL),
+        _place("Hidden room below Mibu Manor (dive through the puddle before the Flower Viewing Stage)", 52500100, 52500120, 52500570, needs=OWL),
+        _place("Quest: feed the Great Carp Precious Bait for its attendant, first time", 50006250, needs=OWL),
+        _place("Quest: feed the Great Carp Precious Bait for its attendant, second time", 50006251, each=3, needs=OWL),
+        _place("Sunken house in the lake (needs diving)", 52500440, 52500450, 52500460, needs=OWL),
+        _place("Giant skeleton in the lake (needs diving)", 52500480, 52500490, needs=OWL),
         _place("Lake carp near Vermilion Bridge", 12500610, needs=OWL),
         _place("Lake carp farther out from Vermilion Bridge", 12500611, needs=OWL),
         _place("Lake carp under the Feeding Grounds", 12500612, needs=OWL),
@@ -72,10 +74,10 @@ SCALES = {
 }
 LAPIS_LAZULI = {
     "Fountainhead Palace": [
-        _place("Defeat the Shichimen Warrior", 52500930, needs=OWL),
+        _place("Defeat the Shichimen Warrior under the waterfall behind the Flower Viewing Stage", 52500930, needs=OWL),
     ],
     "Hirata Estate or Fountainhead Palace": [
-        _shop("Buy from a Pot Noble", 72501020, needs=OWL),
+        _shop("Buy from a Pot Noble (6 scales each)", 72501020, needs=OWL),
         Place(NOBLE_REWARD, 1, {50006361: 1, 50006366: 1}, OWL),
     ],
     "Ashina Outskirts": [
@@ -129,7 +131,7 @@ def get_material_runs(slot_data: bytes, playthrough: dict) -> dict[str, dict]:
     for material, areas in MATERIALS.items():
         rows = [place for area in areas.values() for place in area]
         counts = [found[place.name] for place in rows]
-        notes = [CARP_NOTE] if areas is SCALES else []
+        notes = [CARP_NOTE, DIVE_NOTE, ATTENDANT_NOTE] if areas is SCALES else []
         if areas is LAPIS_LAZULI and found[NOBLE_REWARD] == 0 and bosses[OWL] != "closed":
             notes.append(REWARD_NOTE)
         if later_run and any(found[place.name] for place in rows if place.shop):
