@@ -66,6 +66,10 @@ No game files are modified. Everything is read-only
 
 Gourd seeds are finished, all 9 have their flags now! Next up is testing and a need for input over what should be added or changed in the final product. The old dashboard was working with MY save file, but I still need to try this new one in game so that's where the testing comes in. It has a sidebar you can hide, a page for each category with the video guides right next to the items, and your current run as the home page. It starts in light mode, but dark mode is in the settings! The newer parts (bosses, idols, achievements, and the lapis and carp scale counts) need the most testing. The executable and download process are done too, and screenshots will be added here in the readme.
 
+## Want to help?
+
+I'd love that! You don't need to code. Try the tracker with your own save and tell me what doesn't match, correct a tip, or suggest a feature. If you do code, even better! The [contributing guide](CONTRIBUTING.md) has everything you need to get started.
+
 # Google Sheet for all triggered event flags for each prayer bead/gourd seed drop in the game: 
 
 Prayer Bead: 
