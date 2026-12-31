@@ -66,8 +66,9 @@ def test_a_route_is_complete_and_starts_at_a_real_idol(route) -> None:
     assert route.stage in STAGE_IDS
     assert IDOLS[route.idol] == route.area
     assert route.goals and route.enemies and route.first
-    assert len(route.steps) >= 3
-    assert "rest at the" in route.steps[-1] and route.idol in route.steps[-1]
+    assert route.idol in route.summary and re.search(r"\brest\b", route.summary)
+    assert len(route.summary) <= 200
+    assert len(re.findall(r"[.!?](?= |$)", route.summary.replace("Mt.", "Mt"))) <= 2
     keys = drop_keys(route)
     assert len(keys) == len(set(keys)) and set(keys) <= ITEMS.keys()
     farmed = {drop.rstrip("*") for drop in route.drops if drop.endswith("*")}

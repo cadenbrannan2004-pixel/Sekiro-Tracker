@@ -2,7 +2,7 @@
 
 The routes are in [farming_map.py](../../sekiro_tracker/farming_map.py), and their videos are in [links.js](../../web/links.js). Researched on 2026-12-31 from guides, wikis, and videos. **Nobody has tested them in the game for this project.**
 
-**To change a route,** edit it in `farming_map.py`. A `*` after a drop marks what the route is farmed for. Never rename an ID, because the video link uses it. [test_farming.py](../../tests/test_farming.py) checks that every material has a route or a reason at every stage, that idols are real, and that every item has its icon.
+**To change a route,** edit it in `farming_map.py`. A `*` after a drop marks what the route is farmed for. Never rename an ID, because the video link uses it. Keep `summary` to one or two sentences that say where the route goes, who you fight, and where you rest. The video shows the rest. [test_farming.py](../../tests/test_farming.py) checks that every material has a route or a reason at every stage, that idols are real, and that every item has its icon.
 
 ## What the 30 upgrades need
 
@@ -96,26 +96,32 @@ Drops come from Fextralife's item and enemy pages, Fandom, Kenjidarou, and what 
 
 All were public on 2026-12-31. Every start was confirmed, but nobody watched every video in full.
 
+The page puts the video first and keeps the text to a short summary, so each video should show the run from the idol to the next rest. Timestamped frames were checked for that on 2026-12-31. These are the weaker ones:
+
+- **Ashina Castle samurai** and **Ashina Castle after the first attack:** the idol and the kills are clear, but not the way back.
+- **Hirata Estate spear monks:** the picture shows the whole run, but the creator mostly talks about the iron drying up. The other four videos of these monks that were checked don't start from the idol.
+- **Senpou Temple monks:** the video stops for item menus near the end.
+
 | Route | Video | How the start was confirmed |
 | --- | --- | --- |
 | Rats past the Castle Gate | [FightinCowboy, 0:23](https://youtu.be/Dc7KzmEVv9g?t=23) | Transcript: "starting off from the Ashina Castle Gate idol" |
-| Hirata Estate bandits | [Guides Gamepressure, 0:02](https://youtu.be/FQgJnD1R6RE?t=2) | Description and frames. No captions |
-| Hirata Estate spear monks | [Kibbles Gaming, 0:35](https://youtu.be/GiAYmMxzEVY?t=35) | Transcript: "these two Spearfighters down here" |
+| Hirata Estate bandits | [Kauan Correa, 1:38](https://youtu.be/n-huNxCiUdI?t=98) | Description names both idols. Frames show the rest at one, both groups, and the other idol. No captions |
+| Hirata Estate spear monks | [Kibbles Gaming, 0:12](https://youtu.be/GiAYmMxzEVY?t=12) | Frames show the idol, the well, the cave, both monks, and the idol again at 1:58 |
 | Ashina Castle samurai | [Sensei Tweech, 5:35](https://youtu.be/Zy96eSrOpl8?t=335) | Chapter and transcript |
-| Senpou Temple monks | [JorRaptor, 0:32](https://youtu.be/dkxVSikN-gs?t=32) | Chapter "Monk farming strategy" |
-| Senpou Temple monks for wax | [Gamer Guru, 0:18](https://youtu.be/cNxQ4GIkOig?t=18) | Transcript: the first idol, then the path |
+| Senpou Temple monks | [NIROX, 0:16](https://youtu.be/OeW_pV8X_ug?t=16) | Frames show the travel menu, the idol, the groups, and a Homeward Idol at the end. No captions |
+| Senpou Temple monks for wax | [ConnorHD3, 0:54](https://youtu.be/DTkACswTqVA?t=54) | Frames show the idol's name, the monks, and a Homeward Idol at the end. No captions |
 | Guards outside the Main Hall | [NoisiBoi305, 1:09](https://youtu.be/vyenS-aX-5o?t=69) | Chapter "The farming route" |
 | Mibu Village ninja and villagers | [Moose Torrent, 0:26](https://youtu.be/2ZnepmgzvBc?t=26) | Transcript: "from that first Sculptor's Idol" |
 | Hidden Forest ghosts | [Saltyman, 0:05](https://youtu.be/JLLLxc25YYY?t=5) | Frames show the idol, then the route. No captions |
 | Ashina Castle after the first attack | [Sensei Tweech, 6:57](https://youtu.be/Zy96eSrOpl8?t=417) | Chapter and transcript |
-| Gun Fort gunners | [Murad Zero, 12:30](https://youtu.be/iEGNiDVbIqw?t=750) | Transcript: Gun Fort, the three gunners, and the crier |
+| Gun Fort gunners | [FoamingStuff Ye, 0:00](https://youtu.be/S0NG_qHnxho?t=0) | Description names the idol and the crier. Frames show the idol, the kills, and the rest. No captions |
 | Poison Pool cannoneers | [b3nje909, 0:02](https://youtu.be/sv16n0lS06I?t=2) | Frames show the Poison Pool idol, all three cannoneers, and the rest. No captions |
 | Okami Warrior by the lake | [FightinCowboy, 5:04](https://youtu.be/TFY2LAk4Bzs?t=304) | Transcript: "over to the feeding grounds" |
-| Nobles by the Flower Viewing Stage | [FightinCowboy, 2:30](https://youtu.be/TFY2LAk4Bzs?t=150) | Chapter and transcript |
+| Nobles by the Flower Viewing Stage | [FightinCowboy, 3:25](https://youtu.be/TFY2LAk4Bzs?t=205) | Frames show two full runs from the idol and back. The chapter starts earlier, in menus |
 | Hirata Estate, second visit | [Moses Daniel Abidnego, 0:00](https://youtu.be/wo57xJKZrNI?t=0) | Description names the idol and the enemy. Frames agree. No captions |
 | Red guards on the outskirts stairs | [FightinCowboy, 5:35](https://youtu.be/TFY2LAk4Bzs?t=335) | Chapter and transcript |
 | Ashina Castle after the second attack | [CheezzTheMethod, 0:13](https://youtu.be/GL7TxmOsRTg?t=13) | Transcript: "The spot is in Ashina Castle, the Antechamber" |
-| Golden Vortex on the castle stairs | [JRPG Samurai, 1:05](https://youtu.be/By5LqEXG8E0?t=65) | Frames show the idol, the stairs, and the red guards |
+| Golden Vortex on the castle stairs | [JRPG Samurai, 1:26](https://youtu.be/By5LqEXG8E0?t=86) | Frames show the rest, the stairs, the red guards, and the way back to the idol |
 
 Two routes also open Gamepressure's farming page. Its pictures show the Hirata Estate courtyard and both Hidden Forest ghosts.
 
@@ -123,4 +129,4 @@ Two routes also open Gamepressure's farming page. Its pictures show the Hirata E
 
 - **Wikis:** Fextralife's [skill XP](https://sekiroshadowsdietwice.wiki.fextralife.com/Skill_Points_and_Experience), item, enemy, and tool pages. The [Fandom wiki](https://sekiro.fandom.com/).
 - **Guides:** [Gamepressure](https://www.gamepressure.com/sekiro-shadows-die-twice/xp-and-gold-farming/zcc07b), [GameWith](https://gamewith.net/sekiro/article/show/8511), [S3lphia's Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3303599255), [Seven Swords](https://sevenswords.uk/), [PowerPyx](https://www.powerpyx.com/), and GameVoyagers (costs only).
-- **Videos used only as sources:** [Kenjidarou, crafting materials](https://youtu.be/8XeUzViOJAg) and [Sloppy Moses Gaming, upgrade materials](https://youtu.be/EFo2vLjaNGk).
+- **Videos used only as sources:** [Guides Gamepressure, Hirata Estate](https://youtu.be/FQgJnD1R6RE), [JorRaptor, Senpou monks](https://youtu.be/dkxVSikN-gs), [Gamer Guru, Fat Wax](https://youtu.be/cNxQ4GIkOig), [Murad Zero, upgrade materials](https://youtu.be/iEGNiDVbIqw), [Kenjidarou, crafting materials](https://youtu.be/8XeUzViOJAg) and [Sloppy Moses Gaming, upgrade materials](https://youtu.be/EFo2vLjaNGk).

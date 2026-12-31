@@ -109,15 +109,15 @@ Thank you to everyone here! This project wouldn't exist without your guides and 
    - [Gachahub](https://www.youtube.com/@GachaHubs): the Riven Cave idol
 - Youtubers I used for the farming routes:
    - [FightinCowboy](https://www.youtube.com/@FightinCowboy): rats, and the late game wax, Mercury, and Feeding Grounds farms
-   - [Guides Gamepressure](https://www.youtube.com/@GuidesGamepressure): the Hirata Estate bandits
+   - [Kauan Correa](https://www.youtube.com/@kauancorrea8000): the Hirata Estate bandits
    - [Kibbles Gaming](https://www.youtube.com/@VideoGameDataBank): the Hirata Estate spear monks
    - [Sensei Tweech](https://www.youtube.com/@SenseiTweech): the Ashina Castle farms
-   - [JorRaptor](https://www.youtube.com/@JorRaptor): the Senpou Temple monks
-   - [Gamer Guru](https://www.youtube.com/@GamerGuruOfficial): Fat Wax
+   - [NIROX](https://www.youtube.com/@TheRealNirox): the Senpou Temple monks
+   - [ConnorHD3](https://www.youtube.com/@ConnorHD3): Fat Wax
    - [NoisiBoi305](https://www.youtube.com/@NoisiBoi305): Scrap and Adamantite at the Main Hall
    - [Moose Torrent](https://www.youtube.com/@MooseTorrent): Mibu Village
    - [Saltyman](https://www.youtube.com/@SaltymanGaming): the Hidden Forest ghosts
-   - [Murad Zero](https://www.youtube.com/@MuradZero): gunpowder at the Gun Fort
+   - [FoamingStuff Ye](https://www.youtube.com/@foamingstuffye3951): gunpowder at the Gun Fort
    - [b3nje909](https://www.youtube.com/@userb3nje909): the Poison Pool
    - [Moses Daniel Abidnego](https://www.youtube.com/@mosesdanielabidnego7643): the second Hirata Estate visit
    - [CheezzTheMethod](https://www.youtube.com/@CheezzTheMethod): the late Ashina Castle farm

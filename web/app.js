@@ -1362,7 +1362,7 @@ function routeCard(route) {
     `<div class="route-head"><h4 id="${esc(`route-${route.id}`)}">${esc(route.name)}</h4><span class="region-tag">${esc(stageName(route.stage))}</span></div>` +
     `<div class="opened-links">${guideLinks(key, route.name, "Watch the route")}</div>` +
     `<dl>${facts.map(([name, value, extra]) => `<div${name === "Needs first" ? ` class="wide"` : ""}><dt>${name}</dt><dd>${value}${extra ? `<small>${esc(extra)}</small>` : ""}</dd></div>`).join("")}</dl>` +
-    `<ol>${route.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` +
+    `<p>${esc(route.summary)}</p>` +
     (route.note ? `<p class="route-note">${esc(route.note)}</p>` : "") +
     (drops.length ? `<h5>Possible drops</h5><ul class="drops">${drops.map(({ key: drop }) =>
       `<li${drop === farmItem ? ` class="wanted"` : ""}>${itemPicture(drop)}<span>${esc(farming.items[drop])}</span></li>`).join("")}</ul>` : "") +
