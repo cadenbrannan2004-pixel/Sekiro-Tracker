@@ -178,6 +178,7 @@ h2:focus-visible { outline-offset: 4px; border-radius: 4px; }
 .question p, .update-text { margin: 0 0 10px; }
 .update-text { overflow-wrap: anywhere; }
 .update-text ol { margin: 6px 0; padding-left: 22px; }
+.update-text li p { margin: 4px 0 6px; }
 .question strong, .update strong { color: var(--heading); }
 .answers { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -689,6 +690,7 @@ h2, h3 { color: var(--heading); }
 .warning summary:hover { color: var(--text); }
 .warning p { margin: 2px 0 4px; color: var(--text); }
 .ending .warning { margin-bottom: 8px; }
+.panel > .warning[open] { margin-bottom: 20px; }
 
 .endings-section { margin-top: 24px; }
 

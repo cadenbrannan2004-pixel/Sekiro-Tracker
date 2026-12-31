@@ -8,32 +8,35 @@ class RouteWarning:
 
 
 ONE_ROUTE = "Can be missed on one story route"
-OWL_LOSSES = "Fountainhead Palace, the other three endings, every Lapis Lazuli and seven boss achievements in all"
+OWL_LOSSES = (
+    "Fountainhead Palace, the other three endings, every Lapis Lazuli, seven boss achievements, "
+    "one gourd seed and eight prayer beads"
+)
 
 BOSS_NEEDS_REFUSAL = RouteWarning(
     ONE_ROUTE,
-    "Siding with Owl on the castle roof ends the run at the Shura ending, without this boss. "
-    f"That run gives up {OWL_LOSSES}. Refuse him to keep them, or come back for this boss in a later run.",
+    "If you side with Owl on the castle roof, the run ends with the Shura ending and you won't fight this boss. "
+    f"You'd also miss {OWL_LOSSES}. Turn him down to keep all of that, or get this boss in a later run!",
 )
 
 BOSS_NEEDS_OWL = RouteWarning(
     "Only found on one story route",
-    "You only fight this boss if you side with Owl on the castle roof, which ends the run at the Shura ending. "
-    f"That gives up {OWL_LOSSES} for that run. Refusing him leaves this boss for a later run.",
+    "You only fight this boss if you side with Owl on the castle roof, and that ends the run with the Shura ending. "
+    f"You'd miss {OWL_LOSSES} this time around. Turn him down and this boss waits for a later run.",
 )
 
 OWL_FATHER = RouteWarning(
     f"{ONE_ROUTE}, or after a late boss",
-    "Siding with Owl on the castle roof loses this boss for the run. So does defeating the Divine Dragon "
-    "without the Father's Bell Charm, which also loses the Purification ending and two prayer beads. "
-    "Sources disagree on whether you can still fight him after the Divine Dragon once you hold the charm. "
-    "Beating him first is the safe choice.",
+    "You lose this boss for the run if you side with Owl, or if you beat the Divine Dragon before Emma gives you "
+    "the Father's Bell Charm. That also costs you the Purification ending and two prayer beads. "
+    "Some guides say you can still fight him after the dragon if you have the bell, and some say you can't, "
+    "so beat him first!",
 )
 
 SHURA_ENDING = RouteWarning(
     "This route gives up other things for the run",
-    f"Siding with Owl on the castle roof ends the run here and gives up {OWL_LOSSES} for that run. "
-    "They can be done in a later run.",
+    f"This ending stops the run early, so you'd miss {OWL_LOSSES} this time around. "
+    "You can still get them in a later run.",
 )
 
 SEVERANCE_ENDING = RouteWarning(
@@ -43,26 +46,25 @@ SEVERANCE_ENDING = RouteWarning(
 
 PURIFICATION_ENDING = RouteWarning(
     f"{ONE_ROUTE}, or after a late boss",
-    "Siding with Owl on the castle roof closes this ending for the run. So does defeating the Divine Dragon "
-    "without the Father's Bell Charm, which also loses Owl (Father) and two prayer beads. "
-    "Sources disagree on whether Owl (Father) can still be fought after the Divine Dragon, so beat him first. "
-    "Some guides also say Lady Butterfly must be beaten before the charm can be used.",
+    "This ending is gone for the run if you side with Owl, or if you beat the Divine Dragon before Emma gives you "
+    "the Father's Bell Charm. That also costs you Owl (Father) and two prayer beads. "
+    "Beat Lady Butterfly first too, because some guides say the bell won't work until you do. "
+    "Guides don't agree on fighting Owl (Father) after the dragon, so get him done before it.",
 )
 
 RETURN_ENDING = RouteWarning(
     f"{ONE_ROUTE}. Safest to finish before a late boss",
-    "Siding with Owl on the castle roof closes this ending for the run. Guides also advise finishing the "
-    "Divine Child's steps before the Divine Dragon. The exact cutoff is unknown, and some players report "
-    "finishing later steps afterwards. If you leave them too late, you may lose this ending for the run. "
-    "Eating the rice ball and reporting back may not be required.",
+    "Side with Owl and this ending is gone for the run. Finish all of the Divine Child's steps before you beat "
+    "the Divine Dragon too. Some players finished them later, but nobody knows the exact cutoff, so don't risk it. "
+    "Eating the rice ball and telling her might not be needed, but it's quick.",
 )
 
 CHOICE_OPEN = RouteWarning(
     "A story choice decides the rest of this run",
-    "Owl asks you to side with him on the castle roof. Refusing leads to him, Fountainhead Palace and the "
-    "Sword Saint, and closes Emma and Isshin Ashina for the run. Siding with him leads to those two and ends the run "
-    f"at the Shura ending. That gives up {OWL_LOSSES}. Your answer can't be read from the save until you "
-    "beat the first boss after it, so this stays open until then.",
+    "Owl asks you to side with him on the castle roof. Turn him down and you fight him, then go on to "
+    "Fountainhead Palace and the Sword Saint, but not Emma or Isshin Ashina. Side with him and you fight those two, "
+    f"then the run ends with the Shura ending. You'd miss {OWL_LOSSES}. "
+    "The save doesn't show your answer until you beat the next boss, so this stays open until then.",
 )
 
 OWL_REFUSED = RouteWarning(

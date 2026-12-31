@@ -11,6 +11,7 @@ Sekiro Tracker helps players reach 100% achievements while they play. The goal i
 | Trace a save through the desktop app | [Architecture](architecture.md) |
 | Investigate a known failure | [Issue register](issues.md) |
 | See what an achievement needs or can lock out | [Achievement requirements](achievement-requirements.md) |
+| Change a tip, or see where one comes from | [Tips and sources](tips.md) |
 | Map an item or verify a flag | [Save research](research.md) |
 | Change or check a video or picture link | [Video and picture links](guide-links.md) |
 | Build, version, or release the app | [Releasing and maintaining](releasing.md) |

@@ -12,7 +12,7 @@ The links added for v2.0.0 are all in [links.js](../../web/links.js), one line e
 
 ## For the owner to check
 
-These six have a `check` note in the file. Remove the note once a link is right.
+These five have a `check` note in the file. Remove the note once a link is right.
 
 | Item | What to check |
 | --- | --- |
@@ -20,7 +20,6 @@ These six have a `check` note in the file. Remove the note once a link is right.
 | Riven Cave | Video has no speech, so only its title and description confirm it. |
 | Flames of Hatred | Video has no speech, so only its title confirms it. |
 | Near Secret Passage | The speaker never names the idol. Check that 6:22 is Near Secret Passage. |
-| Return: key items (Holy Chapter: Infested) | Covers only the Holy Chapter, not the other three items. |
 | Demon of Hatred | Video has no speech, so only its title confirms it. |
 
 ## How each link was confirmed
@@ -42,12 +41,11 @@ Checked on 2026-12-30. Video starts come from chapters, descriptions, and transc
 | Flames of Hatred | Ziggy, Flames of Hatred idol, 0:00 | Whole 137-second video is this route (title) | Shows the route with an arrow, and the idol boxed |
 | Near Secret Passage | AmericanPsyFox, path after the Divine Dragon, 4:54 | Transcript: "we want to head over to the reservoir", idol found at 6:22 | None |
 | Story choice: Owl on the castle roof | Fextralife, All endings, 6:49 | Chapter "Aid or Betray Kuro" | Shows the choice and what follows if you refuse |
-| Return: key items (Holy Chapter: Infested) | Kenjidarou, Dragon's Return ending, 0:20 | Chapter "Acquiring Holy Chapter: Infested" | None |
 | Return: refuse Owl | Fextralife, All endings, 6:49 | Chapter "Aid or Betray Kuro" | None |
 | Return: take Rice three times | Kenjidarou, Dragon's Return ending, 1:28 | Chapter "Divine Child of Rejuvenation" | None |
 | Return: the Persimmon | Kenjidarou, Dragon's Return ending, 1:59 | Chapter "Finding a persimmon" | None |
 | Return: give Kuro the rice | Kenjidarou, Dragon's Return ending, 2:20 | Chapter "Rice to Kuro" | None |
-| Return: give her Holy Chapter: Infested | Kenjidarou, Dragon's Return ending, 2:44 | Chapter "Givine Holy Chapter: Infested" (their spelling) | None |
+| Return: Holy Chapter: Infested | Kenjidarou, Dragon's Return ending, 0:20 | Chapter "Acquiring Holy Chapter: Infested"; transcript covers the monk, then the pond | None |
 | Return: find her in the Halls of Illusion | Kenjidarou, Dragon's Return ending, 2:51 | Transcript: "she has moved ... go to the hall of Illusions" | None |
 | Return: Holy Chapter: Dragon's Return | Kenjidarou, Dragon's Return ending, 3:06 | Chapter "Acquiring Holy Chapter: Dragon's Return" | None |
 | Return: both Serpent Viscera | Kenjidarou, Dragon's Return ending, 3:33 | Chapters "Finding and killing the Great Serpent", then the second one at 4:46 | None |
@@ -59,7 +57,8 @@ Checked on 2026-12-30. Video starts come from chapters, descriptions, and transc
 | Purification: Emma upstairs | Kenjidarou, Purification ending, 0:45 | Chapter "Emma at the castle" | None |
 | Purification: Emma at the Old Grave | Kenjidarou, Purification ending, 1:30 | Chapters "How to find the Old Grave Idol", then "Emma at the Old Grave" at 1:47 | None |
 | Purification: behind the Dilapidated Temple | Kenjidarou, Purification ending, 1:54 | Chapter "Emma at the Dilapitated Temple" (their spelling) | None |
-| Purification: the bell, then Owl (Father) | 100% Guides, All endings, 4:25 | Transcript: "confront Emma", the bell charm, then back to Hirata Estate | None |
+| Purification: the bell from Emma | 100% Guides, All endings, 4:25 | Transcript: "confront Emma", then ask about what you heard | None |
+| Purification: use the bell to reach Owl (Father) | 100% Guides, All endings, 4:49 | Transcript: with the bell charm, "go to Hirata again" by the idol. Covers getting there, not how to win | None |
 | Purification: the last choice | Kenjidarou, Purification ending, 2:26 | Chapter "Receiving the ending" | None |
 | Immortal Severance: stay loyal to Kuro | Fextralife, All endings, 6:49 | Chapter "Aid or Betray Kuro" | None |
 | Immortal Severance: the last choice | Fextralife, All endings, 15:56 | Chapter "Dragon Tears Used for Immortal Severance Ending" | None |
@@ -83,4 +82,4 @@ Checked on 2026-12-30. Video starts come from chapters, descriptions, and transc
 - **Hirata Estate - Hidden Temple and Bottomless Hole idols:** no video start or picture could be confirmed.
 - **The other 41 idols:** they are on the main path, or the player passes them on the way.
 - **Other bosses, and Bloodsmoke and Puppeteer Ninjutsu:** the story leads to them.
-- **Ending steps that only say a boss was beaten, the Purification, Severance and Shura key items, and the two rice ball steps:** the ending's own guide covers them.
+- **Ending steps that only say a boss was beaten, the key items, and the two rice ball steps:** the ending's own guide covers them.

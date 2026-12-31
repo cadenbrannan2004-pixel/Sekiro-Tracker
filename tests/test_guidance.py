@@ -5,9 +5,20 @@ from pathlib import Path
 import pytest
 
 from sekiro_tracker import characters, quantity_targets, server, tracker
+from sekiro_tracker.bead_map import CHEST, PRAYER_BEADS, REGIONS
 from sekiro_tracker.boss_map import HIDDEN_BOSSES, REQUIRED_BOSSES, get_account_bosses
 from sekiro_tracker.endings import ENDINGS
+from sekiro_tracker.gourd_map import GOURD_SEEDS
+from sekiro_tracker.idol_map import AREAS
+from sekiro_tracker.material_map import ATTENDANT_NOTE, MATERIALS
 from sekiro_tracker.quantity_targets import QUANTITY_TARGETS, QuantityTarget, get_quantity_state
+from sekiro_tracker.route_warnings import (
+    OWL_FATHER,
+    OWL_FATHER_LATE,
+    PURIFICATION_ENDING,
+    RETURN_ENDING,
+    SHURA_ENDING,
+)
 
 LAPIS = 6400
 SCALE = 10000
@@ -88,7 +99,7 @@ def test_saved_ticks_survive_and_new_steps_start_open(tmp_path: Path) -> None:
     slots = {"0": {"stats": {}}}
     characters.update(tmp_path, "1", slots)
     ticked = characters.show(tmp_path, "1", slots)["characters"]["0"]["endings"]
-    assert ticked == ORIGINAL
+    assert set(ticked) == {*ORIGINAL, "purification_bell_charm"}
     endings = server.app.test_client().get("/api/endings").get_json()["endings"]
     assert sum(len(ending["requirements"]) for ending in endings) > len(ORIGINAL)
     assert path.read_text() == saved
@@ -101,7 +112,50 @@ def test_warning_lines_do_not_name_the_choice() -> None:
     ]
     for warning in warnings:
         assert not re.search("owl|shura|dragon|kuro|bell|iron code", warning.summary, re.IGNORECASE)
-        assert "Owl" in warning.detail
+        assert "Owl" in warning.detail or warning is SHURA_ENDING
+
+
+def test_disputed_tips_say_so() -> None:
+    steps = {req.id: req.text for ending in ENDINGS for req in ending.requirements}
+    castle = next(area for area in AREAS if area.id == "castle")
+    disputed = [
+        OWL_FATHER.detail,
+        OWL_FATHER_LATE.detail,
+        PURIFICATION_ENDING.detail,
+        RETURN_ENDING.detail,
+        steps["shura_key_items"],
+        steps["purification_kuro"],
+        BOSSES["great_serpent"].tip,
+        castle.note,
+        ATTENDANT_NOTE,
+    ]
+    for text in disputed:
+        assert re.search(
+            "guides? (say|says|don't agree|disagree)|sources disagree|some players", text, re.I
+        )
+    assert "should give you" in BOSSES["great_colored_carp"].tip
+
+
+def test_names_and_places_are_clean_and_consistent() -> None:
+    rows = PRAYER_BEADS + GOURD_SEEDS
+    texts = [text for row in rows for text in (row.name, row.region)]
+    texts += [req.text for ending in ENDINGS for req in ending.requirements]
+    texts += [
+        text for boss in BOSSES.values() for text in (boss.name, boss.region, boss.note, boss.tip)
+    ]
+    texts += [p.name for m in MATERIALS.values() for places in m.values() for p in places]
+    for text in texts:
+        assert text == " ".join(text.split())
+        assert not re.search("Dusk|Night|Owls|Way of Tomoe|Illusory", text)
+    assert len({(row.name, row.region) for row in PRAYER_BEADS}) == 40
+    assert len({row.notes for row in PRAYER_BEADS}) == 40
+    regions = [row.region for row in PRAYER_BEADS]
+    assert list(dict.fromkeys(regions)) == list(REGIONS)
+    assert BOSSES["owl_father"].region in REGIONS
+    kawarada = {row.event_flag_id: (row.name, row.region) for row in rows if "Kawarada" in row.name}
+    assert kawarada == dict.fromkeys((6723, 6760), ("General Naomori Kawarada", "Ashina Outskirts"))
+    chests = {row.event_flag_id for row in PRAYER_BEADS if row.source == CHEST}
+    assert chests == {6788, 6789, 6790, 6796, 6797}
 
 
 def test_boss_guidance() -> None:
@@ -113,4 +167,7 @@ def test_boss_guidance() -> None:
     assert "Mortal Blade" not in BOSSES["great_serpent"].note
     rows = {row["id"]: row for row in get_account_bosses(None, [])["required"]}
     assert rows["gyoubu"]["warning"] is None
+    for boss in REQUIRED_BOSSES + HIDDEN_BOSSES:
+        assert len(boss.note) <= 45, "a longer note belongs in the opened tip"
+    assert all(boss.tip for boss in HIDDEN_BOSSES)
     assert set(rows["emma"]["warning"]) == {"summary", "detail"}

@@ -195,7 +195,10 @@ def install(update: dict) -> None:
     exe = Path(sys.executable)
     with _only_one(exe):
         if not _tidy(exe):
-            raise ValueError("The app was already updated. Close it and open it again")
+            raise ValueError(
+                "The app file changed while this copy was open. If another copy says an update failed, "
+                "follow its steps first. Otherwise, close this copy and open the app again"
+            )
         handle, name = tempfile.mkstemp(".new", f"{exe.name}.update-", exe.parent)
         os.close(handle)
         new = Path(name)

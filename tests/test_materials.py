@@ -47,8 +47,8 @@ ALL_SCALES = [flag for flag in SCALE_FLAGS if flag != 71501070]
 ALL_LAPIS = [52500930, 50002040, 72501021, 50006361]
 OWL, DRAGON, EMMA = 9308, 9310, 9315
 SCALE, LAPIS = "Treasure Carp Scale", "Lapis Lazuli"
-REWARD = "Quest: reward for using a Pot Noble's bait"
-MOB = "Buy from the Exiled Memorial Mob"
+REWARD = "Quest: use a Pot Noble's Truly Precious Bait, then check where his pot was"
+MOB = "Buy from the Exiled Memorial Mob (500 sen each)"
 
 
 def slot(*flags: int, ng: int = 0, scales: int = 0) -> bytes:
@@ -136,9 +136,14 @@ def test_spending_changes_only_the_held_amount() -> None:
 
 
 def test_story_choice_follows_the_boss_view() -> None:
-    palace = "Hidden room below Mibu Manor"
+    palace = (
+        "Hidden room below Mibu Manor (dive through the puddle before the Flower Viewing Stage)"
+    )
     demon = "Defeat the Demon of Hatred"
-    priest = "Quest: give the Head Priest Water of the Palace, reload, then kill him"
+    priest = (
+        "Quest: give the Head Priest Water of the Palace (from the chest in Mibu Manor's hidden room), "
+        "reload, then kill him"
+    )
     before, loyal, shura = [], [OWL], [EMMA]
     for route, status in ((before, "choice"), (loyal, "not_found"), (shura, "closed")):
         assert places(SCALE, *route)[palace]["status"] == status
@@ -162,12 +167,18 @@ def test_contradictory_route_makes_no_claim(bosses: list[int]) -> None:
 
 def test_old_purchase_does_not_look_like_a_contradiction() -> None:
     rows = places(LAPIS, 72501021, ng=1)
-    assert rows["Defeat the Shichimen Warrior"]["status"] == "choice"
+    assert (
+        rows["Defeat the Shichimen Warrior under the waterfall behind the Flower Viewing Stage"][
+            "status"
+        ]
+        == "choice"
+    )
 
 
 def test_notes_say_when_the_total_could_be_wrong() -> None:
-    assert run(SCALE)["notes"] == [material_map.CARP_NOTE]
-    assert run(SCALE, 71501071)["notes"] == [material_map.CARP_NOTE]
+    always = [material_map.CARP_NOTE, material_map.DIVE_NOTE, material_map.ATTENDANT_NOTE]
+    assert run(SCALE)["notes"] == always
+    assert run(SCALE, 71501071)["notes"] == always
     assert material_map.SHOP_NOTE in run(SCALE, 71501071, ng=1)["notes"]
     assert material_map.SHOP_NOTE not in run(SCALE, ng=1)["notes"]
     assert run(LAPIS)["notes"] == [material_map.REWARD_NOTE]
