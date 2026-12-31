@@ -5,17 +5,17 @@ from .event_flags import flag_state
 
 # fmt: off
 GOURD_SEEDS: list[GourdLocation] = [
-    GourdLocation("Outskirts Stairway Idol", "Ashina Outskirts", PICKUP, 6725, video="https://youtu.be/UNumOeKDNDM?si=NaH5eR2Afyskl3Rb&t=21"),
+    GourdLocation("Building Right After the Chained Ogre", "Ashina Outskirts", PICKUP, 6725, video="https://youtu.be/UNumOeKDNDM?si=NaH5eR2Afyskl3Rb&t=21"),
     GourdLocation("Upper Tower Antechamber Chest", "Ashina Castle", CHEST, 6726, video="https://youtu.be/UNumOeKDNDM?si=ZZPmXMUOCwaKN3EU&t=68"),
-    GourdLocation("Praying Monks Feet", "Senpou Temple", PICKUP, 6727, video="https://youtu.be/UNumOeKDNDM?si=pWrsZLYX4W3XEH1F&t=75"),
-    GourdLocation("Gun Fort Hut", "Sunken Valley", PICKUP, 6724, video="https://youtu.be/UNumOeKDNDM?si=lmUoxhqZwINerzZ6&t=86"),
-    GourdLocation("Canopy Tree", "Mibu Village", PICKUP, 6728, video="https://youtu.be/UNumOeKDNDM?si=Mu9TzvTuSjfyWgPz&t=104"),
+    GourdLocation("In Front of the Chanting Monk", "Senpou Temple", PICKUP, 6727, video="https://youtu.be/UNumOeKDNDM?si=pWrsZLYX4W3XEH1F&t=75"),
+    GourdLocation("Hut Between the Under-Shrine Valley and Sunken Valley Idols", "Sunken Valley", PICKUP, 6724, video="https://youtu.be/UNumOeKDNDM?si=lmUoxhqZwINerzZ6&t=86"),
+    GourdLocation("Glowing Tree in the Middle of Mibu Village", "Ashina Depths", PICKUP, 6728, video="https://youtu.be/UNumOeKDNDM?si=Mu9TzvTuSjfyWgPz&t=104"),
     GourdLocation("Palace Grounds Large Chest", "Fountainhead Palace", CHEST, 6729, video="https://youtu.be/UNumOeKDNDM?si=MzHsEnfjKnK7AAEn&t=117"),
 
-    GourdLocation("Naomori Kawarada Seed Drop", "Ashina Outskirts - Gate Path", BOSS, 6760, video="https://youtu.be/UNumOeKDNDM?si=TcIq1W1ikQzBGjPX&t=8"),
+    GourdLocation("General Naomori Kawarada", "Ashina Outskirts", BOSS, 6760, video="https://youtu.be/UNumOeKDNDM?si=TcIq1W1ikQzBGjPX&t=8"),
 
     GourdLocation("Battlefield Memorial Mob Vendor", "Ashina Outskirts", SHOP, 6721, video="https://youtu.be/UNumOeKDNDM?si=bupOvMhfQr-1XZUj&t=32"),
-    GourdLocation("Fujioka the Info Broker", "Temple", SHOP, 6722, video="https://youtu.be/UNumOeKDNDM?si=2XZGDdzfJQ-SZgUJ&t=44"),
+    GourdLocation("Fujioka the Info Broker", "Dilapidated Temple", SHOP, 6722, video="https://youtu.be/UNumOeKDNDM?si=2XZGDdzfJQ-SZgUJ&t=44"),
 ]
 # fmt: on
 

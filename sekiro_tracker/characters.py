@@ -7,6 +7,8 @@ from . import STATE_LOCK, StateFileError, load_json, save_json
 FILE_NAME = "characters.json"
 OLD_NAMES = "slot_names.json"
 OLD_ENDINGS = "ending_state.json"
+VERSION = 2
+SPLIT_STEP, NEW_STEP = "purification_owl_father", "purification_bell_charm"
 UNKNOWN_ACCOUNT = "The tracker can't tell which Steam account this save belongs to, so names and ending ticks can't be shown or saved"
 
 
@@ -45,14 +47,28 @@ def _is_account(value) -> bool:
     )
 
 
+def _split_step(ticks: dict[str, bool]) -> dict[str, bool]:
+    return {NEW_STEP: ticks[SPLIT_STEP]} | ticks if SPLIT_STEP in ticks else ticks
+
+
+def _upgrade(data: dict) -> None:
+    for account in data["accounts"].values():
+        for character in account["slots"].values():
+            for content in (character, *character["previous"]):
+                content["endings"] = _split_step(content["endings"])
+    data["version"] = VERSION
+
+
 def _load(folder: Path) -> dict:
-    data = load_json(folder / FILE_NAME, {"claimed": False, "accounts": {}})
+    data = load_json(folder / FILE_NAME, {"version": VERSION, "claimed": False, "accounts": {}})
     if not (
         isinstance(data.get("claimed"), bool)
         and isinstance(data.get("accounts"), dict)
         and all(map(_is_account, data["accounts"].values()))
     ):
         raise StateFileError(f"{FILE_NAME} is damaged or can't be read")
+    if data.get("version") != VERSION:
+        _upgrade(data)
     return data
 
 
@@ -136,7 +152,7 @@ def _copy_old_files(folder: Path, data: dict) -> None:
             if file == OLD_NAMES:
                 content["name"] = old.get(slot, "")
             elif any(old.values()):
-                content["endings"] = old | content["endings"]
+                content["endings"] = _split_step(old) | content["endings"]
                 account["notice"] = True
             character = account["slots"][slot]
             character["previous"] = [row for row in character["previous"] if _content(row) or row["owed"]]

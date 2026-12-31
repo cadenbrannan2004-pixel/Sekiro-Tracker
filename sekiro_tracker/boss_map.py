@@ -1,6 +1,7 @@
 
 from dataclasses import asdict, dataclass
 
+from .bead_map import SECOND_VISIT
 from .event_flags import read_flag
 from .inventory_reader import get_good_quantity
 from .route_warnings import BOSS_NEEDS_OWL, BOSS_NEEDS_REFUSAL, OWL_FATHER, RouteWarning
@@ -29,7 +30,7 @@ REQUIRED_BOSSES: list[Boss] = [
     Boss("corrupted_monk_ghost", "Corrupted Monk", "Ashina Depths", flag=9306, items=(5205, 5305)),
     Boss("headless_ape", "Headless Ape", "Ashina Depths", flag=9307, items=(5213, 5313)),
     Boss("great_shinobi_owl", "Great Shinobi Owl", "Ashina Castle", flag=9308, achievement="Great Shinobi - Owl", warning=BOSS_NEEDS_REFUSAL),
-    Boss("owl_father", "Owl (Father)", "Hirata Estate (Owls Memory)", flag=9317, achievement="Father Surpassed", note="Needs Father's Bell Charm", warning=OWL_FATHER),
+    Boss("owl_father", "Owl (Father)", SECOND_VISIT, flag=9317, achievement="Father Surpassed", note="Needs the Father's Bell Charm from Emma", warning=OWL_FATHER),
     Boss("true_corrupted_monk", "True Corrupted Monk", "Fountainhead Palace", flag=9309, achievement="Corrupted Monk", warning=BOSS_NEEDS_REFUSAL),
     Boss("divine_dragon", "Divine Dragon", "Fountainhead Palace", flag=9310, achievement="Gracious Gift of Tears", warning=BOSS_NEEDS_REFUSAL),
     Boss("demon_of_hatred", "Demon of Hatred", "Ashina Outskirts", flag=9313, achievement="Demon of Hatred", warning=BOSS_NEEDS_REFUSAL),
@@ -40,11 +41,11 @@ REQUIRED_BOSSES: list[Boss] = [
 
 HIDDEN_BOSSES: list[Boss] = [
     Boss("great_serpent", "Great Serpent", "Sunken Valley", achievement="Great Serpent",
-         note="Needs Puppeteer Ninjutsu, kite route from Senpou Temple", video=""),
+         note="Use Puppeteer Ninjutsu on the rat by the kite at Senpou Temple, ride the kite across, then drop onto the serpent past the Sunken Valley Cavern idol. The other snake, the one guarding a shrine, can't be killed. One guide says the serpent isn't there until it has attacked you in Sunken Valley", video=""),
     Boss("great_colored_carp", "Great Colored Carp", "Fountainhead Palace", achievement="Great Colored Carp",
-         note="Feed it Truly Precious Bait from a Pot Noble", video="", warning=BOSS_NEEDS_REFUSAL),
+         note="Spend scales with a Pot Noble until he gives you Truly Precious Bait, then ring the bell at the Feeding Grounds and feed it to the carp. Then go to the Guardian Ape's Watering Hole and pick up the whisker by its body. That should give you the achievement", video="", warning=BOSS_NEEDS_REFUSAL),
     Boss("guardian_ape_severed", "Guardian Ape (Mortal Blade)", "Ashina Depths", achievement="Guardian Ape Immortality Severed",
-         note="After winning the second fight, finish the ape with the Mortal Blade", video=""),
+         note="Beat the ape a second time in Ashina Depths, then walk up to the body and use the Mortal Blade. If you don't have the Blade yet, come back with it", video=""),
 ]
 # fmt: on
 

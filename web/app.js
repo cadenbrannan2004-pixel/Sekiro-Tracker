@@ -1,12 +1,5 @@
 const root = document.documentElement;
 
-const REGION_ORDER = [
-  "Ashina Outskirts", "Hirata Estate", "Ashina Castle",
-  "Sunken Valley", "Senpou Temple", "Ashina Depths",
-  "Ashina Castle (Dusk)", "Hirata Estate (Owls Memory)", "Fountainhead Palace",
-  "Ashina Castle (Night)",
-];
-
 const statusEl = document.getElementById("status");
 
 const PLAY_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4L10 6z"/></svg>`;
@@ -498,8 +491,7 @@ function renderRegions(container, beads) {
     if (!groups.has(region)) groups.set(region, []);
     groups.get(region).push(bead);
   }
-  const rank = (r) => (REGION_ORDER.includes(r) ? REGION_ORDER.indexOf(r) : REGION_ORDER.length);
-  const regions = [...groups.keys()].sort((a, b) => rank(a) - rank(b));
+  const regions = [...groups.keys()];
 
   const hide = setting("hideCollected", "off") === "on";
   const size = (region) => {
@@ -1343,7 +1335,8 @@ function showUpdateFix({ page, fix }) {
   updateText.innerHTML = `<strong>The update didn't work, and the old version couldn't be put back.</strong> Your progress is safe. Closing the app hides these steps, so write them down first:
     <ol>
       <li>Close every open Sekiro Tracker.</li>
-      <li>Open this folder: <strong>${esc(fix.folder).replaceAll("\\", "\\<wbr>")}</strong></li>
+      <li>Open this folder: <strong>${esc(fix.folder).replaceAll("\\", "\\<wbr>")}</strong> If you can't see .exe or .old, turn on “File name extensions” in the View menu.</li>
+      <li>Make sure <strong>${esc(fix.backup)}</strong> is there. If it isn't, download the app again instead.</li>
       <li>If there's a <strong>${esc(fix.app)}</strong>, move it to another folder.</li>
       <li>Rename <strong>${esc(fix.backup)}</strong> to <strong>${esc(fix.app)}</strong> and open it.</li>
     </ol>

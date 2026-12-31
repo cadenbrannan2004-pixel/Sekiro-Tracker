@@ -260,6 +260,66 @@ def test_old_names_and_ticks_move_to_the_first_save(app: App) -> None:
     assert later["ask"] == {"name": "Owl", "ticks": 0}
 
 
+BELL, FATHER = "purification_bell_charm", "purification_owl_father"
+
+
+def before_the_split(app: App, ticks: dict[str, bool]) -> None:
+    data = json.loads(app.file.read_text())
+    data.pop("version")
+    (account,) = data["accounts"].values()
+    account["slots"]["0"]["endings"] = dict(ticks)
+    account["slots"]["0"]["previous"] = [{"name": "Old", "endings": dict(ticks), "owed": []}]
+    app.file.write_text(json.dumps(data))
+
+
+@pytest.mark.parametrize("source", ["old file", "old record"])
+@pytest.mark.parametrize("unticked", [BELL, FATHER])
+def test_the_combined_step_gives_credit_for_both_once(app: App, source: str, unticked: str) -> None:
+    if source == "old file":
+        app.endings.write_text(json.dumps({FATHER: True}))
+        app.play(100)
+    else:
+        app.play(100)
+        before_the_split(app, {FATHER: True})
+    assert set(app.shown()["0"]["endings"]) == {BELL, FATHER}
+    assert set(app.play(101)["0"]["endings"]) == {BELL, FATHER}
+    left = [step for step in (BELL, FATHER) if step != unticked]
+    assert app.tick(unticked, False) == 200
+    assert app.shown()["0"]["endings"] == left
+    assert app.play(102)["0"]["endings"] == left
+    assert app.tick(left[0], False) == 200
+    assert app.play(103)["0"]["endings"] == []
+
+
+@pytest.mark.parametrize("ticks", [{}, {FATHER: False}])
+def test_no_credit_without_the_combined_tick(app: App, ticks: dict[str, bool]) -> None:
+    app.play(100)
+    before_the_split(app, ticks)
+    assert app.shown()["0"]["endings"] == []
+    assert app.tick(FATHER) == 200
+    assert app.play(101)["0"]["endings"] == [FATHER]
+
+
+def test_a_set_aside_character_gets_the_credit_too(app: App) -> None:
+    app.play(100)
+    before_the_split(app, {FATHER: True})
+    assert app.post("characters", answer="undo") == 200
+    shown = app.shown()["0"]
+    assert (shown["name"], set(shown["endings"])) == ("Old", {BELL, FATHER})
+
+
+@pytest.mark.parametrize("old", [True, False])
+def test_a_late_copy_splits_only_what_the_old_file_says(app: App, old: bool) -> None:
+    app.endings.write_text("{")
+    app.play(100, 200)
+    assert app.tick(FATHER) == 200
+    assert app.tick(BELL, slot="1") == app.tick(BELL, False, slot="1") == 200
+    app.endings.write_text(json.dumps({FATHER: old, STEP_A: True}))
+    shown = app.play(101, 201)
+    assert set(shown["0"]["endings"]) == {STEP_A, FATHER} | ({BELL} if old else set())
+    assert set(shown["1"]["endings"]) == {STEP_A} | ({FATHER} if old else set())
+
+
 def test_a_new_player_gets_no_notice(app: App) -> None:
     app.play(100)
     assert app.state()["copied_notice"] is False

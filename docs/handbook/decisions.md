@@ -65,6 +65,8 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **Outside contributors are welcome.** In the owner's words: "I do plan on advocating for people to help make this application better." [CONTRIBUTING.md](../../CONTRIBUTING.md) is written for a player or developer arriving for the first time. Steps only the owner uses are in [releasing](releasing.md).
 
+**Tips say what to do and where.** The owner approved new wording for every tip after [a check against several guides](tips.md). When guides disagree, the app gives the safe advice and says so. When only one guide says something, the app doesn't sound certain. Areas are named after the invasion or visit they belong to, without saying what happens there.
+
 **No screenshots in the app.** Guides are the timestamped videos in the app. "See pictures" links to wiki pages are planned, not built yet.
 
 ## Proposed design test

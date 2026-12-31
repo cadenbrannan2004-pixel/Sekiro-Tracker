@@ -9,7 +9,7 @@ body:
     id: item
     attributes:
       label: Which item, boss, or ending?
-      description: "For example: Gourd Seeds, Gun Fort Hut."
+      description: "For example: Gourd Seeds, In Front of the Chanting Monk."
     validations:
       required: true
   - type: textarea
