@@ -30,22 +30,22 @@ Plus 35,700 sen. The totals add up each upgrade on Fextralife's tool pages. Heig
 | --- | --- | --- | --- | --- | --- |
 | Early game | Rats past the Castle Gate (`castle-gate-early`) | Ashina Castle Gate | High | Fextralife, FightinCowboy, Sensei Tweech | Two videos give 280 to 300 XP. |
 | Early game | Hirata Estate bandits (`hirata-bandits-early`) | Hirata Audience Chamber | High | Fextralife, Gamepressure, the Steam guide | Fextralife gives 190 XP and 200 sen a minute for the short loop. Gamepressure gives 35 XP for each bandit. |
-| Early game | Hirata Estate spear monks (`hirata-spears-early`) | Hirata Estate - Main Hall | Medium | Kibbles Gaming, Fextralife (drops) | One player says the iron dried up. Nobody explains why. |
+| Early game | Hirata Estate spear monks (`hirata-spears-early`) | Hirata Estate - Main Hall | Medium | Kibbles Gaming, Fextralife (drops) | One player says the iron dried up. Nobody explains why. The way there, down the well and through the cave, is from PowerPyx and the video's frames. |
 | Early game | Ashina Castle samurai (`antechamber-early`) | Upper Tower - Antechamber | High for XP, medium for Magnetite | Fextralife, GameWith, Sensei Tweech, the Steam guide | Only Fextralife lists Adamantite here. |
 | Early game | Senpou Temple monks (`senpou-early`) | Senpou Temple, Mt. Kongo | High | JorRaptor, Fextralife, Gamepressure | JorRaptor counted 1,131 XP and 455 sen before Genichiro. |
 | Mid game | Senpou Temple monks for wax (`senpou-mid`) | Senpou Temple, Mt. Kongo | High | Gamer Guru, Fextralife, Kenjidarou | Older videos claim over 3,000 sen. A newer one got about 1,000 with Golden Vortex and 1,500 with a balloon. |
-| Mid game | Guards outside the Main Hall (`main-hall-mid`) | Main Hall | High for iron and Magnetite, medium for Adamantite | NoisiBoi305, Kenjidarou, Fextralife | Reports run from Magnetite almost every time to one for every 50 iron, with no Adamantite. |
+| Mid game | Guards outside the Main Hall (`main-hall-mid`) | Main Hall | High for iron and Magnetite, medium for Adamantite | NoisiBoi305, Kenjidarou, Fextralife | Reports run from Magnetite almost every time to one for every 50 iron, with no Adamantite. One player got both only after the first item drop skill. |
 | Mid game | Mibu Village ninja and villagers (`mibu-village-mid`) | Mibu Village | High | Moose Torrent, Fextralife, Seven Swords, the Steam guide | 784 XP is in two sources. |
-| Mid game | Hidden Forest ghosts (`hidden-forest-mid`) | Hidden Forest | High | Gamepressure, GameWith, Saltyman, Fextralife (XP) | Yashariku's Sugar comes from one source. |
+| Mid game | Hidden Forest ghosts (`hidden-forest-mid`) | Hidden Forest | High | Gamepressure, GameWith, Saltyman, Fextralife (XP) | Only Fextralife names Yashariku's Sugar. See [the ghosts](#not-settled). |
 | Mid game | Ashina Castle after the first attack (`antechamber-mid`) | Upper Tower - Antechamber | High | Fextralife, Sensei Tweech, the Steam guide | Only Kenjidarou lists Yellow Gunpowder here. |
 | Mid game | Gun Fort gunners (`gun-fort-mid`) | Gun Fort | High | Murad Zero, Kenjidarou, Fextralife | If Yellow Gunpowder doesn't drop, Kenjidarou says to play further. |
-| Mid game | Poison Pool cannoneers (`poison-pool-mid`) | Poison Pool | Medium | Fextralife, Murad Zero, Sloppy Moses Gaming, b3nje909 | One player got 3 Mercury in 3 to 4 minutes. A Steam comment says none drops before the Divine Dragon. |
+| Mid game | Poison Pool cannoneers (`poison-pool-mid`) | Poison Pool | Medium | Fextralife, Murad Zero, Sloppy Moses Gaming, b3nje909 | One player got 3 Mercury in 3 to 4 minutes. A Steam comment says none drops before the Divine Dragon. See [Mercury](#not-settled). |
 | Late game | Okami Warrior by the lake (`feeding-grounds-late`) | Feeding Grounds | High for XP, medium for Adamantite | Fextralife, FightinCowboy | 1,060 XP and 130 sen for each kill. |
 | Late game | Nobles by the Flower Viewing Stage (`flower-viewing-late`) | Flower Viewing Stage | High | FightinCowboy, the Steam guide, Fextralife | The drop rate is one author's guess. |
-| Late game | Hirata Estate, second visit (`hirata-second-late`) | Hirata Audience Chamber | High for XP, medium for drops | Fextralife, Moses Daniel Abidnego | Fextralife gives 3,770 XP and 560 sen a minute. |
+| Late game | Hirata Estate, second visit (`hirata-second-late`) | Hirata Audience Chamber | High for XP, medium for drops | Fextralife, Moses Daniel Abidnego | Fextralife gives 3,770 XP and 560 sen a minute. The video's creator says to ring the Demon Bell. |
 | Late game | Red guards on the outskirts stairs (`stairway-late`) | Outskirts Wall - Stairway | High | Fextralife, FightinCowboy, Sloppy Moses Gaming, GameWith, Seven Swords | Fextralife counted 3,972 XP and 692 sen in a first playthrough. GameWith's 8,400 has no conditions, so it isn't used. |
 | Late game | Ashina Castle after the second attack (`antechamber-late`) | Upper Tower - Antechamber | High | The Steam guide, CheezzTheMethod, Fextralife | The video is New Game+, so it shows about twice the XP. |
-| Late game | Golden Vortex on the castle stairs (`castle-stairs-late`) | Ashina Castle | High | JRPG Samurai, the Steam guide, Fextralife | The video calls the start "Ashina Castle's Gate", but its frames show the Ashina Castle idol. |
+| Late game | Golden Vortex on the castle stairs (`castle-stairs-late`) | Ashina Castle | High | JRPG Samurai, the Steam guide, Fextralife | [DBLTAP](https://www.dbltap.com/posts/6329389-fulminated-mercury-sekiro-how-to-farm-and-where-to-use-it) also says to run up the stairs from the idol. The video calls the start "Ashina Castle's Gate", but its frames show the Ashina Castle idol. |
 
 Drops come from Fextralife's item and enemy pages, Fandom, Kenjidarou, and what the videos show.
 
@@ -62,6 +62,21 @@ Drops come from Fextralife's item and enemy pages, Fandom, Kenjidarou, and what 
 
 **Lapis Lazuli can't be farmed.** FightinCowboy and Sloppy Moses Gaming each tried for about two hours and got none.
 
+## Routes that close
+
+- **Siding with Owl:** none of the six late routes open, because that run never reaches Fountainhead Palace, the second Hirata Estate visit, or the second castle attack. The late stage has a warning, and its visible line doesn't name the choice. All seven mid routes come before the choice. For afterwards, the only source is [a Steam thread](https://steamcommunity.com/app/814380/discussions/0/1644290549103611441/): one player recommends the Hidden Forest ghosts, and another says the Outskirts stairway isn't there. The other six mid routes are unconfirmed after the choice.
+- **Second Hirata Estate visit:** [Fextralife](https://sekiroshadowsdietwice.wiki.fextralife.com/Hirata_Estate), [a Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=2908590429), and [SuperSoluce](https://video-game-guide-walkthrough.supersoluce.com/solution/sekiro-shadows-die-twice-guide-walkthrough/sekiro-main-areas/hirata-estate-2nd-memory/) list different enemies from the bridge onward, and both later idols must be found again. That replaces the bandits by the Audience Chamber. None of them says if the two spear monks in the bamboo stay.
+- **Father's Bell Charm:** it must come before the Divine Dragon. Guides disagree on Owl (Father) after the dragon, so the route says to go before it if possible.
+- **Castle attacks:** the first ends the early Antechamber route, and the second ends the mid one.
+
+## Not settled
+
+- **Hidden Forest ghosts:** Fextralife's [Time of Day](https://sekiroshadowsdietwice.wiki.fextralife.com/Time_of_Day) page says they come at evening, after three of Genichiro, the Folding Screen Monkeys, the Guardian Ape, and the Corrupted Monk, and only if Genichiro was first. Gamepressure only says the stronger ones need story progress. A Steam player says the Mortal Blade is enough. The [Reddit thread](https://www.reddit.com/r/Sekiro/comments/naoiy7) with more reports couldn't be opened from here.
+- **Mercury at the Poison Pool:** Fextralife says it starts at evening, at very low rates, and only with the Demon Bell. Kenjidarou calls it very rare there. A Steam comment says none drops before the Divine Dragon.
+- **Adamantite at the Main Hall:** NoisiBoi305 and Fextralife both say after the Guardian Ape, but Fextralife's wording is "seems to be". It isn't confirmed as a requirement.
+- **First castle attack:** guides disagree on whether it needs the Mortal Blade. [More on that](tips.md).
+- **Single sources:** Adamantite from early castle samurai and Yashariku's Sugar come only from Fextralife. Yellow Gunpowder from the castle ninjas comes only from Kenjidarou. The route notes say so.
+
 ## One-off materials
 
 | Material | Where | Can it be missed? | Sources |
@@ -72,7 +87,7 @@ Drops come from Fextralife's item and enemy pages, Fandom, Kenjidarou, and what 
 
 ## What changes drops
 
-- **Story progress:** drops improve after Genichiro and again after the Guardian Ape, from Kenjidarou, Gamer Guru, and Fextralife comments. Fextralife says Mercury needs the Demon Bell until Fountainhead Palace opens.
+- **Story progress:** drops improve after Genichiro and again after the Guardian Ape, from Kenjidarou, Gamer Guru, and Fextralife. Fextralife says Mercury needs the Demon Bell until Fountainhead Palace opens.
 - **Boosts:** the Demon Bell, Virtuous Deed, balloons, and Golden Vortex are on the page. The bell doesn't raise XP.
 - **Patches:** Fextralife's patch notes list no cut to XP or farming. One patch raised Divine Confetti from castle samurai.
 - **Not confirmed:** whether the rats past the Castle Gate stay after the later attacks.

@@ -1,11 +1,14 @@
 from dataclasses import asdict, dataclass, field
 
+from .route_warnings import FARMING_CHOICE, RouteWarning
+
 
 @dataclass(frozen=True)
 class Stage:
     id: str
     name: str
     when: str
+    warning: RouteWarning | None = None
 
 
 @dataclass(frozen=True)
@@ -37,9 +40,9 @@ class Route:
 
 
 STAGES = [
-    Stage("early", "Early game", "From the start until you beat Genichiro"),
-    Stage("mid", "Mid game", "After Genichiro, until you can reach Fountainhead Palace"),
-    Stage("late", "Late game", "Once you can reach Fountainhead Palace"),
+    Stage("early", "Early game", "From the start until you beat Genichiro on the castle roof"),
+    Stage("mid", "Mid game", "After Genichiro on the castle roof, until you can reach Fountainhead Palace"),
+    Stage("late", "Late game", "Once you can reach Fountainhead Palace", FARMING_CHOICE),
 ]
 
 ITEMS = {
@@ -89,19 +92,19 @@ MATERIALS = [
     Material("scrap-iron", 91, note="Too slow? Anayama sells it for 150 sen each, once you tell him what the Ashina samurai need. More merchants sell it later in the story."),
     Material("scrap-magnetite", 63, note="The Shugendo Memorial Mob in Senpou Temple sells 2, for 330 sen each."),
     Material("adamantite-scrap", 32, note="The Exiled Memorial Mob in Mibu Village sells 2, for 600 sen each.", gaps={
-        "early": "The samurai in Ashina Castle are listed as dropping it, but we found nobody farming it this early. Wait for mid game.",
+        "early": "One wiki says the samurai in Ashina Castle drop it, but we found nobody farming it this early. Wait for mid game.",
     }),
     Material("black-gunpowder", 30, note="Anayama sells it for 150 sen each, once you tell him what the Ashina samurai need.", gaps={
         "late": "Buy it for 150 sen each, or go back to the Gun Fort route from mid game.",
     }),
     Material("yellow-gunpowder", 29, note="The Toxic Memorial Mob in Sunken Valley sells 2, for 270 sen each.", gaps={
-        "early": "Gunners can drop it, but it's rare this early. Start in mid game, after you beat Genichiro.",
+        "early": "Gunners can drop it, but it's rare this early. Start in mid game, after you beat Genichiro on the castle roof.",
     }),
     Material("fulminated-mercury", 19, note="This is the slowest one. Up to seven can also be picked up in a run, most of them late.", gaps={
-        "early": "We found no sign of it dropping this early. The first chance comes in mid game.",
+        "early": "We found no sign of it dropping this early. Try again in mid game.",
     }),
     Material("lump-of-fat-wax", 40, gaps={
-        "early": "One player ran the Senpou Temple route four or five times before Genichiro and got none. Start there right after you beat him.",
+        "early": "One player ran the Senpou Temple route four or five times before Genichiro on the castle roof and got none. Start there right after you beat him.",
     }),
     Material("lump-of-grave-wax", 17, note="Doujun in the Abandoned Dungeon gives you 2 for the Red Carp Eyes.", gaps={
         "early": "Nothing you can reach yet is worth farming for it. Wait for late game.",
@@ -134,14 +137,16 @@ ROUTES = [
         ("black-gunpowder*", "scrap-iron", "pellet", "oil", "dousing-powder", "ceramic-shard"),
         first="Beat Juzou the Drunkard to reach this idol.",
         xp="About 35 for each bandit", sen="About 200 a minute, from one guide", time="Up to 3 minutes for both groups",
+        ends="Once you start the second visit to Hirata Estate later in the story. Different enemies wait here then.",
     ),
     Route(
         "hirata-spears-early", "early", "Hirata Estate spear monks", ("scrap-iron",),
         "Hirata Estate - Main Hall", "Hirata Estate",
-        ("From the idol, go down to the two spear monks.", "Use the Mikiri Counter when they thrust, and kill both.", "Go back and rest at the Hirata Estate - Main Hall idol."),
-        ("White Spear Monk", "Blue Spear Monk"),
+        ("Go back to the well, drop into the water, and follow the cave out to the bamboo.", "Kill the bandit with the torch on the way.", "Fight the two spear monks in the bamboo. Use the Mikiri Counter when they thrust.", "Go back through the cave, wall jump up the well, and rest at the Hirata Estate - Main Hall idol."),
+        ("White Spear Monk", "Blue Spear Monk", "Bandit"),
         ("scrap-iron*", "gokans-sugar", "bulging-coin-purse"),
-        first="Learn the Mikiri Counter. It makes both fights short.",
+        first="Reach the Main Hall idol. The Mikiri Counter skill isn't required, but it makes both fights short.",
+        ends="The second visit to Hirata Estate, later in the story, changes the enemies past the bridge. We couldn't confirm if these two stay, so farm them before it.",
         note="One player got 10 to 20 here before it dried up. If it stops, play on for a while or buy the rest.",
     ),
     Route(
@@ -153,7 +158,7 @@ ROUTES = [
         first="Get inside Ashina Castle. You can do this before Genichiro.",
         xp="79 for each samurai", sen="31 for each samurai", time="About 30 seconds for the first three",
         ends="Once the castle is attacked for the first time. This idol has a different route then.",
-        note="Magnetite is rare here. One guide guesses 1 in 30, even with every boost.",
+        note="Magnetite is rare here. One guide guesses 1 in 30, even with every boost. Only one wiki lists Adamantite here.",
     ),
     Route(
         "senpou-early", "early", "Senpou Temple monks", ("skill-xp", "sen"),
@@ -170,7 +175,7 @@ ROUTES = [
         ("Jump down to the left and follow the path up.", "Kill every monk on the way. The unarmed ones drop the wax.", "Divine Abduction clears whole groups at once if you have it.", "Use a Homeward Idol, or walk back and rest at the Senpou Temple, Mt. Kongo idol."),
         ("Senpou monks",),
         ("lump-of-fat-wax*", "akos-sugar", "ungos-sugar", "black-gunpowder"),
-        first="Beat Genichiro. Before that, this wax almost never drops here.",
+        first="Beat Genichiro on the castle roof. Before that, this wax almost never drops here.",
         xp="87 for each monk", sen="About 450 to 1,000, from two players", time="About 2 minutes",
     ),
     Route(
@@ -179,9 +184,9 @@ ROUTES = [
         ("Use Gachiin's Sugar and crouch before you leave the hall.", "Backstab one of the two guards standing back to back outside the door.", "Use Bloodsmoke right away, walk around, and backstab the other one.", "Go back inside, where they can't follow, and rest at the Main Hall idol."),
         ("Spear Adepts (straw coats and twin blades)",),
         ("scrap-iron*", "scrap-magnetite*", "adamantite-scrap*", "gokans-sugar", "light-coin-purse", "bulging-coin-purse"),
-        first="Bloodsmoke comes from Genichiro. For Magnetite and Adamantite, ring the Demon Bell and learn Virtuous Deed. Adamantite also needs the Guardian Ape beaten first.",
+        first="Beat Genichiro on the castle roof for Bloodsmoke. For Magnetite and Adamantite, ring the Demon Bell and learn Virtuous Deed too. Without the skill, one player only got iron.",
         xp="186 for each guard", sen="52 for each guard",
-        note="Iron is common. Players disagree on the other two, from almost every kill to nearly never, so come back later if they don't drop.",
+        note="Iron is common. Players disagree on the other two, from almost every kill to nearly never, so come back later if they don't drop. Some say Adamantite only starts after you beat the Guardian Ape, but that isn't certain.",
     ),
     Route(
         "mibu-village-mid", "mid", "Mibu Village ninja and villagers", ("skill-xp", "sen"),
@@ -198,8 +203,9 @@ ROUTES = [
         ("Turn around at the idol, go to the cliff, and grapple across.", "You land behind the first ghost, so backstab it.", "Rush the second ghost and keep attacking until it breaks.", "Grapple back and rest at the Hidden Forest idol."),
         ("Nightjar ghosts",),
         ("yasharikus-sugar",),
-        first="Get the Mortal Blade. If the ghosts are still weak ones, beat the Guardian Ape in Sunken Valley and again in Ashina Depths.",
+        first="Get the Mortal Blade, and play until it's evening in the game. If the ghosts aren't here yet, or are weaker ones, beat more of the main bosses and come back.",
         xp="620 for each, about 1,240 each run", sen="None", time="20 to 30 seconds",
+        note="Players don't agree on what makes these ghosts appear. One wiki says you need three of Genichiro, the Folding Screen Monkeys, the Guardian Ape, and the Corrupted Monk, with Genichiro first. Only that wiki names Yashariku's Sugar as the drop.",
     ),
     Route(
         "antechamber-mid", "mid", "Ashina Castle after the first attack", ("skill-xp", "scrap-magnetite", "adamantite-scrap"),
@@ -207,10 +213,10 @@ ROUTES = [
         ("Backstab the samurai in the room on the right.", "Walk up behind the purple ninja on the walkway and backstab him.", "Stop here for a safe run, or drop down to two more ninjas. Backstab one, use Bloodsmoke, and backstab the other.", "Run back or use a Homeward Idol, and rest at the Upper Tower - Antechamber idol."),
         ("Fencer (blue-robed samurai)", "Interior Ministry Ninjas"),
         ("scrap-magnetite*", "adamantite-scrap*", "scrap-iron", "lump-of-fat-wax", "black-gunpowder", "yellow-gunpowder", "gokans-sugar", "pellet", "divine-confetti", "contact-medicine", "dousing-powder", "ministry-dousing-powder", "pacifying-agent"),
-        first="The attack starts once you have the Mortal Blade, the Lotus of the Palace, and the Shelter Stone. Unlock this idol again on your way back up.",
+        first="The attack starts once you have the Lotus of the Palace and the Shelter Stone. Bring the Mortal Blade too, because some guides say you need it. Unlock this idol again on your way back up.",
         xp="About 700 for the first two", time="Under 30 seconds for the first two",
         ends="Once the castle is attacked for the second time. This idol has a different route then.",
-        note="Don't break the walls around the room, or the ninjas will see you coming. If you do, travel somewhere else and come back.",
+        note="Don't break the walls around the room, or the ninjas will see you coming. If you do, travel somewhere else and come back. Only one guide lists Yellow Gunpowder here.",
     ),
     Route(
         "gun-fort-mid", "mid", "Gun Fort gunners", ("black-gunpowder", "yellow-gunpowder"),
@@ -218,7 +224,7 @@ ROUTES = [
         ("Leave the idol room and backstab the closest gunner.", "Do the same to the other two close by. Backstab them while they reload.", "Kill the crier with the candle if he's close, because he can drop Fat Wax.", "Run back and rest at the Gun Fort idol."),
         ("Sunken Valley gunners",),
         ("black-gunpowder*", "yellow-gunpowder*", "fulminated-mercury", "lump-of-fat-wax", "antidote-powder", "pellet"),
-        first="Ring the Demon Bell. If you don't get Yellow Gunpowder, beat the Guardian Ape and come back.",
+        first="Ring the Demon Bell. If you don't get Yellow Gunpowder, beat more of the main bosses and come back.",
         xp="160 to 297 for each gunner, about 1,600 a minute in players' videos",
     ),
     Route(
@@ -227,9 +233,9 @@ ROUTES = [
         ("Go up the wall above the idol and backstab the first cannoneer.", "Grapple across the trees on the right and drop on the second.", "Use the closest tree on the right to land behind the third.", "Grapple back to the start and rest at the Poison Pool idol."),
         ("Sunken Valley cannoneers",),
         ("fulminated-mercury*", "yellow-gunpowder*", "black-gunpowder", "antidote-powder", "light-coin-purse"),
-        first="Beat the Guardian Ape in Sunken Valley, so the cannoneers replace the normal gunners. Ring the Demon Bell, or Mercury may not drop at all.",
+        first="Ring the Demon Bell, or Mercury may not drop at all. If normal gunners are here instead of cannoneers, beat the Guardian Ape in Sunken Valley and come back.",
         xp="About 900 each run, from one player", time="About 40 seconds",
-        note="Mercury is very rare here. One player got 3 in a few minutes, others got none. If you can wait, the late routes are much better.",
+        note="Players don't agree on whether Mercury drops here this early. Some got a few, and one says none drops until much later. If you can wait, the late routes are much better.",
     ),
     Route(
         "feeding-grounds-late", "late", "Okami Warrior by the lake", ("skill-xp", "sen", "scrap-magnetite", "adamantite-scrap"),
@@ -256,7 +262,7 @@ ROUTES = [
         ("As soon as you stand up, turn around. A spear monk walks past the corner.", "Run at him, slow to a walk when you're close, and backstab him.", "Go back and rest at the Hirata Audience Chamber idol."),
         ("Blue Spear Monk",),
         ("scrap-iron*", "scrap-magnetite*", "adamantite-scrap*", "gokans-sugar", "bulging-coin-purse"),
-        first="This visit is optional. The Purification steps on the Endings page show how to open it, and you must do them before the Divine Dragon. Then beat Juzou there and unlock this idol.",
+        first="This visit is optional. The Purification steps on the Endings page show how to get the Father's Bell Charm, which you must have before you beat the Divine Dragon. Go before the dragon too if you can, because guides don't agree on what still works after. Beat Juzou there and unlock this idol. Ring the Demon Bell for better drops.",
         xp="880 each run", sen="132 each run", time="About 15 seconds",
     ),
     Route(
@@ -277,14 +283,15 @@ ROUTES = [
         ("scrap-magnetite*", "adamantite-scrap*", "scrap-iron", "lump-of-fat-wax", "black-gunpowder", "yellow-gunpowder", "dousing-powder", "ministry-dousing-powder", "pacifying-agent"),
         first="Beat the Divine Dragon, so the castle is attacked for the second time. Then unlock this idol again.",
         xp="About 1,050 each run in a first playthrough", time="About 15 seconds",
+        note="Only one guide lists Yellow Gunpowder here.",
     ),
     Route(
         "castle-stairs-late", "late", "Golden Vortex on the castle stairs", ("fulminated-mercury", "yellow-gunpowder"),
         "Ashina Castle", "Ashina Castle",
-        ("Charge Golden Vortex at the idol.", "Run down into the middle of the red guards fighting on the stairs, and release it.", "Hold the pick-up button to collect the loot. You don't have to kill anyone.", "Run back and rest at the Ashina Castle idol."),
+        ("From the idol, run up the stairs toward the castle door.", "Charge Golden Vortex before you reach the red guards, then release it in the middle of them.", "Hold the pick-up button to collect the loot. You don't have to kill anyone.", "Run back down the stairs and rest at the Ashina Castle idol."),
         ("Red Guards",),
         ("fulminated-mercury*", "yellow-gunpowder*", "oil", "pellet"),
-        first="Beat the Divine Dragon, so the castle is attacked for the second time. You also need the Golden Vortex upgrade and Spirit Emblems.",
+        first="Beat the Divine Dragon, so the castle is attacked for the second time. Then unlock this idol again. It's the one at the bottom of the castle stairs, not Ashina Castle Gate. You also need the Golden Vortex upgrade and Spirit Emblems.",
         xp="None, unless you kill them",
     ),
 ]

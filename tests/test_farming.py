@@ -48,6 +48,13 @@ def test_each_stage_has_a_route_or_a_reason_for_everything_farmed() -> None:
         assert all(material.gaps.values()), material.key
 
 
+def test_only_the_late_stage_warns_and_the_summary_keeps_the_choice_hidden() -> None:
+    warnings = {stage["id"]: stage["warning"] for stage in get_farming()["stages"]}
+    assert warnings["early"] is None and warnings["mid"] is None
+    assert not re.search("Owl|Shura|side", warnings["late"]["summary"])
+    assert "Owl" in warnings["late"]["detail"] and "Shura" in warnings["late"]["detail"]
+
+
 def test_route_ids_are_unique_and_stable() -> None:
     ids = [route.id for route in ROUTES]
     assert len(ids) == len(set(ids))
