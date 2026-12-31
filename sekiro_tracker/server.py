@@ -14,6 +14,7 @@ from .boss_map import get_account_bosses
 from .endings import ENDINGS
 from .save_reader import default_save_path, save_owner_steam_id64
 from .steam_achievements import read_achievements
+from .tracker import SNAPSHOT_FORMAT
 
 APP_ROOT = PROJECT_ROOT
 STATE_PATH = APP_ROOT / "achievement_state.json"
@@ -154,7 +155,8 @@ def static_files(filename):
 
 def _read_snapshot(save_path) -> dict | None:
     state = load_json(STATE_PATH, None)
-    if state is not None and (save_path is None or state.get("source") != str(save_path)):
+    if state is not None and (save_path is None or state.get("source") != str(save_path)
+                              or state.get("format") != SNAPSHOT_FORMAT):
         return {"waiting": save_path is not None, "slots": {}}
     return state
 
@@ -183,6 +185,7 @@ def api_state():
                         "bosses": get_account_bosses(achievements, [])}), 404
 
     state.pop("source", None)
+    state.pop("format", None)
     account = state.pop("account", None)
     error = state.pop("characters_error", "")
     slots = state.get("slots", {})

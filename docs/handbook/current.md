@@ -28,11 +28,12 @@ These PRs are also in main.
 | [#31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31) | Gives the tracker [a sidebar the player can hide and a page for each category](decisions.md#accepted-direction--2026-12-30), with This Run as the home page. The app starts in the light theme, and the petals are gone. |
 | [#32](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/32) | Removes an unused 7.5 MB GIF and the hidden custom background. The built exe went from 21.6 MB to 14.2 MB. |
 
-**Approved on 2026-12-30** — The owner approved six pieces of work. This is where they stand.
+**Approved on 2026-12-30** — The owner approved seven pieces of work. This is where they stand.
 
 - Prepare v2.0.0. The public README and the [release steps](releasing.md#windows-builds-and-releases) are being updated first. Nothing has been tagged or published.
 - Fix the character mix-up: M2.2b, and the checklist part of M2.2c, on the [roadmap](roadmap.md). Built and in review. [How it works](architecture.md#which-character-is-it).
 - Review every tip in the app against several wikis. The owner approved the new wording, and it is built and in review. [Verdicts and sources](tips.md).
+- Correct five bead and seed flags for v2.0.0. Built and in review. [Not confirmed on a real save](research.md#bead-and-gourd-seed-flags).
 - Make prototypes for visuals.
 - Make it obvious when the app is out of date, with [a message and a button to check](decisions.md#accepted-direction--2026-12-30). Built and in review. It was checked in a browser with a faked release. A real download, restart, and rollback still need Windows.
 - Make the repository welcoming to outside contributors, with [a new guide](../../CONTRIBUTING.md) and issue and PR templates. In review. GitHub shows the templates only once they reach `main`.
@@ -49,7 +50,7 @@ Use a fresh clone on the Windows desktop, because main's history was rewritten o
 
 | Area | What the code currently measures |
 | --- | --- |
-| Collectibles | 40 prayer bead and 9 gourd seed locations have flag IDs. Gameplay verification is incomplete. |
+| Collectibles | 40 prayer bead and 9 gourd seed locations have flag IDs. Gameplay verification is incomplete. [Five were corrected](research.md#bead-and-gourd-seed-flags) from public data. |
 | Prosthetics | Ownership of 10 base tools and counts of mapped upgrades |
 | Materials and abilities | Lapis Lazuli and scales held now, which fall when spent, plus possession checks for texts and ninjutsu. Also how many scales and Lapis Lazuli the whole account has collected, and which places have been found. |
 | Achievements | All 34 are always listed with account-wide status from Steam. Three also show the selected character's beads, seeds, or base tools. |

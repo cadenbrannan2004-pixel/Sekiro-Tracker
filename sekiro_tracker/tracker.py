@@ -10,6 +10,7 @@ from .stats_reader import read_stats
 from .steam_achievements import STEAM_ID64_BASE
 
 OUTPUT_PATH = PROJECT_ROOT / "achievement_state.json"
+SNAPSHOT_FORMAT = 2
 
 
 def _file_version(path: Path) -> tuple[int, int]:
@@ -43,7 +44,7 @@ def update_snapshot(save_path: Path, last_version: tuple[int, int] | None) -> tu
         characters_error = exc
     except OSError:
         characters_error = StateFileError(f"{characters.FILE_NAME} can't be saved")
-    save_json(OUTPUT_PATH, {"updated": time.time(), "save_file": save_path.name, "slots": slots,
+    save_json(OUTPUT_PATH, {"format": SNAPSHOT_FORMAT, "updated": time.time(), "save_file": save_path.name, "slots": slots,
                             "account_materials": materials, "source": str(save_path), "account": account,
                             "characters_error": str(characters_error or "")})
     if record_error or characters_error:

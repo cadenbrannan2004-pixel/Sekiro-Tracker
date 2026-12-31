@@ -12,7 +12,7 @@ GOURD_SEEDS: list[GourdLocation] = [
     GourdLocation("Glowing Tree in the Middle of Mibu Village", "Ashina Depths", PICKUP, 6728, video="https://youtu.be/UNumOeKDNDM?si=Mu9TzvTuSjfyWgPz&t=104"),
     GourdLocation("Palace Grounds Large Chest", "Fountainhead Palace", CHEST, 6729, video="https://youtu.be/UNumOeKDNDM?si=MzHsEnfjKnK7AAEn&t=117"),
 
-    GourdLocation("General Naomori Kawarada", "Ashina Outskirts", BOSS, 6760, video="https://youtu.be/UNumOeKDNDM?si=TcIq1W1ikQzBGjPX&t=8"),
+    GourdLocation("General Naomori Kawarada", "Ashina Outskirts", BOSS, 6723, video="https://youtu.be/UNumOeKDNDM?si=TcIq1W1ikQzBGjPX&t=8"),
 
     GourdLocation("Battlefield Memorial Mob Vendor", "Ashina Outskirts", SHOP, 6721, video="https://youtu.be/UNumOeKDNDM?si=bupOvMhfQr-1XZUj&t=32"),
     GourdLocation("Fujioka the Info Broker", "Dilapidated Temple", SHOP, 6722, video="https://youtu.be/UNumOeKDNDM?si=2XZGDdzfJQ-SZgUJ&t=44"),
