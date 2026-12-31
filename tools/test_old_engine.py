@@ -10,7 +10,7 @@ from werkzeug.serving import make_server
 
 from sekiro_tracker import app_settings, server
 
-DOWNLOAD = "https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download"
+DOWNLOAD = "https://developer.microsoft.com/en-us/microsoft-edge/webview2/"
 MODES = {"IE=edge": 11, "IE=7": 7, "IE=5": 5}
 
 
@@ -50,6 +50,7 @@ def main() -> None:
                 if not window.events.shown.wait(60):
                     return
                 from System import Func, Type
+                from System.Reflection import BindingFlags
                 from webview.platforms.winforms import BrowserView, renderer
 
                 form = BrowserView.instances[window.uid]
@@ -61,9 +62,10 @@ def main() -> None:
                     if page is None or page.Body is None:
                         return
                     link = page.GetElementById("download")
+                    dom = page.DomDocument
                     seen.update(
                         url=str(page.Url),
-                        mode=page.InvokeScript("eval", ("document.documentMode",)),
+                        mode=dom.GetType().InvokeMember("documentMode", BindingFlags.GetProperty, None, dom, None),
                         text=str(page.Body.InnerText),
                         link=str(link.InnerText) if link and link.OffsetRectangle.Height > 0 else "",
                         visible=form.webview.Visible,
