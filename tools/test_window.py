@@ -40,37 +40,32 @@ CHECK_LINKS = """(() => {
   }
   root.dataset.videos = "inline";
   go("farming");
-  for (const { id: stage } of farming.stages) {
-    applySetting.farmStage(stage);
-    for (const warning of shown("#farm-stage-warning details")) {
-      warning.open = true;
-      expect(`farming ${stage}: the warning is squeezed`, warning.offsetWidth > warning.closest(".stages").clientWidth / 2);
-    }
-    for (const { key } of farming.materials) {
-      document.getElementById(`farm-${key}`).click();
-      const what = `farming ${key}, ${stage}`;
-      const routes = farming.routes.filter((route) => route.stage === stage && route.goals.includes(key));
-      expect(`${what}: no route and no reason`, routes.length || shown(".no-route").length === 1);
-      expect(`${what}: the routes to pick from are wrong`, shown(".route-picks button").length === (routes.length > 1 ? routes.length : 0));
-      for (const { id } of routes) {
-        if (routes.length > 1) document.getElementById(`pick-${id}`).click();
-        const frames = shown(".route .farm-video iframe");
-        expect(`${id}: not exactly one route with its own video`, shown(".route").length === 1 && frames.length === 1 && frames[0].src === embedUrl(LINKS[`farm:${id}`].video, false));
-        expect(`${id}: no summary`, shown(".route-summary").length === 1 && document.querySelector(".route-summary").textContent.trim());
-      }
-      expect(`${what}: a route says for certain that it ends`, [...document.querySelectorAll(".route .warning summary")].every((line) =>
+  const picker = document.getElementById("farm-route");
+  for (const { key, kind } of farming.materials) {
+    document.getElementById(`farm-${key}`).click();
+    const routes = allRoutes(key);
+    expect(`farming ${key}: no route and no reason`, routes.length ? kind !== "once" : shown(".no-route").length === 1);
+    expect(`farming ${key}: the routes to pick from are wrong`, shown("#farm-route").length === (routes.length > 1 ? 1 : 0) && picker.options.length === routes.length);
+    for (const { id, stage } of routes) {
+      picker.value = id;
+      picker.dispatchEvent(new Event("change"));
+      const what = `farming ${key}, ${id}`;
+      const frames = shown(".route .farm-video iframe");
+      expect(`${what}: not exactly one route with its own video`, shown(".route").length === 1 && frames.length === 1 && frames[0].src === embedUrl(LINKS[`farm:${id}`].video, false));
+      expect(`${what}: no summary`, shown(".route-summary").length === 1 && document.querySelector(".route-summary").textContent.trim());
+      expect(`${what}: its stage isn't shown`, document.getElementById("farm-when").textContent.toLowerCase().startsWith(stage));
+      expect(`${what}: the story warning belongs to late routes only`, shown(`[data-warning="farm-stage:late"]`).length === (stage === "late" ? 1 : 0));
+      expect(`${what}: a route says for certain that it ends`, [...document.querySelectorAll(`.route [data-warning="farm:${id}"] summary`)].every((line) =>
         line.textContent === "Availability later in the game" && line.getAttribute("aria-label").startsWith(`${line.textContent}: `)));
       expect(`${what}: a drop has no name`, [...document.querySelectorAll(".drops li")].every((li) => li.textContent.trim()));
     }
   }
-  expect("farming: the late warning is missing", shown("#farm-stage-warning details").length === 1);
   root.dataset.videos = "youtube";
   renderAll();
   document.getElementById("farm-skill-xp").click();
   expect("farming: no YouTube button when videos open there", shown(".farm-watch").length === 1 && !document.querySelector(".farm-video"));
   root.dataset.videos = "inline";
   renderAll();
-  applySetting.farmStage(undefined);
   go("endings");
   expect("farming: a video stays loaded on another page", !document.querySelector(".farm-video iframe"));
   const bell = document.querySelector(`[id="video-step:purification_bell_charm"]`);

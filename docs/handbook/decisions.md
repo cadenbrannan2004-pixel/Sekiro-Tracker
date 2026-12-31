@@ -82,11 +82,14 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 - It covers what 100% needs: the materials and sen for all 30 tool upgrades, and 125 skill points. Attack power and optional skills are left out.
 - Early game ends when Genichiro is beaten. Mid game ends when Fountainhead Palace opens. Both change what enemies drop or where the player can go.
-- When a material can't sensibly be farmed at a stage, the page says so. No route was made up to fill a gap.
+- When a material can't sensibly be farmed at a stage, one short line says so and why. No route was made up to fill a gap.
 - Lapis Lazuli can't be farmed, so it points to the Materials page. The three one-off materials say where they are.
 - When only one source says something, the text says so or doesn't sound certain. [Every route's sources](farming.md) are recorded.
 - It doesn't read the save. Tracking materials would be a separate decision.
-- The player picks a stage, then what they need. The stage is remembered, and skill XP is picked first. Only the chosen stage's routes are shown, so later places stay out of sight.
+- The player picks what they need and gets all its routes, each labeled with its stage. They go early, mid, late, with [the best first inside a stage](farming.md#routes). Skill XP is picked first.
+- The owner had the "Where are you in the game?" row removed on the same day. Later places are no longer hidden: the route menu names them once it's opened.
+- An item opens on its earliest route, so a new player doesn't land on late-game details. A chosen route is remembered only while the app is open.
+- The late-game story warning is one closed line, shown only with a late route.
 - General tips for more drops sit behind one closed line below the route.
 
 **The video leads each farming route.** In the owner's words: "The videos need to be more front and center while the written guides are show to be more of a short explanation or the route itself and not listed instructions. A player can piece that together themselves."
@@ -94,7 +97,7 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - The video fills the column at the top of the route. One short paragraph describes the route, with no numbered steps.
 - The video carries the detail, so each one should show the whole run. [The weaker ones are listed](farming.md#videos).
 - The starting idol, what's needed first, the numbers, and the possible drops are below it. Enemies are left out, because the video shows them.
-- Only one route shows at a time, so players never face a stack of large videos. When there are more, buttons above the video name each route and its area.
+- Only one route shows at a time, so players never face a stack of large videos. When there are more, one menu above the video lists them by stage and place. It's a menu because skill XP has 10 routes, and a button for each would push the video out of view.
 - Nothing plays until the player clicks. If videos are set to open on YouTube, a large button takes the video's place.
 
 **The game's own item icons, and nothing made by AI.** In the owner's words: "just use the games images already. This doesn't make money or has any ads so I am not worried out that. Absolutely do not use any as generated images."

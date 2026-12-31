@@ -3,7 +3,7 @@ import re
 
 import pytest
 
-from sekiro_tracker import app_settings, server
+from sekiro_tracker import server
 from sekiro_tracker.farming_map import ITEMS, MATERIALS, ROUTES, STAGES, get_farming
 from sekiro_tracker.idol_map import AREAS
 
@@ -86,10 +86,6 @@ def test_every_item_but_xp_has_its_picture() -> None:
     pictures = {path.stem: path for path in (server.WEB_DIR / "materials").iterdir()}
     assert pictures.keys() == ITEMS.keys() - {"skill-xp"}
     assert all(path.read_bytes().startswith(b"\x89PNG") for path in pictures.values())
-
-
-def test_the_chosen_stage_can_be_saved() -> None:
-    assert app_settings.CHOICES["farmStage"] == tuple(STAGE_IDS)
 
 
 def test_every_item_is_used() -> None:

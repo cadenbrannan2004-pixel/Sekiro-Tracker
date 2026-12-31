@@ -227,12 +227,6 @@
         <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-farming"/></svg>Farming</h2>
       </div>
       <p id="farm-error" class="no-data" role="status"></p>
-      <fieldset class="stages" hidden>
-        <legend>Where are you in the game?</legend>
-        <div id="farm-stages"></div>
-        <p id="farm-when"></p>
-        <div id="farm-stage-warning"></div>
-      </fieldset>
       <div class="farm" hidden>
         <div class="farm-pick">
           <h3 id="farm-pick-title">What do you need?</h3>
@@ -241,6 +235,8 @@
         </div>
         <div class="farm-result">
           <div class="farm-head" role="status"><h3 id="farm-title"></h3><span id="farm-summary" class="count"></span></div>
+          <label class="farm-choice">Route<select id="farm-route" class="setting-select"></select></label>
+          <p id="farm-when"></p>
           <div id="farm-routes"></div>
           <details id="farm-boosts" class="warning" hidden>
             <summary>Tips for more drops and sen on any route</summary>
