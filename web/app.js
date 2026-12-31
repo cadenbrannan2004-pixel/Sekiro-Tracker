@@ -400,7 +400,8 @@ function dismissVideo() {
 player.querySelector(".video-close").addEventListener("click", dismissVideo);
 
 function videoStops() {
-  const stops = [...document.querySelectorAll(".page :is(a, button, input, select, summary)")].filter((el) => el.checkVisibility());
+  const stops = [...document.querySelectorAll(".page :is(a, button, input, select, summary)")]
+    .filter((el) => el.checkVisibility() && !el.disabled && el.tabIndex >= 0);
   const link = document.querySelector("a.playing");
   return { link, next: stops[stops.indexOf(link) + 1], last: stops.at(-1) };
 }

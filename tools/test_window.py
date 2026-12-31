@@ -39,6 +39,13 @@ CHECK_LINKS = """(() => {
     expect(`${mode}: a row has more than one play button`, !crowded().length);
   }
   root.dataset.videos = "inline";
+  go("endings");
+  const bell = document.querySelector(`[id="video-step:purification_bell_charm"]`);
+  expect("the boxes can be ticked without a known account", bell.closest("li").nextElementSibling.querySelector("input").disabled);
+  bell.classList.add("playing");
+  const { next } = videoStops();
+  expect("Tab after a video lands on a box that can't be used", next && !next.disabled && next.tabIndex >= 0);
+  bell.classList.remove("playing");
   document.querySelector(`[id="pictures-page:beads"]`).click();
   return JSON.stringify(problems);
 })()"""
