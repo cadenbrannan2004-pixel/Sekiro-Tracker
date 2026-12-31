@@ -45,7 +45,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 ## M4 · Guides and resources — Tip review in dev, farming in progress, rest proposed
 
 - [x] Review every tip in the app against several wikis, with [verdicts and sources](tips.md). Merged into `dev` in [PR #38](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/38).
-- [ ] Farming routes for every upgrade material, sen, and skill XP, in early, mid, and late game. [Approved on 2026-12-31](decisions.md#accepted-direction--2026-12-31). The [routes](farming.md) are on `feature/farming-guides`, and the page is next. Kept out of `dev` until the owner reports the Windows test.
+- [ ] Farming routes for every upgrade material, sen, and skill XP, in early, mid, and late game. [Approved on 2026-12-31](decisions.md#accepted-direction--2026-12-31). The [routes](farming.md) and the page are on `feature/farming-guides`. Kept out of `dev` until the owner reports the Windows test.
 - [ ] Pilot one owner-written boss strategy and one gear location.
 - [ ] Connect each guide to stable objective IDs, prerequisites, spoiler information, and optional timestamped video links.
 

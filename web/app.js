@@ -1092,6 +1092,7 @@ function clearCharacter() {
 }
 
 function renderView() {
+  renderFarming();
   if (!lastData) return;
   const slots = lastData.slots || {};
   const ids = Object.keys(slots);
@@ -1197,6 +1198,7 @@ function applyState(result) {
   stateChecked = true;
   showPage();
   loadEndings();
+  loadFarming();
 }
 
 const poller = createPoller({
@@ -1327,6 +1329,150 @@ function drawEndings(container) {
   renderTotal("endings", results);
   placeVideo();
 }
+
+const farmStages = document.getElementById("farm-stages");
+const farmItems = document.getElementById("farm-items");
+const farmOpen = document.getElementById("farm-open");
+const farmRoutes = document.getElementById("farm-routes");
+let farming = null;
+let farmItem = "skill-xp";
+let farmKey = null;
+
+const itemPicture = (key) => key === "skill-xp"
+  ? `<span class="item-picture" aria-hidden="true">XP</span>`
+  : `<img class="item-picture" src="materials/${esc(key)}.png" alt="">`;
+const farmStage = () => setting("farmStage", "early");
+const stageName = (id) => farming.stages.find((stage) => stage.id === id).name;
+const routesFor = (key, stage) => farming.routes.filter((route) => route.stage === stage && route.goals.includes(key));
+const canFarm = ({ kind }) => kind === "farm" || kind === "reward";
+const routeCount = (n) => n ? `${n} route${n === 1 ? "" : "s"}` : "No route";
+
+function openFarmPicker(open) {
+  farmOpen.setAttribute("aria-expanded", open);
+}
+
+function routeCard(route) {
+  const key = `farm:${route.id}`;
+  const facts = [
+    ["Start at", `<strong>${esc(route.idol)}</strong>`, route.area], ["Enemies", esc(route.enemies.join(", "))],
+    ["Needs first", esc(route.first)], ["Skill XP", esc(route.xp)], ["Sen", esc(route.sen)], ["Time", esc(route.time)],
+  ].filter(([, value]) => value);
+  const drops = [...route.drops].sort((a, b) => (b.key === farmItem) - (a.key === farmItem) || b.farm - a.farm);
+  return `<article class="route" aria-labelledby="${esc(`route-${route.id}`)}">` +
+    `<div class="route-head"><h4 id="${esc(`route-${route.id}`)}">${esc(route.name)}</h4><span class="region-tag">${esc(stageName(route.stage))}</span></div>` +
+    `<div class="opened-links">${guideLinks(key, route.name, "Watch the route")}</div>` +
+    `<dl>${facts.map(([name, value, extra]) => `<div${name === "Needs first" ? ` class="wide"` : ""}><dt>${name}</dt><dd>${value}${extra ? `<small>${esc(extra)}</small>` : ""}</dd></div>`).join("")}</dl>` +
+    `<ol>${route.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` +
+    (route.note ? `<p class="route-note">${esc(route.note)}</p>` : "") +
+    (drops.length ? `<h5>Possible drops</h5><ul class="drops">${drops.map(({ key: drop }) =>
+      `<li${drop === farmItem ? ` class="wanted"` : ""}>${itemPicture(drop)}<span>${esc(farming.items[drop])}</span></li>`).join("")}</ul>` : "") +
+    warningDetails(key, route.name, route.ends && { summary: "Stops being available later", detail: route.ends }) +
+    `</article>`;
+}
+
+function noRoute(material, name, stage) {
+  if (material.kind === "scarce") return `<p class="no-route">${esc(name)} can't be farmed. ${esc(material.note)} <a href="#/materials">See where to find it</a></p>`;
+  if (material.kind === "once") return `<p class="no-route">You only get ${esc(name)} once, so there's nothing to farm. ${esc(material.note)}</p>`;
+  const others = farming.stages.filter(({ id }) => routesFor(material.key, id).length);
+  return `<p class="no-route">No good route for ${esc(name)} at this point. ${esc(material.gaps[stage] || "")}</p>` +
+    (material.note ? `<p class="route-note">${esc(material.note)}</p>` : "") +
+    `<div class="answers">${others.map(({ id, name: other }) => `<button type="button" class="button plain" data-stage="${esc(id)}">Show ${esc(other.toLowerCase())}</button>`).join("")}</div>`;
+}
+
+function farmNeed({ key, kind, need }) {
+  if (kind === "once") return "";
+  return key === "skill-xp" ? `${need} skill points for all skills` : `${need.toLocaleString("en-US")} for all upgrades`;
+}
+
+function renderFarming() {
+  if (!farming) return;
+  const stage = farmStage();
+  const key = JSON.stringify([stage, farmItem, setting("videos", "inline")]);
+  if (key === farmKey) return;
+  farmKey = key;
+  for (const input of farmStages.querySelectorAll("input")) input.checked = input.value === stage;
+  for (const button of farmItems.querySelectorAll("button")) {
+    const material = farming.materials.find((item) => item.key === button.value);
+    button.setAttribute("aria-pressed", button.value === farmItem);
+    if (!canFarm(material)) continue;
+    button.querySelector("small").textContent = routeCount(routesFor(button.value, stage).length);
+  }
+  const { name: stageTitle, when, warning } = farming.stages.find(({ id }) => id === stage);
+  document.getElementById("farm-when").textContent = when;
+  const stageWarning = warningDetails(`farm-stage:${stage}`, stageTitle, warning);
+  const stageWarningEl = document.getElementById("farm-stage-warning");
+  if (stageWarningEl.dataset.stage !== stage) stageWarningEl.innerHTML = stageWarning;
+  stageWarningEl.dataset.stage = stage;
+  const material = farming.materials.find((item) => item.key === farmItem);
+  const name = farming.items[farmItem];
+  const routes = routesFor(farmItem, stage);
+  farmOpen.innerHTML = `${itemPicture(farmItem)}<span>${esc(name)}</span><small>Change</small>`;
+  document.getElementById("farm-title").textContent = name;
+  document.getElementById("farm-summary").textContent = [
+    canFarm(material) && `${routeCount(routes.length)}, ${stageName(stage).toLowerCase()}`, farmNeed(material)].filter(Boolean).join(" · ");
+  document.getElementById("farm-boosts").hidden = !routes.length;
+  farmRoutes.innerHTML = routes.map(routeCard).join("") +
+    (routes.length && material.note ? `<p class="route-note other-ways">${esc(material.note)}</p>` : "") || noRoute(material, name, stage);
+  placeVideo();
+}
+
+applySetting.farmStage = (stage) => {
+  setData("farmStage", stage);
+  renderFarming();
+};
+const chooseStage = (stage) => saveSetting("your place in the game", "farmStage", stage);
+
+function setUpFarming(data) {
+  farming = data;
+  document.querySelector("#farm-boosts ul").innerHTML = farming.boosts.map((tip) => `<li>${esc(tip)}</li>`).join("");
+  for (const part of document.querySelectorAll(".stages, .farm")) part.hidden = false;
+  farmStages.innerHTML = farming.stages.map(({ id, name, when }) =>
+    `<label><input type="radio" name="farm-stage" value="${esc(id)}"><span>${esc(name)}<small>${esc(when)}</small></span></label>`).join("");
+  const option = ({ key, kind }) =>
+    `<li><button type="button" id="${esc(`farm-${key}`)}" value="${esc(key)}">${itemPicture(key)}<span>${esc(farming.items[key])}<small>${kind === "once" ? "Only one" : kind === "scarce" ? "Limited" : ""}</small></span></button></li>`;
+  const rewardsFirst = farming.materials.filter(canFarm).sort((a, b) => (b.key === "skill-xp") - (a.key === "skill-xp") || (b.kind === "reward") - (a.kind === "reward"));
+  farmItems.innerHTML = `<ul aria-labelledby="farm-pick-title">${rewardsFirst.map(option).join("")}</ul>` +
+    `<h4 id="farm-fixed-title">Can't be farmed</h4><ul aria-labelledby="farm-fixed-title">${farming.materials.filter((item) => !canFarm(item)).map(option).join("")}</ul>`;
+  renderFarming();
+}
+
+let loadingFarming = false;
+
+async function loadFarming() {
+  if (farming || loadingFarming) return;
+  loadingFarming = true;
+  try {
+    const res = await fetch("/api/farming", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    if (!res.ok) throw new Error(res.status);
+    setUpFarming(await res.json());
+    setText("farm-error", "");
+  } catch (e) {
+    setText("farm-error", "Couldn't load the farming routes. This page will keep trying.");
+  }
+  loadingFarming = false;
+}
+
+farmStages.addEventListener("change", (event) => chooseStage(event.target.value));
+farmItems.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  farmItem = button.value;
+  const narrow = farmOpen.checkVisibility();
+  openFarmPicker(false);
+  renderFarming();
+  if (!narrow) return;
+  farmOpen.focus();
+  farmOpen.scrollIntoView();
+});
+farmOpen.addEventListener("click", () => openFarmPicker(farmOpen.getAttribute("aria-expanded") !== "true"));
+farmRoutes.addEventListener("click", (event) => {
+  const { stage } = event.target.dataset;
+  if (!stage) return;
+  chooseStage(stage);
+  farmStages.querySelector(":checked").focus();
+});
+openFarmPicker(false);
+loadFarming();
 
 for (const [page, name] of [["beads", "prayer beads"], ["gourds", "gourd seeds"]]) {
   document.querySelector(`[data-page="${page}"] .panel-note`).insertAdjacentHTML("beforeend", ` ${picturesLink(`page:${page}`, name)}`);

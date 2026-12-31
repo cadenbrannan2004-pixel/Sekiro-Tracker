@@ -17,7 +17,7 @@ CHOICES = {
     "sidebar": ("open", "closed"),
     "farmStage": ("early", "mid", "late"),
 }
-SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "endings")
+SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "farming", "endings")
 DEFAULT_REFRESH_SECONDS = 3
 
 

@@ -15,6 +15,7 @@ def test_every_package_the_app_needs_has_its_license_text() -> None:
     for name in [*names, "pyinstaller", "Python", "Microsoft WebView2 SDK", "domJSON"]:
         assert f"{'=' * 78}\n{name} " in text
     assert "Apache License" in text and "Bootloader Exception" in text
+    assert "Lucide Icons and Contributors" in text
 
 
 def test_a_package_without_a_license_stops_the_build(monkeypatch: pytest.MonkeyPatch) -> None:

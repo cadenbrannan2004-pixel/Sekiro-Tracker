@@ -131,4 +131,4 @@ They were downloaded on 2026-12-31 and only made smaller, except Sen, which keep
 
 ## Other images
 
-The menu icons are drawn in [index.html](../../web/index.html), and the text uses the player's system fonts. No source is recorded for the app icon, `DeathKanji.ico`.
+The Farming menu icon is ["route" from Lucide](https://lucide.dev/icons/route), under the ISC license in the [notices](../../THIRD_PARTY_NOTICES.txt). The other menu icons are drawn in [index.html](../../web/index.html), and the text uses the player's system fonts. No source is recorded for the app icon, `DeathKanji.ico`.

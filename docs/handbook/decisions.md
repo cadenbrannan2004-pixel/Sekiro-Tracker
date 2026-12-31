@@ -86,6 +86,8 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - Lapis Lazuli can't be farmed, so it points to the Materials page. The three one-off materials say where they are.
 - When only one source says something, the text says so or doesn't sound certain. [Every route's sources](farming.md) are recorded.
 - It doesn't read the save. Tracking materials would be a separate decision.
+- The player picks a stage, then what they need. The stage is remembered, and skill XP is picked first. Only the chosen stage's routes are shown, so later places stay out of sight.
+- General tips for more drops sit behind one closed line, so they don't push the routes down.
 
 **The game's own item icons, and nothing made by AI.** In the owner's words: "just use the games images already. This doesn't make money or has any ads so I am not worried out that. Absolutely do not use any as generated images."
 

@@ -39,6 +39,19 @@ CHECK_LINKS = """(() => {
     expect(`${mode}: a row has more than one play button`, !crowded().length);
   }
   root.dataset.videos = "inline";
+  go("farming");
+  for (const { id: stage } of farming.stages) {
+    applySetting.farmStage(stage);
+    for (const { key } of farming.materials) {
+      document.getElementById(`farm-${key}`).click();
+      const routes = shown(".route");
+      const what = `farming ${key}, ${stage}`;
+      expect(`${what}: no route and no reason`, routes.length || shown(".no-route").length === 1);
+      expect(`${what}: a route has no video, or more than one`, routes.every((route) => route.querySelectorAll("a[data-video-key]").length === 1));
+      expect(`${what}: a drop has no name`, [...document.querySelectorAll(".drops li")].every((li) => li.textContent.trim()));
+    }
+  }
+  applySetting.farmStage(undefined);
   go("endings");
   const bell = document.querySelector(`[id="video-step:purification_bell_charm"]`);
   expect("the boxes can be ticked without a known account", bell.closest("li").nextElementSibling.querySelector("input").disabled);
@@ -87,7 +100,7 @@ def main() -> None:
                 if window.events.loaded.wait(60):
                     window.evaluate_js('saveSetting("the theme", "theme", "dark"); null')
                     wait_until(app_settings.SETTINGS_PATH.exists)
-                    ready = "Boolean(document.getElementById('area-castle') && endings.length)"
+                    ready = "Boolean(document.getElementById('area-castle') && endings.length && farming)"
                     wait_until(lambda: window.evaluate_js(ready))
                     problems = json.loads(window.evaluate_js(CHECK_LINKS))
                     wait_until(lambda: opened)
