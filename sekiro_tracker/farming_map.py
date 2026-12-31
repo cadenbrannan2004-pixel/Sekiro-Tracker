@@ -205,7 +205,7 @@ ROUTES = [
         ("yasharikus-sugar",),
         first="Get the Mortal Blade, and play until it's evening in the game. If the ghosts aren't here yet, or are weaker ones, beat more of the main bosses and come back.",
         xp="620 for each, about 1,240 each run", sen="None", time="20 to 30 seconds",
-        note="Players don't agree on what makes these ghosts appear. One wiki says you need three of Genichiro, the Folding Screen Monkeys, the Guardian Ape, and the Corrupted Monk, with Genichiro first. Only that wiki names Yashariku's Sugar as the drop.",
+        note="Players don't agree on what makes these ghosts appear. One wiki says you need three of Genichiro, the Folding Screen Monkeys, the Guardian Ape, and the Corrupted Monk, with Genichiro first. Yashariku's Sugar is a rare drop.",
     ),
     Route(
         "antechamber-mid", "mid", "Ashina Castle after the first attack", ("skill-xp", "scrap-magnetite", "adamantite-scrap"),
@@ -213,7 +213,7 @@ ROUTES = [
         ("Backstab the samurai in the room on the right.", "Walk up behind the purple ninja on the walkway and backstab him.", "Stop here for a safe run, or drop down to two more ninjas. Backstab one, use Bloodsmoke, and backstab the other.", "Run back or use a Homeward Idol, and rest at the Upper Tower - Antechamber idol."),
         ("Fencer (blue-robed samurai)", "Interior Ministry Ninjas"),
         ("scrap-magnetite*", "adamantite-scrap*", "scrap-iron", "lump-of-fat-wax", "black-gunpowder", "yellow-gunpowder", "gokans-sugar", "pellet", "divine-confetti", "contact-medicine", "dousing-powder", "ministry-dousing-powder", "pacifying-agent"),
-        first="The attack starts once you have the Lotus of the Palace and the Shelter Stone. Bring the Mortal Blade too, because some guides say you need it. Unlock this idol again on your way back up.",
+        first="Collect the Lotus of the Palace, Shelter Stone and Mortal Blade. Guides disagree on whether the blade is required. Once the castle is attacked, unlock this idol again on your way up.",
         xp="About 700 for the first two", time="Under 30 seconds for the first two",
         ends="Once the castle is attacked for the second time. This idol has a different route then.",
         note="Don't break the walls around the room, or the ninjas will see you coming. If you do, travel somewhere else and come back. Only one guide lists Yellow Gunpowder here.",

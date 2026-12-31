@@ -48,7 +48,7 @@ It tracks:
 - **Prayer Beads** (40 locations, grouped by region and source: boss drop, treasure, or shop purchase)
 - **Gourd Seeds** (all 9 locations)
 - **Prosthetic Tools** (all 10 base tools and their upgrades)
-- **Farming** (routes for every upgrade material, sen, and skill XP in the early, mid, and late game, with a video for each one and pictures of what can drop. This one is just guides, it doesn't track how many you have)
+- **Farming** (routes for materials you can farm, plus where to find the rest! There are routes for sen and skill XP too, all split into early, mid, and late game, with a video for each route and pictures of what can drop. This one is just guides, it doesn't track how many you have)
 - **Bosses** (15 main bosses plus the 3 hidden boss achievements, with a warning on the ones you can miss)
 - **Achievements** (all 34, checked off automatically from Steam's files on your PC)
 - **Endings** (all 4 endings with a manual checklist to keep track of where youre at)

@@ -1366,7 +1366,7 @@ function routeCard(route) {
     (route.note ? `<p class="route-note">${esc(route.note)}</p>` : "") +
     (drops.length ? `<h5>Possible drops</h5><ul class="drops">${drops.map(({ key: drop }) =>
       `<li${drop === farmItem ? ` class="wanted"` : ""}>${itemPicture(drop)}<span>${esc(farming.items[drop])}</span></li>`).join("")}</ul>` : "") +
-    warningDetails(key, route.name, route.ends && { summary: "Stops being available later", detail: route.ends }) +
+    warningDetails(key, route.name, route.ends && { summary: "Availability later in the game", detail: route.ends }) +
     `</article>`;
 }
 

@@ -36,7 +36,7 @@ Plus 35,700 sen. The totals add up each upgrade on Fextralife's tool pages. Heig
 | Mid game | Senpou Temple monks for wax (`senpou-mid`) | Senpou Temple, Mt. Kongo | High | Gamer Guru, Fextralife, Kenjidarou | Older videos claim over 3,000 sen. A newer one got about 1,000 with Golden Vortex and 1,500 with a balloon. |
 | Mid game | Guards outside the Main Hall (`main-hall-mid`) | Main Hall | High for iron and Magnetite, medium for Adamantite | NoisiBoi305, Kenjidarou, Fextralife | Reports run from Magnetite almost every time to one for every 50 iron, with no Adamantite. One player got both only after the first item drop skill. |
 | Mid game | Mibu Village ninja and villagers (`mibu-village-mid`) | Mibu Village | High | Moose Torrent, Fextralife, Seven Swords, the Steam guide | 784 XP is in two sources. |
-| Mid game | Hidden Forest ghosts (`hidden-forest-mid`) | Hidden Forest | High | Gamepressure, GameWith, Saltyman, Fextralife (XP) | Only Fextralife names Yashariku's Sugar. See [the ghosts](#not-settled). |
+| Mid game | Hidden Forest ghosts (`hidden-forest-mid`) | Hidden Forest | High | Gamepressure, GameWith, Saltyman, Fextralife (XP) | Fextralife and Saltyman's description both name Yashariku's Sugar, and Saltyman calls it rare. See [the ghosts](#not-settled). |
 | Mid game | Ashina Castle after the first attack (`antechamber-mid`) | Upper Tower - Antechamber | High | Fextralife, Sensei Tweech, the Steam guide | Only Kenjidarou lists Yellow Gunpowder here. |
 | Mid game | Gun Fort gunners (`gun-fort-mid`) | Gun Fort | High | Murad Zero, Kenjidarou, Fextralife | If Yellow Gunpowder doesn't drop, Kenjidarou says to play further. |
 | Mid game | Poison Pool cannoneers (`poison-pool-mid`) | Poison Pool | Medium | Fextralife, Murad Zero, Sloppy Moses Gaming, b3nje909 | One player got 3 Mercury in 3 to 4 minutes. A Steam comment says none drops before the Divine Dragon. See [Mercury](#not-settled). |
@@ -75,7 +75,7 @@ Drops come from Fextralife's item and enemy pages, Fandom, Kenjidarou, and what 
 - **Mercury at the Poison Pool:** Fextralife says it starts at evening, at very low rates, and only with the Demon Bell. Kenjidarou calls it very rare there. A Steam comment says none drops before the Divine Dragon.
 - **Adamantite at the Main Hall:** NoisiBoi305 and Fextralife both say after the Guardian Ape, but Fextralife's wording is "seems to be". It isn't confirmed as a requirement.
 - **First castle attack:** guides disagree on whether it needs the Mortal Blade. [More on that](tips.md).
-- **Single sources:** Adamantite from early castle samurai and Yashariku's Sugar come only from Fextralife. Yellow Gunpowder from the castle ninjas comes only from Kenjidarou. The route notes say so.
+- **Single sources:** Adamantite from early castle samurai comes only from Fextralife. Yellow Gunpowder from the castle ninjas comes only from Kenjidarou. The route notes say so.
 
 ## One-off materials
 

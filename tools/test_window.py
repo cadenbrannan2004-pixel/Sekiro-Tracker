@@ -48,6 +48,8 @@ CHECK_LINKS = """(() => {
       const what = `farming ${key}, ${stage}`;
       expect(`${what}: no route and no reason`, routes.length || shown(".no-route").length === 1);
       expect(`${what}: a route has no video, or more than one`, routes.every((route) => route.querySelectorAll("a[data-video-key]").length === 1));
+      expect(`${what}: a route says for certain that it ends`, [...document.querySelectorAll(".route .warning summary")].every((line) =>
+        line.textContent === "Availability later in the game" && line.getAttribute("aria-label").startsWith(`${line.textContent}: `)));
       expect(`${what}: a drop has no name`, [...document.querySelectorAll(".drops li")].every((li) => li.textContent.trim()));
     }
   }
