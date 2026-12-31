@@ -379,6 +379,106 @@ def test_a_record_from_a_newer_version_is_never_changed(app: App, changed_format
         refuses_everything()
 
 
+def replaced_after_the_first_read(
+    app: App, monkeypatch: pytest.MonkeyPatch, replacement: str
+) -> None:
+    load_json = characters.load_json
+    reads = []
+
+    def read(path: Path, default: Any) -> Any:
+        data = load_json(path, default)
+        if path == app.file and not reads:
+            reads.append(path)
+            app.file.write_text(replacement)
+        return data
+
+    monkeypatch.setattr(characters, "load_json", read)
+
+
+def replacements(app: App) -> dict[str, str]:
+    same_version = saved(app)
+    (account,) = same_version["accounts"].values()
+    account["slots"]["0"]["name"] = "Someone else"
+    newer = {"version": characters.VERSION + 1, "people": []}
+    return {
+        "newer": json.dumps(newer),
+        "same version": json.dumps(same_version),
+        "damaged": "{",
+    }
+
+
+@pytest.mark.parametrize("kind", ["newer", "same version", "damaged"])
+@pytest.mark.parametrize("old_record", [True, False])
+@pytest.mark.parametrize("read_before", [True, False])
+def test_a_check_never_writes_over_a_file_someone_else_changed(
+    app: App, monkeypatch: pytest.MonkeyPatch, kind: str, old_record: bool, read_before: bool
+) -> None:
+    app.play(100)
+    app.fill()
+    replacement = replacements(app)[kind]
+    if old_record:
+        before_the_split(app, {FATHER: True})
+    seen = tracker._file_version(app.save) if read_before else None
+    with monkeypatch.context() as patch:
+        replaced_after_the_first_read(app, patch, replacement)
+        if old_record:
+            with pytest.raises(StateFileError):
+                tracker.update_snapshot(app.save, seen)
+        else:
+            tracker.update_snapshot(app.save, seen)
+    assert app.file.read_text() == replacement
+    if kind == "same version":
+        tracker.update_snapshot(app.save, seen)
+        assert app.shown()["0"]["name"] == "Someone else"
+        assert app.state()["characters_error"] == ""
+    else:
+        with pytest.raises(StateFileError):
+            tracker.update_snapshot(app.save, seen)
+    assert app.file.read_text() == replacement
+
+
+@pytest.mark.parametrize("kind", ["newer", "same version", "damaged"])
+@pytest.mark.parametrize("edit", ["tick", "name", "undo"])
+def test_an_edit_is_refused_when_someone_else_changed_the_file(
+    app: App, monkeypatch: pytest.MonkeyPatch, kind: str, edit: str
+) -> None:
+    app.play(100)
+    app.fill()
+    app.play(5)
+    assert app.post("characters", answer="new") == 200
+    id = app.shown()["0"]["id"]
+    body = {"slot": "0", "character": id}
+    url, body = {
+        "tick": ("endings", body | {"id": STEP_B, "checked": True}),
+        "name": ("slot-names", body | {"name": "Owl"}),
+        "undo": ("characters", body | {"answer": "undo"}),
+    }[edit]
+    replacement = replacements(app)[kind]
+    with monkeypatch.context() as patch:
+        replaced_after_the_first_read(app, patch, replacement)
+        response = app.client.post(f"/api/{url}", json=body)
+    assert response.status_code == 500
+    if kind != "damaged":
+        assert "nothing was saved" in response.get_json()["error"]
+    assert app.file.read_text() == replacement
+    if kind == "same version":
+        assert app.client.post(f"/api/{url}", json=body).status_code == 200
+        assert app.file.read_text() != replacement
+
+
+def test_an_empty_version_is_damage_not_an_old_record(app: App) -> None:
+    app.play(100)
+    before_the_split(app, {FATHER: True})
+    damaged = json.dumps(saved(app) | {"version": None})
+    app.file.write_text(damaged)
+    for seen in (tracker._file_version(app.save), None):
+        with pytest.raises(StateFileError, match="damaged"):
+            tracker.update_snapshot(app.save, seen)
+    assert "damaged" in app.state()["characters_error"]
+    assert app.tick(BELL, id="x") == 500
+    assert app.file.read_text() == damaged
+
+
 def test_a_set_aside_character_gets_the_credit_too(app: App) -> None:
     app.play(100)
     before_the_split(app, {FATHER: True})
