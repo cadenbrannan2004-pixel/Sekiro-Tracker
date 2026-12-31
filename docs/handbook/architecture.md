@@ -42,7 +42,9 @@ A save has no [character ID](character-identity.md), so the tracker asks when a 
 
 **One old step became two.** "Father's Bell Charm and Owl (Father)" was one tick, saved as `purification_owl_father`. The bell now has its own step, `purification_bell_charm`. A record without a version number is from before the split, so the bell starts with the old step's tick. Ticks from the old shared file are split the same way as they are copied in. The first check after the update saves the split record with a version in one write, even if the game save hasn't changed. If that write fails, the old record stays as it was and the next check tries again. After that the two steps are separate, so unticking one never brings it back.
 
-**A record from a newer version is left alone.** If the version number is higher than the app knows, the page says so, shows no names or ticks, and saves nothing to that file.
+**A record from a newer version is left alone.** If the version number is higher than the app knows, the page says so, shows no names or ticks, and saves nothing to that file. A record with no version at all is the old format. Any other version, even an empty one, counts as damage and is left alone too.
+
+**The file is checked again right before each write.** The tracker writes only when it has something to change and the file still holds what it read. If something else changed it, an edit is refused with a message, and the next check or the player's retry starts from the new contents. **Known gap:** another process can still write in the moment between that check and the replace, and its change would be lost. Nothing locks the file between processes.
 
 A read without characters doesn't claim anything, because there is nobody to give the data to. The review suggested claiming on any known read. That could give the names to an account with no characters and leave the player's real one without them, while waiting loses nothing.
 

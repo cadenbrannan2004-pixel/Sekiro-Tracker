@@ -1,3 +1,4 @@
+from copy import deepcopy
 from pathlib import Path
 from secrets import token_hex
 
@@ -9,6 +10,7 @@ OLD_ENDINGS = "ending_state.json"
 VERSION = 2
 SPLIT_STEP, NEW_STEP = "purification_owl_father", "purification_bell_charm"
 NEWER_FILE = f"{FILE_NAME} was saved by a newer version of the app. Your names and ending ticks are safe, but this version can't show or change them. Get the newer version to use them"
+CHANGED_FILE = f"Something else changed {FILE_NAME} at the same time, so nothing was saved. Try again in a moment"
 UNKNOWN_ACCOUNT = "The tracker can't tell which Steam account this save belongs to, so names and ending ticks can't be shown or saved"
 
 
@@ -63,26 +65,30 @@ def _read(folder: Path) -> dict:
     return load_json(folder / FILE_NAME, {"version": VERSION, "claimed": False, "accounts": {}})
 
 
-def _load(folder: Path) -> dict:
-    data = _read(folder)
+def _load(folder: Path) -> tuple[dict, dict]:
+    read = _read(folder)
+    data = deepcopy(read)
     version = data.get("version")
     if type(version) is int and version > VERSION:
         raise StateFileError(NEWER_FILE)
     if not (
-        version in (None, VERSION)
+        ("version" not in data or version == VERSION)
         and isinstance(data.get("claimed"), bool)
         and isinstance(data.get("accounts"), dict)
         and all(map(_is_account, data["accounts"].values()))
     ):
         raise StateFileError(f"{FILE_NAME} is damaged or can't be read")
-    if version is None:
+    if "version" not in data:
         _upgrade(data)
-    return data
+    return read, data
 
 
-def _save_changes(folder: Path, data: dict) -> None:
-    if data != _read(folder):
-        save_json(folder / FILE_NAME, data)
+def _save_changes(folder: Path, read: dict, data: dict) -> None:
+    if data == read:
+        return
+    if _read(folder) != read:
+        raise StateFileError(CHANGED_FILE)
+    save_json(folder / FILE_NAME, data)
 
 
 def _load_old(folder: Path, name: str) -> dict:
@@ -173,16 +179,16 @@ def _copy_old_files(folder: Path, data: dict) -> None:
 
 def retry_old_files(folder: Path) -> None:
     with STATE_LOCK:
-        data = _load(folder)
+        read, data = _load(folder)
         _copy_old_files(folder, data)
-        _save_changes(folder, data)
+        _save_changes(folder, read, data)
 
 
 def update(folder: Path, account: str | None, slots: dict[str, dict]) -> None:
     if account is None:
         return
     with STATE_LOCK:
-        data = _load(folder)
+        read, data = _load(folder)
         record = data["accounts"].setdefault(account, {"slots": {}})
         for slot, character in record["slots"].items():
             if slot not in slots:
@@ -196,7 +202,7 @@ def update(folder: Path, account: str | None, slots: dict[str, dict]) -> None:
         if slots and not data["claimed"]:
             _claim_old_files(folder, data, record)
         _copy_old_files(folder, data)
-        _save_changes(folder, data)
+        _save_changes(folder, read, data)
 
 
 def _summary(content: dict) -> dict:
@@ -225,7 +231,7 @@ def show(folder: Path, account: str | None, slots: dict[str, dict]) -> dict:
     if account is None:
         return result | {"characters_error": UNKNOWN_ACCOUNT}
     try:
-        data = _load(folder)
+        _, data = _load(folder)
     except StateFileError as exc:
         return result | {"characters_error": str(exc)}
     record = data["accounts"].get(account, {"slots": {}})
@@ -241,12 +247,12 @@ def edit(folder: Path, account: str | None, slot: str, id: str, change) -> None:
     if account is None:
         raise ChangedError(UNKNOWN_ACCOUNT)
     with STATE_LOCK:
-        data = _load(folder)
+        read, data = _load(folder)
         character = data["accounts"].get(account, {"slots": {}})["slots"].get(slot)
         if character is None or character["id"] != id:
             raise ChangedError("The character in this slot changed")
         change(character)
-        save_json(folder / FILE_NAME, data)
+        _save_changes(folder, read, data)
 
 
 def _need_no_question(character: dict) -> None:
@@ -295,6 +301,6 @@ ANSWERS = {"same": same, "new": new, "undo": undo}
 
 def dismiss_notice(folder: Path, account: str | None) -> None:
     with STATE_LOCK:
-        data = _load(folder)
+        read, data = _load(folder)
         if data["accounts"].get(account, {}).pop("notice", False):
-            save_json(folder / FILE_NAME, data)
+            _save_changes(folder, read, data)
