@@ -1,0 +1,92 @@
+import json
+import re
+
+import pytest
+
+from sekiro_tracker import app_settings, server
+from sekiro_tracker.farming_map import ITEMS, MATERIALS, ROUTES, STAGES, get_farming
+from sekiro_tracker.idol_map import AREAS
+
+STAGE_IDS = [stage.id for stage in STAGES]
+IDOLS = {idol.name: area.name for area in AREAS for idol in area.idols}
+UPGRADE_TOTALS = {
+    "scrap-iron": 91,
+    "scrap-magnetite": 63,
+    "adamantite-scrap": 32,
+    "black-gunpowder": 30,
+    "yellow-gunpowder": 29,
+    "fulminated-mercury": 19,
+    "lump-of-fat-wax": 40,
+    "lump-of-grave-wax": 17,
+    "lapis-lazuli": 10,
+    "phantom-kunai": 1,
+    "pine-resin-ember": 1,
+    "malcontents-ring": 1,
+    "sen": 35700,
+    "skill-xp": 125,
+}
+
+
+def drop_keys(route) -> list[str]:
+    return [drop.rstrip("*") for drop in route.drops]
+
+
+def test_every_needed_material_is_listed_once_with_its_total() -> None:
+    assert [(m.key, m.need) for m in MATERIALS] == list(UPGRADE_TOTALS.items())
+    assert {m.kind for m in MATERIALS} == {"farm", "scarce", "once", "reward"}
+    assert all(m.note for m in MATERIALS if m.kind == "once")
+
+
+def test_each_stage_has_a_route_or_a_reason_for_everything_farmed() -> None:
+    for material in MATERIALS:
+        covered = {route.stage for route in ROUTES if material.key in route.goals}
+        if material.kind in ("scarce", "once"):
+            assert not covered and not material.gaps, material.key
+            continue
+        assert covered.isdisjoint(material.gaps), material.key
+        assert covered | set(material.gaps) == set(STAGE_IDS), material.key
+        assert all(material.gaps.values()), material.key
+
+
+def test_route_ids_are_unique_and_stable() -> None:
+    ids = [route.id for route in ROUTES]
+    assert len(ids) == len(set(ids))
+    assert all(re.fullmatch(r"[a-z]+(-[a-z]+)*", id) for id in ids)
+
+
+@pytest.mark.parametrize("route", ROUTES, ids=lambda route: route.id)
+def test_a_route_is_complete_and_starts_at_a_real_idol(route) -> None:
+    assert route.stage in STAGE_IDS
+    assert IDOLS[route.idol] == route.area
+    assert route.goals and route.enemies and route.first
+    assert len(route.steps) >= 3
+    assert "rest at the" in route.steps[-1] and route.idol in route.steps[-1]
+    keys = drop_keys(route)
+    assert len(keys) == len(set(keys)) and set(keys) <= ITEMS.keys()
+    farmed = {drop.rstrip("*") for drop in route.drops if drop.endswith("*")}
+    assert farmed == set(route.goals) - {"sen", "skill-xp"}
+
+
+def test_every_item_but_xp_has_its_picture() -> None:
+    pictures = {path.stem: path for path in (server.WEB_DIR / "materials").iterdir()}
+    assert pictures.keys() == ITEMS.keys() - {"skill-xp"}
+    assert all(path.read_bytes().startswith(b"\x89PNG") for path in pictures.values())
+
+
+def test_the_chosen_stage_can_be_saved() -> None:
+    assert app_settings.CHOICES["farmStage"] == tuple(STAGE_IDS)
+
+
+def test_every_item_is_used() -> None:
+    used = {key for route in ROUTES for key in drop_keys(route)}
+    assert ITEMS.keys() == used | {material.key for material in MATERIALS}
+
+
+def test_the_page_gets_the_routes_without_a_save() -> None:
+    response = server.app.test_client().get("/api/farming")
+    assert response.status_code == 200
+    assert response.get_json() == json.loads(json.dumps(get_farming()))
+    assert response.get_json()["routes"][1]["drops"][:2] == [
+        {"key": "black-gunpowder", "farm": True},
+        {"key": "scrap-iron", "farm": False},
+    ]

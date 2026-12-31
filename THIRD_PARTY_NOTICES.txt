@@ -6,6 +6,15 @@ the licenses folder. The app shows all of them under Settings > Licenses.
 Sekiro Tracker's own license is in LICENSE.
 
 
+Item icons from Sekiro: Shadows Die Twice
+-----------------------------------------
+
+The pictures in web/materials are the game's own item icons. They belong to
+FromSoftware and its publisher. They are not covered by Sekiro Tracker's MIT
+license. Sekiro Tracker is an unofficial fan tool. Where each file came from is
+listed in docs/handbook/credits.md.
+
+
 Sekiro-Save-Editor by alfizari
 ------------------------------
 

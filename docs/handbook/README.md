@@ -12,6 +12,7 @@ Sekiro Tracker helps players reach 100% achievements while they play. The goal i
 | Investigate a known failure | [Issue register](issues.md) |
 | See what an achievement needs or can lock out | [Achievement requirements](achievement-requirements.md) |
 | Change a tip, or see where one comes from | [Tips and sources](tips.md) |
+| Change a farming route, or see where one comes from | [Farming routes and sources](farming.md) |
 | Map an item or verify a flag | [Save research](research.md) |
 | Change or check a video or picture link | [Video and picture links](guide-links.md) |
 | Credit a creator, or see every video and license | [Videos and sources](credits.md) |

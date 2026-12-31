@@ -67,7 +67,7 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **Tips say what to do and where.** The owner approved new wording for every tip after [a check against several guides](tips.md). When guides disagree, the app gives the safe advice and says so. When only one guide says something, the app doesn't sound certain. Areas are named after the invasion or visit they belong to, without saying what happens there.
 
-**No screenshots in the app.** Guides are the timestamped videos in the app. Taking new screenshots would take too long, and other people's are not copied. The owner approved these instead:
+**No screenshots in the app.** Guides are the timestamped videos in the app. Taking new screenshots would take too long, and other people's are not copied. The game's item icons were [allowed later](#accepted-direction--2026-12-31), and nothing else changed. The owner approved these instead:
 
 - Videos also cover the idols that are easy to miss, ending steps, the story choice, and some bosses and materials. Not every item needs one.
 - "See pictures" opens a wiki page in the player's browser, and says so. It sits in the opened video's bar. It moves to the row only when there is no video, or when videos are set to open on YouTube.
@@ -75,6 +75,23 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - A row has at most one play button.
 - Links that would give away a later boss or the story choice stay inside the warning until the player opens it. Idol links show only in an opened area, on idols that are not found yet and still reachable.
 - [Every link, how it was confirmed, and how to change it](guide-links.md).
+
+## Accepted direction · 2026-12-31
+
+**A Farming page.** In the owner's words: "integrate a new tab in the tracker for material farming route guides, videos for all levels of the game(early, mid, and late game) with specific farming routes for specific materials that are needed for any upgrades needed in the 100% and also the same for xp farming in all levels of the game(early, mid and late) with their possible drops from the routes themselves with pngs showing the material images next to all of these routes."
+
+- It covers what 100% needs: the materials and sen for all 30 tool upgrades, and 125 skill points. Attack power and optional skills are left out.
+- Early game ends when Genichiro is beaten. Mid game ends when Fountainhead Palace opens. Both change what enemies drop or where the player can go.
+- When a material can't sensibly be farmed at a stage, the page says so. No route was made up to fill a gap.
+- Lapis Lazuli can't be farmed, so it points to the Materials page. The three one-off materials say where they are.
+- When only one source says something, the text says so or doesn't sound certain. [Every route's sources](farming.md) are recorded.
+- It doesn't read the save. Tracking materials would be a separate decision.
+
+**The game's own item icons, and nothing made by AI.** In the owner's words: "just use the games images already. This doesn't make money or has any ads so I am not worried out that. Absolutely do not use any as generated images."
+
+- This covers in-game item icons only. Screenshots and wiki text are still not copied.
+- The icons belong to FromSoftware and its publisher, and the MIT license doesn't cover them. [Every file's source](credits.md#item-icons) is listed.
+- Skill XP has no item icon, so it shows as text.
 
 ## Proposed design test
 

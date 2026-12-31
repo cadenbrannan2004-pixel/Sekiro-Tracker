@@ -1,0 +1,111 @@
+# Farming routes and sources
+
+The routes are in [farming_map.py](../../sekiro_tracker/farming_map.py), and their videos are in [links.js](../../web/links.js). Researched on 2026-12-31 from guides, wikis, and videos. **Nobody has tested them in the game for this project.**
+
+**To change a route,** edit it in `farming_map.py`. A `*` after a drop marks what the route is farmed for. Never rename an ID, because the video link uses it. [test_farming.py](../../tests/test_farming.py) checks that every material has a route or a reason at every stage, that idols are real, and that every item has its icon.
+
+## What the 30 upgrades need
+
+| Material | Total | Material | Total |
+| --- | --- | --- | --- |
+| Scrap Iron | 91 | Lump of Fat Wax | 40 |
+| Scrap Magnetite | 63 | Lump of Grave Wax | 17 |
+| Adamantite Scrap | 32 | Lapis Lazuli | 10 |
+| Black Gunpowder | 30 | Phantom Kunai | 1 |
+| Yellow Gunpowder | 29 | Pine Resin Ember | 1 |
+| Fulminated Mercury | 19 | Malcontent's Ring | 1 |
+
+Plus 35,700 sen. The totals add up each upgrade on Fextralife's tool pages. Height of Technique needs 125 skill points, about 2.9 million XP on Fextralife's table.
+
+**Where sources differ**
+
+- **Scrap Iron:** 91 from Fextralife's tool pages, PowerPyx, and Fandom. Fextralife's summary says 88, and GameVoyagers says 86.
+- **Scrap Magnetite:** PowerPyx says Phoenix's Lilac Umbrella costs 6. The others say 4.
+- **Adamantite Scrap:** Fandom says Sen Throw costs 4, and the others say 2. PowerPyx leaves out 4 for Lazulite Sabimaru. GameVoyagers totals 28.
+- **GameVoyagers** also differs on Lazulite Shuriken, Spring-load Flame Vent, and Leaping Flame. No other source agrees with it.
+
+## Routes
+
+| Stage | Route | Idol | Confidence | Main sources | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Early game | Rats past the Castle Gate (`castle-gate-early`) | Ashina Castle Gate | High | Fextralife, FightinCowboy, Sensei Tweech | Two videos give 280 to 300 XP. |
+| Early game | Hirata Estate bandits (`hirata-bandits-early`) | Hirata Audience Chamber | High | Fextralife, Gamepressure, the Steam guide | Fextralife gives 190 XP and 200 sen a minute for the short loop. Gamepressure gives 35 XP for each bandit. |
+| Early game | Hirata Estate spear monks (`hirata-spears-early`) | Hirata Estate - Main Hall | Medium | Kibbles Gaming, Fextralife (drops) | One player says the iron dried up. Nobody explains why. |
+| Early game | Ashina Castle samurai (`antechamber-early`) | Upper Tower - Antechamber | High for XP, medium for Magnetite | Fextralife, GameWith, Sensei Tweech, the Steam guide | Only Fextralife lists Adamantite here. |
+| Early game | Senpou Temple monks (`senpou-early`) | Senpou Temple, Mt. Kongo | High | JorRaptor, Fextralife, Gamepressure | JorRaptor counted 1,131 XP and 455 sen before Genichiro. |
+| Mid game | Senpou Temple monks for wax (`senpou-mid`) | Senpou Temple, Mt. Kongo | High | Gamer Guru, Fextralife, Kenjidarou | Older videos claim over 3,000 sen. A newer one got about 1,000 with Golden Vortex and 1,500 with a balloon. |
+| Mid game | Guards outside the Main Hall (`main-hall-mid`) | Main Hall | High for iron and Magnetite, medium for Adamantite | NoisiBoi305, Kenjidarou, Fextralife | Reports run from Magnetite almost every time to one for every 50 iron, with no Adamantite. |
+| Mid game | Mibu Village ninja and villagers (`mibu-village-mid`) | Mibu Village | High | Moose Torrent, Fextralife, Seven Swords, the Steam guide | 784 XP is in two sources. |
+| Mid game | Hidden Forest ghosts (`hidden-forest-mid`) | Hidden Forest | High | Gamepressure, GameWith, Saltyman, Fextralife (XP) | Yashariku's Sugar comes from one source. |
+| Mid game | Ashina Castle after the first attack (`antechamber-mid`) | Upper Tower - Antechamber | High | Fextralife, Sensei Tweech, the Steam guide | Only Kenjidarou lists Yellow Gunpowder here. |
+| Mid game | Gun Fort gunners (`gun-fort-mid`) | Gun Fort | High | Murad Zero, Kenjidarou, Fextralife | If Yellow Gunpowder doesn't drop, Kenjidarou says to play further. |
+| Mid game | Poison Pool cannoneers (`poison-pool-mid`) | Poison Pool | Medium | Fextralife, Murad Zero, Sloppy Moses Gaming, b3nje909 | One player got 3 Mercury in 3 to 4 minutes. A Steam comment says none drops before the Divine Dragon. |
+| Late game | Okami Warrior by the lake (`feeding-grounds-late`) | Feeding Grounds | High for XP, medium for Adamantite | Fextralife, FightinCowboy | 1,060 XP and 130 sen for each kill. |
+| Late game | Nobles by the Flower Viewing Stage (`flower-viewing-late`) | Flower Viewing Stage | High | FightinCowboy, the Steam guide, Fextralife | The drop rate is one author's guess. |
+| Late game | Hirata Estate, second visit (`hirata-second-late`) | Hirata Audience Chamber | High for XP, medium for drops | Fextralife, Moses Daniel Abidnego | Fextralife gives 3,770 XP and 560 sen a minute. |
+| Late game | Red guards on the outskirts stairs (`stairway-late`) | Outskirts Wall - Stairway | High | Fextralife, FightinCowboy, Sloppy Moses Gaming, GameWith, Seven Swords | Fextralife counted 3,972 XP and 692 sen in a first playthrough. GameWith's 8,400 has no conditions, so it isn't used. |
+| Late game | Ashina Castle after the second attack (`antechamber-late`) | Upper Tower - Antechamber | High | The Steam guide, CheezzTheMethod, Fextralife | The video is New Game+, so it shows about twice the XP. |
+| Late game | Golden Vortex on the castle stairs (`castle-stairs-late`) | Ashina Castle | High | JRPG Samurai, the Steam guide, Fextralife | The video calls the start "Ashina Castle's Gate", but its frames show the Ashina Castle idol. |
+
+Drops come from Fextralife's item and enemy pages, Fandom, Kenjidarou, and what the videos show.
+
+## Gaps
+
+| Stage | Material | Why |
+| --- | --- | --- |
+| Early | Adamantite Scrap | Fextralife lists it from castle samurai, but nobody farms it there. |
+| Early | Yellow Gunpowder | Rare from gunners until later. |
+| Early | Fulminated Mercury | No source has it this early. |
+| Early | Lump of Fat Wax | Gamer Guru ran the monks 4 or 5 times before Genichiro and got none. With every boost it can drop. |
+| Early, mid | Lump of Grave Wax | Senpou monks and the bell ringer near the Water Mill drop it very rarely. |
+| Late | Black Gunpowder | Merchants sell it for 150 sen, and the Gun Fort still works. |
+
+**Lapis Lazuli can't be farmed.** FightinCowboy and Sloppy Moses Gaming each tried for about two hours and got none.
+
+## One-off materials
+
+| Material | Where | Can it be missed? | Sources |
+| --- | --- | --- | --- |
+| Phantom Kunai | Anayama near Outskirts Wall - Stairway, 3,000 sen | No. The Offering Box sells it later for 4,500. | Fandom, Kenjidarou, Murad Zero |
+| Pine Resin Ember | Roof of the last house down the side road in Mibu Village | No source says so | Fandom, Fextralife, Kenjidarou, Sloppy Moses Gaming |
+| Malcontent's Ring | The Shichimen Warrior in the Guardian Ape's Burrow, after the Headless Ape is severed | No source says so | Fandom, Kenjidarou, Sloppy Moses Gaming |
+
+## What changes drops
+
+- **Story progress:** drops improve after Genichiro and again after the Guardian Ape, from Kenjidarou, Gamer Guru, and Fextralife comments. Fextralife says Mercury needs the Demon Bell until Fountainhead Palace opens.
+- **Boosts:** the Demon Bell, Virtuous Deed, balloons, and Golden Vortex are on the page. The bell doesn't raise XP.
+- **Patches:** Fextralife's patch notes list no cut to XP or farming. One patch raised Divine Confetti from castle samurai.
+- **Not confirmed:** whether the rats past the Castle Gate stay after the later attacks.
+
+## Videos
+
+All were public on 2026-12-31. Every start was confirmed, but nobody watched every video in full.
+
+| Route | Video | How the start was confirmed |
+| --- | --- | --- |
+| Rats past the Castle Gate | [FightinCowboy, 0:23](https://youtu.be/Dc7KzmEVv9g?t=23) | Transcript: "starting off from the Ashina Castle Gate idol" |
+| Hirata Estate bandits | [Guides Gamepressure, 0:02](https://youtu.be/FQgJnD1R6RE?t=2) | Description and frames. No captions |
+| Hirata Estate spear monks | [Kibbles Gaming, 0:35](https://youtu.be/GiAYmMxzEVY?t=35) | Transcript: "these two Spearfighters down here" |
+| Ashina Castle samurai | [Sensei Tweech, 5:35](https://youtu.be/Zy96eSrOpl8?t=335) | Chapter and transcript |
+| Senpou Temple monks | [JorRaptor, 0:32](https://youtu.be/dkxVSikN-gs?t=32) | Chapter "Monk farming strategy" |
+| Senpou Temple monks for wax | [Gamer Guru, 0:18](https://youtu.be/cNxQ4GIkOig?t=18) | Transcript: the first idol, then the path |
+| Guards outside the Main Hall | [NoisiBoi305, 1:09](https://youtu.be/vyenS-aX-5o?t=69) | Chapter "The farming route" |
+| Mibu Village ninja and villagers | [Moose Torrent, 0:26](https://youtu.be/2ZnepmgzvBc?t=26) | Transcript: "from that first Sculptor's Idol" |
+| Hidden Forest ghosts | [Saltyman, 0:05](https://youtu.be/JLLLxc25YYY?t=5) | Frames show the idol, then the route. No captions |
+| Ashina Castle after the first attack | [Sensei Tweech, 6:57](https://youtu.be/Zy96eSrOpl8?t=417) | Chapter and transcript |
+| Gun Fort gunners | [Murad Zero, 12:30](https://youtu.be/iEGNiDVbIqw?t=750) | Transcript: Gun Fort, the three gunners, and the crier |
+| Poison Pool cannoneers | [b3nje909, 0:02](https://youtu.be/sv16n0lS06I?t=2) | Frames show the Poison Pool idol, all three cannoneers, and the rest. No captions |
+| Okami Warrior by the lake | [FightinCowboy, 5:04](https://youtu.be/TFY2LAk4Bzs?t=304) | Transcript: "over to the feeding grounds" |
+| Nobles by the Flower Viewing Stage | [FightinCowboy, 2:30](https://youtu.be/TFY2LAk4Bzs?t=150) | Chapter and transcript |
+| Hirata Estate, second visit | [Moses Daniel Abidnego, 0:00](https://youtu.be/wo57xJKZrNI?t=0) | Description names the idol and the enemy. Frames agree. No captions |
+| Red guards on the outskirts stairs | [FightinCowboy, 5:35](https://youtu.be/TFY2LAk4Bzs?t=335) | Chapter and transcript |
+| Ashina Castle after the second attack | [CheezzTheMethod, 0:13](https://youtu.be/GL7TxmOsRTg?t=13) | Transcript: "The spot is in Ashina Castle, the Antechamber" |
+| Golden Vortex on the castle stairs | [JRPG Samurai, 1:05](https://youtu.be/By5LqEXG8E0?t=65) | Frames show the idol, the stairs, and the red guards |
+
+Two routes also open Gamepressure's farming page. Its pictures show the Hirata Estate courtyard and both Hidden Forest ghosts.
+
+## Sources
+
+- **Wikis:** Fextralife's [skill XP](https://sekiroshadowsdietwice.wiki.fextralife.com/Skill_Points_and_Experience), item, enemy, and tool pages. The [Fandom wiki](https://sekiro.fandom.com/).
+- **Guides:** [Gamepressure](https://www.gamepressure.com/sekiro-shadows-die-twice/xp-and-gold-farming/zcc07b), [GameWith](https://gamewith.net/sekiro/article/show/8511), [S3lphia's Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3303599255), [Seven Swords](https://sevenswords.uk/), [PowerPyx](https://www.powerpyx.com/), and GameVoyagers (costs only).
+- **Videos used only as sources:** [Kenjidarou, crafting materials](https://youtu.be/8XeUzViOJAg) and [Sloppy Moses Gaming, upgrade materials](https://youtu.be/EFo2vLjaNGk).

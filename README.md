@@ -106,6 +106,22 @@ Thank you to everyone here! This project wouldn't exist without your guides and 
    - [AmericanPsyFox](https://www.youtube.com/@AmericanPsyFox): the way to the Near Secret Passage idol
    - [SoLtronkV](https://www.youtube.com/@SoLtronkV): the Underbridge Valley idol
    - [Gachahub](https://www.youtube.com/@GachaHubs): the Riven Cave idol
+- Youtubers I used for the farming routes:
+   - [FightinCowboy](https://www.youtube.com/@FightinCowboy): rats, and the late game wax, Mercury, and Feeding Grounds farms
+   - [Guides Gamepressure](https://www.youtube.com/@GuidesGamepressure): the Hirata Estate bandits
+   - [Kibbles Gaming](https://www.youtube.com/@VideoGameDataBank): the Hirata Estate spear monks
+   - [Sensei Tweech](https://www.youtube.com/@SenseiTweech): the Ashina Castle farms
+   - [JorRaptor](https://www.youtube.com/@JorRaptor): the Senpou Temple monks
+   - [Gamer Guru](https://www.youtube.com/@GamerGuruOfficial): Fat Wax
+   - [NoisiBoi305](https://www.youtube.com/@NoisiBoi305): Scrap and Adamantite at the Main Hall
+   - [Moose Torrent](https://www.youtube.com/@MooseTorrent): Mibu Village
+   - [Saltyman](https://www.youtube.com/@SaltymanGaming): the Hidden Forest ghosts
+   - [Murad Zero](https://www.youtube.com/@MuradZero): gunpowder at the Gun Fort
+   - [b3nje909](https://www.youtube.com/@userb3nje909): the Poison Pool
+   - [Moses Daniel Abidnego](https://www.youtube.com/@mosesdanielabidnego7643): the second Hirata Estate visit
+   - [CheezzTheMethod](https://www.youtube.com/@CheezzTheMethod): the late Ashina Castle farm
+   - [JRPG Samurai](https://www.youtube.com/@JRPGSamurai): Mercury on the castle stairs
+- Item icons: they're the game's own, from the [Sekiro wiki on Wikidot](http://sekirothegame.wikidot.com/) and [the one on Fandom](https://sekiro-shadows-die-twice.fandom.com/) ([every file is listed here](docs/handbook/credits.md#item-icons)). They belong to FromSoftware and its publisher, and my MIT license doesn't cover them
 - Pictures: [Gamepressure](https://www.gamepressure.com/sekiro-shadows-die-twice/), who I also used to check the tips
 
 **Guides I used to write and check the tips**
@@ -118,6 +134,9 @@ Thank you to everyone here! This project wouldn't exist without your guides and 
 - [Game Save Lab](https://gamesavelab.com/): achievements and endings you can miss
 - [EzzyGameStats](https://ezzygamestats.com/): skills, and what to do before the Divine Dragon
 - Chief Queef's [Man Without Equal guide](https://steamcommunity.com/sharedfiles/filedetails/?id=2771103177) on Steam, and the players in the Steam discussions: which bosses count
+- S3lphia's [Useful Farms Throughout Sekiro](https://steamcommunity.com/sharedfiles/filedetails/?id=3303599255) on Steam: farming routes
+- [Seven Swords](https://sevenswords.uk/): farming spots
+- [Kenjidarou's crafting materials video](https://youtu.be/8XeUzViOJAg) and [Sloppy Moses Gaming's upgrade materials video](https://youtu.be/EFo2vLjaNGk): where every upgrade material comes from
 
 **Save file and event flag research**
 

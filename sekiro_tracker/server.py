@@ -12,6 +12,7 @@ from . import app_settings, characters, updater
 from .achievement_catalog import get_achievement_list
 from .boss_map import get_account_bosses
 from .endings import ENDINGS
+from .farming_map import get_farming
 from .save_reader import default_save_path, save_owner_steam_id64
 from .steam_achievements import read_achievements
 from .tracker import SNAPSHOT_FORMAT
@@ -241,6 +242,11 @@ def api_characters_post():
 def api_characters_notice_post():
     characters.dismiss_notice(STATE_PATH.parent, _editable_snapshot().get("account"))
     return jsonify({"ok": True})
+
+
+@app.route("/api/farming", methods=["GET"])
+def api_farming():
+    return jsonify(get_farming())
 
 
 @app.route("/api/endings", methods=["GET"])

@@ -15,6 +15,7 @@ CHOICES = {
     "refresh": ("1", "3", "5", "10"),
     "videos": ("inline", "youtube"),
     "sidebar": ("open", "closed"),
+    "farmStage": ("early", "mid", "late"),
 }
 SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "endings")
 DEFAULT_REFRESH_SECONDS = 3
