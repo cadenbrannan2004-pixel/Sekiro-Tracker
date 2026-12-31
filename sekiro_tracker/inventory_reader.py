@@ -2,7 +2,8 @@
 inventory_reader.py
 
 Parses the confirmed inventory array (goods + weapons + armor), ported
-from alfizari/Sekiro-Save-Editor's main_no_ai.py.
+from alfizari/Sekiro-Save-Editor's main_no_ai.py and changed for this
+project. Apache License 2.0, see THIRD_PARTY_NOTICES.txt.
 
 """
 

@@ -24,7 +24,7 @@ Use `MAJOR.MINOR.PATCH` for breaking changes, compatible features, and fixes res
 
 **Testers: back up `%APPDATA%\SekiroTracker` before trying a newer test build.** Don't go back to an older test build without restoring that backup. Older builds don't know about newer changes to `characters.json`, so ending ticks made there can be wrong when you return to the newer build. Players aren't affected, because v2.0.0 is the first release with this file.
 
-To build on Windows, run the workflow's PyInstaller command from the repository root. Then close any running tracker and run `powershell -ExecutionPolicy Bypass -File tools\smoke_test.ps1`. It uses temporary app data and saves a screenshot of the main screen to `dist\smoke-test.png`. Do not share that image if anything private is on screen.
+To build on Windows, run `uv run --locked python -m tools.licenses` and then the workflow's PyInstaller command from the repository root. The first one writes the page behind [Settings > Licenses](credits.md#licenses). Then close any running tracker and run `powershell -ExecutionPolicy Bypass -File tools\smoke_test.ps1`. It uses temporary app data and saves a screenshot of the main screen to `dist\smoke-test.png`. Do not share that image if anything private is on screen.
 
 **The tag workflow has not been run yet.** No version tag has been pushed since it was added, so the draft release step is untested. Check its result closely the first time.
 

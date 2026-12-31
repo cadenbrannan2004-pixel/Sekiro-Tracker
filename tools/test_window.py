@@ -39,9 +39,18 @@ CHECK_LINKS = """(() => {
     expect(`${mode}: a row has more than one play button`, !crowded().length);
   }
   root.dataset.videos = "inline";
+  go("endings");
+  const bell = document.querySelector(`[id="video-step:purification_bell_charm"]`);
+  expect("the boxes can be ticked without a known account", bell.closest("li").nextElementSibling.querySelector("input").disabled);
+  bell.classList.add("playing");
+  const { next } = videoStops();
+  expect("Tab after a video lands on a box that can't be used", next && !next.disabled && next.tabIndex >= 0);
+  bell.classList.remove("playing");
   document.querySelector(`[id="pictures-page:beads"]`).click();
   return JSON.stringify(problems);
 })()"""
+
+OPEN_LICENSES = 'location.hash = "#/settings"; showPage(); document.getElementById("licenses").click(); null'
 
 
 def synthetic_save() -> bytes:
@@ -82,6 +91,8 @@ def main() -> None:
                     wait_until(lambda: window.evaluate_js(ready))
                     problems = json.loads(window.evaluate_js(CHECK_LINKS))
                     wait_until(lambda: opened)
+                    window.evaluate_js(OPEN_LICENSES)
+                    wait_until(lambda: len(opened) > 1)
             finally:
                 window.destroy()
 
@@ -89,7 +100,8 @@ def main() -> None:
         httpd.shutdown()
         assert app_settings.load() == {"theme": "dark"}, "the app window can't save a change"
     assert not problems, problems
-    assert len(opened) == 1 and "gamepressure.com" in opened[0], f"opened in the browser: {opened}"
+    assert len(opened) == 2, f"opened in the browser: {opened}"
+    assert "gamepressure.com" in opened[0] and opened[1].endswith("/licenses.txt"), opened
     print("window ok")
 
 

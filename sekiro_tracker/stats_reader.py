@@ -1,3 +1,7 @@
+"""
+Offsets adapted from alfizari/Sekiro-Save-Editor and changed for this project.
+Apache License 2.0, see THIRD_PARTY_NOTICES.txt.
+"""
 
 import struct
 
