@@ -45,7 +45,7 @@ def test_each_stage_has_a_route_or_a_reason_for_everything_farmed() -> None:
             continue
         assert covered.isdisjoint(material.gaps), material.key
         assert covered | set(material.gaps) == set(STAGE_IDS), material.key
-        assert all(material.gaps.values()), material.key
+        assert all(0 < len(reason) <= 90 for reason in material.gaps.values()), material.key
 
 
 def test_only_the_late_stage_warns_and_the_summary_keeps_the_choice_hidden() -> None:
@@ -53,6 +53,13 @@ def test_only_the_late_stage_warns_and_the_summary_keeps_the_choice_hidden() -> 
     assert warnings["early"] is None and warnings["mid"] is None
     assert not re.search("Owl|Shura|side", warnings["late"]["summary"])
     assert "Owl" in warnings["late"]["detail"] and "Shura" in warnings["late"]["detail"]
+
+
+def test_routes_are_sent_in_stage_order_with_short_stage_descriptions() -> None:
+    assert [route.stage for route in ROUTES] == sorted(
+        (r.stage for r in ROUTES), key=STAGE_IDS.index
+    )
+    assert all(len(stage.when) <= 45 for stage in STAGES)
 
 
 def test_route_ids_are_unique_and_stable() -> None:
@@ -94,7 +101,8 @@ def test_the_page_gets_the_routes_without_a_save() -> None:
     response = server.app.test_client().get("/api/farming")
     assert response.status_code == 200
     assert response.get_json() == json.loads(json.dumps(get_farming()))
-    assert response.get_json()["routes"][1]["drops"][:2] == [
+    routes = {route["id"]: route for route in response.get_json()["routes"]}
+    assert routes["hirata-bandits-early"]["drops"][:2] == [
         {"key": "black-gunpowder", "farm": True},
         {"key": "scrap-iron", "farm": False},
     ]

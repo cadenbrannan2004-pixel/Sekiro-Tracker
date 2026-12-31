@@ -60,9 +60,9 @@ RETURN_ENDING = RouteWarning(
 )
 
 FARMING_CHOICE = RouteWarning(
-    "A story choice can close every route here",
+    "A story choice can close every late game route",
     "If you side with Owl on the castle roof, the run ends with the Shura ending. You never reach Fountainhead Palace, "
-    "the second Hirata Estate visit, or the second attack on the castle, so none of these routes open. "
+    "the second Hirata Estate visit, or the second attack on the castle, so none of the late game routes open. "
     "Farm the mid game routes before you answer him. After that choice, one player still "
     "recommends the Hidden Forest ghosts for XP. We couldn't confirm the others.",
 )

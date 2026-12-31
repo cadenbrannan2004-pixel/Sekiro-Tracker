@@ -49,7 +49,17 @@ Plus 35,700 sen. The totals add up each upgrade on Fextralife's tool pages. Heig
 
 Drops come from Fextralife's item and enemy pages, Fandom, Kenjidarou, and what the videos show.
 
+**Order.** The page shows an item's routes in the order of `farming_map.py`: early, mid, late, with the best first inside a stage. Best means the most XP or sen a minute, or the most trusted source for a material. These are our judgment, not a test:
+
+- **Early XP and sen:** the Castle Gate rats and Senpou Temple are close at about 560 XP a minute. The rats come first because they need no tool upgrade. Senpou gives slightly more sen a minute than the Hirata bandits.
+- **Mid XP:** the Hidden Forest ghosts give the most a minute, then the Mibu Village ninja.
+- **Mid Magnetite and Adamantite:** the castle comes before the Main Hall, because players disagree so much on the Main Hall's drops.
+- **Late Mercury and Yellow Gunpowder:** Golden Vortex on the castle stairs hits a whole group at once, so it comes before the outskirts stairs. No source compares their rates.
+- **Late XP, Magnetite, and Adamantite:** the outskirts stairs give the most XP. For materials, the castle comes first because its sources are stronger and each run is short.
+
 ## Gaps
+
+Each stage without a route has one short reason in `gaps`. Stages that share a reason use the same words, so the page can combine them.
 
 | Stage | Material | Why |
 | --- | --- | --- |
