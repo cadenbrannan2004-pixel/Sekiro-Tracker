@@ -28,6 +28,7 @@ jobs:
       - run: uv run --locked python -m tools.check_version
       - run: uv run --locked pytest
       - run: uv run --locked python -m tools.test_window
+      - run: uv run --locked python -m tools.test_old_engine
       - run: uv run --locked pyinstaller --noconfirm --onefile --name UpdateTest --distpath build/update-test --paths . tools/test_update_exe.py
       - run: uv run --locked python -m tools.test_update_exe build/update-test/UpdateTest.exe
       - run: uv run --locked python -m tools.licenses

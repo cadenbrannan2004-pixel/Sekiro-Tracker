@@ -12,6 +12,8 @@ The current target is Windows with Steam. The source uses Python 3.12+, Flask, p
 
 The sidebar choice is a normal setting. The server writes it into the first HTML it sends, like the theme, so nothing flashes on load. Without a saved theme the page is light, and the window behind it starts in the same color. The video player sits outside the pages, because a refresh rebuilds the lists and would restart it. The page positions it over a gap below the item and handles Tab so that keyboard order matches. The newer [video and picture links](guide-links.md) are in [links.js](../../web/links.js), keyed by stable IDs. The app window sends links that open a new window to the normal browser, which is pywebview's default.
 
+The window needs Microsoft's WebView2 Runtime. Without it, or without .NET Framework 4.6.2, pywebview falls back to the old Internet Explorer engine, which can't run the page's scripts. That engine ignores `nomodule`, so the first script in [index.html](../../web/index.html) sends it to [webview2.html](../../web/webview2.html), which says what to install. WebView2 skips the script. Keep both to plain markup and very old JavaScript. The Windows workflow opens the page in the old engine with [test_old_engine.py](../../tools/test_old_engine.py). It forces that engine, so a PC that really has no WebView2 is still untested.
+
 ## Where state lives
 
 Source runs use the repository root. The packaged executable redirects persistent files to `%APPDATA%\SekiroTracker` and loads bundled web assets from the extraction directory.

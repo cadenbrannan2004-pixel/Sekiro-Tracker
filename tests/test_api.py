@@ -75,3 +75,15 @@ def test_the_status_is_announced_without_the_save_age(client: FlaskClient) -> No
     page = client.get("/").get_data(as_text=True)
     assert '<span id="status" class="status" aria-live="polite">' in page
     assert '<span id="status-age" aria-live="off">' in page
+
+
+def test_an_old_engine_is_sent_to_the_webview2_message_first(client: FlaskClient) -> None:
+    head = client.get("/").get_data(as_text=True).split("<link", 1)[0]
+    assert (
+        '<script nomodule>window.onerror = function () { return true; }; location.replace("webview2.html");</script>'
+        in head
+    )
+    message = client.get("/webview2.html").get_data(as_text=True)
+    assert "WebView2 Runtime" in message
+    assert "<script" not in message
+    assert "<link" not in message
