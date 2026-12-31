@@ -31,6 +31,10 @@ try {
     foreach ($file in "app.js", "links.js", "style.css", "DeathKanji.ico") {
         Invoke-WebRequest "$url/$file" -UseBasicParsing -TimeoutSec 15 | Out-Null
     }
+    $licenses = (Invoke-WebRequest "$url/licenses.txt" -UseBasicParsing -TimeoutSec 15).Content
+    foreach ($text in "Sekiro-Save-Editor", "Microsoft Distributable Code", "pywebview", "OpenSSL") {
+        if ($licenses -notmatch $text) { throw "The licenses page has nothing about $text" }
+    }
     $page = (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 15).Content
     if ($page -notmatch "<title>Sekiro Tracker</title>") { throw "Unexpected page" }
     $built = (Invoke-RestMethod "$url/api/update" -TimeoutSec 15).current

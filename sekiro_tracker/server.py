@@ -6,7 +6,7 @@ import time
 from dataclasses import asdict
 
 from . import PROJECT_ROOT, StateFileError, load_json
-from flask import Flask, Response, jsonify, request, send_from_directory
+from flask import Flask, Response, jsonify, request, send_file, send_from_directory
 
 from . import app_settings, characters, updater
 from .achievement_catalog import get_achievement_list
@@ -146,6 +146,12 @@ def api_update_post():
         return jsonify({"error": f"The update didn't work, so you're still on v{updater.VERSION}. {reason}"}), 500
     threading.Timer(0.5, os._exit, [0]).start()
     return jsonify({"ok": True})
+
+
+@app.route("/licenses.txt")
+def licenses():
+    bundled = WEB_DIR / "licenses.txt"
+    return send_file(bundled if bundled.exists() else PROJECT_ROOT / "THIRD_PARTY_NOTICES.txt")
 
 
 @app.route("/<path:filename>")

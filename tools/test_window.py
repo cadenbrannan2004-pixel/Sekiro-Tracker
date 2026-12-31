@@ -50,6 +50,8 @@ CHECK_LINKS = """(() => {
   return JSON.stringify(problems);
 })()"""
 
+OPEN_LICENSES = 'location.hash = "#/settings"; showPage(); document.getElementById("licenses").click(); null'
+
 
 def synthetic_save() -> bytes:
     data = bytearray(0xA00484 + 10)
@@ -89,6 +91,8 @@ def main() -> None:
                     wait_until(lambda: window.evaluate_js(ready))
                     problems = json.loads(window.evaluate_js(CHECK_LINKS))
                     wait_until(lambda: opened)
+                    window.evaluate_js(OPEN_LICENSES)
+                    wait_until(lambda: len(opened) > 1)
             finally:
                 window.destroy()
 
@@ -96,7 +100,8 @@ def main() -> None:
         httpd.shutdown()
         assert app_settings.load() == {"theme": "dark"}, "the app window can't save a change"
     assert not problems, problems
-    assert len(opened) == 1 and "gamepressure.com" in opened[0], f"opened in the browser: {opened}"
+    assert len(opened) == 2, f"opened in the browser: {opened}"
+    assert "gamepressure.com" in opened[0] and opened[1].endswith("/licenses.txt"), opened
     print("window ok")
 
 

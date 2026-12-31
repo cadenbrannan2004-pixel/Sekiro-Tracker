@@ -41,11 +41,29 @@ Checked on 2026-12-30. This is a record, not legal advice.
 
 | Source | What the project took | License |
 | --- | --- | --- |
-| [Sekiro-Save-Editor](https://github.com/alfizari/Sekiro-Save-Editor) | Offsets and the inventory reader, adapted from its code | The license file is Apache 2.0, while its README badge says MIT. Both ask for the license text to come with adapted code. **We don't include it yet.** |
+| [Sekiro-Save-Editor](https://github.com/alfizari/Sekiro-Save-Editor) | Offsets and the inventory reader, adapted from its code | Apache 2.0, from its LICENSE file, which we follow. The badge in its README says MIT. The text, and which files we changed, are in the [notices](../../THIRD_PARTY_NOTICES.txt). |
 | [SoulSplitter](https://github.com/FrankvdStam/SoulSplitter) | Flag IDs and what they mean. No code. | GPL 3.0 |
 | [SoulsRandomizers](https://github.com/thefifthmatt/SoulsRandomizers) | Flag and item facts, in our own words. No code or files. | Its own license, mostly all rights reserved |
 | [ArchipelagoSekiro](https://github.com/yenix4/ArchipelagoSekiro) | A count to compare with ours. No code. | MIT |
 | [Paramdex](https://github.com/soulsmods/Paramdex) | Item and skill IDs to compare. No code or files. | None stated |
 | [Bonfire](https://github.com/aparke15/bonfire), [ER Save Manager](https://github.com/Hapfel1/er-save-manager), [Omnexa](https://github.com/harshit51290/Omnexa), [SoulsSaveManager](https://github.com/soarqin/SoulsSaveManager) | Save layout notes to compare. No code. | Apache 2.0, its own license, MIT, MIT |
+
+**In the exe** — **Settings > Licenses** opens one page with every text. [tools/licenses.py](../../tools/licenses.py) writes it on Windows just before the build, from the license files inside the installed packages and Python. It then opens the finished exe and fails if a module or file in it has no license on the page. Four texts are kept by hand in [licenses](../../licenses), because the packages don't include them:
+
+| Text | Copied from |
+| --- | --- |
+| `proxy_tools.txt` | [Its repository](https://github.com/jtushman/proxy_tools/blob/master/LICENSE.txt). The package says MIT, but the license file there is BSD. |
+| `domJSON.txt` | [Its repository](https://github.com/azaslavsky/domJSON/blob/master/LICENSE.md). pywebview includes this script. |
+| `WebView2.txt` | LICENSE.txt and NOTICE.txt in [Microsoft.Web.WebView2 1.0.3856.49](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3856.49), the version of the DLLs in pywebview. Check it when pywebview is updated. |
+| `Python components.txt` | [Python 3.12's own list](https://github.com/python/cpython/blob/3.12/Doc/license.rst) of software it includes, such as OpenSSL and expat |
+
+The build leaves out `setuptools`. PyInstaller added it only because cffi can use it to compile code, which the app never does.
+
+**What the licenses ask beyond their text**
+
+- **Apache 2.0:** changed files must say they were changed. The three adapted files do.
+- **BSD 3-Clause** (Flask, pywebview, WebView2, and others): don't use their names to endorse or promote the app without permission.
+- **Python for Windows:** its license says that anyone who passes on Microsoft's runtime files must ask distributors and users to agree to terms that protect them at least as much as Microsoft's own. It also says not to change Microsoft's notices, suggest Microsoft endorses the app, ship those files for other systems, or use them in harmful programs. The page shows this text, but nobody is asked to accept it.
+- **PyInstaller:** GPL, with an exception that lets the built app use any license.
 
 **Images** — The menu icons are drawn in [index.html](../../web/index.html), and the text uses the player's system fonts. No source is recorded for the app icon, `DeathKanji.ico`.
