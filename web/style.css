@@ -178,6 +178,7 @@ h2:focus-visible { outline-offset: 4px; border-radius: 4px; }
 .question p, .update-text { margin: 0 0 10px; }
 .update-text { overflow-wrap: anywhere; }
 .update-text ol { margin: 6px 0; padding-left: 22px; }
+.update-text li p { margin: 4px 0 6px; }
 .question strong, .update strong { color: var(--heading); }
 .answers { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -530,6 +531,8 @@ h2, h3 { color: var(--heading); }
 }
 .video-external { text-decoration: none; }
 .video-external:hover { text-decoration: underline; }
+.video-pictures { margin-left: 14px; margin-right: auto; }
+.video-pictures .pictures { font: inherit; }
 .video-close {
   width: 24px;
   height: 24px;
@@ -590,6 +593,9 @@ h2, h3 { color: var(--heading); }
 .area ul { list-style: none; margin: 2px 0 6px; padding: 0; }
 :is(.areas, .held) .area ul li { gap: 10px; min-height: 28px; padding: 2px 0; margin: 0; border: 0; }
 :is(.areas, .held) .area ul li:hover { background: none; }
+.area li .video, .area li .pictures { margin-left: auto; }
+.area li .video + .pictures { margin-left: 0; }
+:is(.areas, .held) .area ul li.video-slot { margin: 6px 0 12px; padding: 0; border: 1px solid transparent; }
 .area :is(.found, .closed) { color: var(--dim); }
 .areas .area .closed span:not(.region-tag, .mark) { text-decoration: line-through; }
 
@@ -684,6 +690,7 @@ h2, h3 { color: var(--heading); }
 .warning summary:hover { color: var(--text); }
 .warning p { margin: 2px 0 4px; color: var(--text); }
 .ending .warning { margin-bottom: 8px; }
+.panel > .warning[open] { margin-bottom: 20px; }
 
 .endings-section { margin-top: 24px; }
 
@@ -725,6 +732,12 @@ h2, h3 { color: var(--heading); }
 }
 .guide svg { width: 10px; height: 10px; fill: currentColor; }
 .guide:hover { text-decoration: underline; }
+.pictures { flex-shrink: 0; font-size: 12px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.pictures:hover { text-decoration: underline; }
+.opened-links { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.opened-links .guide { margin: 0; }
+.ending-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.ending-links .pictures { margin-bottom: 10px; }
 
 .ending ul { list-style: none; margin: 0; padding: 0; }
 
@@ -735,7 +748,7 @@ h2, h3 { color: var(--heading); }
   font-size: 13px;
   padding: 5px 0;
 }
-.ending label { cursor: pointer; }
+.ending label { flex: 1; cursor: pointer; }
 .ending input:checked + label { color: var(--dim); }
 
 .ending input[type="checkbox"] {

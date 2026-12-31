@@ -1,6 +1,6 @@
 # Current handoff
 
-**2026-12-30 · Dashboard merged · v2.0.0 release prep started · M2.2a live Windows checks pending**
+**2026-12-30 · Everything for v2.0.0 is in `dev` · Next is the Windows test with the game**
 
 The owner approved the handbook, and [PR #13](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/13) merged it into main. [PR #14](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/14) merged the M1 regression tests, scoped checks, and contributor setup. At the owner's request it also removed explanatory comments and docstrings across the code, keeping only disclaimers, source credit, the save-data warning, runtime help text, and formatter directives. [PR #12](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/12) was closed unmerged and its dashboard branch was deleted. The dashboard merged in #31 is separate work.
 
@@ -28,21 +28,23 @@ These PRs are also in main.
 | [#31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31) | Gives the tracker [a sidebar the player can hide and a page for each category](decisions.md#accepted-direction--2026-12-30), with This Run as the home page. The app starts in the light theme, and the petals are gone. |
 | [#32](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/32) | Removes an unused 7.5 MB GIF and the hidden custom background. The built exe went from 21.6 MB to 14.2 MB. |
 
-**Approved on 2026-12-30** — The owner approved seven pieces of work. This is where they stand.
+**In `dev` for v2.0.0, not in `main` yet** — The owner approved these on 2026-12-30. Nothing has been tagged or published. None of it has been tested on Windows with the game.
 
-- Prepare v2.0.0. The public README and the [release steps](releasing.md#windows-builds-and-releases) are being updated first. Nothing has been tagged or published.
-- Fix the character mix-up: M2.2b, and the checklist part of M2.2c, on the [roadmap](roadmap.md). Built and in review. [How it works](architecture.md#which-character-is-it).
-- Review every tip in the app against several wikis. The owner approved the new wording, and it is built and in review. [Verdicts and sources](tips.md).
-- Correct five bead and seed flags for v2.0.0. Built and in review. [Not confirmed on a real save](research.md#bead-and-gourd-seed-flags).
-- Make prototypes for visuals.
-- Make it obvious when the app is out of date, with [a message and a button to check](decisions.md#accepted-direction--2026-12-30). Built and in review. It was checked in a browser with a faked release. A real download, restart, and rollback still need Windows.
-- Make the repository welcoming to outside contributors, with [a new guide](../../CONTRIBUTING.md) and issue and PR templates. In review. GitHub shows the templates only once they reach `main`.
+| PR | What it does |
+| --- | --- |
+| [#34](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/34) | Prepares the README, the handbook, and version 2.0.0 for the [release](releasing.md#windows-builds-and-releases). |
+| [#35](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/35) | Keeps names and ending ticks with [each account and character](architecture.md#which-character-is-it), and asks when a slot looks reused. |
+| [#36](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/36) | Says when the app is out of date, with [a message and a button to check](decisions.md#accepted-direction--2026-12-30), and makes updates recoverable. It was checked in a browser with a faked release. A real download, restart, and rollback still need Windows. |
+| [#37](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/37) | Welcomes outside contributors with [a new guide](../../CONTRIBUTING.md) and issue and PR templates. GitHub shows the templates only once they reach `main`. |
+| [#38](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/38) | Rewrites the tips after a [check against several guides](tips.md), and splits the bell from the Owl (Father) step. |
+| [#39](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/39) | Adds [videos and "See pictures" links](guide-links.md) for idols, ending steps, the story choice, bosses, and materials. Five links are [waiting for the owner's check](guide-links.md#for-the-owner-to-check). |
+| [#40](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/40) | Corrects [five bead and seed flags](research.md#bead-and-gourd-seed-flags). Not confirmed on a real save. |
 
 Reviews go back to the Astra review chat, now that its allowance should have reset.
 
 **New branch flow** — Every branch now starts from `dev` and its PR goes to `dev`. [How it works](releasing.md#branches).
 
-**Next step** — Finish the work for v2.0.0 on `dev`, then test the combined `dev` build on Windows with the game before it goes to `main`. v1.0.0 has no updater, so its players must download v2.0.0 by hand. The update button can be [tried without publishing](releasing.md#try-the-update-button-before-publishing). In the same visit, run the [live Windows checks](character-identity.md#live-windows-checks), check the achievement list against a real Steam cache (check 10), check the run's bosses and idols against the owner's own characters, and [check a few scales or Lapis Lazuli](research.md#check-one-scale-or-lapis-lazuli). No results are recorded yet. The character mix-up fix was built before those results exist. It relies on play time going down only when a slot is reused or a backup is restored, so checks 4 to 8 matter most. If play time drops in normal play or in New Game+, the tracker would ask when it shouldn't, but it would lose nothing.
+**Next step** — Test the combined `dev` build on Windows with the game before it goes to `main`. v1.0.0 has no updater, so its players must download v2.0.0 by hand. The update button can be [tried without publishing](releasing.md#try-the-update-button-before-publishing). In the same visit, play a few videos from their start times, open a "See pictures" link, and check the [five marked links](guide-links.md#for-the-owner-to-check). Also run the [live Windows checks](character-identity.md#live-windows-checks), check the achievement list against a real Steam cache (check 10), check the run's bosses and idols against the owner's own characters, and [check a few scales or Lapis Lazuli](research.md#check-one-scale-or-lapis-lazuli). No results are recorded yet. The character mix-up fix was built before those results exist. It relies on play time going down only when a slot is reused or a backup is restored, so checks 4 to 8 matter most. If play time drops in normal play or in New Game+, the tracker would ask when it shouldn't, but it would lose nothing.
 
 Use a fresh clone on the Windows desktop, because main's history was rewritten on 2026-12-29 at the owner's request. Do not merge branches created before then. The other [follow-up cards](achievement-requirements.md#proposed-follow-up-cards), the rest of M3, the rest of M2.2c, and the rest of M2.3 still need approval.
 
@@ -57,10 +59,10 @@ Use a fresh clone on the Windows desktop, because main's history was rewritten o
 | Bosses | Steam account achievements, plus three bosses read from the save, with warnings for those that can be missed |
 | Current run | Which main bosses the selected character has beaten, what is up next, and what a story choice closed. Also which of the 55 idols they have found in each area, with the missing ones named. |
 | Endings | Four manual requirement lists for each character, each with a warning |
-| Guidance | Video links attached to individual entries |
+| Guidance | Video links attached to individual entries, and [wiki picture links](guide-links.md) for some |
 
 The requirements behind the other achievements are researched but not tracked. Skill tracking, route planning, and progress-aware advice remain future work.
 
 ## Verification boundary
 
-The [PR checks](../../CONTRIBUTING.md) passed on macOS with Python 3.12 and Node 22. All 468 tests passed with the dashboard, including the account record, both save layouts, every scale and Lapis Lazuli flag, every idol flag, boss flags, both routes, New Game+, and missing, damaged, and mismatched Steam data and overlapping edits. The list was also viewed in a browser with synthetic state at wide and narrow widths, and failed edits were simulated there for each control. Opened warnings, the run's boss list, and opened areas were checked across refreshes, in both themes, and at 390 px. On 2026-12-30 the dashboard was checked in Chrome with synthetic state, in both themes, at 1280x860, 480x860, and 480x400. That covered every page, keyboard use, refreshes, videos, hidden sections, the saved sidebar and theme choices, and missing or unreadable data. It has not been opened in the Windows app, with a real contrast theme, or with a screen reader. The suite uses synthetic bytes, temporary state, and mocked updates. The achievement list has not been tested on live Windows or with real Steam files. Gameplay accuracy, live Windows and Steam cache behavior, NG+ transitions, the packaged app with a real save, and packaged updates still need testing.
+The [PR checks](../../CONTRIBUTING.md) passed on macOS with Python 3.12 and Node 22. All 468 tests passed with the dashboard, including the account record, both save layouts, every scale and Lapis Lazuli flag, every idol flag, boss flags, both routes, New Game+, and missing, damaged, and mismatched Steam data and overlapping edits. The list was also viewed in a browser with synthetic state at wide and narrow widths, and failed edits were simulated there for each control. Opened warnings, the run's boss list, and opened areas were checked across refreshes, in both themes, and at 390 px. On 2026-12-30 the dashboard was checked in Chrome with synthetic state, in both themes, at 1280x860, 480x860, and 480x400. That covered every page, keyboard use, refreshes, videos, hidden sections, the saved sidebar and theme choices, and missing or unreadable data. It has not been opened in the Windows app, with a real contrast theme, or with a screen reader. For v2.0.0, all 679 tests passed on `dev` with the video links, and the links, tips, and failed-update steps were checked in Chrome in both themes at 1280x860 and 480x400. The suite uses synthetic bytes, temporary state, and mocked updates. The achievement list has not been tested on live Windows or with real Steam files. Gameplay accuracy, live Windows and Steam cache behavior, NG+ transitions, the packaged app with a real save, and packaged updates still need testing.

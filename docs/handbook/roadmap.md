@@ -16,12 +16,12 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 **Done when** a clean checkout can run the same checks as CI without a personal save or Steam account.
 
-## M2 · Reliable progress — M2.2a live checks pending, M2.2b in review
+## M2 · Reliable progress — M2.2a live checks pending, M2.2b in dev
 
 - [x] M2.1 · Save reliability. Fix name loss and incomplete reads (H01 and H02). Merged in [PR #15](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/15).
 - [ ] M2.2a · Research [character identity, slot reuse, and NG+ detection](character-identity.md). Research and comparison tool merged in [PR #16](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/16). [Live Windows checks](character-identity.md#live-windows-checks) are pending.
-- [ ] M2.2b · Approved on 2026-12-30, built and in review. Separate accounts and characters, including deleted characters and reused slots.
-- [ ] M2.2c · The checklist part was approved on 2026-12-30, and is built and in review with M2.2b. It copies existing checklists without losing them. Ticks [stay in New Game+](decisions.md#accepted-direction--2026-12-30). Defining playthrough ownership for anything else is still proposed.
+- [x] M2.2b · Merged into `dev` in [PR #35](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/35), not yet tested on Windows. Separate accounts and characters, including deleted characters and reused slots.
+- [ ] M2.2c · The checklist part was approved on 2026-12-30, and is in `dev` with M2.2b. It copies existing checklists without losing them. Ticks [stay in New Game+](decisions.md#accepted-direction--2026-12-30). Defining playthrough ownership for anything else is still proposed.
 - [ ] M2.3 · H04 to H07 are fixed and merged, in [PR #19](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/19), [PR #21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21), and [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Addressing the remaining findings in the [issue register](issues.md) is proposed.
 
 **Done when** regression tests cover interrupted reads, slot reuse, account switches, concurrent updates, and NG+ behavior.
@@ -42,18 +42,18 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 **Done when** every achievement has a verified tracking method or a clearly labeled fallback. Unavailable evidence must remain distinguishable from incomplete progress.
 
-## M4 · Guides and resources — Tip review approved, rest proposed
+## M4 · Guides and resources — Tip review in dev, rest proposed
 
-- [ ] Approved on 2026-12-30. Review every tip in the app against several wikis. The owner approved the new wording. Built and in review, with [verdicts and sources](tips.md).
+- [x] Review every tip in the app against several wikis, with [verdicts and sources](tips.md). Merged into `dev` in [PR #38](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/38).
 - [ ] Pilot one owner-written boss strategy, one gear location, and one farming route.
 - [ ] Connect each guide to stable objective IDs, prerequisites, spoiler information, and optional timestamped video links.
 
 **Done when** the owner can publish a new guide without changing the save parser or UI code.
 
-## M5 · Companion interface — Dashboard merged, visual prototypes approved, rest proposed
+## M5 · Companion interface — Dashboard merged, video and picture links in dev, rest proposed
 
 - [x] A [dashboard with a sidebar the player can hide](decisions.md#accepted-direction--2026-12-30), one page per category with its guides, and the current run as the home page. Merged in [PR #31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31).
-- [ ] Approved on 2026-12-30, not started. Make prototypes for visuals.
+- [x] Add [videos and "See pictures" links](guide-links.md) for idols, ending steps, the story choice, bosses, and materials. Merged into `dev` in [PR #39](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/39).
 - [ ] Proposed. Try the [design scenario](decisions.md#proposed-design-test) with a player in the Windows app.
 
 **Done when** a player can locate a missing item, use its guide, and confirm collection from that item's page, in a full or compact window.
@@ -69,7 +69,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 - [ ] Automate a tagged Windows build with a consistent version and release notes. Merged in [PR #21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21). Pull requests build and smoke-test the exe. The tag path, which creates a draft release, has not been run.
 - [ ] Approved on 2026-12-30. Prepare v2.0.0. Correct the public README without changing the owner's voice, and check the [release steps](releasing.md#windows-builds-and-releases). Tagging and publishing wait for the owner.
-- [ ] Approved on 2026-12-30. Warn players on an old version, with an update button and a way to check by hand. Built and in review.
+- [x] Warn players on an old version, with an update button and a way to check by hand. Merged into `dev` in [PR #36](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/36). A real update still needs Windows.
 - [ ] Proposed. Test clean installation, updates, failure recovery, and preservation of user data.
 
 **Done when** a release can be built from a clean checkout and passes a documented Windows smoke test.

@@ -125,7 +125,7 @@ def test_disputed_tips_say_so() -> None:
         RETURN_ENDING.detail,
         steps["shura_key_items"],
         steps["purification_kuro"],
-        BOSSES["great_serpent"].note,
+        BOSSES["great_serpent"].tip,
         castle.note,
         ATTENDANT_NOTE,
     ]
@@ -133,14 +133,16 @@ def test_disputed_tips_say_so() -> None:
         assert re.search(
             "guides? (say|says|don't agree|disagree)|sources disagree|some players", text, re.I
         )
-    assert "should give you" in BOSSES["great_colored_carp"].note
+    assert "should give you" in BOSSES["great_colored_carp"].tip
 
 
 def test_names_and_places_are_clean_and_consistent() -> None:
     rows = PRAYER_BEADS + GOURD_SEEDS
     texts = [text for row in rows for text in (row.name, row.region)]
     texts += [req.text for ending in ENDINGS for req in ending.requirements]
-    texts += [text for boss in BOSSES.values() for text in (boss.name, boss.region, boss.note)]
+    texts += [
+        text for boss in BOSSES.values() for text in (boss.name, boss.region, boss.note, boss.tip)
+    ]
     texts += [p.name for m in MATERIALS.values() for places in m.values() for p in places]
     for text in texts:
         assert text == " ".join(text.split())
@@ -165,4 +167,7 @@ def test_boss_guidance() -> None:
     assert "Mortal Blade" not in BOSSES["great_serpent"].note
     rows = {row["id"]: row for row in get_account_bosses(None, [])["required"]}
     assert rows["gyoubu"]["warning"] is None
+    for boss in REQUIRED_BOSSES + HIDDEN_BOSSES:
+        assert len(boss.note) <= 45, "a longer note belongs in the opened tip"
+    assert all(boss.tip for boss in HIDDEN_BOSSES)
     assert set(rows["emma"]["warning"]) == {"summary", "detail"}

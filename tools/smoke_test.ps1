@@ -28,7 +28,7 @@ try {
     if (-not $state.Window) { throw "$name did not open its window" }
 
     $url = "http://127.0.0.1:$($state.Port)"
-    foreach ($file in "app.js", "style.css", "DeathKanji.ico") {
+    foreach ($file in "app.js", "links.js", "style.css", "DeathKanji.ico") {
         Invoke-WebRequest "$url/$file" -UseBasicParsing -TimeoutSec 15 | Out-Null
     }
     $page = (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 15).Content

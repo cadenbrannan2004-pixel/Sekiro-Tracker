@@ -16,7 +16,7 @@ class Boss:
     items: tuple[int, ...] = ()
     achievement: str = ""
     note: str = ""
-    video: str = ""
+    tip: str = ""
     warning: RouteWarning | None = None
 
 
@@ -41,11 +41,14 @@ REQUIRED_BOSSES: list[Boss] = [
 
 HIDDEN_BOSSES: list[Boss] = [
     Boss("great_serpent", "Great Serpent", "Sunken Valley", achievement="Great Serpent",
-         note="Use Puppeteer Ninjutsu on the rat by the kite at Senpou Temple, ride the kite across, then drop onto the serpent past the Sunken Valley Cavern idol. The other snake, the one guarding a shrine, can't be killed. One guide says the serpent isn't there until it has attacked you in Sunken Valley", video=""),
+         note="Needs Puppeteer Ninjutsu",
+         tip="Use Puppeteer Ninjutsu on the rat by the kite at Senpou Temple, ride the kite across, then drop onto the serpent past the Sunken Valley Cavern idol. The other snake, the one guarding a shrine, can't be killed. One guide says the serpent isn't there until it has attacked you in Sunken Valley"),
     Boss("great_colored_carp", "Great Colored Carp", "Fountainhead Palace", achievement="Great Colored Carp",
-         note="Spend scales with a Pot Noble until he gives you Truly Precious Bait, then ring the bell at the Feeding Grounds and feed it to the carp. Then go to the Guardian Ape's Watering Hole and pick up the whisker by its body. That should give you the achievement", video="", warning=BOSS_NEEDS_REFUSAL),
+         note="Needs Truly Precious Bait",
+         tip="Spend scales with a Pot Noble until he gives you Truly Precious Bait, then ring the bell at the Feeding Grounds and feed it to the carp. Then go to the Guardian Ape's Watering Hole and pick up the whisker by its body. That should give you the achievement", warning=BOSS_NEEDS_REFUSAL),
     Boss("guardian_ape_severed", "Guardian Ape (Mortal Blade)", "Ashina Depths", achievement="Guardian Ape Immortality Severed",
-         note="Beat the ape a second time in Ashina Depths, then walk up to the body and use the Mortal Blade. If you don't have the Blade yet, come back with it", video=""),
+         note="Needs the Mortal Blade",
+         tip="Beat the ape a second time in Ashina Depths, then walk up to the body and use the Mortal Blade. If you don't have the Blade yet, come back with it"),
 ]
 # fmt: on
 
@@ -88,8 +91,8 @@ def _rows(
             "region": boss.region,
             "achievement": boss.achievement,
             "note": boss.note,
+            "tip": boss.tip,
             "warning": asdict(boss.warning) if boss.warning else None,
-            "video": boss.video,
             "defeated": defeated,
         })
     return rows
