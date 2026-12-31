@@ -33,6 +33,7 @@ def get_quantity_state(slot_data: bytes) -> dict[str, dict]:
     for item in QUANTITY_TARGETS:
         have = get_good_quantity(slot_data, item.item_id)
         result[item.name] = {
+            "id": item.item_id,
             "have": have,
             "checkbox": item.checkbox,
             "video": item.video,

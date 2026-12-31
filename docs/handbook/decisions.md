@@ -63,7 +63,13 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **An old version says so, and never forces an update.** In the owner's words: "when any new additions or features could be made then that button will appear so that user will be able to Download the latest features. This also means that the applications needs a warning to players that it is an old version with an update button." A message on every page gives both versions, with Update now, What's new, and Later. Later hides it until the next launch, or until a newer version comes out. The sidebar shows the version and a button to check by hand.
 
-**No screenshots in the app.** Guides are the timestamped videos in the app. "See pictures" links to wiki pages are planned, not built yet.
+**No screenshots in the app.** Guides are the timestamped videos in the app. Taking new screenshots would take too long, and other people's are not copied. The owner approved these instead:
+
+- Videos also cover the idols that are easy to miss, ending steps, the story choice, and some bosses and materials. Not every item needs one.
+- "See pictures" opens a wiki page in the player's browser, and says so. It sits in the opened video's bar. It moves to the row only when there is no video, or when videos are set to open on YouTube.
+- A row has at most one play button.
+- Links that would give away a later boss or the story choice stay inside the warning until the player opens it. Idol links show only in an opened area, on idols that are not found yet and still reachable.
+- [Every link, how it was confirmed, and how to change it](guide-links.md).
 
 ## Proposed design test
 

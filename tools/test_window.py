@@ -1,36 +1,95 @@
+import json
 import tempfile
 import threading
 import time
+import webbrowser
 from pathlib import Path
 
 import webview
 from werkzeug.serving import make_server
 
-from sekiro_tracker import app_settings, server
+from sekiro_tracker import app_settings, server, tracker
+
+CHECK_LINKS = """(() => {
+  const shown = (selector) => [...document.querySelectorAll(selector)].filter((el) => el.checkVisibility());
+  const go = (page) => { location.hash = `#/${page}`; showPage(); };
+  const open = (id) => { document.getElementById(id).closest("details").open = true; };
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(what); };
+  const crowded = () => [...document.querySelectorAll("li")].filter((li) =>
+    [...li.querySelectorAll("a[data-video-key]")].filter((a) => a.closest("li") === li).length > 1);
+  const owl = `[id="video-boss:owl_father"]`;
+
+  for (const mode of ["inline", "youtube"]) {
+    root.dataset.videos = mode;
+    openWarnings.clear();
+    for (const details of document.querySelectorAll("details")) details.open = false;
+    renderAll();
+    go("run");
+    expect(`${mode}: the home page shows links before anything is opened`, !shown(".page :is(a[data-video-key], .pictures)").length);
+    expect(`${mode}: the story choice has no link`, document.querySelector(`[id="video-choice:owl"]`));
+    open("area-castle");
+    expect(`${mode}: an opened area shows no idol links`, shown(`[id="video-idol:11110006"]`).length === 1);
+    open("warning-run-choice");
+    expect(`${mode}: the opened choice shows no link`, shown(`[id="video-choice:owl"]`).length === 1);
+    go("bosses");
+    expect(`${mode}: a boss with a warning shows its link early`, !shown(owl).length);
+    open("warning-boss-owl_father");
+    expect(`${mode}: an opened boss warning shows no link`, shown(owl).length === 1);
+    expect(`${mode}: a row has more than one play button`, !crowded().length);
+  }
+  root.dataset.videos = "inline";
+  document.querySelector(`[id="pictures-page:beads"]`).click();
+  return JSON.stringify(problems);
+})()"""
+
+
+def synthetic_save() -> bytes:
+    data = bytearray(0xA00484 + 10)
+    data[0] = data[0xA00484] = 1
+    return bytes(data)
+
+
+def wait_until(ready) -> None:
+    deadline = time.monotonic() + 20
+    while not ready() and time.monotonic() < deadline:
+        time.sleep(0.1)
 
 
 def main() -> None:
+    opened: list[str] = []
+    webbrowser.open = lambda url, *_: bool(opened.append(url)) or True
+    problems = ["the page never loaded"]
     with tempfile.TemporaryDirectory() as folder:
-        server.STATE_PATH = Path(folder) / "achievement_state.json"
+        save = Path(folder) / "S0000.sl2"
+        save.write_bytes(synthetic_save())
+        server.STATE_PATH = tracker.OUTPUT_PATH = Path(folder) / "achievement_state.json"
         app_settings.SETTINGS_PATH = Path(folder) / "settings.json"
+        app_settings.save_path = lambda: save
+        tracker.update_snapshot(save, None)
         httpd = make_server("127.0.0.1", 0, server.app, threaded=True)
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
         window = webview.create_window("Test", f"http://127.0.0.1:{httpd.server_port}", hidden=True)
         assert window
 
-        def save_from_the_page() -> None:
+        def use_the_page() -> None:
+            nonlocal problems
             try:
                 if window.events.loaded.wait(60):
                     window.evaluate_js('saveSetting("the theme", "theme", "dark"); null')
-                    deadline = time.monotonic() + 20
-                    while not app_settings.SETTINGS_PATH.exists() and time.monotonic() < deadline:
-                        time.sleep(0.1)
+                    wait_until(app_settings.SETTINGS_PATH.exists)
+                    ready = "Boolean(document.getElementById('area-castle') && endings.length)"
+                    wait_until(lambda: window.evaluate_js(ready))
+                    problems = json.loads(window.evaluate_js(CHECK_LINKS))
+                    wait_until(lambda: opened)
             finally:
                 window.destroy()
 
-        webview.start(save_from_the_page)
+        webview.start(use_the_page)
         httpd.shutdown()
         assert app_settings.load() == {"theme": "dark"}, "the app window can't save a change"
+    assert not problems, problems
+    assert len(opened) == 1 and "gamepressure.com" in opened[0], f"opened in the browser: {opened}"
     print("window ok")
 
 

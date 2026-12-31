@@ -50,10 +50,10 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 **Done when** the owner can publish a new guide without changing the save parser or UI code.
 
-## M5 · Companion interface — Dashboard merged, visual prototypes approved, rest proposed
+## M5 · Companion interface — Dashboard merged, video and picture links in review, rest proposed
 
 - [x] A [dashboard with a sidebar the player can hide](decisions.md#accepted-direction--2026-12-30), one page per category with its guides, and the current run as the home page. Merged in [PR #31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31).
-- [ ] Approved on 2026-12-30, not started. Make prototypes for visuals.
+- [ ] Approved on 2026-12-30. Add [videos and "See pictures" links](guide-links.md) for idols, ending steps, the story choice, bosses, and materials. Built and in review.
 - [ ] Proposed. Try the [design scenario](decisions.md#proposed-design-test) with a player in the Windows app.
 
 **Done when** a player can locate a missing item, use its guide, and confirm collection from that item's page, in a full or compact window.

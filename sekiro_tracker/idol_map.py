@@ -174,7 +174,7 @@ def get_areas(slot_data: bytes, playthrough: dict) -> list[dict]:
             if contradiction and status != "found":
                 status = "unknown"
             after = BOSS_NAMES[required] if status == "later" else ""
-            idols.append({"name": idol.name, "status": status, "after": after})
+            idols.append({"id": idol.flag, "name": idol.name, "status": status, "after": after})
         rows.append(
             {
                 "id": area.id,

@@ -273,11 +273,27 @@ function markFor(value) {
 
 const MARK_LABELS = { yes: "Collected", no: "Not yet", unknown: "Unknown, can't be read from the save" };
 
-function videoLink(url, keepSpace, key, name) {
+const linksFor = (key) => LINKS[key] || {};
+
+function picturesLink(key, name) {
+  const url = linksFor(key).pictures;
+  if (!url) return "";
+  const site = url.includes("fextralife") ? "Fextralife" : "Gamepressure";
+  return `<a class="pictures" href="${esc(url)}" target="_blank" rel="noopener" id="${esc(`pictures-${key}`)}" title="Opens ${site} in your browser" ` +
+         `aria-label="${esc(`See pictures: ${name}. Opens ${site} in your browser`)}">See pictures <span aria-hidden="true">↗</span></a>`;
+}
+
+function guideLinks(key, name, label) {
+  const { video } = linksFor(key);
+  const inPlayer = video && setting("videos", "inline") === "inline";
+  return videoLink(video, false, key, name, label) + (inPlayer ? "" : picturesLink(key, name));
+}
+
+function videoLink(url, keepSpace, key, name, label = "") {
   if (!url || !url.startsWith("https://")) {
     return keepSpace ? `<span class="video placeholder" aria-hidden="true"></span>` : "";
   }
-  return `<a class="video" href="${esc(url)}" target="_blank" rel="noopener" id="${esc(`video-${key}`)}" data-video-key="${esc(key)}" title="Watch video" aria-label="${esc(`Watch video: ${name}`)}">${PLAY_ICON}</a>`;
+  return `<a class="${label ? "guide" : "video"}" href="${esc(url)}" target="_blank" rel="noopener" id="${esc(`video-${key}`)}" data-video-key="${esc(key)}" data-name="${esc(name)}" title="Watch video" aria-label="${esc(`Watch video: ${name}`)}">${PLAY_ICON}${label}</a>`;
 }
 
 const player = document.createElement("div");
@@ -285,7 +301,7 @@ player.id = "video-player";
 player.hidden = true;
 player.setAttribute("role", "region");
 player.setAttribute("aria-label", "Video guide");
-player.innerHTML = `<div class="video-bar"><a class="video-external" target="_blank" rel="noopener">Open on YouTube</a>` +
+player.innerHTML = `<div class="video-bar"><a class="video-external" target="_blank" rel="noopener">Open on YouTube</a><span class="video-pictures"></span>` +
                    `<button type="button" class="video-close" aria-label="Close video">×</button></div>` +
                    `<iframe title="Video guide" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><span class="video-end" tabindex="0"></span>`;
 document.body.appendChild(player);
@@ -344,7 +360,7 @@ function placeVideo(animate = false) {
   document.querySelector(".video-slot")?.remove();
   if (!openVideoKey) return;
   const link = document.querySelector(`a[data-video-key="${CSS.escape(openVideoKey)}"]`);
-  if (!link || !link.getClientRects().length) { closeVideo(); return; }
+  if (!link?.checkVisibility()) { closeVideo(); return; }
   link.classList.add("playing");
   const after = link.closest("li") || link;
   const slot = document.createElement(after.tagName === "LI" ? "li" : "div");
@@ -372,10 +388,17 @@ document.addEventListener("click", (event) => {
   openVideoKey = link.dataset.videoKey;
   playerFrame.src = src;
   player.querySelector(".video-external").href = link.href;
+  const pictures = player.querySelector(".video-pictures");
+  pictures.innerHTML = picturesLink(openVideoKey, link.dataset.name);
+  pictures.firstChild?.removeAttribute("id");
   player.hidden = false;
   placeVideo(true);
   if (event.detail === 0) player.querySelector(".video-close").focus();
 });
+document.addEventListener("toggle", () => {
+  if (openVideoKey && !document.querySelector("a.playing")?.checkVisibility()) closeVideo();
+}, true);
+
 function dismissVideo() {
   document.querySelector("a.playing")?.focus();
   closeVideo(true);
@@ -384,7 +407,7 @@ function dismissVideo() {
 player.querySelector(".video-close").addEventListener("click", dismissVideo);
 
 function videoStops() {
-  const stops = [...document.querySelectorAll(".page :is(a, button, input, select, summary)")].filter((el) => el.getClientRects().length);
+  const stops = [...document.querySelectorAll(".page :is(a, button, input, select, summary)")].filter((el) => el.checkVisibility());
   const link = document.querySelector("a.playing");
   return { link, next: stops[stops.indexOf(link) + 1], last: stops.at(-1) };
 }
@@ -561,7 +584,7 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities, materials) {
   const entries = Object.entries(quantities);
   const checkRows = (group) => entries
     .filter(([, info]) => info.checkbox && (info.group || "") === group)
-    .map(([name, info]) => ({ name, collected: info.complete, video: info.video }));
+    .map(([name, info]) => ({ name, collected: info.complete, video: info.video || linksFor(`item:${info.id}`).video }));
   renderChecklist(textsEl, checkRows(""), { videos: true });
   const ninjutsuRows = checkRows("ninjutsu");
   renderChecklist(ninjutsuEl, ninjutsuRows, { videos: true });
@@ -571,7 +594,7 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities, materials) {
   for (const [name, info] of entries.filter(([, info]) => !info.checkbox)) {
     const li = document.createElement("li");
     li.innerHTML = `
-      <div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${esc(accountText(materials[name]))}</span>${videoLink(info.video, false, `qty:${name}`, name)}</div>
+      <div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${esc(accountText(materials[name]))}</span>${guideLinks(`item:${info.id}`, name)}</div>
       ${recordWarning(materials[name])}
       <p class="held-note">Whole account.${info.context ? ` ${esc(info.context)}` : ""}</p>
       <p class="held-note">${esc(characterNote(info))}</p>
@@ -592,9 +615,9 @@ function placeStatus({ found, total, status, after }, ever, atLeast) {
   return { label: total > 1 ? `${text} · ${total} here` : text, mark };
 }
 
-function statusItem(name, { label, mark }, kind) {
+function statusItem(name, { label, mark }, kind, links = "") {
   return `<li class="${kind}"><span class="mark ${mark}" aria-hidden="true"></span>` +
-         `<span>${esc(name)}</span> <span class="region-tag">${esc(label)}</span></li>`;
+         `<span>${esc(name)}</span> <span class="region-tag">${esc(label)}</span>${links}</li>`;
 }
 
 function placeDetails(name, run, account) {
@@ -630,11 +653,11 @@ function placeDetails(name, run, account) {
     `</details>`;
 }
 
-function warningDetails(key, name, warning) {
+function warningDetails(key, name, warning, links = "") {
   if (!warning) return "";
   return `<details class="warning" data-warning="${esc(key)}">` +
          `<summary id="${esc(`warning-${key}`)}" aria-label="${esc(`${warning.summary}: ${name}`)}">${esc(warning.summary)}</summary>` +
-         `<p>${esc(warning.detail)}</p></details>`;
+         `<p>${esc(warning.detail)}</p>${links && `<div class="opened-links">${links}</div>`}</details>`;
 }
 
 const openWarnings = new Set();
@@ -670,12 +693,13 @@ function renderBossCards(listEl, bosses) {
     const mark = markFor(boss.defeated);
     li.className = `boss-card ${mark}`;
     const status = `<span class="mark ${mark}" role="img" aria-label="${BOSS_MARK_LABELS[mark]}"></span>`;
-    li.innerHTML = `<div class="boss-top">${status}${videoLink(boss.video, false, `boss:${boss.id}`, boss.name)}</div>` +
+    const links = guideLinks(`boss:${boss.id}`, boss.name, boss.warning ? "Watch video" : "");
+    li.innerHTML = `<div class="boss-top">${status}${boss.warning ? "" : links}</div>` +
                    `<h3>${esc(boss.name)}</h3>` +
                    `<span class="region-tag">${esc(boss.region)}</span>` +
                    achievementLine(boss.achievement) +
                    (boss.note ? `<span class="boss-note">${esc(boss.note)}</span>` : "") +
-                   warningDetails(`boss-${boss.id}`, boss.name, boss.warning);
+                   warningDetails(`boss-${boss.id}`, boss.name, boss.warning, links);
     listEl.appendChild(li);
     markNew(li, `bosses:${boss.name}`, boss.defeated);
   }
@@ -741,7 +765,8 @@ function renderRun(entry) {
 
   const choice = document.createElement("li");
   choice.className = `run-choice${run.choice_next ? " next" : ""}`;
-  choice.innerHTML = warningDetails("run-choice", "this run's bosses", run.choice);
+  choice.innerHTML = warningDetails("run-choice", "this run's bosses", run.choice,
+    run.route === "open" ? guideLinks("choice:owl", "the story choice", "Watch video") : "");
 
   for (const boss of run.bosses) {
     if (boss.id === "great_shinobi_owl" && run.choice) listEl.appendChild(choice);
@@ -780,6 +805,11 @@ function areaSummary({ status, found, idols }) {
   return { label: (all ? `All ${found} idols found` : `${found} of ${idols.length} idols found`) + extra.join(""), mark: all ? "yes" : "part" };
 }
 
+function idolLinks({ id, name, status }) {
+  const key = `idol:${id}`;
+  return ["found", "closed"].includes(status) && key !== openVideoKey ? "" : guideLinks(key, name);
+}
+
 function renderAreas(areas) {
   const listEl = document.getElementById("areas-list");
   const count = document.getElementById("areas-count");
@@ -803,7 +833,7 @@ function renderAreas(areas) {
       (area.note ? `<p>${esc(area.note)}</p>` : "") +
       `<ul>${area.idols.map((idol) => {
         const { label, mark } = FOUND_STATUS[idol.status];
-        return statusItem(idol.name, { label: idol.after ? `${label} ${idol.after}` : label, mark }, idol.status);
+        return statusItem(idol.name, { label: idol.after ? `${label} ${idol.after}` : label, mark }, idol.status, idolLinks(idol));
       }).join("")}</ul></details>`;
     listEl.appendChild(li);
   }
@@ -1282,9 +1312,9 @@ function drawEndings(container) {
       ? `<span class="count done">Complete</span>`
       : `<span class="count">${usable ? doneCount : "–"} / ${ending.requirements.length}</span>`;
     const guide = ending.video && ending.video.startsWith("https://")
-      ? `<a class="guide" href="${esc(ending.video)}" target="_blank" rel="noopener" id="${esc(`video-ending:${ending.name}`)}" data-video-key="${esc(`ending:${ending.name}`)}">${PLAY_ICON}Watch the ending guide</a>`
+      ? `<a class="guide" href="${esc(ending.video)}" target="_blank" rel="noopener" id="${esc(`video-guide:${ending.id}`)}" data-video-key="${esc(`guide:${ending.id}`)}">${PLAY_ICON}Watch the ending guide</a>`
       : "";
-    block.innerHTML = `<h3><span>${esc(ending.name)}</span>${progress}</h3>${guide}` +
+    block.innerHTML = `<h3><span>${esc(ending.name)}</span>${progress}</h3><div class="ending-links">${guide}${picturesLink(`ending:${ending.id}`, ending.name)}</div>` +
                       warningDetails(`ending-${ending.id}`, ending.name, ending.warning);
 
     const ul = document.createElement("ul");
@@ -1292,7 +1322,7 @@ function drawEndings(container) {
       const li = document.createElement("li");
       const checkboxId = controlId(`req-${req.id}`, selectedSlot, character);
       li.innerHTML = `<input type="checkbox" id="${esc(checkboxId)}" ${ticked.has(req.id) ? "checked" : ""} ${usable ? "" : "disabled"}>` +
-                      `<label for="${esc(checkboxId)}">${esc(req.text)}</label>`;
+                      `<label for="${esc(checkboxId)}">${esc(req.text)}</label>${guideLinks(`step:${req.id}`, req.text)}`;
       ul.appendChild(li);
 
       li.querySelector("input").addEventListener("change", (event) => toggleRequirement(ending, req, event.target.checked));
@@ -1302,6 +1332,10 @@ function drawEndings(container) {
   }
   renderTotal("endings", results);
   placeVideo();
+}
+
+for (const [page, name] of [["beads", "prayer beads"], ["gourds", "gourd seeds"]]) {
+  document.querySelector(`[data-page="${page}"] .panel-note`).insertAdjacentHTML("beforeend", ` ${picturesLink(`page:${page}`, name)}`);
 }
 
 const UPDATE_CHECK_MS = 4 * 60 * 60 * 1000;

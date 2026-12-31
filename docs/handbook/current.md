@@ -33,14 +33,14 @@ These PRs are also in main.
 - Prepare v2.0.0. The public README and the [release steps](../../CONTRIBUTING.md#windows-builds-and-releases) are being updated first. Nothing has been tagged or published.
 - Fix the character mix-up: M2.2b, and the checklist part of M2.2c, on the [roadmap](roadmap.md). Built and in review. [How it works](architecture.md#which-character-is-it).
 - Review every tip in the app against several wikis. The review is written, and the owner is going over the wording.
-- Make prototypes for visuals.
+- Add videos and "See pictures" links, from the prototype the owner approved. Built and in review. Six links are [waiting for the owner's check](guide-links.md#for-the-owner-to-check) during Windows testing.
 - Make it obvious when the app is out of date, with [a message and a button to check](decisions.md#accepted-direction--2026-12-30). Built and in review. It was checked in a browser with a faked release. A real download, restart, and rollback still need Windows.
 
 Reviews go back to the Astra review chat, now that its allowance should have reset.
 
 **New branch flow** — Every branch now starts from `dev` and its PR goes to `dev`. [How it works](../../CONTRIBUTING.md#branches).
 
-**Next step** — Finish the work for v2.0.0 on `dev`, then test the combined `dev` build on Windows with the game before it goes to `main`. v1.0.0 has no updater, so its players must download v2.0.0 by hand. The update button can be [tried without publishing](../../CONTRIBUTING.md#try-the-update-button-before-publishing). In the same visit, run the [live Windows checks](character-identity.md#live-windows-checks), check the achievement list against a real Steam cache (check 10), check the run's bosses and idols against the owner's own characters, and [check a few scales or Lapis Lazuli](research.md#check-one-scale-or-lapis-lazuli). No results are recorded yet. The character mix-up fix was built before those results exist. It relies on play time going down only when a slot is reused or a backup is restored, so checks 4 to 8 matter most. If play time drops in normal play or in New Game+, the tracker would ask when it shouldn't, but it would lose nothing.
+**Next step** — Finish the work for v2.0.0 on `dev`, then test the combined `dev` build on Windows with the game before it goes to `main`. v1.0.0 has no updater, so its players must download v2.0.0 by hand. The update button can be [tried without publishing](../../CONTRIBUTING.md#try-the-update-button-before-publishing). In the same visit, play a few videos from their start times, open a "See pictures" link, and check the [six marked links](guide-links.md#for-the-owner-to-check). Also run the [live Windows checks](character-identity.md#live-windows-checks), check the achievement list against a real Steam cache (check 10), check the run's bosses and idols against the owner's own characters, and [check a few scales or Lapis Lazuli](research.md#check-one-scale-or-lapis-lazuli). No results are recorded yet. The character mix-up fix was built before those results exist. It relies on play time going down only when a slot is reused or a backup is restored, so checks 4 to 8 matter most. If play time drops in normal play or in New Game+, the tracker would ask when it shouldn't, but it would lose nothing.
 
 Use a fresh clone on the Windows desktop, because main's history was rewritten on 2026-12-29 at the owner's request. Do not merge branches created before then. The other [follow-up cards](achievement-requirements.md#proposed-follow-up-cards), the rest of M3, the rest of M2.2c, and the rest of M2.3 still need approval.
 
@@ -55,7 +55,7 @@ Use a fresh clone on the Windows desktop, because main's history was rewritten o
 | Bosses | Steam account achievements, plus three bosses read from the save, with warnings for those that can be missed |
 | Current run | Which main bosses the selected character has beaten, what is up next, and what a story choice closed. Also which of the 55 idols they have found in each area, with the missing ones named. |
 | Endings | Four manual requirement lists for each character, each with a warning |
-| Guidance | Video links attached to individual entries |
+| Guidance | Video links attached to individual entries, and [wiki picture links](guide-links.md) for some |
 
 The requirements behind the other achievements are researched but not tracked. Skill tracking, route planning, and progress-aware advice remain future work.
 

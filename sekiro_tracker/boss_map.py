@@ -15,7 +15,6 @@ class Boss:
     items: tuple[int, ...] = ()
     achievement: str = ""
     note: str = ""
-    video: str = ""
     warning: RouteWarning | None = None
 
 
@@ -40,11 +39,11 @@ REQUIRED_BOSSES: list[Boss] = [
 
 HIDDEN_BOSSES: list[Boss] = [
     Boss("great_serpent", "Great Serpent", "Sunken Valley", achievement="Great Serpent",
-         note="Needs Puppeteer Ninjutsu, kite route from Senpou Temple", video=""),
+         note="Needs Puppeteer Ninjutsu, kite route from Senpou Temple"),
     Boss("great_colored_carp", "Great Colored Carp", "Fountainhead Palace", achievement="Great Colored Carp",
-         note="Feed it Truly Precious Bait from a Pot Noble", video="", warning=BOSS_NEEDS_REFUSAL),
+         note="Feed it Truly Precious Bait from a Pot Noble", warning=BOSS_NEEDS_REFUSAL),
     Boss("guardian_ape_severed", "Guardian Ape (Mortal Blade)", "Ashina Depths", achievement="Guardian Ape Immortality Severed",
-         note="After winning the second fight, finish the ape with the Mortal Blade", video=""),
+         note="After winning the second fight, finish the ape with the Mortal Blade"),
 ]
 # fmt: on
 
@@ -88,7 +87,6 @@ def _rows(
             "achievement": boss.achievement,
             "note": boss.note,
             "warning": asdict(boss.warning) if boss.warning else None,
-            "video": boss.video,
             "defeated": defeated,
         })
     return rows
