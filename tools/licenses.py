@@ -10,6 +10,9 @@ LICENSE_NAMES = re.compile(r"(licen[cs]e|copying|notice|authors)", re.I)
 EXTRA_TEXTS = {
     "proxy-tools": "proxy_tools.txt",
     "domJSON (part of pywebview)": "domJSON.txt",
+    "Native Promise Only (part of pywebview)": "native-promise-only.txt",
+    "Symbol-ES6 (part of pywebview)": "symbol-es6.txt",
+    "optparse (part of click)": "optparse.txt",
     "Microsoft WebView2 SDK (part of pywebview)": "WebView2.txt",
     "Software included in Python": "Python components.txt",
 }
@@ -18,6 +21,11 @@ PYTHON_FILES = re.compile(
     r"|(_\w+|pyexpat|select|unicodedata)\.pyd|base_library\.zip",
     re.I,
 )
+HOLDER = re.compile(
+    r"(?i:copyright|\(c\)|©)(?:[\W\d]|(?i:c)\))*(?:by |present )*([A-Z][\w.]*(?: (?!All\b)[A-Z][\w.]*)*)"
+)
+CLAIM = re.compile(r"@license|:license:|licen[cs]ed under|\b(MIT|BSD|Apache|GPL)\b.{0,20}licen[cs]e", re.I)
+SCRIPTS = (".js", ".py", ".css", ".html")
 
 
 def normal(name: str) -> str:
@@ -100,6 +108,41 @@ def missing(names: list[str], modules: set[str], text: str) -> list[str]:
     return problems
 
 
+def nested(scripts: dict[str, str], text: str) -> list[str]:
+    sections: dict[str, str] = {}
+    parts = re.split(r"^={78}\n(.+)\n={78}$", text, flags=re.M)
+    for heading, body in zip(parts[1::2], parts[2::2]):
+        part = re.search(r"\(part of (\S+)\)$", heading)
+        package = part[1] if part else heading.split()[0]
+        sections[package] = sections.get(package, "") + " " + " ".join(body.split())
+    owners = metadata.packages_distributions()
+    problems = []
+    for name, script in sorted(scripts.items()):
+        folder = re.split(r"[/.]", name)[0]
+        notices = " ".join(sections.get(normal(owner), "") for owner in owners.get(folder, []))
+        holders = {found[1].rstrip(".") for line in script.splitlines() for found in HOLDER.finditer(line)}
+        problems += [f"{name} ({holder})" for holder in sorted(holders) if holder not in notices]
+        if not holders and CLAIM.search(script):
+            problems.append(f"{name} (names a license but no owner)")
+    return problems
+
+
+def module_scripts(modules: list[str], folder: Path) -> dict[str, str]:
+    found = {}
+    for module in modules:
+        if module.split(".")[0] in sys.stdlib_module_names | {"sekiro_tracker"}:
+            continue
+        path = folder.joinpath(*module.split("."))
+        for source in (path / "__init__.py", path.with_name(path.name + ".py")):
+            if source.exists():
+                found[source.relative_to(folder).as_posix()] = source.read_text("utf-8")
+                break
+        else:
+            if not path.is_dir():
+                raise SystemExit(f"No source to check for {module}")
+    return found
+
+
 def check(exe: str) -> None:
     from PyInstaller.archive.readers import CArchiveReader
 
@@ -107,11 +150,17 @@ def check(exe: str) -> None:
     names = [name for name, entry in archive.toc.items() if entry[-1] == "b"]
     page = next(name for name in archive.toc if name.replace("\\", "/") == "web/licenses.txt")
     text = archive.extract(page).decode("utf-8").replace("\r\n", "\n")
-    modules = {name.split(".")[0] for name in archive.open_embedded_archive("PYZ.pyz").toc}
-    problems = missing(names, modules, text)
+    bundled = list(archive.open_embedded_archive("PYZ.pyz").toc)
+    modules = {name.split(".")[0] for name in bundled}
+    scripts = module_scripts(bundled, Path(str(metadata.distribution("pywebview").locate_file(""))))
+    for name in names:
+        path = name.replace("\\", "/")
+        if path.endswith(SCRIPTS) and not path.startswith("web/"):
+            scripts[path] = archive.extract(name).decode("utf-8")
+    problems = missing(names, modules, text) + nested(scripts, text)
     if problems:
         raise SystemExit("No license in the app for: " + ", ".join(problems))
-    print(f"licenses ok: {len(names)} files and {len(modules)} modules covered")
+    print(f"licenses ok: {len(names)} files and {len(modules)} modules covered, {len(scripts)} scripts read")
 
 
 if __name__ == "__main__":

@@ -1,3 +1,11 @@
+From the header of dom_json.js, the copy inside pywebview:
+
+@author Alex Zaslavsky
+@version 0.1.2
+@license The MIT License: Copyright (c) 2013 Alex Zaslavsky
+
+From LICENSE.md in its repository, https://github.com/azaslavsky/domJSON:
+
 ##License
 
 The MIT License (MIT)
