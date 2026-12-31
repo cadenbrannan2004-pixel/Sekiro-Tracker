@@ -186,7 +186,7 @@ def test_a_missing_app_that_cannot_be_put_back_is_a_failed_rollback(app: App) ->
 def test_the_backup_goes_only_after_the_new_version_started(app: App) -> None:
     updater.install(app.update())
     updater.remove_leftover()
-    with pytest.raises(ValueError, match="already updated"):
+    with pytest.raises(ValueError, match="file changed while this copy was open"):
         updater.install(app.update())
     assert app.files() == {app.exe.name: NEW, app.old.name: OLD}
     app.restart()

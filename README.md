@@ -22,10 +22,12 @@ Sekiro doesn't have a built-in completion tracker, and many collectibles (like P
 **If an update goes wrong:** the app tries to put the old version back by itself, but that can fail too. If the app is gone, or you open it and no window shows up:
 
 1. Close every open Sekiro Tracker. If there's no window to close, press Ctrl+Shift+Esc and end every `SekiroTracker` in Task Manager.
-2. Go to the folder you keep the app in. If there's a `SekiroTracker.exe`, move it to another folder.
-3. Rename `SekiroTracker.exe.old` to `SekiroTracker.exe` and open it.
+2. Go to the folder you keep the app in. Windows hides the ends of file names, so turn on **File name extensions** in File Explorer's **View** menu (on Windows 11 it's under **View**, then **Show**).
+3. Make sure `SekiroTracker.exe.old` is there before you move anything! If you renamed the app, these files use your name for it instead.
+4. If there's a `SekiroTracker.exe`, move it to another folder.
+5. Rename `SekiroTracker.exe.old` to `SekiroTracker.exe` and open it.
 
-No `.old` file, or it still won't open? Download the [latest release](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/releases/latest) again and use that.
+No `.old` file, or it still won't open? Download the [latest release](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/releases/latest) again and use that. If that one won't open either, grab an earlier one from the [releases page](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/releases).
 
 Your checklists and settings are saved in `%APPDATA%\SekiroTracker`, so moving or replacing the exe never loses your progress.
  
