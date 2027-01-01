@@ -1,4 +1,5 @@
 
+import os
 import time
 from pathlib import Path
 
@@ -10,6 +11,9 @@ from .stats_reader import read_stats
 
 OUTPUT_PATH = PROJECT_ROOT / "achievement_state.json"
 SNAPSHOT_FORMAT = 2
+FAILED_READS_BEFORE_WARNING = 3
+
+save_problem: tuple[Path | None, str] | None = None
 
 
 def _file_version(path: Path) -> tuple[int, int]:
@@ -59,23 +63,35 @@ def update_snapshot(save_path: Path, last_version: tuple[int, int] | None) -> tu
     return version
 
 
+def problem_with(save_path: Path | None) -> str:
+    return save_problem[1] if save_problem and save_problem[0] == save_path else ""
+
+
 def run():
+    global save_problem
     save_path = None
     last_version = None
     last_error = None
+    failed_reads = 0
 
     while True:
         interval = app_settings.refresh_seconds()
         try:
             current = app_settings.save_path()
             if current != save_path:
-                save_path, last_version, last_error = current, None, None
-                print(f"Watching: {save_path}" if save_path else
-                      "Could not auto-locate S0000.sl2. Set its location in the dashboard's Settings tab.")
-            if save_path is not None:
-                last_version = update_snapshot(save_path, last_version)
-            last_error = None
+                save_path, last_version, last_error, failed_reads = current, None, None, 0
+                print(f"Watching: {save_path}")
+            if save_path is None:
+                raise FileNotFoundError("no Sekiro save was found")
+            last_version = update_snapshot(save_path, last_version)
+            last_error, failed_reads, save_problem = None, 0, None
         except Exception as exc:
+            failed_reads = 0 if isinstance(exc, StateFileError) else failed_reads + 1
+            if failed_reads == 0:
+                save_problem = None
+            elif failed_reads >= FAILED_READS_BEFORE_WARNING:
+                missing = save_path is None or not os.path.exists(save_path)
+                save_problem = save_path, "missing" if missing else "unreadable"
             if str(exc) != last_error:
                 last_error = str(exc)
                 print(f"Could not update progress, will retry: {exc}")

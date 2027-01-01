@@ -17,12 +17,14 @@ NUM_SLOTS = 10
 ACTIVE_FLAGS_OFFSET = 0xA00484
 
 
-def default_save_path() -> Path | None:
+def default_save_folder() -> Path | None:
     appdata = os.environ.get("APPDATA")
-    if not appdata:
-        return None
-    root = Path(appdata) / "Sekiro"
-    if not root.exists():
+    return Path(appdata) / "Sekiro" if appdata else None
+
+
+def default_save_path() -> Path | None:
+    root = default_save_folder()
+    if root is None or not root.exists():
         return None
 
     active = active_steam_id64()

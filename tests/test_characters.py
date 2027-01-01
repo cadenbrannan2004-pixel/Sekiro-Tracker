@@ -803,7 +803,8 @@ def test_a_locked_ending_shows_while_asking_and_without_characters(app: App) -> 
     assert app.state()["endings_completed"] == ["shura"]
     (app.root / "achievement_state.json").unlink()
     answer = app.client.get("/api/state")
-    assert answer.status_code == 404
+    assert answer.status_code == 200
+    assert answer.get_json()["slots"] == {}
     assert answer.get_json()["endings_completed"] == ["shura"]
 
 

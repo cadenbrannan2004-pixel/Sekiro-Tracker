@@ -1141,6 +1141,7 @@ function renderView() {
   const slots = lastData.slots || {};
   const ids = Object.keys(slots);
   if (ids.length && !(selectedSlot in slots)) selectedSlot = ids[0];
+  renderSaveProblem();
   renderTabs(slots);
   renderQuestion(slots);
   renderCopiedNotice();
@@ -1200,19 +1201,57 @@ function agoText(seconds) {
 
 let connected = false;
 
+const saveProblemBox = document.getElementById("save-problem");
+
+function saveProblemText() {
+  const old = lastData.waiting === undefined ? "This is the last progress the tracker read, so it may be out of date. " : "";
+  if (lastData.save_problem === "unreadable") {
+    return {
+      status: "Can't read your save",
+      title: "The tracker can't read your save right now.",
+      detail: `${old}It will keep trying. If this message stays, restart the tracker or choose another save in Settings.`,
+    };
+  }
+  return old
+    ? { status: "Save file missing", title: "Your save file is missing.", detail: `${old}If you moved the file, choose it again in Settings.` }
+    : { status: "No save found", title: "No Sekiro save was found.", detail: "Play until the game saves, such as by resting at an idol. If you already have a save, choose it in Settings." };
+}
+
+function renderSaveProblem() {
+  const problem = lastData.save_problem ? saveProblemText() : null;
+  const text = problem ? `<strong>${problem.title}</strong> ${problem.detail}` : "";
+  const line = saveProblemBox.querySelector("p");
+  if (line.innerHTML === text) return;
+  const hadFocus = saveProblemBox.contains(document.activeElement);
+  saveProblemBox.hidden = !problem;
+  line.innerHTML = text;
+  if (!problem && hadFocus) focusPage();
+}
+
+saveProblemBox.querySelector("a").addEventListener("click", (event) => {
+  event.preventDefault();
+  location.hash = "#/settings";
+  showPage();
+  pathInput.scrollIntoView({ block: "center" });
+  pathInput.focus({ preventScroll: true });
+});
+
 function renderConnected() {
   if (!connected || !lastData) return;
+  const updated = lastData.updated ? ` · updated ${agoText(Date.now() / 1000 - lastData.updated)}` : "";
+  if (lastData.save_problem) {
+    setStatus(saveProblemText().status, "error", updated);
+    return;
+  }
   if (lastData.waiting) {
-    setStatus("Waiting for this save to be read…");
+    setStatus("Save found. Reading it now…");
     return;
   }
   if (!Object.keys(lastData.slots || {}).length) {
-    setStatus("no active save slots found", "error");
+    setStatus("No characters in this save yet");
     return;
   }
-  const file = lastData.save_file || "save file";
-  const updated = lastData.updated ? ` · updated ${agoText(Date.now() / 1000 - lastData.updated)}` : "";
-  setStatus(`Watching ${file}`, "ok", updated);
+  setStatus(`Watching ${lastData.save_file || "your save"}`, "ok", updated);
 }
 
 async function readState() {
@@ -1227,17 +1266,13 @@ async function readState() {
 function applyState(result) {
   connected = Boolean(result?.ok);
   if (result && syncAfterPoll) syncSaved();
-  if (!result) setStatus("server unreachable, is server.py running?", "error");
+  if (!result) setStatus("The tracker stopped responding. Close it and open it again.", "error");
   else if (connected) {
     lastData = result.body;
     renderConnected();
     renderAll();
   } else {
-    setStatus(result.body.error || `error ${result.status}`, "error");
-    if (result.status === 404 && result.body.achievements) {
-      lastData = { waiting: true, slots: {}, achievements: result.body.achievements, endings_completed: result.body.endings_completed, bosses: result.body.bosses };
-      renderAll();
-    }
+    setStatus(result.body.error || "The tracker had a problem. Close it and open it again.", "error");
   }
   stateChecked = true;
   showPage();

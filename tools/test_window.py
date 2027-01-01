@@ -233,6 +233,32 @@ def check_endings(window: webview.Window, steam: dict[str, bool], folder: Path) 
     return problems
 
 
+def check_save_problems(window: webview.Window, folder: Path) -> list[str]:
+    save = app_settings.save_path()
+    shown = "saveProblemBox.checkVisibility() && saveProblemBox.textContent.includes(%s)"
+    kept = " && document.querySelectorAll('#slot-tabs button').length === 1"
+    problems: list[str] = []
+
+    def expect(what: str, check: str) -> None:
+        wait_until(lambda: window.evaluate_js(f"Boolean({check})"))
+        if not window.evaluate_js(f"Boolean({check})"):
+            problems.append(what)
+
+    for kind, text in (("unreadable", "can't read your save"), ("missing", "is missing")):
+        tracker.save_problem = save, kind
+        expect(f"{kind}: no warning, or the progress is gone", shown % json.dumps(text) + kept)
+        window.evaluate_js("saveProblemBox.querySelector('a').click(); null")
+        expect(f"{kind}: the link didn't open the save location",
+               "openPage === 'settings' && document.activeElement === pathInput")
+        tracker.save_problem = None
+        expect(f"{kind}: the warning stayed", "!saveProblemBox.checkVisibility()" + kept)
+    app_settings.save_path = lambda: folder / "nothing here"
+    expect("no save: the page doesn't say so", shown % json.dumps("No Sekiro save was found"))
+    app_settings.save_path = lambda: save
+    expect("no save: the message stayed", "!saveProblemBox.checkVisibility()" + kept)
+    return problems
+
+
 def check_item_links(window: webview.Window) -> list[str]:
     problems: list[str] = []
 
@@ -291,6 +317,7 @@ def main() -> None:
                     wait_until(lambda: opened)
                     problems += check_item_links(window)
                     problems += check_endings(window, steam, Path(folder))
+                    problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)
             finally:

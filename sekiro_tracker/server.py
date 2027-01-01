@@ -4,6 +4,7 @@ import secrets
 import threading
 import time
 from dataclasses import asdict
+from pathlib import Path
 
 from . import PROJECT_ROOT, StateFileError, load_json
 from flask import Flask, Response, jsonify, request, send_file, send_from_directory
@@ -13,9 +14,9 @@ from .achievement_catalog import get_achievement_list
 from .boss_map import get_account_bosses
 from .endings import ENDINGS, completed_endings
 from .farming_map import get_farming
-from .save_reader import default_save_path, save_owner_steam_id64
+from .save_reader import default_save_folder, default_save_path, save_owner_steam_id64
 from .steam_achievements import read_achievements
-from .tracker import SNAPSHOT_FORMAT
+from .tracker import SNAPSHOT_FORMAT, problem_with
 
 APP_ROOT = PROJECT_ROOT
 STATE_PATH = APP_ROOT / "achievement_state.json"
@@ -173,16 +174,28 @@ def static_files(filename):
     return send_from_directory(WEB_DIR, filename)
 
 
-def _read_snapshot(save_path) -> dict | None:
-    state = load_json(STATE_PATH, None)
-    if state is not None and (save_path is None or state.get("source") != str(save_path)
-                              or state.get("format") != SNAPSHOT_FORMAT):
-        return {"waiting": save_path is not None, "slots": {}}
-    return state
+def _is_from(source: str, save_path) -> bool:
+    if save_path is not None:
+        return source == str(save_path)
+    folder = default_save_folder()
+    return folder is not None and Path(source).is_relative_to(folder)
+
+
+def _read_snapshot(save_path) -> dict:
+    state = load_json(STATE_PATH, {})
+    if state.get("format") == SNAPSHOT_FORMAT and _is_from(state.get("source", ""), save_path):
+        return state
+    return {"waiting": save_path is not None, "slots": {}}
+
+
+def _save_problem(state: dict, save_path) -> str:
+    if "waiting" in state and (save_path is None or not os.path.exists(save_path)):
+        return "missing"
+    return problem_with(save_path)
 
 
 def _editable_snapshot() -> dict:
-    state = _read_snapshot(app_settings.save_path()) or {}
+    state = _read_snapshot(app_settings.save_path())
     if not state.get("slots"):
         raise characters.ChangedError("The tracker hasn't read this save yet")
     if state.get("characters_error"):
@@ -190,8 +203,8 @@ def _editable_snapshot() -> dict:
     return state
 
 
-def _account_achievements(state: dict | None, save_path) -> dict[str, bool | None] | None:
-    if state and "account" in state:
+def _account_achievements(state: dict, save_path) -> dict[str, bool | None] | None:
+    if "account" in state:
         steam_id = int(state["account"] or 0)
     else:
         steam_id = save_owner_steam_id64(save_path) if save_path else None
@@ -205,13 +218,7 @@ def api_state():
     achievements = _account_achievements(state, save_path)
     achievement_list = get_achievement_list(achievements)
 
-    if state is None:
-        return jsonify({"error": "achievement_state.json not found yet -- "
-                                  "is tracker.py running?",
-                        "achievements": achievement_list,
-                        "endings_completed": completed_endings(achievements),
-                        "bosses": get_account_bosses(achievements, [])}), 404
-
+    state["save_problem"] = _save_problem(state, save_path)
     state.pop("source", None)
     state.pop("format", None)
     account = state.pop("account", None)
