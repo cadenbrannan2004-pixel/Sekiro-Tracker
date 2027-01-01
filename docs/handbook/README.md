@@ -29,14 +29,13 @@ For a chat without repository instructions, share this starting prompt.
 
 ## Project workflow
 
-The owner chose continuing T3 chats to keep decisions together and give implementation an independent review.
+The owner chose continuing T3 chats to keep decisions together and give implementation an independent review. Since 2027-01-01 the project is run from the owner's Windows PC. These chats replace the ones on the owner's other device, and there is no separate UI design chat any more.
 
-- [Sekiro Tracker · Orchestration](t3-thread://v2/5b492888-302b-4851-8532-267dbec0d06f/b1b40085-c20a-4e87-ad37-fe3af8199acf) coordinates all changes and decisions with the owner, assigns work, evaluates findings and reports results.
-- [Sekiro Tracker · Implementation](t3-thread://v2/5b492888-302b-4851-8532-267dbec0d06f/mcp:0e628309-f1f4-4bec-9408-cf156d1b7835) uses Opus 5.6 at medium effort for coding, tests and fixes.
-- [Sekiro Tracker · UI design](t3-thread://v2/5b492888-302b-4851-8532-267dbec0d06f/mcp:launch:50ec1ea47ddffbf7cba74d2b2c59e4228eaedd6f824ee26e2b9183a273192bb3) designs and builds changes to the interface, and has the look checked against current design standards before review.
-- [Sekiro Tracker · Code and PR review](t3-thread://v2/5b492888-302b-4851-8532-267dbec0d06f/mcp:9d10e4a9-f47c-42ff-b003-124ae091bee7) uses Astra 6.3 to review each code change and every PR, report findings to the orchestrator and recheck fixes.
+- [Sekiro Tracker · Orchestration](t3-thread://v2/72c53f9e-80de-499b-bf16-e959f8d56855/d41a9000-bb83-4d15-b593-f88738dddf15) coordinates all changes and decisions with the owner, assigns work, evaluates findings and reports results.
+- [Sekiro Tracker · Implementation](t3-thread://v2/72c53f9e-80de-499b-bf16-e959f8d56855/mcp:launch:6eb2234cdb489997758e1458759eecae72f41483b8951db384fd387bd5a205c6) uses Opus 5.6 at medium effort for coding, interface design, tests, docs and fixes.
+- [Sekiro Tracker · Code and PR review](t3-thread://v2/72c53f9e-80de-499b-bf16-e959f8d56855/mcp:launch:2662f60b06e799f022f7a07977747ae7632fb2536a36b2b1c95f6a13008c85fa) uses Astra 6.3 to review each code change and every PR, report findings to the orchestrator and recheck fixes.
 
-The orchestrator sends the approved scope to implementation, or to UI design when the look or layout changes, sends the resulting diff or PR to review and routes fixes back through the same chat before closing the work.
+The orchestrator sends the approved scope to implementation, sends the resulting diff or PR to review and routes fixes back through the same chat before closing the work.
 
 Every branch starts from `origin/dev` and its PR goes to `dev`. The owner tests the combined `dev` build on Windows, then one release PR goes from `dev` to `main`. The steps, and the exception for urgent fixes, are in [the release guide](releasing.md#branches).
 
