@@ -661,8 +661,10 @@ function keepOpenAndFocused(container, render) {
     else openWarnings.delete(dataset.warning);
   }
   const focusedId = container.contains(document.activeElement) ? document.activeElement.id : "";
+  const top = scrollY;
   render();
   for (const details of container.querySelectorAll("details")) details.open = openWarnings.has(details.dataset.warning);
+  if (scrollY !== top) scrollTo(0, top);
   if (!focusedId) return;
   const focused = document.getElementById(focusedId);
   if (focused && !focused.disabled) focused.focus({ preventScroll: true });
@@ -1077,10 +1079,12 @@ function renderSettings(slots) {
 }
 
 function renderAll() {
+  const before = document.activeElement;
   const top = scrollY;
   keepOpenAndFocused(document.querySelector(".page"), renderView);
   placeVideo();
-  if (scrollY !== top) scrollTo(0, top);
+  const movedToHeading = document.activeElement !== before && document.activeElement.matches("h2");
+  if (!movedToHeading && scrollY !== top) scrollTo(0, top);
 }
 
 function clearCharacter() {
