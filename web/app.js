@@ -951,7 +951,7 @@ function showPage() {
   if (name !== wanted) history.replaceState(null, "", `#/${name}`);
   if (location.hash !== shownHash) {
     shownHash = location.hash;
-    jump = name === wanted && item ? { item, shown: false, moved: false } : null;
+    jump = name === wanted && item ? { item, top: null } : null;
   }
 
   const missing = CHARACTER_PAGES.includes(name) ? !Object.keys(lastData?.slots || {}).length
@@ -992,8 +992,7 @@ function showTarget() {
   if (!settled && !row?.matches("#once-list > li, :has(.area)")) return;
   if (settled) jump = null;
   if (!row) return;
-  if (!target.shown) {
-    target.shown = true;
+  if (target.top === null) {
     for (const area of row.querySelectorAll(".area")) area.open = true;
     highlighted = target;
     highlightTarget();
@@ -1002,13 +1001,15 @@ function showTarget() {
       highlighted = null;
       highlightTarget();
     }, HIGHLIGHT_TARGET_MS);
-    if (!target.moved) heading.focus({ preventScroll: true });
+    heading.focus({ preventScroll: true });
   }
-  if (!target.moved) row.scrollIntoView();
+  const top = Math.round(row.getBoundingClientRect().top + scrollY);
+  if (top !== target.top) row.scrollIntoView();
+  target.top = top;
 }
 
 for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
-  addEventListener(type, () => { if (jump) jump.moved = true; }, { capture: true, passive: true });
+  addEventListener(type, () => { jump = null; }, { capture: true, passive: true });
 }
 
 let highlighted = null;
@@ -1127,7 +1128,10 @@ function clearCharacter() {
 
 function renderView() {
   renderFarming();
-  if (!lastData) return;
+  if (!lastData) {
+    renderAccountOnly(document.getElementById("quantities-list"));
+    return;
+  }
   const slots = lastData.slots || {};
   const ids = Object.keys(slots);
   if (ids.length && !(selectedSlot in slots)) selectedSlot = ids[0];
@@ -1225,7 +1229,7 @@ function applyState(result) {
   } else {
     setStatus(result.body.error || `error ${result.status}`, "error");
     if (result.status === 404 && result.body.achievements) {
-      lastData = { slots: {}, achievements: result.body.achievements, bosses: result.body.bosses };
+      lastData = { waiting: true, slots: {}, achievements: result.body.achievements, bosses: result.body.bosses };
       renderAll();
     }
   }
