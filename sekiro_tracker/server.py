@@ -4,7 +4,6 @@ import secrets
 import threading
 import time
 from dataclasses import asdict
-from pathlib import Path
 
 from . import PROJECT_ROOT, StateFileError, load_json
 from flask import Flask, Response, jsonify, request, send_file, send_from_directory
@@ -191,18 +190,21 @@ def _editable_snapshot() -> dict:
     return state
 
 
-def _account_achievements(save_path: Path | None) -> dict[str, bool | None] | None:
-    steam_id = save_owner_steam_id64(save_path) if save_path else None
+def _account_achievements(state: dict | None, save_path) -> dict[str, bool | None] | None:
+    if state and "account" in state:
+        steam_id = int(state["account"] or 0)
+    else:
+        steam_id = save_owner_steam_id64(save_path) if save_path else None
     return read_achievements(steam_id) if steam_id else None
 
 
 @app.route("/api/state")
 def api_state():
     save_path = app_settings.save_path()
-    achievements = _account_achievements(save_path)
+    state = _read_snapshot(save_path)
+    achievements = _account_achievements(state, save_path)
     achievement_list = get_achievement_list(achievements)
 
-    state = _read_snapshot(save_path)
     if state is None:
         return jsonify({"error": "achievement_state.json not found yet -- "
                                   "is tracker.py running?",
@@ -298,7 +300,7 @@ def api_endings_post():
         return jsonify({"error": "expected {slot, character, id: <known requirement id>, checked: <bool>}"}), 400
 
     state = _editable_snapshot()
-    completed = completed_endings(_account_achievements(Path(state["source"])))
+    completed = completed_endings(_account_achievements(state, None))
     tick = characters.tick(req_id, checked_value)
 
     def change(character: dict) -> None:
