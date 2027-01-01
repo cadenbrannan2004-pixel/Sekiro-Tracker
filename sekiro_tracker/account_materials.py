@@ -179,10 +179,9 @@ def _save(path: Path, records: dict) -> StateFileError | None:
 
 
 def update(
-    path: Path, save_owner: int | None, slots: dict[str, dict]
+    path: Path, account: str | None, slots: dict[str, dict]
 ) -> tuple[dict[str, dict], StateFileError | None]:
     copy_path = path.with_name(COPY_NAME)
-    account = account_of(save_owner, slots)
     now = {name: _seen_now(name, slots) for name in MATERIALS}
     with STATE_LOCK:
         record, record_error = _load(path)

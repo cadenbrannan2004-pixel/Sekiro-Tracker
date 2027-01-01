@@ -17,6 +17,7 @@ from sekiro_tracker import (
 )
 from sekiro_tracker.event_flags import BLOCK_OFFSETS
 from sekiro_tracker.stats_reader import NG_PLUS_OFFSET, PLAY_TIME_OFFSET, STEAM_ID_OFFSET
+from sekiro_tracker.steam_achievements import STEAM_ID64_BASE
 
 SCALE, LAPIS = "Treasure Carp Scale", "Lapis Lazuli"
 SHORE, CARP, MOAT = 51000280, 11000450, 51110460
@@ -71,7 +72,7 @@ class Tracker:
             start = 0x310 + index * 0x100010
             data[start : start + SLOT_SIZE] = slot
         save = self.root / str(account) / "S0000.sl2"
-        save.parent.mkdir(exist_ok=True)
+        save.parent.mkdir(parents=True, exist_ok=True)
         save.write_bytes(data)
         tracker.update_snapshot(save, None)
         return self.shown()
@@ -185,10 +186,43 @@ def test_a_copy_outside_the_steam_folder_uses_the_owner_in_the_save(app: Tracker
     assert (total(shown), shown[SCALE]["saved"]) == ((2, True), True)
 
 
-def test_an_unknown_owner_is_not_saved(app: Tracker) -> None:
+@pytest.mark.parametrize("folder", ["20270101", "0", str(STEAM_ID64_BASE), "202701010000000000"])
+def test_a_folder_number_that_is_not_a_steam_id_uses_the_owner_in_the_save(
+    app: Tracker, folder: str
+) -> None:
+    app.read(character(SHORE, CARP))
+    shown = app.read(character(SHORE, owner=ACCOUNT), account=folder)
+    assert (total(shown), shown[SCALE]["saved"]) == ((2, True), True)
+    assert json.loads(app.state.read_text())["account"] == str(ACCOUNT)
+    assert list(json.loads(app.record.read_text())) == [str(ACCOUNT)]
+
+
+def test_two_accounts_in_folders_with_the_same_date_stay_apart(app: Tracker) -> None:
+    mine, theirs = character(SHORE, CARP, owner=ACCOUNT), character(MOAT, owner=OTHER)
+    assert total(app.read(mine, account="one/20270101")) == (2, False)
+    assert total(app.read(theirs, account="two/20270101")) == (1, False)
+    assert total(app.read(mine, account="one/20270101")) == (2, False)
+    assert set(json.loads(app.record.read_text())) == {str(ACCOUNT), str(OTHER)}
+
+
+def test_a_total_saved_under_a_date_is_kept_but_not_used(app: Tracker) -> None:
+    app.read(character(SHORE, CARP, MOAT))
+    dated = json.loads(app.record.read_text())[str(ACCOUNT)]
+    for file in (app.record, app.copy):
+        file.write_text(json.dumps({"20270101": dated}))
+    shown = app.read(character(SHORE, owner=ACCOUNT), account="20270101")
+    assert total(shown) == (1, False)
+    for file in (app.record, app.copy):
+        records = json.loads(file.read_text())
+        assert set(records) == {"20270101", str(ACCOUNT)}
+        assert records["20270101"] == dated
+
+
+@pytest.mark.parametrize("folder", ["copies", "20270101"])
+def test_an_unknown_owner_is_not_saved(app: Tracker, folder: str) -> None:
     mixed = [character(SHORE, owner=ACCOUNT), character(CARP, owner=OTHER)]
     for slots in ([character(SHORE)], mixed):
-        shown = app.read(*slots, account="copies")
+        shown = app.read(*slots, account=folder)
         assert shown[SCALE]["saved"] is False and shown[SCALE]["at_least"] is True
         assert not app.record.exists()
 
