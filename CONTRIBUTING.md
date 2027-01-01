@@ -84,7 +84,9 @@ Want to know how it all fits together? Read the [architecture page](docs/handboo
 
 ## What your pull request needs
 
-- One thing at a time, with a few words on what changes for players
+- One thing at a time
+- A short description in everyday words, starting with what changes for players. No need for code names or long explanations!
+- Something that shows the change: before and after screenshots if it looks different, or a small table if it doesn't. Use made-up save data, and check that no Steam ID is showing
 - A test if you changed how something works
 - For game facts, how you know: you saw it in your own game, or a link to a source
 - What you tested, and what you couldn't
