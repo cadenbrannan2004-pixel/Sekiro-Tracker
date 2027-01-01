@@ -131,6 +131,12 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - If Steam says no, or can't be read, the checklist stays manual. Unknown never locks anything.
 - The lock is worked out on every read and never saved. The player's own ticks stay as they were underneath.
 
+**Item icons have no background.** The owner compared the grey tile, no background, and a parchment tile, and picked no background. In the owner's words: "A is fantastic go with that"
+
+- Each icon sits straight on the page, with a faint dark shadow in the light theme and a pale glow in the dark one, so dark items stay visible. Skill XP is plain text in the heading color.
+- This covers every item icon on the Farming and Materials & Texts pages. It is done in CSS, and the image files are unchanged.
+- Lapis Lazuli's own glow ended in a straight edge, so the page fades it out.
+
 ## Proposed design test
 
 Imagine a player missing one gourd seed. Can they find the location, read directions from the nearest idol, open a timestamped video if needed, and see the pickup reflected after the next save? Use this scenario to compare mockups before committing to a layout.
