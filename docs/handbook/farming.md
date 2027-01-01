@@ -70,7 +70,7 @@ Each stage without a route has one short reason in `gaps`. Stages that share a r
 | Early, mid | Lump of Grave Wax | Senpou monks and the bell ringer near the Water Mill drop it very rarely. |
 | Late | Black Gunpowder | Merchants sell it for 150 sen, and the Gun Fort still works. |
 
-**Lapis Lazuli can't be farmed.** FightinCowboy and Sloppy Moses Gaming each tried for about two hours and got none.
+**Lapis Lazuli can't be farmed.** The page links to its places on Materials & Texts. FightinCowboy and Sloppy Moses Gaming each tried for about two hours and got none.
 
 ## Routes that close
 
@@ -88,6 +88,8 @@ Each stage without a route has one short reason in `gaps`. Stages that share a r
 - **Single sources:** Adamantite from early castle samurai comes only from Fextralife. Yellow Gunpowder from the castle ninjas comes only from Kenjidarou. The route notes say so.
 
 ## One-off materials
+
+The Farming page links to these on Materials & Texts. Their texts are the `note` of each one in `farming_map.py`.
 
 | Material | Where | Can it be missed? | Sources |
 | --- | --- | --- | --- |

@@ -1,5 +1,6 @@
 from dataclasses import asdict, dataclass, field
 
+from .material_map import get_material_places
 from .route_warnings import FARMING_CHOICE, RouteWarning
 
 
@@ -312,4 +313,5 @@ def get_farming() -> dict:
         "boosts": BOOSTS,
         "materials": [asdict(material) for material in MATERIALS],
         "routes": routes,
+        "places": get_material_places(),
     }

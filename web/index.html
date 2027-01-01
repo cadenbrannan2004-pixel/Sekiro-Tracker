@@ -209,17 +209,26 @@
         <h3 class="list-title">Materials</h3>
         <ul id="quantities-list" class="held"></ul>
       </section>
-      <section class="panel">
-        <div class="panel-head">
-          <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-ninjutsu"/></svg>Ninjutsu</h2>
-          <span id="ninjutsu-count" class="count"></span>
-        </div>
-        <details class="warning" data-warning="tip-ninjutsu">
-          <summary id="tip-ninjutsu">Where each one comes from</summary>
-          <p>Bloodsmoke comes from Genichiro, Puppeteer from the Folding Screen Monkeys, and Bestowal from finishing the Headless Ape with the Mortal Blade.</p>
-        </details>
-        <ul id="ninjutsu-list" class="checklist"></ul>
-      </section>
+      <div>
+        <section class="panel">
+          <div class="panel-head">
+            <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-ninjutsu"/></svg>Ninjutsu</h2>
+            <span id="ninjutsu-count" class="count"></span>
+          </div>
+          <details class="warning" data-warning="tip-ninjutsu">
+            <summary id="tip-ninjutsu">Where each one comes from</summary>
+            <p>Bloodsmoke comes from Genichiro, Puppeteer from the Folding Screen Monkeys, and Bestowal from finishing the Headless Ape with the Mortal Blade.</p>
+          </details>
+          <ul id="ninjutsu-list" class="checklist"></ul>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-materials"/></svg>One-Time Upgrade Materials</h2>
+          </div>
+          <p class="panel-note">Each one is needed for one tool upgrade. This is a guide only, so the tracker doesn't check if you have them.</p>
+          <ul id="once-list" class="held"></ul>
+        </section>
+      </div>
     </div>
 
     <section class="panel" data-page="farming" hidden>
@@ -238,7 +247,7 @@
           <label class="farm-choice">Route<select id="farm-route" class="setting-select"></select></label>
           <p id="farm-when"></p>
           <div id="farm-routes"></div>
-          <details id="farm-boosts" class="warning" hidden>
+          <details id="farm-boosts" class="warning">
             <summary>Tips for more drops and sen on any route</summary>
             <ul></ul>
           </details>
@@ -391,6 +400,7 @@
   </main>
 
   <script src="poll.js"></script>
+  <script src="material_text.js"></script>
   <script src="links.js"></script>
   <script src="app.js"></script>
 </body>

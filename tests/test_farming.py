@@ -37,6 +37,13 @@ def test_every_needed_material_is_listed_once_with_its_total() -> None:
     assert all(m.note for m in MATERIALS if m.kind == "once")
 
 
+def test_what_cannot_be_farmed_is_on_the_materials_page() -> None:
+    linked = {m.key for m in MATERIALS if m.kind in ("scarce", "once")}
+    assert linked == {"lapis-lazuli", "phantom-kunai", "pine-resin-ember", "malcontents-ring"}
+    data = get_farming()
+    assert all(data["places"][ITEMS[m.key]] for m in MATERIALS if m.kind == "scarce")
+
+
 def test_each_stage_has_a_route_or_a_reason_for_everything_farmed() -> None:
     for material in MATERIALS:
         covered = {route.stage for route in ROUTES if material.key in route.goals}

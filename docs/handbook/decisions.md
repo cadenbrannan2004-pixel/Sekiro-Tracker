@@ -23,8 +23,8 @@
 **Scales and Lapis Lazuli count for the whole account.** In the owner's words: "The item quantities should be account wide progress not a single playthrough's progress." This replaces the earlier choice to lead with what was found this run.
 
 - The main number adds up every character and run the tracker has seen, and never goes down. It says "at least" when some could be missing, and is never guessed upward.
-- Places stay found once any character has found them. Places from runs finished before the tracker was installed can't be known, so they show as "No record yet", never as missed. "Hide collected items" hides the places already found.
-- The held amount stays, for the selected character. This run's count is a small line inside the opened list. A story cut-off applies only to that run and never lowers account progress.
+- **Replaced on [2027-01-01](#accepted-direction--2027-01-01).** Places stay found once any character has found them. Places from runs finished before the tracker was installed can't be known, so they show as "No record yet", never as missed. "Hide collected items" hides the places already found.
+- The held amount stays, for the selected character. This run's count [heads the place list](#accepted-direction--2027-01-01). A story cut-off applies only to that run and never lowers account progress.
 - All the tool upgrades need 10 Lapis Lazuli on one character. The page says so, and shows how many of the 10 the selected character has collected.
 - The page never suggests that all 42 scales are needed, and says so where the total could be wrong.
 
@@ -83,7 +83,7 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - It covers what 100% needs: the materials and sen for all 30 tool upgrades, and 125 skill points. Attack power and optional skills are left out.
 - Early game ends when Genichiro is beaten. Mid game ends when Fountainhead Palace opens. Both change what enemies drop or where the player can go.
 - When a material can't sensibly be farmed at a stage, one short line says so and why. No route was made up to fill a gap.
-- Lapis Lazuli can't be farmed, so it points to the Materials page. The three one-off materials say where they are.
+- Lapis Lazuli and the three one-off materials can't be farmed. [Since 2027-01-01](#accepted-direction--2027-01-01) they link straight to where they are found.
 - When only one source says something, the text says so or doesn't sound certain. [Every route's sources](farming.md) are recorded.
 - It doesn't read the save. Tracking materials would be a separate decision.
 - The player picks what they need and gets all its routes, each labeled with its stage. They go early, mid, late, with [the best first inside a stage](farming.md#routes). Skill XP is picked first.
@@ -105,6 +105,25 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - This covers in-game item icons only. Screenshots and wiki text are still not copied.
 - The icons belong to FromSoftware and its publisher, and the MIT license doesn't cover them. [Every file's source](credits.md#item-icons) is listed.
 - Skill XP has no item icon, so it shows as text.
+
+## Accepted direction · 2027-01-01
+
+**The place list for scales and Lapis Lazuli covers this run only.** In the owner's words: "I would like a visual change for both the treasure carps and the lapis. I feel it is way too cluttered with text and the "found before" sections to not track properly since I have found multiple of each material but the markers only show 1-2 marked."
+
+- The flags were read correctly. They clear in New Game+, and the save doesn't record where earlier items were found. A total for every run sat beside markers that could only show one. This replaces "Places stay found once any character has found them" from 2026-12-29.
+- Each material shows its icon, the account total, and what this character holds. Lapis Lazuli also shows progress toward the 10 needed.
+- The list says "This run: 3 of 42 found", and its markers always agree with that count. "Found before" and "No record yet" are gone. Earlier places are never guessed.
+- In New Game+, one short line says why the list is emptier than the total.
+- Places are grouped in one closed line per area with a count. A status shared by a whole area is said once, on that line.
+- Other caveats sit behind one closed "Good to know" line per material.
+- The account total and its stored record work as before. Nothing is deleted or lowered.
+
+**What can't be farmed links straight to where it is found.** In the owner's words: "in the farming section. the not farmable materials need to be directly linked to where they are found when they re clicked in that section. Useless to have a page that tells it it can be found somewhere else when we can just send the user there in the first place."
+
+- The four links open Materials & Texts at that item, with its places open. Back returns to the same farming item.
+- The three one-off materials have their own group there. It is a guide only, so it never says if they are found.
+- If Materials & Texts is turned off in Settings, the link still opens it. The sidebar entry stays hidden.
+- With no characters in the save, the places still show, without markers.
 
 ## Proposed design test
 

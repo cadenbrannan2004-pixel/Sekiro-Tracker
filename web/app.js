@@ -540,40 +540,87 @@ function renderRegions(container, beads) {
   }
 }
 
-function amountText({ amount, at_least: atLeast }) {
-  return `${atLeast ? "at least " : ""}${amount}`;
+const MATERIAL_PICTURES = ["lapis-lazuli"];
+const materialKey = (name) => name.toLowerCase().replaceAll(" ", "-");
+
+function placeItem(place, sharedStatus) {
+  const { name, hint, dive, found, total, status } = place;
+  const done = status === "found";
+  const tags = [
+    dive && !done && "Needs diving",
+    found && !done ? `${found} of ${total} found` : total > 1 && `${total} here`,
+    status && !sharedStatus && placeStatus(place),
+  ].filter(Boolean);
+  const { label, mark } = found && !done ? { label: "Partly found", mark: "part" } : FOUND_STATUS[status] || {};
+  return `<li class="${status || ""}">` +
+    (status ? `<span class="mark ${mark}" role="img" aria-label="${esc(label)}"></span>` : "") +
+    `<span class="place">${esc(name)}${hint && !done ? `<small>${esc(hint)}</small>` : ""}</span>` +
+    tags.map((tag) => `<span class="region-tag">${esc(tag)}</span>`).join("") + `</li>`;
 }
 
-function accountText(account) {
-  if (!account || account.total === null) return "Account total: unknown";
-  if (!account.total && account.at_least) return "None recorded yet";
-  const text = `${amountText({ amount: account.total, at_least: account.at_least })} collected`;
-  return text[0].toUpperCase() + text.slice(1);
+function placeArea(key, { name, places }, tracked) {
+  const left = places.filter((p) => p.status !== "found");
+  const statuses = new Set(tracked ? left.map(placeStatus) : []);
+  const { text, mark } = tracked ? foundText(places) : { text: `${sumOf(places, (p) => p.total)} here` };
+  const allUnknown = mark === "unknown";
+  const shared = statuses.size === 1 && (left.length > 1 || allUnknown) ? [...statuses][0] : "";
+  const closed = tracked && left.length && left.length === places.length && left.every((p) => p.status === "closed");
+  const id = esc(`places-${key}-${materialKey(name)}`);
+  return `<li class="${tracked && !left.length ? "found" : ""}">` +
+    (tracked ? `<span class="mark ${closed ? "closed" : mark}" aria-hidden="true"></span>` : "") +
+    `<details class="area" data-warning="${id}"><summary id="${id}">${esc(name)} ` +
+    `<span class="region-tag">${esc(text[0].toUpperCase() + text.slice(1))}${shared && !allUnknown ? ` · ${esc(shared)}` : ""}</span></summary>` +
+    `<ul>${places.map((place) => placeItem(place, shared)).join("")}</ul></details></li>`;
 }
 
-function characterNote({ have, needed, collected }) {
-  const held = have === null
-    ? "Held now on this character: unknown."
-    : `${have} held now on this character. Spending lowers this, not the total.`;
-  if (!needed) return held;
-  if (!collected || (!collected.amount && !collected.readable)) return `${held} How many this character has collected is unknown.`;
-  if (!collected.amount && collected.at_least) return `${held} None of the ${needed} needed have been seen on this character yet.`;
-  return `${held} This character has collected ${collected.amount >= needed ? `all ${needed}` : `${amountText(collected)} of the ${needed}`} needed.`;
+function runSummary(run, account, ng) {
+  return `<p class="run-found"><b>This run:</b> ${esc(runText(run))}</p>` +
+    (pickupsReset(run, account, ng) ? `<p class="held-note">Pickups reset each New Game+, so this list covers only this run.</p>` : "") +
+    (run.found === run.total ? `<p class="held-note all-found">"Hide collected items" is on, so these places are hidden.</p>` : "");
 }
 
-function recordWarning(account) {
-  return account && !account.saved
-    ? `<p class="held-note record-warning">There's a problem with the tracker's record for this account, so this total may be too low.</p>`
-    : "";
+function goodToKnow(name, info, account) {
+  const notes = [
+    info.context,
+    "The total counts every character the tracker has seen. Spending lowers what you hold, not the total.",
+    account?.at_least && "The total may be higher, because runs finished before the tracker was installed, or while it was closed, can't be known.",
+    ...(info.run?.notes || []),
+  ].filter(Boolean);
+  return `<details class="warning" data-warning="${esc(`notes:${name}`)}">` +
+    `<summary id="${esc(`notes-${name}`)}" aria-label="${esc(`Good to know: ${name}`)}">Good to know</summary>` +
+    `<ul>${notes.map((note) => `<li>${esc(note)}</li>`).join("")}</ul></details>`;
 }
 
-function renderAccountOnly(listEl, materials) {
-  listEl.innerHTML = Object.entries(materials || {}).filter(([, account]) => account.total || !account.saved).map(([name, account]) =>
-    `<li><div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${esc(accountText(account))}</span></div>${recordWarning(account)}` +
-    `<p class="held-note">Collected on this account so far. No characters are in the save now.</p></li>`).join("");
+function materialCard(name, { info, account, ng, guide }) {
+  const key = materialKey(name);
+  const recorded = account && (account.total || !account.saved);
+  const stats = [
+    (info || recorded) && ["Collected", "Whole account", accountText(account)],
+    info && ["Held now", "This character", info.have ?? "Unknown"],
+    info?.needed && ["For all upgrades", "This character", neededText(info)],
+  ].filter(Boolean);
+  const areas = info ? info.run?.areas : guide;
+  return `<li><div class="held-head">${MATERIAL_PICTURES.includes(key) ? itemPicture(key) : ""}` +
+    `<h4 id="material-${esc(key)}" tabindex="-1">${esc(name)}</h4>${info ? guideLinks(`item:${info.id}`, name) : ""}</div>` +
+    (stats.length ? `<dl class="held-stats">${stats.map(([label, scope, value]) =>
+      `<div><dt>${label}<small>${scope}</small></dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : "") +
+    (account && !account.saved
+      ? `<p class="held-note record-warning">There's a problem with the tracker's record for this account, so this total may be too low.</p>` : "") +
+    (!info && recorded ? `<p class="held-note">No characters are in the save now.</p>` : "") +
+    (info?.run ? runSummary(info.run, account, ng) : "") +
+    (areas ? `<ul class="place-areas">${areas.map((area) => placeArea(key, area, Boolean(info))).join("")}</ul>` : "") +
+    (info ? goodToKnow(name, info, account) : "") + `</li>`;
 }
 
-function renderQuantities(textsEl, listEl, ninjutsuEl, quantities, materials) {
+const hasAccountTotals = () => Object.values(lastData?.account_materials || {}).some((a) => a.total || !a.saved);
+
+function renderAccountOnly(listEl, materials = {}) {
+  const guides = farming?.places || {};
+  const names = Object.keys(farming ? guides : materials).filter((name) => farming || materials[name].total || !materials[name].saved);
+  listEl.innerHTML = names.map((name) => materialCard(name, { account: materials[name], guide: guides[name] })).join("");
+}
+
+function renderQuantities(textsEl, listEl, ninjutsuEl, quantities, materials, ng) {
   const entries = Object.entries(quantities);
   const checkRows = (group) => entries
     .filter(([, info]) => info.checkbox && (info.group || "") === group)
@@ -583,67 +630,13 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities, materials) {
   renderChecklist(ninjutsuEl, ninjutsuRows, { videos: true });
   document.getElementById("ninjutsu-count").textContent = countText(ninjutsuRows);
 
-  listEl.innerHTML = "";
-  for (const [name, info] of entries.filter(([, info]) => !info.checkbox)) {
-    const li = document.createElement("li");
-    li.innerHTML = `
-      <div class="held-label"><span class="item-name">${esc(name)}</span><span class="qty">${esc(accountText(materials[name]))}</span>${guideLinks(`item:${info.id}`, name)}</div>
-      ${recordWarning(materials[name])}
-      <p class="held-note">Whole account.${info.context ? ` ${esc(info.context)}` : ""}</p>
-      <p class="held-note">${esc(characterNote(info))}</p>
-      ${placeDetails(name, info.run, materials[name])}
-    `;
-    listEl.appendChild(li);
-  }
-}
-
-function placeStatus({ found, total, status, after }, ever, atLeast) {
-  if (ever === total) {
-    const label = total > 1 ? `Found all ${total}` : "Found";
-    return { label: found === total ? label : `${label} before`, mark: "yes" };
-  }
-  const { label, mark } = status === "not_found" && atLeast ? { label: "No record yet", mark: "no" } : FOUND_STATUS[status];
-  const text = after ? `${label} ${after}` : label;
-  if (ever) return { label: `${ever} of ${total} found${status === "not_found" ? "" : ` · ${text}`}`, mark: "part" };
-  return { label: total > 1 ? `${text} · ${total} here` : text, mark };
+  listEl.innerHTML = entries.filter(([, info]) => !info.checkbox)
+    .map(([name, info]) => materialCard(name, { info, account: materials[name], ng })).join("");
 }
 
 function statusItem(name, { label, mark }, kind, links = "") {
   return `<li class="${kind}"><span class="mark ${mark}" aria-hidden="true"></span>` +
          `<span>${esc(name)}</span> <span class="region-tag">${esc(label)}</span>${links}</li>`;
-}
-
-function placeDetails(name, run, account) {
-  if (!run) return "";
-  const everFound = (place) => Math.max(place.found || 0, account?.places[place.id] || 0);
-  const places = run.areas.flatMap((a) => a.places);
-  const done = places.filter((p) => everFound(p) === p.total).length;
-  const cutOff = places.filter((p) => p.status === "closed").reduce((sum, p) => sum + p.total - p.found, 0);
-  const text = run.found === null && !done ? "Places found: unknown" : `${done} of ${places.length} places found`;
-  const thisRun = run.found === null
-    ? "Found by this character this run: unknown."
-    : `Found by this character this run: ${run.found} of ${run.total}.${cutOff ? ` ${cutOff} can't be reached in this run.` : ""}`;
-  const atLeast = account?.at_least;
-  const notes = [
-    "The total counts every character and run the tracker has seen, and never goes down.",
-    atLeast && "It may be higher, because runs finished before the tracker was installed, or while it was closed, can't be known.",
-    done === places.length && "Every place has been found at least once.",
-    thisRun,
-    ...run.notes,
-  ].filter(Boolean);
-  const row = (place) => {
-    const ever = everFound(place);
-    const kind = ever === place.total ? "found" : place.status;
-    return { kind, html: statusItem(place.name, placeStatus(place, ever, atLeast), kind) };
-  };
-  return `<details class="area" data-warning="${esc(`run:${name}`)}">` +
-    `<summary id="${esc(`run-${name}`)}" aria-label="${esc(`${name}: ${text}`)}">${esc(text)}</summary>` +
-    notes.map((note) => `<p>${esc(note)}</p>`).join("") +
-    run.areas.map((area) => {
-      const rows = area.places.map(row).sort((a, b) => (a.kind === "found") - (b.kind === "found"));
-      return `<h4>${esc(area.name)}</h4><ul>${rows.map((r) => r.html).join("")}</ul>`;
-    }).join("") +
-    `</details>`;
 }
 
 function warningDetails(key, name, warning, links = "") {
@@ -665,7 +658,7 @@ function keepOpenAndFocused(container, render) {
   for (const details of container.querySelectorAll("details")) details.open = openWarnings.has(details.dataset.warning);
   if (!focusedId) return;
   const focused = document.getElementById(focusedId);
-  if (focused && !focused.disabled) focused.focus({ preventScroll: true });
+  if (focused && !focused.disabled && focused.checkVisibility()) focused.focus({ preventScroll: true });
   else focusPage();
 }
 
@@ -776,14 +769,6 @@ function renderRun(entry) {
   }
 }
 
-const FOUND_STATUS = {
-  found: { label: "Found", mark: "yes" },
-  not_found: { label: "Not found yet", mark: "no" },
-  later: { label: "Opens after", mark: "no" },
-  choice: { label: "Depends on a choice", mark: "no" },
-  closed: { label: "Cut off this run", mark: "closed" },
-  unknown: { label: "Unknown", mark: "unknown" },
-};
 const AREA_STATUS = {
   not_found: { label: "No idols found yet", mark: "no" },
   choice: { label: "No idols found yet, depends on a choice", mark: "no" },
@@ -953,6 +938,8 @@ function renderTabs(slots) {
 
 let openPage = null;
 let stateChecked = false;
+let shownHash = null;
+let targetItem = "";
 const pages = [...document.querySelectorAll("[data-page]")];
 const noData = document.getElementById("no-data");
 const CHARACTER_PAGES = ["beads", "gourds", "tools", "materials"];
@@ -960,17 +947,24 @@ const CHARACTER_PAGES = ["beads", "gourds", "tools", "materials"];
 function showPage() {
   const hidden = setting("hiddenSections", "").split(" ");
   const names = pages.map((page) => page.dataset.page).filter((name) => !hidden.includes(name));
-  const wanted = location.hash.slice(2);
-  const name = names.includes(wanted) ? wanted : names[0];
+  const [wanted, item = ""] = location.hash.slice(2).split("/");
+  const name = names.includes(wanted) || (wanted === "materials" && item) ? wanted : names[0];
   if (name !== wanted) history.replaceState(null, "", `#/${name}`);
+  if (location.hash !== shownHash) {
+    shownHash = location.hash;
+    targetItem = name === wanted ? item : "";
+  }
 
   const missing = CHARACTER_PAGES.includes(name) ? !Object.keys(lastData?.slots || {}).length
                                                  : ["bosses", "achievements"].includes(name) && !lastData;
-  const accountOnly = name === "materials" && document.getElementById("quantities-list").children.length;
+  const accountOnly = name === "materials" && hasAccountTotals();
   noData.hidden = !(stateChecked && missing && !accountOnly);
   if (!noData.hidden) document.querySelector(`[data-page="${name}"] .panel-head`).after(noData);
-  if (name === openPage) return;
+  if (name !== openPage) switchPage(name);
+  showTarget();
+}
 
+function switchPage(name) {
   const focusInPage = pages.some((page) => page.contains(document.activeElement));
   openPage = name;
   openMenu(false);
@@ -983,6 +977,37 @@ function showPage() {
   renderAll();
   scrollTo(0, 0);
   if (focusInPage) focusPage();
+}
+
+const HIGHLIGHT_TARGET_MS = 2500;
+
+function showTarget() {
+  if (!targetItem || openPage !== "materials") return;
+  const heading = document.getElementById(`material-${targetItem}`);
+  if (!heading) {
+    if (farming && lastData) targetItem = "";
+    return;
+  }
+  const item = { id: heading.id };
+  targetItem = "";
+  highlighted = item;
+  const row = heading.closest("li");
+  for (const area of row.querySelectorAll(".area")) area.open = true;
+  highlightTarget();
+  heading.focus({ preventScroll: true });
+  row.scrollIntoView();
+  setTimeout(() => {
+    if (highlighted !== item) return;
+    highlighted = null;
+    highlightTarget();
+  }, HIGHLIGHT_TARGET_MS);
+}
+
+let highlighted = null;
+
+function highlightTarget() {
+  document.querySelector(".held > .target")?.classList.remove("target");
+  if (highlighted) document.getElementById(highlighted.id)?.closest("li").classList.add("target");
 }
 
 function focusPage() {
@@ -1079,6 +1104,7 @@ function renderSettings(slots) {
 function renderAll() {
   const top = scrollY;
   keepOpenAndFocused(document.querySelector(".page"), renderView);
+  highlightTarget();
   placeVideo();
   if (scrollY !== top) scrollTo(0, top);
 }
@@ -1139,7 +1165,7 @@ function renderView() {
   renderTotal("tools", toolRows);
 
   renderQuantities(document.getElementById("texts-list"), document.getElementById("quantities-list"),
-                   document.getElementById("ninjutsu-list"), report.quantity_targets, lastData.account_materials || {});
+                   document.getElementById("ninjutsu-list"), report.quantity_targets, lastData.account_materials || {}, slots[selectedSlot].stats?.ng_plus);
 
   renderAchievements(lastData.achievements, {
     prayer_beads: piecesText(report.prayer_beads, "beads found"),
@@ -1399,13 +1425,7 @@ function routeCard(route, stage) {
     `</article>`;
 }
 
-function notFarmed({ kind, note }, name) {
-  return kind === "scarce"
-    ? `<p class="no-route">${esc(name)} can't be farmed. ${esc(note)} <a href="#/materials">See where to find it</a></p>`
-    : `<p class="no-route">You only get ${esc(name)} once, so there's nothing to farm. ${esc(note)}</p>`;
-}
-
-function farmNotes({ key, note, gaps }) {
+function farmNotes({ note, gaps }) {
   return [...new Set(Object.values(gaps))].map((why) => {
     const stages = farming.stages.filter(({ id }) => gaps[id] === why).map((stage) => shortStage(stage).toLowerCase());
     return `<p class="route-note"><b>No ${esc(stages.join(" or "))} route:</b> ${esc(why)}</p>`;
@@ -1413,8 +1433,7 @@ function farmNotes({ key, note, gaps }) {
     (note ? `<p class="route-note">${esc(note)}</p>` : "");
 }
 
-function farmNeed({ key, kind, need }) {
-  if (kind === "once") return "";
+function farmNeed({ key, need }) {
   return key === "skill-xp" ? `${need} skill points for all skills` : `${need.toLocaleString("en-US")} for all upgrades`;
 }
 
@@ -1422,25 +1441,22 @@ function renderFarming() {
   if (!farming) return;
   const routes = allRoutes(farmItem);
   const route = routes.find(({ id }) => id === chosenRoutes[farmItem]) || routes[0];
-  const key = JSON.stringify([farmItem, route?.id, setting("videos", "inline")]);
+  const key = JSON.stringify([farmItem, route.id, setting("videos", "inline")]);
   if (key === farmKey) { showFarmVideo(); return; }
   farmKey = key;
   for (const button of farmItems.querySelectorAll("button")) button.setAttribute("aria-pressed", button.value === farmItem);
   const material = farming.materials.find((item) => item.key === farmItem);
   const name = farming.items[farmItem];
-  const stage = farming.stages.find(({ id }) => id === route?.stage);
+  const stage = farming.stages.find(({ id }) => id === route.stage);
   farmOpen.innerHTML = `${itemPicture(farmItem)}<span>${esc(name)}</span><small>Change</small>`;
   document.getElementById("farm-title").textContent = name;
-  document.getElementById("farm-summary").textContent = [route && routeCount(farmItem), farmNeed(material)].filter(Boolean).join(" · ");
-  document.getElementById("farm-boosts").hidden = !route;
+  document.getElementById("farm-summary").textContent = `${routeCount(farmItem)} · ${farmNeed(material)}`;
   if (farmSelect.dataset.item !== farmItem) farmSelect.innerHTML = routeOptions(farmItem);
   farmSelect.dataset.item = farmItem;
-  farmSelect.value = route?.id;
+  farmSelect.value = route.id;
   farmSelect.parentElement.hidden = routes.length < 2;
-  document.getElementById("farm-when").innerHTML = stage ? `<b>${esc(stage.name)}:</b> ${esc(stage.when)}` : "";
-  farmRoutes.innerHTML = route
-    ? routeCard(route, stage) + `<div class="farm-notes">${farmNotes(material)}</div>`
-    : notFarmed(material, name);
+  document.getElementById("farm-when").innerHTML = `<b>${esc(stage.name)}:</b> ${esc(stage.when)}`;
+  farmRoutes.innerHTML = routeCard(route, stage) + `<div class="farm-notes">${farmNotes(material)}</div>`;
   showFarmVideo();
 }
 
@@ -1448,12 +1464,17 @@ function setUpFarming(data) {
   farming = data;
   document.querySelector("#farm-boosts ul").innerHTML = farming.boosts.map((tip) => `<li>${esc(tip)}</li>`).join("");
   document.querySelector(".farm").hidden = false;
-  const option = ({ key, kind }) =>
-    `<li><button type="button" id="${esc(`farm-${key}`)}" value="${esc(key)}">${itemPicture(key)}<span>${esc(farming.items[key])}<small>${kind === "once" ? "Only one" : kind === "scarce" ? "Limited" : routeCount(key)}</small></span></button></li>`;
+  const option = ({ key }) =>
+    `<li><button type="button" id="${esc(`farm-${key}`)}" value="${esc(key)}">${itemPicture(key)}<span>${esc(farming.items[key])}<small>${routeCount(key)}</small></span></button></li>`;
+  const link = ({ key }) =>
+    `<li><a class="farm-link" id="${esc(`farm-${key}`)}" href="#/materials/${esc(key)}">${itemPicture(key)}<span>${esc(farming.items[key])}<small>Where to find it</small></span><span class="arrow" aria-hidden="true">→</span></a></li>`;
   const rewardsFirst = farming.materials.filter(canFarm).sort((a, b) => (b.key === "skill-xp") - (a.key === "skill-xp") || (b.kind === "reward") - (a.kind === "reward"));
   farmItems.innerHTML = `<ul aria-labelledby="farm-pick-title">${rewardsFirst.map(option).join("")}</ul>` +
-    `<h4 id="farm-fixed-title">Can't be farmed</h4><ul aria-labelledby="farm-fixed-title">${farming.materials.filter((item) => !canFarm(item)).map(option).join("")}</ul>`;
-  renderFarming();
+    `<h4 id="farm-fixed-title">Can't be farmed<small>Opens Materials &amp; Texts</small></h4><ul aria-labelledby="farm-fixed-title">${farming.materials.filter((item) => !canFarm(item)).map(link).join("")}</ul>`;
+  document.getElementById("once-list").innerHTML = farming.materials.filter(({ kind }) => kind === "once").map(({ key, note }) =>
+    `<li><div class="held-head">${itemPicture(key)}<div><h3 id="material-${esc(key)}" tabindex="-1">${esc(farming.items[key])}</h3><p>${esc(note)}</p></div></div></li>`).join("");
+  renderAll();
+  showTarget();
 }
 
 let loadingFarming = false;
@@ -1483,7 +1504,7 @@ farmItems.addEventListener("click", (event) => {
     farmOpen.focus({ preventScroll: true });
     document.querySelector(".farm-head").scrollIntoView();
   }
-  farmRoutes.querySelector(".farm-video, .farm-watch, .no-route")?.scrollIntoView({ block: "nearest" });
+  farmRoutes.querySelector(".farm-video, .farm-watch")?.scrollIntoView({ block: "nearest" });
 });
 farmOpen.addEventListener("click", () => openFarmPicker(farmOpen.getAttribute("aria-expanded") !== "true"));
 farmSelect.addEventListener("change", () => {
