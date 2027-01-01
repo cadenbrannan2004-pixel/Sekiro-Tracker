@@ -48,6 +48,7 @@ function runText({ areas }) {
   return `${foundText(places).text}${cutOff ? ` · ${cutOff} cut off` : ""}`;
 }
 
-const pickupsReset = (run, account, ng) => ng > 0 && (account?.total || 0) > (run.found || 0);
+const pickupsReset = (run, account, ng) =>
+  ng > 0 && run.found !== null && (account?.total || 0) > run.found;
 
 if (typeof module !== "undefined") module.exports = { accountText, neededText, foundText, placeStatus, runText, pickupsReset };

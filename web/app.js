@@ -540,7 +540,6 @@ function renderRegions(container, beads) {
   }
 }
 
-const MATERIAL_PICTURES = ["lapis-lazuli"];
 const materialKey = (name) => name.toLowerCase().replaceAll(" ", "-");
 
 function placeItem(place, sharedStatus) {
@@ -564,7 +563,7 @@ function placeArea(key, { name, places }, tracked) {
   const { text, mark } = tracked ? foundText(places) : { text: `${sumOf(places, (p) => p.total)} here` };
   const allUnknown = mark === "unknown";
   const shared = statuses.size === 1 && (left.length > 1 || allUnknown) ? [...statuses][0] : "";
-  const closed = tracked && left.length && left.length === places.length && left.every((p) => p.status === "closed");
+  const closed = tracked && left.length && left.length === places.length && mark === "no" && left.every((p) => p.status === "closed");
   const id = esc(`places-${key}-${materialKey(name)}`);
   return `<li class="${tracked && !left.length ? "found" : ""}">` +
     (tracked ? `<span class="mark ${closed ? "closed" : mark}" aria-hidden="true"></span>` : "") +
@@ -600,7 +599,7 @@ function materialCard(name, { info, account, ng, guide }) {
     info?.needed && ["For all upgrades", "This character", neededText(info)],
   ].filter(Boolean);
   const areas = info ? info.run?.areas : guide;
-  return `<li><div class="held-head">${MATERIAL_PICTURES.includes(key) ? itemPicture(key) : ""}` +
+  return `<li><div class="held-head">${itemPicture(key)}` +
     `<h4 id="material-${esc(key)}" tabindex="-1">${esc(name)}</h4>${info ? guideLinks(`item:${info.id}`, name) : ""}</div>` +
     (stats.length ? `<dl class="held-stats">${stats.map(([label, scope, value]) =>
       `<div><dt>${label}<small>${scope}</small></dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : "") +
@@ -939,7 +938,7 @@ function renderTabs(slots) {
 let openPage = null;
 let stateChecked = false;
 let shownHash = null;
-let targetItem = "";
+let jump = null;
 const pages = [...document.querySelectorAll("[data-page]")];
 const noData = document.getElementById("no-data");
 const CHARACTER_PAGES = ["beads", "gourds", "tools", "materials"];
@@ -952,13 +951,16 @@ function showPage() {
   if (name !== wanted) history.replaceState(null, "", `#/${name}`);
   if (location.hash !== shownHash) {
     shownHash = location.hash;
-    targetItem = name === wanted ? item : "";
+    jump = name === wanted && item ? { item, shown: false, moved: false } : null;
   }
 
   const missing = CHARACTER_PAGES.includes(name) ? !Object.keys(lastData?.slots || {}).length
                                                  : ["bosses", "achievements"].includes(name) && !lastData;
   const accountOnly = name === "materials" && hasAccountTotals();
   noData.hidden = !(stateChecked && missing && !accountOnly);
+  setText("no-data", name === "materials" && farming
+    ? "No character to read yet. You can still look up where each material is found."
+    : "Nothing to show yet. This page fills in once the tracker can read your save.");
   if (!noData.hidden) document.querySelector(`[data-page="${name}"] .panel-head`).after(noData);
   if (name !== openPage) switchPage(name);
   showTarget();
@@ -982,32 +984,38 @@ function switchPage(name) {
 const HIGHLIGHT_TARGET_MS = 2500;
 
 function showTarget() {
-  if (!targetItem || openPage !== "materials") return;
-  const heading = document.getElementById(`material-${targetItem}`);
-  if (!heading) {
-    if (farming && lastData) targetItem = "";
-    return;
-  }
-  const item = { id: heading.id };
-  targetItem = "";
-  highlighted = item;
-  const row = heading.closest("li");
-  for (const area of row.querySelectorAll(".area")) area.open = true;
-  highlightTarget();
-  heading.focus({ preventScroll: true });
-  row.scrollIntoView();
-  setTimeout(() => {
-    if (highlighted !== item) return;
-    highlighted = null;
+  if (!jump || openPage !== "materials") return;
+  const target = jump;
+  const heading = document.getElementById(`material-${target.item}`);
+  const row = heading?.closest("li");
+  const settled = farming && lastData && !lastData.waiting;
+  if (!settled && !row?.matches("#once-list > li, :has(.area)")) return;
+  if (settled) jump = null;
+  if (!row) return;
+  if (!target.shown) {
+    target.shown = true;
+    for (const area of row.querySelectorAll(".area")) area.open = true;
+    highlighted = target;
     highlightTarget();
-  }, HIGHLIGHT_TARGET_MS);
+    setTimeout(() => {
+      if (highlighted !== target) return;
+      highlighted = null;
+      highlightTarget();
+    }, HIGHLIGHT_TARGET_MS);
+    if (!target.moved) heading.focus({ preventScroll: true });
+  }
+  if (!target.moved) row.scrollIntoView();
+}
+
+for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+  addEventListener(type, () => { if (jump) jump.moved = true; }, { capture: true, passive: true });
 }
 
 let highlighted = null;
 
 function highlightTarget() {
   document.querySelector(".held > .target")?.classList.remove("target");
-  if (highlighted) document.getElementById(highlighted.id)?.closest("li").classList.add("target");
+  if (highlighted) document.getElementById(`material-${highlighted.item}`)?.closest("li").classList.add("target");
 }
 
 function focusPage() {
@@ -1474,7 +1482,7 @@ function setUpFarming(data) {
   document.getElementById("once-list").innerHTML = farming.materials.filter(({ kind }) => kind === "once").map(({ key, note }) =>
     `<li><div class="held-head">${itemPicture(key)}<div><h3 id="material-${esc(key)}" tabindex="-1">${esc(farming.items[key])}</h3><p>${esc(note)}</p></div></div></li>`).join("");
   renderAll();
-  showTarget();
+  showPage();
 }
 
 let loadingFarming = false;

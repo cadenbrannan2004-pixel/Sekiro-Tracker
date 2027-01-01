@@ -87,9 +87,9 @@ The build leaves out `setuptools`. PyInstaller added it only because cffi can us
 
 ## Item icons
 
-The Farming page shows Sekiro's own item icons, from [web/materials](../../web/materials). They belong to FromSoftware and its publisher. **They are not covered by this project's MIT license.** Sekiro Tracker is an unofficial fan tool, and nobody gave permission to use them. [The owner chose them](decisions.md#accepted-direction--2026-12-31) over drawn or generated art.
+The Farming and Materials & Texts pages show Sekiro's own item icons, from [web/materials](../../web/materials). They belong to FromSoftware and its publisher. **They are not covered by this project's MIT license.** Sekiro Tracker is an unofficial fan tool, and nobody gave permission to use them. [The owner chose them](decisions.md#accepted-direction--2026-12-31) over drawn or generated art.
 
-They were downloaded on 2026-12-31 and only made smaller, except Sen, which keeps its size. Nothing was redrawn or generated. Skill XP has no item icon, so the page shows text.
+They were downloaded on 2026-12-31, and Treasure Carp Scale on 2027-01-01. They were only made smaller, except Sen, which keeps its size. Nothing was redrawn or generated. Skill XP has no item icon, so the page shows text.
 
 | File name | Item | Source page | Source file |
 | --- | --- | --- | --- |
@@ -102,6 +102,7 @@ They were downloaded on 2026-12-31 and only made smaller, except Sen, which keep
 | `lump-of-fat-wax` | Lump of Fat Wax | [Page](http://sekirothegame.wikidot.com/upgrade-materials) | [File](http://sekirothegame.wdfiles.com/local--files/key-items/upgradewax1.png) |
 | `lump-of-grave-wax` | Lump of Grave Wax | [Page](http://sekirothegame.wikidot.com/upgrade-materials) | [File](http://sekirothegame.wdfiles.com/local--files/key-items/upgradewax2.png) |
 | `lapis-lazuli` | Lapis Lazuli | [Page](http://sekirothegame.wikidot.com/upgrade-materials) | [File](http://sekirothegame.wdfiles.com/local--files/key-items/upgradelapis1.png) |
+| `treasure-carp-scale` | Treasure Carp Scale | [Page](http://sekirothegame.wikidot.com/treasure-carp-scale) | [File](http://sekirothegame.wdfiles.com/local--files/key-items/scale.png) |
 | `phantom-kunai` | Phantom Kunai | [Page](http://sekirothegame.wikidot.com/offering-box) | [File](http://sekirothegame.wdfiles.com/local--files/key-items/tupkunai.png) |
 | `pine-resin-ember` | Pine Resin Ember | [Page](http://sekirothegame.wikidot.com/pine-resin-ember) | [File](http://sekirothegame.wdfiles.com/local--files/key-items/tupember.png) |
 | `malcontents-ring` | Malcontent's Ring | [Page](http://sekirothegame.wikidot.com/malcontent-s-ring) | [File](http://sekirothegame.wdfiles.com/local--files/key-items/tupring.png) |

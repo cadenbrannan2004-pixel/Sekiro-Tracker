@@ -91,7 +91,7 @@ def test_a_route_is_complete_and_starts_at_a_real_idol(route) -> None:
 
 def test_every_item_but_xp_has_its_picture() -> None:
     pictures = {path.stem: path for path in (server.WEB_DIR / "materials").iterdir()}
-    assert pictures.keys() == ITEMS.keys() - {"skill-xp"}
+    assert pictures.keys() == ITEMS.keys() - {"skill-xp"} | {"treasure-carp-scale"}
     assert all(path.read_bytes().startswith(b"\x89PNG") for path in pictures.values())
 
 

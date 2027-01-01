@@ -27,6 +27,8 @@ const unknown = (total) => place(null, total, "unknown");
 assert.equal(runText(run(unknown(1), unknown(5))), "unknown");
 assert.equal(foundText([unknown(2)]).mark, "unknown");
 assert.equal(runText(run(place(1), unknown(2))), "1 of 3 found · 2 unknown");
+assert.equal(pickupsReset(run(unknown(1), unknown(5)), { total: 21 }, 2), false);
+assert.equal(pickupsReset(run(place(1), unknown(2)), { total: 21 }, 2), false);
 assert.equal(accountText({ total: null, at_least: true }), "Unknown");
 assert.equal(accountText(undefined), "Unknown");
 assert.equal(accountText({ total: 0, at_least: true }), "None recorded");
