@@ -218,6 +218,19 @@ def test_a_total_saved_under_a_date_is_kept_but_not_used(app: Tracker) -> None:
         assert records["20270101"] == dated
 
 
+@pytest.mark.parametrize("owner", [20270101, STEAM_ID64_BASE, STEAM_ID64_BASE + 2**32])
+def test_an_owner_in_the_save_that_is_not_a_steam_id_is_unknown(app: Tracker, owner: int) -> None:
+    app.read(character(SHORE, CARP, MOAT))
+    files = [app.record, app.copy, app.root / "characters.json"]
+    for file in files:
+        file.write_text(file.read_text().replace(str(ACCOUNT), str(owner)))
+    before = [file.read_text() for file in files]
+    shown = app.read(character(SHORE, owner=owner), account="backup")
+    assert (total(shown), shown[SCALE]["saved"]) == ((1, True), False)
+    assert json.loads(app.state.read_text())["account"] is None
+    assert [file.read_text() for file in files] == before
+
+
 @pytest.mark.parametrize("folder", ["copies", "20270101"])
 def test_an_unknown_owner_is_not_saved(app: Tracker, folder: str) -> None:
     mixed = [character(SHORE, owner=ACCOUNT), character(CARP, owner=OTHER)]

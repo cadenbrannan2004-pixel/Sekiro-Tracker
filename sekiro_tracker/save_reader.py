@@ -7,7 +7,7 @@ import os
 import struct
 from pathlib import Path
 
-from .steam_achievements import STEAM_ID64_BASE, active_steam_id64
+from .steam_achievements import active_steam_id64, is_steam_id64
 
 SLOT_SIZE = 0x100000
 SLOT_STRIDE = 0x100010
@@ -38,7 +38,7 @@ def default_save_path() -> Path | None:
 def save_owner_steam_id64(save_path: Path) -> int | None:
     name = save_path.parent.name
     owner = int(name) if name.isdecimal() else 0
-    return owner if 0 < owner - STEAM_ID64_BASE < 2**32 else None
+    return owner if is_steam_id64(owner) else None
 
 
 def read_save_file(path: Path) -> bytes:

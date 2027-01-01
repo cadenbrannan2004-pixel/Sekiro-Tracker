@@ -3,6 +3,7 @@ from pathlib import Path
 
 from . import STATE_LOCK, StateFileError, load_json, save_json
 from .material_map import MATERIALS
+from .steam_achievements import is_steam_id64
 
 FILE_NAME = "account_materials.json"
 COPY_NAME = "account_materials.backup.json"
@@ -53,7 +54,7 @@ def _load(path: Path) -> tuple[dict | None, StateFileError | None]:
 def account_of(save_owner: int | None, slots: dict[str, dict]) -> str | None:
     owners = {slot["stats"].get("steam_id") for slot in slots.values()}
     owner = save_owner or (owners.pop() if len(owners) == 1 else None)
-    return str(owner) if owner else None
+    return str(owner) if owner and is_steam_id64(owner) else None
 
 
 def _raise_counts(old: dict[str, int], new: dict[str, int]) -> dict[str, int]:
