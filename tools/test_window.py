@@ -46,6 +46,11 @@ CHECK_LINKS = """(() => {
   const { next } = videoStops();
   expect("Tab after a video lands on a box that can't be used", next && !next.disabled && next.tabIndex >= 0);
   bell.classList.remove("playing");
+  bell.scrollIntoView();
+  const before = scrollY;
+  endingsKey = null;
+  renderEndings();
+  expect("ticking an ending step moves the page", before > 0 && scrollY === before);
   document.querySelector(`[id="pictures-page:beads"]`).click();
   return JSON.stringify(problems);
 })()"""

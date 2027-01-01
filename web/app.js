@@ -661,8 +661,10 @@ function keepOpenAndFocused(container, render) {
     else openWarnings.delete(dataset.warning);
   }
   const focusedId = container.contains(document.activeElement) ? document.activeElement.id : "";
+  const top = scrollY;
   render();
   for (const details of container.querySelectorAll("details")) details.open = openWarnings.has(details.dataset.warning);
+  if (scrollY !== top) scrollTo(0, top);
   if (!focusedId) return;
   const focused = document.getElementById(focusedId);
   if (focused && !focused.disabled) focused.focus({ preventScroll: true });
