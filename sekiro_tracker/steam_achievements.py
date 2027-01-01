@@ -22,6 +22,10 @@ def steam_path() -> Path:
     return Path(path) if path else DEFAULT_STEAM_PATH
 
 
+def is_steam_id64(value: int) -> bool:
+    return 0 < value - STEAM_ID64_BASE < 2**32
+
+
 def active_steam_id64() -> int | None:
     account_id = _steam_registry(r"\ActiveProcess", "ActiveUser")
     return STEAM_ID64_BASE + account_id if account_id else None
