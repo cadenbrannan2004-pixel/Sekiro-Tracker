@@ -80,6 +80,14 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 Imagine a player missing one gourd seed. Can they find the location, read directions from the nearest idol, open a timestamped video if needed, and see the pickup reflected after the next save? Use this scenario to compare mockups before committing to a layout.
 
+## Accepted direction for pull requests · 2027-01-01
+
+**Every PR is short and shows its change.** In the owner's words: "there always needs to be screenshots and/or tables to show the changes. Also PRs should be short and concise with no jargen."
+
+- Before and after screenshots when something looks different, a table when it doesn't, or both. Screenshots use made-up save data and show no Steam ID.
+- What changes for players comes first. Code names, test internals, and long explanations stay out. What wasn't tested is still said.
+- The rule is in [AGENTS.md](../../AGENTS.md), [CONTRIBUTING.md](../../CONTRIBUTING.md#what-your-pull-request-needs), and the PR template.
+
 ## Owner choices still open
 
 - Should optional completionist goals be tracked separately from Steam achievements? Answered only for Treasure Carp Scales, which stay as a held count.

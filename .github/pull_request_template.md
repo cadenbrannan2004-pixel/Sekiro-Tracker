@@ -1,7 +1,13 @@
 <!-- Thanks for helping! Please check that the base branch above is dev, not main. -->
 
-**What changes for players?**
+**What changes for players?** (keep it short, in everyday words)
 
+
+**Before and after** (screenshots if it looks different, a table if it doesn't; made-up save data only)
+
+| Before | After |
+| --- | --- |
+|  |  |
 
 **How did you test it? What couldn't you test?**
 
