@@ -4,6 +4,7 @@ import secrets
 import threading
 import time
 from dataclasses import asdict
+from pathlib import Path
 
 from . import PROJECT_ROOT, StateFileError, load_json
 from flask import Flask, Response, jsonify, request, send_file, send_from_directory
@@ -11,7 +12,7 @@ from flask import Flask, Response, jsonify, request, send_file, send_from_direct
 from . import app_settings, characters, updater
 from .achievement_catalog import get_achievement_list
 from .boss_map import get_account_bosses
-from .endings import ENDINGS
+from .endings import ENDINGS, completed_endings
 from .farming_map import get_farming
 from .save_reader import default_save_path, save_owner_steam_id64
 from .steam_achievements import read_achievements
@@ -24,6 +25,11 @@ MAX_NAME_LENGTH = 32
 TOKEN = secrets.token_urlsafe(32)
 
 app = Flask(__name__, static_folder=None)
+
+
+class EndingCompleted(Exception):
+    def __init__(self, ending: str) -> None:
+        self.ending = ending
 
 
 @app.before_request
@@ -46,6 +52,14 @@ def state_file_error(exc):
 @app.errorhandler(characters.ChangedError)
 def character_changed(exc):
     return jsonify({"error": str(exc)}), 409
+
+
+@app.errorhandler(EndingCompleted)
+def ending_completed(exc):
+    return jsonify({
+        "error": "Steam shows this ending as completed, so its steps are locked",
+        "completed": exc.ending,
+    }), 409
 
 
 @app.errorhandler(OSError)
@@ -177,11 +191,15 @@ def _editable_snapshot() -> dict:
     return state
 
 
+def _account_achievements(save_path: Path | None) -> dict[str, bool | None] | None:
+    steam_id = save_owner_steam_id64(save_path) if save_path else None
+    return read_achievements(steam_id) if steam_id else None
+
+
 @app.route("/api/state")
 def api_state():
     save_path = app_settings.save_path()
-    steam_id = save_owner_steam_id64(save_path) if save_path else None
-    achievements = read_achievements(steam_id) if steam_id else None
+    achievements = _account_achievements(save_path)
     achievement_list = get_achievement_list(achievements)
 
     state = _read_snapshot(save_path)
@@ -189,6 +207,7 @@ def api_state():
         return jsonify({"error": "achievement_state.json not found yet -- "
                                   "is tracker.py running?",
                         "achievements": achievement_list,
+                        "endings_completed": completed_endings(achievements),
                         "bosses": get_account_bosses(achievements, [])}), 404
 
     state.pop("source", None)
@@ -200,13 +219,13 @@ def api_state():
     if error:
         state |= {"characters": {}, "characters_error": error}
     state["achievements"] = achievement_list
+    state["endings_completed"] = completed_endings(achievements)
     kills = [slot.get("report", {}).get("boss_kills", {}) for slot in slots.values()]
     state["bosses"] = get_account_bosses(achievements, kills)
     return jsonify(state)
 
 
-def _edit_character(payload: dict, change) -> None:
-    state = _editable_snapshot()
+def _edit_character(state: dict, payload: dict, change) -> None:
     if payload["slot"] not in state["slots"]:
         raise characters.ChangedError("The character in this slot changed")
     characters.edit(STATE_PATH.parent, state.get("account"), payload["slot"], payload["character"], change)
@@ -224,7 +243,7 @@ def api_slot_names_post():
         return jsonify({"error": "expected {slot, character, name: <string>}"}), 400
 
     name = name.strip()[:MAX_NAME_LENGTH]
-    _edit_character(payload, characters.rename(name))
+    _edit_character(_editable_snapshot(), payload, characters.rename(name))
     return jsonify({"ok": True, "name": name})
 
 
@@ -234,7 +253,7 @@ def api_characters_post():
     change = characters.ANSWERS.get(str(payload.get("answer")))
     if not _names_character(payload) or change is None:
         return jsonify({"error": "expected {slot, character, answer: same, new or undo}"}), 400
-    _edit_character(payload, change)
+    _edit_character(_editable_snapshot(), payload, change)
     return jsonify({"ok": True})
 
 
@@ -274,10 +293,20 @@ def api_endings_post():
     req_id = payload.get("id")
     checked_value = payload.get("checked")
 
-    valid_ids = {req.id for ending in ENDINGS for req in ending.requirements}
-    if not _names_character(payload) or req_id not in valid_ids or not isinstance(checked_value, bool):
+    ending_of = {req.id: ending.id for ending in ENDINGS for req in ending.requirements}
+    if not _names_character(payload) or req_id not in ending_of or not isinstance(checked_value, bool):
         return jsonify({"error": "expected {slot, character, id: <known requirement id>, checked: <bool>}"}), 400
-    _edit_character(payload, characters.tick(req_id, checked_value))
+
+    state = _editable_snapshot()
+    completed = completed_endings(_account_achievements(Path(state["source"])))
+    tick = characters.tick(req_id, checked_value)
+
+    def change(character: dict) -> None:
+        if ending_of[req_id] in completed:
+            raise EndingCompleted(ending_of[req_id])
+        tick(character)
+
+    _edit_character(state, payload, change)
     return jsonify({"ok": True})
 
 

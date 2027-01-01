@@ -6,6 +6,7 @@ import webbrowser
 from pathlib import Path
 
 import webview
+from flask import request
 from werkzeug.serving import make_server
 
 from sekiro_tracker import app_settings, server, tracker
@@ -109,6 +110,62 @@ CHECK_BACK = """JSON.stringify(Object.entries({
     && document.querySelectorAll('#farm-items [aria-pressed="true"]').length === 1,
 }).filter(([, ok]) => !ok).map(([what]) => what))"""
 
+ACCOUNT = "76561197960265729"
+
+ENDING = """
+  const block = (id) => document.getElementById(`video-guide:${id}`).closest(".ending");
+  const boxes = (id) => [...block(id).querySelectorAll("input")];
+  const isManual = (id) => !block(id).matches(".locked") && !block(id).querySelector(".locked-note") && boxes(id).every((box) => !box.disabled && !box.ariaDisabled);
+  const locks = (id) => ({
+    [`${id}: it isn't completed`]: block(id).querySelector(".count").textContent === "Complete",
+    [`${id}: the steps aren't all ticked and locked`]: boxes(id).every((box) => box.checked && box.ariaDisabled === "true" && box.checkVisibility()),
+    [`${id}: it doesn't say why`]: block(id).querySelector(".locked-note")?.checkVisibility() && boxes(id).every((box) => box.getAttribute("aria-describedby") === block(id).querySelector(".locked-note").id),
+  });
+  const total = () => document.querySelector('[data-page="endings"] .stat-value').textContent.trim();
+  const failed = (checks) => JSON.stringify(Object.entries(checks).filter(([, ok]) => !ok).map(([what]) => what));
+"""
+
+TICK_ONE = "(() => {" + ENDING + """
+  location.hash = "#/endings"; showPage();
+  const manual = endings.every(({ id }) => isManual(id));
+  boxes("purification")[0].click();
+  window.postsBefore = postsStarted;
+  return failed({ "an ending is locked without Steam": manual });
+})()"""
+
+CLICK_LOCKED = "(() => {" + ENDING + """
+  const stayTicked = (click) => { boxes("purification").forEach(click); return boxes("purification").every((box) => box.checked); };
+  return failed({
+    "a locked step can be unticked": stayTicked((box) => box.click()),
+    "a locked step can be unticked by its text": stayTicked((box) => box.nextElementSibling.click()),
+  });
+})()"""
+
+CHECK_LOCKED = "(() => {" + ENDING + """
+  return failed({
+    ...locks("purification"),
+    "a click on a locked step was sent": postsStarted === postsBefore,
+    "another ending is locked too": ["return", "immortal_severance", "shura"].every(isManual),
+    "the total is wrong": total().startsWith("1 / 4"),
+  });
+})()"""
+
+TICK_AS_IT_UNLOCKS = "(() => {" + ENDING + """
+  window.lastBox = boxes("shura")[1];
+  lastBox.focus();
+  lastBox.click();
+  return failed({});
+})()"""
+
+CHECK_UNLOCKED_EDIT = "(() => {" + ENDING + """
+  return failed({
+    ...locks("shura"),
+    "the edit showed an error": !noticeEl.textContent,
+    "the focus was lost": document.activeElement.id === lastBox.id,
+    "the total is wrong": total().startsWith("2 / 4"),
+  });
+})()"""
+
 OPEN_LICENSES = 'location.hash = "#/settings"; showPage(); document.getElementById("licenses").click(); null'
 
 
@@ -122,6 +179,45 @@ def wait_until(ready) -> None:
     deadline = time.monotonic() + 20
     while not ready() and time.monotonic() < deadline:
         time.sleep(0.1)
+
+
+def check_endings(window: webview.Window, steam: dict[str, bool], folder: Path) -> list[str]:
+    save = folder / ACCOUNT / "S0000.sl2"
+    save.parent.mkdir()
+    save.write_bytes(synthetic_save())
+    app_settings.save_path = lambda: save
+    tracker.update_snapshot(save, None)
+    wait_until(lambda: window.evaluate_js("Boolean(characterIn(selectedSlot)?.id)"))
+
+    def settle(check: str) -> list[str]:
+        left: list[str] = []
+
+        def ready() -> bool:
+            left[:] = json.loads(window.evaluate_js(check))
+            return not left
+
+        wait_until(ready)
+        return left
+
+    def ticks() -> dict[str, bool]:
+        saved = json.loads((folder / "characters.json").read_text())
+        return saved["accounts"][ACCOUNT]["slots"]["0"]["endings"]
+
+    problems = json.loads(window.evaluate_js(TICK_ONE))
+    wait_until(ticks)
+    saved = ticks()
+    steam["Purification"] = True
+    problems += settle(CHECK_LOCKED)
+    problems += json.loads(window.evaluate_js(CLICK_LOCKED))
+    problems += json.loads(window.evaluate_js(CHECK_LOCKED))
+    steam["fires during an edit"] = True
+    window.evaluate_js(TICK_AS_IT_UNLOCKS)
+    problems += settle(CHECK_UNLOCKED_EDIT)
+    if "fires during an edit" in steam:
+        problems.append("the edit never reached the tracker")
+    if not saved or ticks() != saved:
+        problems.append("the player's own ticks changed")
+    return problems
 
 
 def check_item_links(window: webview.Window) -> list[str]:
@@ -150,12 +246,20 @@ def main() -> None:
     opened: list[str] = []
     webbrowser.open = lambda url, *_: bool(opened.append(url)) or True
     problems = ["the page never loaded"]
+    steam: dict[str, bool] = {}
+
+    def read_steam(_id: int) -> dict[str, bool]:
+        if request.method == "POST" and steam.pop("fires during an edit", False):
+            steam["Shura"] = True
+        return {name: value for name, value in steam.items() if name != "fires during an edit"}
+
     with tempfile.TemporaryDirectory() as folder:
         save = Path(folder) / "S0000.sl2"
         save.write_bytes(synthetic_save())
         server.STATE_PATH = tracker.OUTPUT_PATH = Path(folder) / "achievement_state.json"
         app_settings.SETTINGS_PATH = Path(folder) / "settings.json"
         app_settings.save_path = lambda: save
+        server.read_achievements = read_steam
         tracker.update_snapshot(save, None)
         httpd = make_server("127.0.0.1", 0, server.app, threaded=True)
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
@@ -173,6 +277,7 @@ def main() -> None:
                     problems = json.loads(window.evaluate_js(CHECK_LINKS))
                     wait_until(lambda: opened)
                     problems += check_item_links(window)
+                    problems += check_endings(window, steam, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)
             finally:

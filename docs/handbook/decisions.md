@@ -125,6 +125,12 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - If Materials & Texts is turned off in Settings, the link still opens it. The sidebar entry stays hidden.
 - With no characters in the save, the places still show, without markers.
 
+**An ending Steam has is fully checked off and locked.** In the owner's words: "if the achievement fires off, then the ending that was fired that is tied to the actual checklist should be checked off completely, and it shouldn't allow the user to unclick the checklist. [...] that 100% means that the ending has been completed for the whole entire at least that account"
+
+- It shows as complete for every character on that Steam account, whatever they had ticked. This goes beyond [ending ticks belonging to one character](#accepted-direction--2026-12-30), but only for endings Steam has.
+- If Steam says no, or can't be read, the checklist stays manual. Unknown never locks anything.
+- The lock is worked out on every read and never saved. The player's own ticks stay as they were underneath.
+
 ## Proposed design test
 
 Imagine a player missing one gourd seed. Can they find the location, read directions from the nearest idol, open a timestamped video if needed, and see the pickup reflected after the next save? Use this scenario to compare mockups before committing to a layout.

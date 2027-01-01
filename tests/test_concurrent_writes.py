@@ -31,6 +31,7 @@ def post(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Post]:
     monkeypatch.setattr(app_settings, "SETTINGS_PATH", tmp_path / "settings.json")
     save = tmp_path / ACCOUNT / "S0000.sl2"
     monkeypatch.setattr(app_settings, "save_path", lambda: save)
+    monkeypatch.setattr(server, "read_achievements", lambda id: None)
     snapshot = {
         "format": tracker.SNAPSHOT_FORMAT,
         "source": str(save),

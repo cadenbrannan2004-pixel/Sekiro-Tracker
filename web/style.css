@@ -797,6 +797,12 @@ h2, h3 { color: var(--heading); }
 .ending input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
 .ending input[type="checkbox"]:checked::after { content: ""; width: 11px; height: 11px; background: var(--on-accent); }
 
+.locked-note { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--heading); }
+.locked-note svg { width: 12px; height: 12px; fill: currentColor; }
+.ending.locked :is(label, input[type="checkbox"]) { cursor: default; }
+.ending.locked input[type="checkbox"] { background: none; border-color: transparent; }
+.ending.locked input[type="checkbox"]::after { background: var(--dim); }
+
 footer {
   display: flex;
   justify-content: space-between;

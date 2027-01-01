@@ -4,6 +4,8 @@ const statusEl = document.getElementById("status");
 
 const PLAY_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4L10 6z"/></svg>`;
 
+const LOCK_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 5V3.8a3 3 0 0 1 6 0V5h.5v6h-7V5zm1.4 0h3.2V3.8a1.6 1.6 0 0 0-3.2 0z"/></svg>`;
+
 const noticeEl = document.getElementById("notice");
 let noticeLabel = null;
 let beforeNotice = null;
@@ -1229,7 +1231,7 @@ function applyState(result) {
   } else {
     setStatus(result.body.error || `error ${result.status}`, "error");
     if (result.status === 404 && result.body.achievements) {
-      lastData = { waiting: true, slots: {}, achievements: result.body.achievements, bosses: result.body.bosses };
+      lastData = { waiting: true, slots: {}, achievements: result.body.achievements, endings_completed: result.body.endings_completed, bosses: result.body.bosses };
       renderAll();
     }
   }
@@ -1267,15 +1269,20 @@ function setTick(character, id, checked) {
   character.endings = character.endings.filter((ticked) => ticked !== id).concat(checked ? id : []);
 }
 
+const isLocked = (ending) => Boolean(lastData?.endings_completed?.includes(ending.id));
+
+const stepLabel = (ending, req) => `“${req.text.trim()}” for the ${ending.name}`;
+
 async function toggleRequirement(ending, req, checked) {
   const slot = selectedSlot;
   const character = characterIn(slot);
   const edit = latestEdit[req.id] = {};
   setTick(character, req.id, checked);
   renderEndings();
-  const { ok } = await save(`“${req.text.trim()}” for the ${ending.name}`, "/api/endings", { slot, character: character.id, id: req.id, checked });
-  if (ok || latestEdit[req.id] !== edit) return;
-  setTick(character, req.id, !checked);
+  const { ok, body } = await save(stepLabel(ending, req), "/api/endings", { slot, character: character.id, id: req.id, checked });
+  if (body.completed && !isLocked(ending)) (lastData.endings_completed ??= []).push(body.completed);
+  if (!ok && latestEdit[req.id] === edit) setTick(character, req.id, !checked);
+  if (ok) return;
   renderEndings();
 }
 
@@ -1307,6 +1314,7 @@ async function loadEndings() {
 }
 
 function endingsNote(character) {
+  if (endings.length && endings.every(isLocked)) return "";
   if (character?.ask) return "Your ticks are kept. Answer the question at the top to use this checklist.";
   if (lastData?.characters_error) return `${lastData.characters_error}.`;
   return character ? "" : "You can tick these once the tracker can read a character.";
@@ -1321,7 +1329,8 @@ function renderEndings() {
   const container = document.getElementById("endings");
   const character = characterIn(selectedSlot);
   setText("endings-note", endingsNote(character));
-  const key = JSON.stringify([character?.id, character?.endings, character?.ask]);
+  if (endings.some((ending) => isLocked(ending) && ending.requirements.some((req) => stepLabel(ending, req) === noticeLabel))) clearNotice();
+  const key = JSON.stringify([character?.id, character?.endings, character?.ask, lastData?.endings_completed]);
   if (key === endingsKey) return;
   endingsKey = key;
   keepOpenAndFocused(container, () => drawEndings(container));
@@ -1336,12 +1345,13 @@ function drawEndings(container) {
   const ticked = new Set(character?.endings);
   const results = [];
   for (const ending of endings) {
+    const locked = isLocked(ending);
     const doneCount = ending.requirements.filter((r) => ticked.has(r.id)).length;
-    const complete = ending.requirements.length > 0 && doneCount === ending.requirements.length;
-    results.push({ collected: usable ? complete : null });
+    const complete = locked || ending.requirements.length > 0 && doneCount === ending.requirements.length;
+    results.push({ collected: locked || (usable ? complete : null) });
 
     const block = document.createElement("div");
-    block.className = "ending" + (complete ? " complete" : "");
+    block.className = "ending" + (complete ? " complete" : "") + (locked ? " locked" : "");
     const progress = complete
       ? `<span class="count done">Complete</span>`
       : `<span class="count">${usable ? doneCount : "–"} / ${ending.requirements.length}</span>`;
@@ -1349,17 +1359,22 @@ function drawEndings(container) {
       ? `<a class="guide" href="${esc(ending.video)}" target="_blank" rel="noopener" id="${esc(`video-guide:${ending.id}`)}" data-video-key="${esc(`guide:${ending.id}`)}">${PLAY_ICON}Watch the ending guide</a>`
       : "";
     block.innerHTML = `<h3><span>${esc(ending.name)}</span>${progress}</h3><div class="ending-links">${guide}${picturesLink(`ending:${ending.id}`, ending.name)}</div>` +
+                      (locked ? `<p class="locked-note" id="${esc(`locked-${ending.id}`)}">${LOCK_ICON}Completed on this Steam account</p>` : "") +
                       warningDetails(`ending-${ending.id}`, ending.name, ending.warning);
 
     const ul = document.createElement("ul");
     for (const req of ending.requirements) {
       const li = document.createElement("li");
       const checkboxId = controlId(`req-${req.id}`, selectedSlot, character);
-      li.innerHTML = `<input type="checkbox" id="${esc(checkboxId)}" ${ticked.has(req.id) ? "checked" : ""} ${usable ? "" : "disabled"}>` +
+      const state = locked ? `checked aria-disabled="true" aria-describedby="${esc(`locked-${ending.id}`)}"`
+        : `${ticked.has(req.id) ? "checked" : ""} ${usable ? "" : "disabled"}`;
+      li.innerHTML = `<input type="checkbox" id="${esc(checkboxId)}" ${state}>` +
                       `<label for="${esc(checkboxId)}">${esc(req.text)}</label>${guideLinks(`step:${req.id}`, req.text)}`;
       ul.appendChild(li);
 
-      li.querySelector("input").addEventListener("change", (event) => toggleRequirement(ending, req, event.target.checked));
+      const input = li.querySelector("input");
+      if (locked) input.addEventListener("click", (event) => event.preventDefault());
+      else input.addEventListener("change", () => toggleRequirement(ending, req, input.checked));
     }
     block.appendChild(ul);
     container.appendChild(block);
