@@ -50,5 +50,24 @@ const LINKS = {
   "page:beads": {"item": "Prayer beads", "pictures": "https://www.gamepressure.com/sekiro-shadows-die-twice/prayer-beads/z0c08e"},
   "page:gourds": {"item": "Gourd seeds", "pictures": "https://www.gamepressure.com/sekiro-shadows-die-twice/gourd-seeds/z1c08f"},
   "ending:return": {"item": "Return ending", "pictures": "https://www.gamepressure.com/sekiro-shadows-die-twice/return/z7c1a2"},
-  "ending:purification": {"item": "Purification ending", "pictures": "https://www.gamepressure.com/sekiro-shadows-die-twice/purification/z6c1a1"}
+  "ending:purification": {"item": "Purification ending", "pictures": "https://www.gamepressure.com/sekiro-shadows-die-twice/purification/z6c1a1"},
+
+  "farm:castle-gate-early": {"item": "Farming: Rats past the Castle Gate", "video": "https://youtu.be/Dc7KzmEVv9g?t=23"},
+  "farm:hirata-bandits-early": {"item": "Farming: Hirata Estate bandits", "video": "https://youtu.be/n-huNxCiUdI?t=98", "pictures": "https://www.gamepressure.com/sekiro-shadows-die-twice/xp-and-gold-farming/zcc07b"},
+  "farm:hirata-spears-early": {"item": "Farming: Hirata Estate spear monks", "video": "https://youtu.be/GiAYmMxzEVY?t=12"},
+  "farm:antechamber-early": {"item": "Farming: Ashina Castle samurai", "video": "https://youtu.be/Zy96eSrOpl8?t=335"},
+  "farm:senpou-early": {"item": "Farming: Senpou Temple monks", "video": "https://youtu.be/OeW_pV8X_ug?t=16"},
+  "farm:senpou-mid": {"item": "Farming: Senpou Temple monks for wax", "video": "https://youtu.be/DTkACswTqVA?t=54"},
+  "farm:main-hall-mid": {"item": "Farming: Guards outside the Main Hall", "video": "https://youtu.be/vyenS-aX-5o?t=69"},
+  "farm:mibu-village-mid": {"item": "Farming: Mibu Village ninja and villagers", "video": "https://youtu.be/2ZnepmgzvBc?t=26"},
+  "farm:hidden-forest-mid": {"item": "Farming: Hidden Forest ghosts", "video": "https://youtu.be/JLLLxc25YYY?t=5", "pictures": "https://www.gamepressure.com/sekiro-shadows-die-twice/xp-and-gold-farming/zcc07b"},
+  "farm:antechamber-mid": {"item": "Farming: Ashina Castle after the first attack", "video": "https://youtu.be/Zy96eSrOpl8?t=417"},
+  "farm:gun-fort-mid": {"item": "Farming: Gun Fort gunners", "video": "https://youtu.be/S0NG_qHnxho?t=0"},
+  "farm:poison-pool-mid": {"item": "Farming: Poison Pool cannoneers", "video": "https://youtu.be/sv16n0lS06I?t=2"},
+  "farm:feeding-grounds-late": {"item": "Farming: Okami Warrior by the lake", "video": "https://youtu.be/TFY2LAk4Bzs?t=304"},
+  "farm:flower-viewing-late": {"item": "Farming: Nobles by the Flower Viewing Stage", "video": "https://youtu.be/TFY2LAk4Bzs?t=205"},
+  "farm:hirata-second-late": {"item": "Farming: Hirata Estate, second visit", "video": "https://youtu.be/wo57xJKZrNI?t=0"},
+  "farm:stairway-late": {"item": "Farming: Red guards on the outskirts stairs", "video": "https://youtu.be/TFY2LAk4Bzs?t=335"},
+  "farm:antechamber-late": {"item": "Farming: Ashina Castle after the second attack", "video": "https://youtu.be/GL7TxmOsRTg?t=13"},
+  "farm:castle-stairs-late": {"item": "Farming: Golden Vortex on the castle stairs", "video": "https://youtu.be/By5LqEXG8E0?t=86"}
 };

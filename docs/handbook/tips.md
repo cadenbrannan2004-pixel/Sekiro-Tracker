@@ -250,7 +250,7 @@ The app adds that guides disagree about Lone Shadow Masanaga's bead moving to th
 
 **Lapis Lazuli and Treasure Carp Scales**
 
-- All the tool upgrades need 10 on one character. One run has at most 6. ([PowerPyx][px-3], [Fandom][fd-19], [GameWith][gw-3])
+- All the tool upgrades need 10 on one character, and one run has at most 6. ([PowerPyx][px-3], [Fandom][fd-19], [GameWith][gw-3])
 - No achievement needs all 42. ([PowerPyx][px-4], [PowerPyx][px-6])
 - The other scale places, their areas and all 42 scales ([PowerPyx][px-4], [Fandom][fd-17], [Gamepressure][gp-14], [Item notes][notes])
 - Defeat the Demon of Hatred (2) ([PowerPyx][px-3], [Fandom][fd-19], [Gamepressure][gp-16])

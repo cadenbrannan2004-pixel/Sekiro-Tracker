@@ -23,8 +23,8 @@
 **Scales and Lapis Lazuli count for the whole account.** In the owner's words: "The item quantities should be account wide progress not a single playthrough's progress." This replaces the earlier choice to lead with what was found this run.
 
 - The main number adds up every character and run the tracker has seen, and never goes down. It says "at least" when some could be missing, and is never guessed upward.
-- Places stay found once any character has found them. Places from runs finished before the tracker was installed can't be known, so they show as "No record yet", never as missed. "Hide collected items" hides the places already found.
-- The held amount stays, for the selected character. This run's count is a small line inside the opened list. A story cut-off applies only to that run and never lowers account progress.
+- **Replaced on [2027-01-01](#accepted-direction--2027-01-01).** Places stay found once any character has found them. Places from runs finished before the tracker was installed can't be known, so they show as "No record yet", never as missed. "Hide collected items" hides the places already found.
+- The held amount stays, for the selected character. This run's count [heads the place list](#accepted-direction--2027-01-01). A story cut-off applies only to that run and never lowers account progress.
 - All the tool upgrades need 10 Lapis Lazuli on one character. The page says so, and shows how many of the 10 the selected character has collected.
 - The page never suggests that all 42 scales are needed, and says so where the total could be wrong.
 
@@ -67,7 +67,7 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **Tips say what to do and where.** The owner approved new wording for every tip after [a check against several guides](tips.md). When guides disagree, the app gives the safe advice and says so. When only one guide says something, the app doesn't sound certain. Areas are named after the invasion or visit they belong to, without saying what happens there.
 
-**No screenshots in the app.** Guides are the timestamped videos in the app. Taking new screenshots would take too long, and other people's are not copied. The owner approved these instead:
+**No screenshots in the app.** Guides are the timestamped videos in the app. Taking new screenshots would take too long, and other people's are not copied. The game's item icons were [allowed later](#accepted-direction--2026-12-31), and nothing else changed. The owner approved these instead:
 
 - Videos also cover the idols that are easy to miss, ending steps, the story choice, and some bosses and materials. Not every item needs one.
 - "See pictures" opens a wiki page in the player's browser, and says so. It sits in the opened video's bar. It moves to the row only when there is no video, or when videos are set to open on YouTube.
@@ -75,6 +75,67 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - A row has at most one play button.
 - Links that would give away a later boss or the story choice stay inside the warning until the player opens it. Idol links show only in an opened area, on idols that are not found yet and still reachable.
 - [Every link, how it was confirmed, and how to change it](guide-links.md).
+
+## Accepted direction · 2026-12-31
+
+**A Farming page.** In the owner's words: "integrate a new tab in the tracker for material farming route guides, videos for all levels of the game(early, mid, and late game) with specific farming routes for specific materials that are needed for any upgrades needed in the 100% and also the same for xp farming in all levels of the game(early, mid and late) with their possible drops from the routes themselves with pngs showing the material images next to all of these routes."
+
+- It covers what 100% needs: the materials and sen for all 30 tool upgrades, and 125 skill points. Attack power and optional skills are left out.
+- Early game ends when Genichiro is beaten. Mid game ends when Fountainhead Palace opens. Both change what enemies drop or where the player can go.
+- When a material can't sensibly be farmed at a stage, one short line says so and why. No route was made up to fill a gap.
+- Lapis Lazuli and the three one-off materials can't be farmed. [Since 2027-01-01](#accepted-direction--2027-01-01) they link straight to where they are found.
+- When only one source says something, the text says so or doesn't sound certain. [Every route's sources](farming.md) are recorded.
+- It doesn't read the save. Tracking materials would be a separate decision.
+- The player picks what they need and gets all its routes, each labeled with its stage. They go early, mid, late, with [the best first inside a stage](farming.md#routes). Skill XP is picked first.
+- The owner had the "Where are you in the game?" row removed on the same day. Later places are no longer hidden: the route menu names them once it's opened.
+- An item opens on its earliest route, so a new player doesn't land on late-game details. A chosen route is remembered only while the app is open.
+- The late-game story warning is one closed line, shown only with a late route.
+- General tips for more drops sit behind one closed line below the route.
+
+**The video leads each farming route.** In the owner's words: "The videos need to be more front and center while the written guides are show to be more of a short explanation or the route itself and not listed instructions. A player can piece that together themselves."
+
+- The video fills the column at the top of the route. One short paragraph describes the route, with no numbered steps.
+- The video carries the detail, so each one should show the whole run. [The weaker ones are listed](farming.md#videos).
+- The starting idol, what's needed first, the numbers, and the possible drops are below it. Enemies are left out, because the video shows them.
+- Only one route shows at a time, so players never face a stack of large videos. When there are more, one menu above the video lists them by stage and place. It's a menu because skill XP has 10 routes, and a button for each would push the video out of view.
+- Nothing plays until the player clicks. If videos are set to open on YouTube, a large button takes the video's place.
+
+**The game's own item icons, and nothing made by AI.** In the owner's words: "just use the games images already. This doesn't make money or has any ads so I am not worried out that. Absolutely do not use any as generated images."
+
+- This covers in-game item icons only. Screenshots and wiki text are still not copied.
+- The icons belong to FromSoftware and its publisher, and the MIT license doesn't cover them. [Every file's source](credits.md#item-icons) is listed.
+- Skill XP has no item icon, so it shows as text.
+
+## Accepted direction · 2027-01-01
+
+**The place list for scales and Lapis Lazuli covers this run only.** In the owner's words: "I would like a visual change for both the treasure carps and the lapis. I feel it is way too cluttered with text and the "found before" sections to not track properly since I have found multiple of each material but the markers only show 1-2 marked."
+
+- The flags were read correctly. They clear in New Game+, and the save doesn't record where earlier items were found. A total for every run sat beside markers that could only show one. This replaces "Places stay found once any character has found them" from 2026-12-29.
+- Each material shows its icon, the account total, and what this character holds. Lapis Lazuli also shows progress toward the 10 needed.
+- The list says "This run: 3 of 42 found", and its markers always agree with that count. "Found before" and "No record yet" are gone. Earlier places are never guessed.
+- In New Game+, one short line says why the list is emptier than the total.
+- Places are grouped in one closed line per area with a count. A status shared by a whole area is said once, on that line.
+- Other caveats sit behind one closed "Good to know" line per material.
+- The account total and its stored record work as before. Nothing is deleted or lowered.
+
+**What can't be farmed links straight to where it is found.** In the owner's words: "in the farming section. the not farmable materials need to be directly linked to where they are found when they re clicked in that section. Useless to have a page that tells it it can be found somewhere else when we can just send the user there in the first place."
+
+- The four links open Materials & Texts at that item, with its places open. Back returns to the same farming item.
+- The three one-off materials have their own group there. It is a guide only, so it never says if they are found.
+- If Materials & Texts is turned off in Settings, the link still opens it. The sidebar entry stays hidden.
+- With no characters in the save, the places still show, without markers.
+
+**An ending Steam has is fully checked off and locked.** In the owner's words: "if the achievement fires off, then the ending that was fired that is tied to the actual checklist should be checked off completely, and it shouldn't allow the user to unclick the checklist. [...] that 100% means that the ending has been completed for the whole entire at least that account"
+
+- It shows as complete for every character on that Steam account, whatever they had ticked. This goes beyond [ending ticks belonging to one character](#accepted-direction--2026-12-30), but only for endings Steam has.
+- If Steam says no, or can't be read, the checklist stays manual. Unknown never locks anything.
+- The lock is worked out on every read and never saved. The player's own ticks stay as they were underneath.
+
+**Item icons have no background.** The owner compared the grey tile, no background, and a parchment tile, and picked no background. In the owner's words: "A is fantastic go with that"
+
+- Each icon sits straight on the page, with a faint dark shadow in the light theme and a pale glow in the dark one, so dark items stay visible. Skill XP is plain text in the heading color.
+- This covers every item icon on the Farming and Materials & Texts pages. It is done in CSS, and the image files are unchanged.
+- Lapis Lazuli's own glow ended in a straight edge, so the page fades it out.
 
 ## Proposed design test
 

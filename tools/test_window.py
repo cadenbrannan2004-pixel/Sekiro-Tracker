@@ -6,11 +6,15 @@ import webbrowser
 from pathlib import Path
 
 import webview
+from flask import request
 from werkzeug.serving import make_server
 
 from sekiro_tracker import app_settings, server, tracker
 
+LINKED = ["lapis-lazuli", "phantom-kunai", "pine-resin-ember", "malcontents-ring"]
+
 CHECK_LINKS = """(() => {
+  const LINKED = %s;
   const shown = (selector) => [...document.querySelectorAll(selector)].filter((el) => el.checkVisibility());
   const go = (page) => { location.hash = `#/${page}`; showPage(); };
   const open = (id) => { document.getElementById(id).closest("details").open = true; };
@@ -39,7 +43,38 @@ CHECK_LINKS = """(() => {
     expect(`${mode}: a row has more than one play button`, !crowded().length);
   }
   root.dataset.videos = "inline";
+  go("farming");
+  const picker = document.getElementById("farm-route");
+  const linked = [...document.querySelectorAll("#farm-items a")].map((a) => a.getAttribute("href"));
+  expect("farming: the links to what can't be farmed are wrong", linked.join() === LINKED.map((key) => `#/materials/${key}`).join());
+  for (const { key } of farming.materials.filter((item) => !LINKED.includes(item.key))) {
+    document.getElementById(`farm-${key}`).click();
+    const routes = allRoutes(key);
+    expect(`farming ${key}: no route`, routes.length);
+    expect(`farming ${key}: it isn't the picked item`, farmItem === key && document.getElementById("farm-title").textContent === farming.items[key]);
+    expect(`farming ${key}: the routes to pick from are wrong`, shown("#farm-route").length === (routes.length > 1 ? 1 : 0) && picker.options.length === routes.length);
+    for (const { id, stage } of routes) {
+      picker.value = id;
+      picker.dispatchEvent(new Event("change"));
+      const what = `farming ${key}, ${id}`;
+      const frames = shown(".route .farm-video iframe");
+      expect(`${what}: not exactly one route with its own video`, shown(".route").length === 1 && frames.length === 1 && frames[0].src === embedUrl(LINKS[`farm:${id}`].video, false));
+      expect(`${what}: no summary`, shown(".route-summary").length === 1 && document.querySelector(".route-summary").textContent.trim());
+      expect(`${what}: its stage isn't shown`, document.getElementById("farm-when").textContent.toLowerCase().startsWith(stage));
+      expect(`${what}: the story warning belongs to late routes only`, shown(`[data-warning="farm-stage:late"]`).length === (stage === "late" ? 1 : 0));
+      expect(`${what}: a route says for certain that it ends`, [...document.querySelectorAll(`.route [data-warning="farm:${id}"] summary`)].every((line) =>
+        line.textContent === "Availability later in the game" && line.getAttribute("aria-label").startsWith(`${line.textContent}: `)));
+      expect(`${what}: a drop has no name`, [...document.querySelectorAll(".drops li")].every((li) => li.textContent.trim()));
+    }
+  }
+  root.dataset.videos = "youtube";
+  renderAll();
+  document.getElementById("farm-skill-xp").click();
+  expect("farming: no YouTube button when videos open there", shown(".farm-watch").length === 1 && !document.querySelector(".farm-video"));
+  root.dataset.videos = "inline";
+  renderAll();
   go("endings");
+  expect("farming: a video stays loaded on another page", !document.querySelector(".farm-video iframe"));
   const bell = document.querySelector(`[id="video-step:purification_bell_charm"]`);
   expect("the boxes can be ticked without a known account", bell.closest("li").nextElementSibling.querySelector("input").disabled);
   bell.classList.add("playing");
@@ -61,6 +96,87 @@ CHECK_LINKS = """(() => {
   expect("focus moves to a heading that is off screen", document.activeElement === heading && top >= 0 && bottom <= innerHeight);
   document.querySelector(`[id="pictures-page:beads"]`).click();
   return JSON.stringify(problems);
+})()""" % json.dumps(LINKED)
+
+PICK_ITEM = 'location.hash = "#/farming"; showPage(); document.getElementById("farm-sen").click(); null'
+
+CHECK_ITEM = """(() => {
+  const heading = document.getElementById("material-%(key)s");
+  const row = heading?.closest("li");
+  const box = heading?.getBoundingClientRect();
+  const areas = [...(row?.querySelectorAll(".area") ?? [])];
+  const text = row?.querySelector(".held-head p");
+  return JSON.stringify(Object.entries({
+    "Materials didn't open": openPage === "materials" && location.hash === "#/materials/%(key)s",
+    "the item isn't shown": heading?.checkVisibility() && box.top >= topbar.offsetHeight && box.bottom <= innerHeight,
+    "the item isn't focused": heading && document.activeElement === heading,
+    "its places or directions aren't shown": "%(key)s" === "lapis-lazuli"
+      ? areas.length && areas.every((area) => area.open && [...area.querySelectorAll("li")].some((li) => li.checkVisibility()))
+      : text?.checkVisibility() && text.textContent.trim(),
+  }).filter(([, ok]) => !ok).map(([what]) => what));
+})()"""
+
+CHECK_BACK = """JSON.stringify(Object.entries({
+  "Back didn't return to Farming": openPage === "farming" && location.hash === "#/farming",
+  "Back lost the picked item": farmItem === "sen" && document.getElementById("farm-title").textContent === "Sen"
+    && document.getElementById("farm-sen").getAttribute("aria-pressed") === "true"
+    && document.querySelectorAll('#farm-items [aria-pressed="true"]').length === 1,
+}).filter(([, ok]) => !ok).map(([what]) => what))"""
+
+ACCOUNT = "76561197960265729"
+
+ENDING = """
+  const block = (id) => document.getElementById(`video-guide:${id}`).closest(".ending");
+  const boxes = (id) => [...block(id).querySelectorAll("input")];
+  const isManual = (id) => !block(id).matches(".locked") && !block(id).querySelector(".locked-note") && boxes(id).every((box) => !box.disabled && !box.ariaDisabled);
+  const locks = (id) => ({
+    [`${id}: it isn't completed`]: block(id).querySelector(".count").textContent === "Complete",
+    [`${id}: the steps aren't all ticked and locked`]: boxes(id).every((box) => box.checked && box.ariaDisabled === "true" && box.checkVisibility()),
+    [`${id}: it doesn't say why`]: block(id).querySelector(".locked-note")?.checkVisibility() && boxes(id).every((box) => box.getAttribute("aria-describedby") === block(id).querySelector(".locked-note").id),
+  });
+  const total = () => document.querySelector('[data-page="endings"] .stat-value').textContent.trim();
+  const failed = (checks) => JSON.stringify(Object.entries(checks).filter(([, ok]) => !ok).map(([what]) => what));
+"""
+
+TICK_ONE = "(() => {" + ENDING + """
+  location.hash = "#/endings"; showPage();
+  const manual = endings.every(({ id }) => isManual(id));
+  boxes("purification")[0].click();
+  window.postsBefore = postsStarted;
+  return failed({ "an ending is locked without Steam": manual });
+})()"""
+
+CLICK_LOCKED = "(() => {" + ENDING + """
+  const stayTicked = (click) => { boxes("purification").forEach(click); return boxes("purification").every((box) => box.checked); };
+  return failed({
+    "a locked step can be unticked": stayTicked((box) => box.click()),
+    "a locked step can be unticked by its text": stayTicked((box) => box.nextElementSibling.click()),
+  });
+})()"""
+
+CHECK_LOCKED = "(() => {" + ENDING + """
+  return failed({
+    ...locks("purification"),
+    "a click on a locked step was sent": postsStarted === postsBefore,
+    "another ending is locked too": ["return", "immortal_severance", "shura"].every(isManual),
+    "the total is wrong": total().startsWith("1 / 4"),
+  });
+})()"""
+
+TICK_AS_IT_UNLOCKS = "(() => {" + ENDING + """
+  window.lastBox = boxes("shura")[1];
+  lastBox.focus();
+  lastBox.click();
+  return failed({});
+})()"""
+
+CHECK_UNLOCKED_EDIT = "(() => {" + ENDING + """
+  return failed({
+    ...locks("shura"),
+    "the edit showed an error": !noticeEl.textContent,
+    "the focus was lost": document.activeElement.id === lastBox.id,
+    "the total is wrong": total().startsWith("2 / 4"),
+  });
 })()"""
 
 OPEN_LICENSES = 'location.hash = "#/settings"; showPage(); document.getElementById("licenses").click(); null'
@@ -78,16 +194,85 @@ def wait_until(ready) -> None:
         time.sleep(0.1)
 
 
+def check_endings(window: webview.Window, steam: dict[str, bool], folder: Path) -> list[str]:
+    save = folder / ACCOUNT / "S0000.sl2"
+    save.parent.mkdir()
+    save.write_bytes(synthetic_save())
+    app_settings.save_path = lambda: save
+    tracker.update_snapshot(save, None)
+    wait_until(lambda: window.evaluate_js("Boolean(characterIn(selectedSlot)?.id)"))
+
+    def settle(check: str) -> list[str]:
+        left: list[str] = []
+
+        def ready() -> bool:
+            left[:] = json.loads(window.evaluate_js(check))
+            return not left
+
+        wait_until(ready)
+        return left
+
+    def ticks() -> dict[str, bool]:
+        saved = json.loads((folder / "characters.json").read_text())
+        return saved["accounts"][ACCOUNT]["slots"]["0"]["endings"]
+
+    problems = json.loads(window.evaluate_js(TICK_ONE))
+    wait_until(ticks)
+    saved = ticks()
+    steam["Purification"] = True
+    problems += settle(CHECK_LOCKED)
+    problems += json.loads(window.evaluate_js(CLICK_LOCKED))
+    problems += json.loads(window.evaluate_js(CHECK_LOCKED))
+    steam["fires during an edit"] = True
+    window.evaluate_js(TICK_AS_IT_UNLOCKS)
+    problems += settle(CHECK_UNLOCKED_EDIT)
+    if "fires during an edit" in steam:
+        problems.append("the edit never reached the tracker")
+    if not saved or ticks() != saved:
+        problems.append("the player's own ticks changed")
+    return problems
+
+
+def check_item_links(window: webview.Window) -> list[str]:
+    problems: list[str] = []
+
+    def settle(key: str, check: str) -> None:
+        left: list[str] = []
+
+        def ready() -> bool:
+            left[:] = json.loads(window.evaluate_js(check))
+            return not left
+
+        wait_until(ready)
+        problems.extend(f"farming {key}: {problem}" for problem in left)
+
+    for key in LINKED:
+        window.evaluate_js(PICK_ITEM)
+        window.evaluate_js(f'document.getElementById("farm-{key}").click(); null')
+        settle(key, CHECK_ITEM % {"key": key})
+        window.evaluate_js("history.back(); null")
+        settle(key, CHECK_BACK)
+    return problems
+
+
 def main() -> None:
     opened: list[str] = []
     webbrowser.open = lambda url, *_: bool(opened.append(url)) or True
     problems = ["the page never loaded"]
+    steam: dict[str, bool] = {}
+
+    def read_steam(_id: int) -> dict[str, bool]:
+        if request.method == "POST" and steam.pop("fires during an edit", False):
+            steam["Shura"] = True
+        return {name: value for name, value in steam.items() if name != "fires during an edit"}
+
     with tempfile.TemporaryDirectory() as folder:
         save = Path(folder) / "S0000.sl2"
         save.write_bytes(synthetic_save())
         server.STATE_PATH = tracker.OUTPUT_PATH = Path(folder) / "achievement_state.json"
         app_settings.SETTINGS_PATH = Path(folder) / "settings.json"
         app_settings.save_path = lambda: save
+        server.read_achievements = read_steam
         tracker.update_snapshot(save, None)
         httpd = make_server("127.0.0.1", 0, server.app, threaded=True)
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
@@ -100,10 +285,12 @@ def main() -> None:
                 if window.events.loaded.wait(60):
                     window.evaluate_js('saveSetting("the theme", "theme", "dark"); null')
                     wait_until(app_settings.SETTINGS_PATH.exists)
-                    ready = "Boolean(document.getElementById('area-castle') && endings.length)"
+                    ready = "Boolean(document.getElementById('area-castle') && endings.length && farming)"
                     wait_until(lambda: window.evaluate_js(ready))
                     problems = json.loads(window.evaluate_js(CHECK_LINKS))
                     wait_until(lambda: opened)
+                    problems += check_item_links(window)
+                    problems += check_endings(window, steam, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)
             finally:

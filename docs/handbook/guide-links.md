@@ -6,8 +6,8 @@ The links added for v2.0.0 are all in [links.js](../../web/links.js), one line e
 
 - **Swap:** replace the address on its line. `t=` in a video address is the start time in seconds.
 - **Remove:** delete `video` or `pictures` from the line, or the whole line. The button goes with it.
-- **IDs, never names:** `idol:` is the idol's flag, `boss:`, `step:` and `ending:` are the IDs in the Python maps, `item:` is the game's item ID, `page:` is the section, and `choice:owl` is the story choice. A renamed item keeps its links. `item` in each line is only a label for people editing the file.
-- **Pictures:** Fextralife and Gamepressure pages only. The player's browser opens them. Never copy or embed their images.
+- **IDs, never names:** `idol:` is the idol's flag, `boss:`, `step:` and `ending:` are the IDs in the Python maps, `item:` is the game's item ID, `page:` is the section, `farm:` is the route's ID in [farming_map.py](../../sekiro_tracker/farming_map.py), and `choice:owl` is the story choice. A renamed item keeps its links. `item` in each line is only a label for people editing the file.
+- **Pictures:** Fextralife and Gamepressure pages only. The player's browser opens them. Never copy or embed the pictures on those pages. The game's own item icons on the Farming page are [the one exception](decisions.md#accepted-direction--2026-12-31).
 - **Tests:** [test_links.py](../../tests/test_links.py) checks every ID, address, and start time. [test_window.py](../../tools/test_window.py) checks in a real app window that spoiler links stay hidden until opened, that no row has two play buttons, and that a pictures link goes to the browser.
 
 ## Checked by the owner
@@ -20,7 +20,7 @@ A link that still needs a look can have a `check` note on its line. None do now.
 
 Checked on 2026-12-30. Nothing in the app needed fixing.
 
-- **The click starts it.** The browser allows sound because the player just clicked, and the player's `allow="autoplay"` passes that on to YouTube. Keep that attribute. Without it the video waits, and one click on it starts it.
+- **The click starts it.** The browser allows sound because the player just clicked, and the player's `allow="autoplay"` passes that on to YouTube. Keep that attribute. Without it the video waits, and one click on it starts it. The Farming page leaves it out on purpose, since its video is already showing and should wait for a click.
 - **Late start times are fine.** Videos starting from 1:12 to 14:06 played with sound in a macOS app window. They also played in normal Chrome, one after another in one player.
 - **Automated Chrome is different.** YouTube asks it to pass a browser check and sends no video past about the first minute. A click doesn't help. Don't use it to judge whether a video plays.
 - **A covered window can wait.** In normal Chrome, videos didn't start while the test window was in the background.
@@ -80,6 +80,8 @@ Checked on 2026-12-30. Video starts come from chapters, descriptions, and transc
 | Gourd seeds | None |  | 15 pictures. None for Fountainhead Palace (from the tips review) |
 | Return ending | None |  | 22 pictures, almost one per step |
 | Purification ending | None |  | 21 pictures, almost one per step |
+
+The farming links are checked in [Farming routes and sources](farming.md#videos).
 
 ## No link, and why
 

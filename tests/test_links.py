@@ -7,6 +7,7 @@ from sekiro_tracker import app_settings, server
 from sekiro_tracker.achievements import build_report
 from sekiro_tracker.boss_map import HIDDEN_BOSSES, REQUIRED_BOSSES
 from sekiro_tracker.endings import ENDINGS
+from sekiro_tracker.farming_map import ROUTES
 from sekiro_tracker.idol_map import AREAS
 from sekiro_tracker.quantity_targets import QUANTITY_TARGETS
 
@@ -28,6 +29,7 @@ KNOWN = {
     "item": {str(target.item_id) for target in QUANTITY_TARGETS},
     "page": set(app_settings.SECTIONS),
     "ending": {ending.id for ending in ENDINGS},
+    "farm": {route.id for route in ROUTES},
 }
 WIKIS = r"https://(sekiroshadowsdietwice\.wiki\.fextralife\.com|www\.gamepressure\.com)/\S+"
 

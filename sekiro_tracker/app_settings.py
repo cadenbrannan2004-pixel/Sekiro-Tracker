@@ -16,7 +16,7 @@ CHOICES = {
     "videos": ("inline", "youtube"),
     "sidebar": ("open", "closed"),
 }
-SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "endings")
+SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "farming", "endings")
 DEFAULT_REFRESH_SECONDS = 3
 
 

@@ -9,7 +9,8 @@ from flask.testing import FlaskClient
 from save_layout import SLOT_SIZE, blank_slot
 
 from sekiro_tracker import StateFileError, characters, server, tracker
-from sekiro_tracker.endings import ENDINGS
+from sekiro_tracker.achievement_catalog import ACHIEVEMENTS
+from sekiro_tracker.endings import ENDINGS, Ending
 from sekiro_tracker.stats_reader import NG_PLUS_OFFSET, PLAY_TIME_OFFSET, STEAM_ID_OFFSET
 
 ACCOUNT, OTHER = 76561197960265729, 76561197960265730
@@ -27,7 +28,11 @@ class App:
         monkeypatch.setattr(server, "STATE_PATH", root / "achievement_state.json")
         monkeypatch.setattr(server.app_settings, "SETTINGS_PATH", root / "settings.json")
         monkeypatch.setattr(server.app_settings, "save_path", lambda: self.save)
-        monkeypatch.setattr(server, "read_achievements", lambda id: {"Shura": id == ACCOUNT})
+        self.steam: dict[int, dict[str, bool | None] | None] = {
+            ACCOUNT: {"Shura": True},
+            OTHER: {"Shura": False},
+        }
+        monkeypatch.setattr(server, "read_achievements", lambda id: self.steam.get(id))
         self.client: FlaskClient = server.app.test_client()
 
     def write(self, *hours: int | None, account: int | str = ACCOUNT, ng: int = 0) -> None:
@@ -730,3 +735,133 @@ def test_the_page_never_gets_account_ids_or_paths_from_the_record(app: App) -> N
     assert str(app.root) not in text
     for url in (f"/{app.file.name}", f"/..%2f{app.file.name}"):
         assert app.client.get(url).status_code == 404
+
+
+@pytest.mark.parametrize("ending", ENDINGS, ids=lambda ending: ending.id)
+def test_an_ending_steam_has_is_locked_for_every_character(app: App, ending: Ending) -> None:
+    assert ending.achievement in ACHIEVEMENTS
+    app.steam[ACCOUNT] = {}
+    step = ending.requirements[0].id
+    app.play(100, 200)
+    assert app.tick(step) == 200
+    saved = app.file.read_bytes()
+
+    app.steam[ACCOUNT] = {ending.achievement: True}
+    state = app.state()
+    assert state["endings_completed"] == [ending.id]
+    assert [row["endings"] for row in state["characters"].values()] == [[step], []]
+    for slot in "01":
+        for requirement in ending.requirements:
+            for checked in (True, False):
+                assert app.tick(requirement.id, checked, slot) == 409
+    assert app.file.read_bytes() == saved
+    other = next(row for row in ENDINGS if row is not ending)
+    assert app.tick(other.requirements[0].id) == 200
+
+    app.steam[ACCOUNT] = {ending.achievement: False}
+    assert app.state()["endings_completed"] == []
+    assert app.tick(step, False) == 200
+
+
+@pytest.mark.parametrize("value", [False, None, "missing", "unreadable"])
+def test_an_ending_steam_cannot_confirm_stays_manual(app: App, value: bool | str | None) -> None:
+    unread = {"missing": {}, "unreadable": None}
+    app.steam[ACCOUNT] = (
+        unread[value]
+        if isinstance(value, str)
+        else {ending.achievement: value for ending in ENDINGS}
+    )
+    app.play(100)
+    assert app.state()["endings_completed"] == []
+    for ending in ENDINGS:
+        assert app.tick(ending.requirements[0].id) == 200
+        assert app.tick(ending.requirements[0].id, False) == 200
+
+
+def test_a_locked_step_says_why_and_a_wrong_character_comes_first(app: App) -> None:
+    app.play(100)
+    step = next(row for row in ENDINGS if row.id == "shura").requirements[0].id
+    body = {"slot": "0", "character": app.shown()["0"]["id"], "id": step, "checked": False}
+    answer = app.client.post("/api/endings", json=body)
+    assert answer.status_code == 409
+    assert answer.get_json() == {
+        "error": "Steam shows this ending as completed, so its steps are locked",
+        "completed": "shura",
+    }
+    answer = app.client.post("/api/endings", json=body | {"character": "x"})
+    assert answer.status_code == 409
+    assert "completed" not in answer.get_json()
+
+
+def test_a_locked_ending_shows_while_asking_and_without_characters(app: App) -> None:
+    app.play(100)
+    app.fill()
+    assert app.play(5)["0"]["ask"]
+    assert app.state()["endings_completed"] == ["shura"]
+    assert app.tick("shura_trigger", False) == 409
+    assert app.play() == {}
+    assert app.state()["endings_completed"] == ["shura"]
+    (app.root / "achievement_state.json").unlink()
+    answer = app.client.get("/api/state")
+    assert answer.status_code == 404
+    assert answer.get_json()["endings_completed"] == ["shura"]
+
+
+def test_a_locked_ending_does_not_reach_another_account(app: App) -> None:
+    app.play(100)
+    assert app.state()["endings_completed"] == ["shura"]
+    app.write(5, account=OTHER)
+    assert app.state()["endings_completed"] == []
+    app.play(5, account=OTHER)
+    assert app.state()["endings_completed"] == []
+    assert app.tick("shura_trigger") == 200
+    app.play(101)
+    assert app.state()["endings_completed"] == ["shura"]
+    assert app.record()["endings"] == {}
+
+
+def steam_rows(state: dict) -> tuple[bool | None, bool | None, bool]:
+    shura = next(row for row in state["achievements"] if row["name"] == "Shura")
+    return (
+        shura["complete"],
+        state["bosses"]["man_without_equal"],
+        state["bosses"]["steam_available"],
+    )
+
+
+@pytest.mark.parametrize("folder", ["backup", "20270101"])
+def test_a_backup_folder_uses_the_account_stored_in_the_save(app: App, folder: str) -> None:
+    app.steam[ACCOUNT] = {"Shura": True, "Man Without Equal": True}
+    app.play(100, account=folder)
+    assert app.tick(STEP_A) == 200
+    saved = app.file.read_bytes()
+    state = app.state()
+    assert state["endings_completed"] == ["shura"]
+    assert steam_rows(state) == (True, True, True)
+    assert app.tick("shura_trigger", False) == app.tick("shura_trigger") == 409
+    assert app.file.read_bytes() == saved
+
+
+@pytest.mark.parametrize("folder", ["backup", "20270101"])
+def test_a_stale_snapshot_never_lends_its_account(app: App, folder: str) -> None:
+    app.steam[ACCOUNT] = {"Shura": True, "Man Without Equal": True}
+    character = app.play(100, account=folder)["0"]["id"]
+    for other, expected in ((OTHER, (False, None, True)), ("other backup", (None, None, False))):
+        app.write(100, account=other)
+        state = app.state()
+        assert state["waiting"] is True
+        assert state["endings_completed"] == []
+        assert steam_rows(state) == expected
+        assert app.tick("shura_trigger", id=character) == 409
+    assert app.record()["endings"] == {}
+
+
+@pytest.mark.parametrize("folder", ["backup", "20270101"])
+def test_an_unknown_owner_locks_nothing(app: App, folder: str) -> None:
+    app.play(100, 200, account=folder)
+    state = app.state()
+    assert "which Steam account" in state["characters_error"]
+    assert state["endings_completed"] == []
+    assert steam_rows(state) == (None, None, False)
+    assert app.tick("shura_trigger", id="x") == 409
+    assert not app.file.exists()

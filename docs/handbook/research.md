@@ -262,9 +262,9 @@ The attendant's two rewards usually come from feeding the Great Carp Precious Ba
 - The record belongs to the Steam account in the save's folder name, or the owner stored in the save if the folder isn't named after one. A folder named with any other number, such as a date, is not one. Totals that older versions saved under such a number stay in the file but are not used. The owner stored in the save must be a real Steam ID too. If neither is clear, nothing is kept, and the page warns about it and never shows an exact total.
 - A carp that was killed without taking its scale is the one known way to count too high.
 
-**How the app counts this run** — It adds units, not places. Either noble's reward counts as the same one. Spots whose flags can't be told apart share one line, such as the two carp in the temple pond. If any flag can't be read, the total is unknown.
+**How the app counts this run** — The place list and its markers use only this run's flags. Places found in earlier runs stay in the account record but aren't shown, because the record can't be complete. It adds units, not places. Either noble's reward counts as the same one. Spots whose flags can't be told apart share one line, such as the two carp in the temple pond. If a flag can't be read, its units are counted as unknown.
 
-Places that need Fountainhead Palace, including the Head Priest's drop and everything that gives Lapis Lazuli, follow the boss view: they depend on Owl's question, and are cut off only when the save proves the Shura route. The Demon of Hatred's two open after the Divine Dragon. The page says where its total could be wrong: a carp killed without taking its scale, Koremori's reward, and purchases in New Game+.
+Places that need Fountainhead Palace, including the Head Priest's drop and everything that gives Lapis Lazuli, follow the boss view: they depend on Owl's question, and are cut off only when the save proves the Shura route. The Demon of Hatred's two open after the Divine Dragon. An opened "Good to know" line says where the total could be wrong: a carp killed without taking its scale, Koremori's reward, and purchases in New Game+.
 
 ### Check one scale or Lapis Lazuli
 

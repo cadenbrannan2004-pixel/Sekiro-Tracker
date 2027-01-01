@@ -1,8 +1,9 @@
 """
 endings.py
 
-Manual checklist definitions for Sekiro's four endings. This is
-intentionally a self-reported checklist, not auto-read state.
+Checklist definitions for Sekiro's four endings. The player ticks the
+steps. Once Steam has an ending's achievement, that ending counts as
+completed for the whole account, whatever was ticked.
 
 """
 
@@ -29,6 +30,7 @@ class Ending:
     name: str
     requirements: list[EndingRequirement]
     warning: RouteWarning
+    achievement: str
     video: str = ""
 
 
@@ -52,7 +54,7 @@ ENDINGS: list[Ending] = [
         EndingRequirement("return_divine_dragon", "Beat the Divine Dragon. Do everything above first to be safe"),
         EndingRequirement("return_isshin", "Beat Genichiro one last time, then Isshin, the Sword Saint"),
         EndingRequirement("return_choice", "Give Kuro the Divine Dragon's Tears and the Frozen Tears"),
-    ], warning=RETURN_ENDING, video="https://youtu.be/2TawfTBgX9I?si=s1Fdae2Wh9ZKg7MM&t=45"),
+    ], warning=RETURN_ENDING, achievement="Dragon's Homecoming", video="https://youtu.be/2TawfTBgX9I?si=s1Fdae2Wh9ZKg7MM&t=45"),
     Ending("purification", "Purification Ending", [
         EndingRequirement("purification_genichiro", "Beat Genichiro on the castle roof"),
         EndingRequirement("purification_key_items", "Get the Mortal Blade from the Divine Child, the Lotus of the Palace past the Guardian Ape, and the Shelter Stone past the Corrupted Monk"),
@@ -67,7 +69,7 @@ ENDINGS: list[Ending] = [
         EndingRequirement("purification_divine_dragon", "Beat the Divine Dragon"),
         EndingRequirement("purification_isshin", "Beat Genichiro one last time, then Isshin, the Sword Saint"),
         EndingRequirement("purification_choice", "Give Kuro the Divine Dragon's Tears and the Everblossom (it's called Aromatic Flower in some places)"),
-    ], warning=PURIFICATION_ENDING, video="https://youtu.be/2TawfTBgX9I?si=nm8o0stsaqEPhcVy&t=1164"),
+    ], warning=PURIFICATION_ENDING, achievement="Purification", video="https://youtu.be/2TawfTBgX9I?si=nm8o0stsaqEPhcVy&t=1164"),
     Ending("immortal_severance", "Immortal Severance Ending", [
         EndingRequirement("severance_genichiro", "Beat Genichiro on the castle roof"),
         EndingRequirement("severance_key_items", "Get the Mortal Blade from the Divine Child, the Lotus of the Palace past the Guardian Ape, and the Shelter Stone past the Corrupted Monk"),
@@ -77,14 +79,18 @@ ENDINGS: list[Ending] = [
         EndingRequirement("severance_divine_dragon", "Beat the Divine Dragon"),
         EndingRequirement("severance_isshin", "Beat Genichiro one last time, then Isshin, the Sword Saint"),
         EndingRequirement("severance_final_choice", "Give Kuro only the Divine Dragon's Tears"),
-    ], warning=SEVERANCE_ENDING, video="https://youtu.be/2TawfTBgX9I?si=ch34EY12FF7pO6o1&t=1010"),
+    ], warning=SEVERANCE_ENDING, achievement="Immortal Severance", video="https://youtu.be/2TawfTBgX9I?si=ch34EY12FF7pO6o1&t=1010"),
     Ending("shura", "Shura Ending", [
         EndingRequirement("shura_genichiro", "Beat Genichiro on the castle roof"),
         EndingRequirement("shura_key_items", "Get the Lotus of the Palace past the Guardian Ape and the Shelter Stone past the Corrupted Monk. Bring the Mortal Blade too, because some guides say Owl won't show up without it"),
         EndingRequirement("shura_trigger", "Meet Owl on the castle roof and choose to obey the Iron Code"),
         EndingRequirement("shura_final_boss", "Beat Emma, then Isshin Ashina right after. You can't rest in between, so save your heals"),
-    ], warning=SHURA_ENDING, video="https://youtu.be/2TawfTBgX9I?si=8WMWbo9fVDchMrLd&t=441"),
+    ], warning=SHURA_ENDING, achievement="Shura", video="https://youtu.be/2TawfTBgX9I?si=8WMWbo9fVDchMrLd&t=441"),
 ]
+
+
+def completed_endings(achievements: dict[str, bool | None] | None) -> list[str]:
+    return [ending.id for ending in ENDINGS if (achievements or {}).get(ending.achievement) is True]
 
 
 _seen_ids: set[str] = set()
