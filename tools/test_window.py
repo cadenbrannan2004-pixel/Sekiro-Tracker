@@ -10,7 +10,10 @@ from werkzeug.serving import make_server
 
 from sekiro_tracker import app_settings, server, tracker
 
+LINKED = ["lapis-lazuli", "phantom-kunai", "pine-resin-ember", "malcontents-ring"]
+
 CHECK_LINKS = """(() => {
+  const LINKED = %s;
   const shown = (selector) => [...document.querySelectorAll(selector)].filter((el) => el.checkVisibility());
   const go = (page) => { location.hash = `#/${page}`; showPage(); };
   const open = (id) => { document.getElementById(id).closest("details").open = true; };
@@ -41,10 +44,13 @@ CHECK_LINKS = """(() => {
   root.dataset.videos = "inline";
   go("farming");
   const picker = document.getElementById("farm-route");
-  for (const { key, kind } of farming.materials) {
+  const linked = [...document.querySelectorAll("#farm-items a")].map((a) => a.getAttribute("href"));
+  expect("farming: the links to what can't be farmed are wrong", linked.join() === LINKED.map((key) => `#/materials/${key}`).join());
+  for (const { key } of farming.materials.filter((item) => !LINKED.includes(item.key))) {
     document.getElementById(`farm-${key}`).click();
     const routes = allRoutes(key);
-    expect(`farming ${key}: no route and no reason`, routes.length ? kind !== "once" : shown(".no-route").length === 1);
+    expect(`farming ${key}: no route`, routes.length);
+    expect(`farming ${key}: it isn't the picked item`, farmItem === key && document.getElementById("farm-title").textContent === farming.items[key]);
     expect(`farming ${key}: the routes to pick from are wrong`, shown("#farm-route").length === (routes.length > 1 ? 1 : 0) && picker.options.length === routes.length);
     for (const { id, stage } of routes) {
       picker.value = id;
@@ -76,7 +82,32 @@ CHECK_LINKS = """(() => {
   bell.classList.remove("playing");
   document.querySelector(`[id="pictures-page:beads"]`).click();
   return JSON.stringify(problems);
+})()""" % json.dumps(LINKED)
+
+PICK_ITEM = 'location.hash = "#/farming"; showPage(); document.getElementById("farm-sen").click(); null'
+
+CHECK_ITEM = """(() => {
+  const heading = document.getElementById("material-%(key)s");
+  const row = heading?.closest("li");
+  const box = heading?.getBoundingClientRect();
+  const areas = [...(row?.querySelectorAll(".area") ?? [])];
+  const text = row?.querySelector(".held-head p");
+  return JSON.stringify(Object.entries({
+    "Materials didn't open": openPage === "materials" && location.hash === "#/materials/%(key)s",
+    "the item isn't shown": heading?.checkVisibility() && box.top >= topbar.offsetHeight && box.bottom <= innerHeight,
+    "the item isn't focused": heading && document.activeElement === heading,
+    "its places or directions aren't shown": "%(key)s" === "lapis-lazuli"
+      ? areas.length && areas.every((area) => area.open && [...area.querySelectorAll("li")].some((li) => li.checkVisibility()))
+      : text?.checkVisibility() && text.textContent.trim(),
+  }).filter(([, ok]) => !ok).map(([what]) => what));
 })()"""
+
+CHECK_BACK = """JSON.stringify(Object.entries({
+  "Back didn't return to Farming": openPage === "farming" && location.hash === "#/farming",
+  "Back lost the picked item": farmItem === "sen" && document.getElementById("farm-title").textContent === "Sen"
+    && document.getElementById("farm-sen").getAttribute("aria-pressed") === "true"
+    && document.querySelectorAll('#farm-items [aria-pressed="true"]').length === 1,
+}).filter(([, ok]) => !ok).map(([what]) => what))"""
 
 OPEN_LICENSES = 'location.hash = "#/settings"; showPage(); document.getElementById("licenses").click(); null'
 
@@ -91,6 +122,28 @@ def wait_until(ready) -> None:
     deadline = time.monotonic() + 20
     while not ready() and time.monotonic() < deadline:
         time.sleep(0.1)
+
+
+def check_item_links(window: webview.Window) -> list[str]:
+    problems: list[str] = []
+
+    def settle(key: str, check: str) -> None:
+        left: list[str] = []
+
+        def ready() -> bool:
+            left[:] = json.loads(window.evaluate_js(check))
+            return not left
+
+        wait_until(ready)
+        problems.extend(f"farming {key}: {problem}" for problem in left)
+
+    for key in LINKED:
+        window.evaluate_js(PICK_ITEM)
+        window.evaluate_js(f'document.getElementById("farm-{key}").click(); null')
+        settle(key, CHECK_ITEM % {"key": key})
+        window.evaluate_js("history.back(); null")
+        settle(key, CHECK_BACK)
+    return problems
 
 
 def main() -> None:
@@ -119,6 +172,7 @@ def main() -> None:
                     wait_until(lambda: window.evaluate_js(ready))
                     problems = json.loads(window.evaluate_js(CHECK_LINKS))
                     wait_until(lambda: opened)
+                    problems += check_item_links(window)
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)
             finally:
