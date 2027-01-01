@@ -51,6 +51,14 @@ CHECK_LINKS = """(() => {
   endingsKey = null;
   renderEndings();
   expect("ticking an ending step moves the page", before > 0 && scrollY === before);
+  const doomed = document.querySelector(`[id="video-step:purification_bell_charm"]`);
+  doomed.id = "gone-after-redraw";
+  doomed.focus();
+  endingsKey = null;
+  renderAll();
+  const heading = document.querySelector(`[data-page="endings"] h2`);
+  const { top, bottom } = heading.getBoundingClientRect();
+  expect("focus moves to a heading that is off screen", document.activeElement === heading && top >= 0 && bottom <= innerHeight);
   document.querySelector(`[id="pictures-page:beads"]`).click();
   return JSON.stringify(problems);
 })()"""

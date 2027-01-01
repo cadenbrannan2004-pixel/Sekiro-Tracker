@@ -1079,10 +1079,12 @@ function renderSettings(slots) {
 }
 
 function renderAll() {
+  const before = document.activeElement;
   const top = scrollY;
   keepOpenAndFocused(document.querySelector(".page"), renderView);
   placeVideo();
-  if (scrollY !== top) scrollTo(0, top);
+  const movedToHeading = document.activeElement !== before && document.activeElement.matches("h2");
+  if (!movedToHeading && scrollY !== top) scrollTo(0, top);
 }
 
 function clearCharacter() {
