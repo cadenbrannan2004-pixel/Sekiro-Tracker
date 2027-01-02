@@ -2,7 +2,7 @@ import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 import pytest
 
@@ -124,7 +124,7 @@ def test_keep_on_top_only_fails_while_the_window_is_open(
 def test_windows_opens_in_the_center_without_a_usable_place(
     monkeypatch: pytest.MonkeyPatch, window: dict | None, area: tuple, position: tuple
 ) -> None:
-    create = Mock()
+    create = MagicMock()
     monkeypatch.setattr(app_window, "WINDOWS", True)
     monkeypatch.setattr(app_window, "main_work_area", lambda: area)
     monkeypatch.setattr(app_window.webview, "create_window", create)
