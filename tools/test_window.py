@@ -432,10 +432,41 @@ CHECK_FINDER_LIST = """((size) => {
 })("%s")"""
 
 
-def check_finder_list(window: webview.Window) -> list[str]:
+SEARCH_BEFORE_RESIZE = """(() => {
+  applySetting.textSize("%s");
+  location.hash = "#/run";
+  showPage();
+  scrollTo(0, 0);
+  findOpen.click();
+  findInput.value = "ashina";
+  findInput.dispatchEvent(new Event("input"));
+  for (let i = 0; i < 14; i++) findInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+  return null;
+})()"""
+
+SEARCH_AFTER_RESIZE = """(() => {
+  const option = findResults.querySelector('[aria-selected="true"]');
+  const [item, list, box, bar] = [option, findResults, findBox, topbar].map((el) => el.getBoundingClientRect());
+  return option.id === "find-14" && item.top >= list.top - 1 && item.bottom <= list.bottom + 1 && list.bottom <= innerHeight && box.top >= bar.bottom;
+})()"""
+
+
+def check_finder_resize(window: webview.Window, size: str) -> list[str]:
+    window.resize(480, 700)
+    wait_until(lambda: window.evaluate_js("innerWidth <= 480 && innerHeight > 500"))
+    window.evaluate_js(SEARCH_BEFORE_RESIZE % size)
     window.resize(480, 400)
-    wait_until(lambda: window.evaluate_js("innerWidth") <= 480)
+    wait_until(lambda: window.evaluate_js("innerHeight <= 400"))
+    wait_until(lambda: window.evaluate_js(SEARCH_AFTER_RESIZE))
+    fits = window.evaluate_js(SEARCH_AFTER_RESIZE)
+    window.evaluate_js('openFinder(false); applySetting.textSize("100"); null')
+    return [] if fits else [f"search at {size}%: a smaller window puts the result or the box out of sight"]
+
+
+def check_finder_list(window: webview.Window) -> list[str]:
     problems = []
+    for size in ("100", "130"):
+        problems += check_finder_resize(window, size)
     for size in ("100", "130"):
         problems += json.loads(window.evaluate_js(CHECK_FINDER_LIST % size))
     window.resize(800, 600)
