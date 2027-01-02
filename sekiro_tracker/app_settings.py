@@ -20,6 +20,7 @@ CHOICES = {
     "pickupSound": ("on", "off"),
     "refresh": ("1", "3", "5", "10"),
     "videos": ("inline", "youtube"),
+    "hideSpoilers": ("on", "off"),
     "openOn": ("run", "last"),
     "sidebar": ("open", "closed"),
     "keepOnTop": ("on", "off"),

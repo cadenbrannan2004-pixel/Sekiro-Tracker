@@ -181,7 +181,7 @@
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
       <p class="panel-note"></p>
-      <details class="warning" data-warning="tip-beads">
+      <details class="warning" data-warning="tip-beads" data-can-miss>
         <summary id="tip-beads">Missed a miniboss, or need to dive?</summary>
         <p>If a miniboss has left the castle or outskirts, buy the bead from the Offering Box at the Dilapidated Temple for 1,500 or 2,200 sen. Guides disagree on Lone Shadow Masanaga's bead, so beat him while you can.</p>
         <p>Shigekichi of the Red Guard only appears in the final invasion, across the bridge from the Old Grave idol.</p>
@@ -212,7 +212,7 @@
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
       <p class="panel-note">A tool counts once it's fitted to your Shinobi Prosthetic, not when you pick it up.</p>
-      <details class="warning" data-warning="tip-tools">
+      <details class="warning" data-warning="tip-tools" data-can-miss>
         <summary id="tip-tools">Get the Loaded Spear early</summary>
         <p>Its room is blocked once the castle is invaded. The Offering Box may sell it for 2,800 sen after the Divine Dragon, but guides disagree.</p>
       </details>
@@ -378,6 +378,10 @@
         <input class="switch" type="checkbox" role="switch" data-setting="hideCollected" data-default="off">
       </label>
       <label class="switch-row">
+        <span>Hide spoilers<small>Hides bosses, areas and endings you haven't reached. Click one to show it.</small></span>
+        <input class="switch" type="checkbox" role="switch" data-setting="hideSpoilers" data-default="off">
+      </label>
+      <label class="switch-row">
         <span>Check the save every<small>Slower is easier on your PC</small></span>
         <select class="setting-select" data-setting="refresh" data-default="3">
           <option value="1">1 second</option>
@@ -506,6 +510,7 @@
   <script src="material_text.js"></script>
   <script src="links.js"></script>
   <script src="pickups.js"></script>
+  <script src="spoilers.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

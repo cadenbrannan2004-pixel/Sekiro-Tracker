@@ -63,7 +63,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 - [x] Shorter, plainer text in the app. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #48](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/48).
 - [x] Text size in Settings, from small to extra large.
 - [ ] Approved on 2027-01-01. A message when something new is saved, with an optional sound.
-- [ ] Approved on 2027-01-01. Hide spoilers.
+- [ ] Approved on 2027-01-01. [Hide spoilers](decisions.md#accepted-direction--2027-01-01). Built, waiting for the owner's review.
 - [ ] Approved on 2027-01-01. Choose the page the tracker opens on.
 - [ ] Approved on 2027-01-01. A compact view.
 - [ ] Approved on 2027-01-01. [Back up and restore](decisions.md#accepted-direction--2027-01-01). Built, waiting for the owner's review.

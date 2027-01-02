@@ -487,6 +487,16 @@ h2, h3 { color: var(--heading); }
   font-size: 12px;
   color: var(--dim);
 }
+.spoiler { min-height: 24px; padding: 1px 10px; font: inherit; font-size: 12px; font-weight: 500; color: var(--dim); text-align: left; background: transparent; border: 1px dashed var(--dim); border-radius: 999px; cursor: pointer; }
+.spoiler:hover { color: var(--text); border-style: solid; }
+.warning > .spoiler, .spoiler.warning { padding: 4px 0; font-size: inherit; font-weight: inherit; border: 0; border-radius: 4px; }
+.spoiler.warning { font-size: 12px; }
+:is(.warning > .spoiler, .spoiler.warning)::before { content: "▶\fe0e  "; content: "▶\fe0e  " / ""; font-size: .8em; }
+.spoiler[hidden] { display: none; }
+.spoiler + .region-tag { margin-left: 8px; }
+.boss-card .spoiler { align-self: flex-start; }
+.panel > .spoiler { margin: 4px 0 12px; }
+[data-shown]:focus:not(:focus-visible) { outline: none; }
 .region-tag { flex-shrink: 0; font-size: 12px; color: var(--dim); }
 
 .upgrade { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; }
