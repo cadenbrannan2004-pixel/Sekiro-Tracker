@@ -1,6 +1,6 @@
 # Tips and where they come from
 
-Every tip in the app was checked against several guides on 2026-12-30, and the owner approved that wording the same day. The text was shortened on 2027-01-01, and the owner still has to check it. **None of it has been checked in the game.** The app's own files hold the current text. This page keeps the verdicts and sources behind it.
+Every tip in the app was checked against several guides on 2026-12-30, and the owner approved that wording the same day. The text was shortened on 2027-01-01 in [PR #48](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/48), which the owner also approved. **None of it has been checked in the game.** The app's own files hold the current text. This page keeps the verdicts and sources behind it.
 
 ## How to read a verdict
 
