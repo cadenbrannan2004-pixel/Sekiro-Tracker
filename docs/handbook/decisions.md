@@ -8,6 +8,8 @@
 
 **Repository handbook.** Keep project knowledge in versioned Markdown so contributors and new coding chats share the same context. M0 covers development context only.
 
+**No explanatory comments in code.** The owner asked for them to be removed in [PR #14](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/14). Disclaimers, source credit, the save-data warning, runtime help text, and formatter directives stay.
+
 ## Accepted direction · 2026-12-29
 
 **Show what Steam doesn't.** The tracker should show which pieces are missing, what can be missed or locked out, ending progress, scarce resources, and how to get each thing. It should not just repeat achievement names and status. Steam holds only one account-wide unlock per achievement, while the save holds the detail for each character.
@@ -137,17 +139,31 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - This covers every item icon on the Farming and Materials & Texts pages. It is done in CSS, and the image files are unchanged.
 - Lapis Lazuli's own glow ended in a straight edge, so the page fades it out.
 
-## Proposed design test
-
-Imagine a player missing one gourd seed. Can they find the location, read directions from the nearest idol, open a timestamped video if needed, and see the pickup reflected after the next save? Use this scenario to compare mockups before committing to a layout.
-
-## Accepted direction for pull requests · 2027-01-01
-
 **Every PR is short and shows its change.** In the owner's words: "there always needs to be screenshots and/or tables to show the changes. Also PRs should be short and concise with no jargen."
 
 - Before and after screenshots when something looks different, a table when it doesn't, or both. Screenshots use made-up save data and show no Steam ID.
 - What changes for players comes first. Code names, test internals, and long explanations stay out. What wasn't tested is still said.
 - The rule is in [AGENTS.md](../../AGENTS.md), [CONTRIBUTING.md](../../CONTRIBUTING.md#what-your-pull-request-needs), and the PR template.
+
+**Say when the save is missing or can't be read.** Approved by the owner.
+
+- "No save found" and "still reading it" are separate messages. The first links to the save location in Settings.
+- If the save stops being readable, a warning says progress may be out of date, and the last good progress stays on the page. It clears on the next good read.
+- It appears only after three failed reads in a row, because the game may be in the middle of saving.
+- If the save is gone, old progress stays only when that exact save was the last one read since the tracker started. If the save was found automatically, it must also belong to the active Steam account, when that is known. Names, answers, and ending ticks can't be changed until the save is found. A name the player already typed is kept and saved then.
+- The warning never shows the save's location or the Steam ID. Settings still shows the location, because the player chooses it there.
+
+**Keep the app's text short.** In the owner's words: "use /pstack:unslop any and all useless or long explanations throughout the whole entire applications. This should only effect the in app wording and descriptions. Remove any long chunky areas and make sure there is no jargon appearing as well in these explanations/descriptions."
+
+- Leave out text that repeats what the page shows. Keep the rest to one short sentence, or two at most, in words a player knows.
+- Always keep what can be missed and when, where guides disagree, and the steps to fix a failed update.
+- The owner checks tip wording before it goes to `dev`.
+
+**Only the owner merges to `main`.**
+
+## Proposed design test
+
+Imagine a player missing one gourd seed. Can they find the location, read directions from the nearest idol, open a timestamped video if needed, and see the pickup reflected after the next save? Use this scenario to compare mockups before committing to a layout.
 
 ## Owner choices still open
 

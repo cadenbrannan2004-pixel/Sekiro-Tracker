@@ -727,10 +727,7 @@ def test_the_page_never_gets_account_ids_or_paths_from_the_record(app: App) -> N
     app.play(100)
     app.fill()
     app.play(5)
-    state = app.state()
-    for slot in state["slots"].values():
-        slot["stats"].pop("steam_id")
-    text = json.dumps(state)
+    text = json.dumps(app.state())
     assert str(ACCOUNT) not in text
     assert str(app.root) not in text
     for url in (f"/{app.file.name}", f"/..%2f{app.file.name}"):
@@ -803,7 +800,8 @@ def test_a_locked_ending_shows_while_asking_and_without_characters(app: App) -> 
     assert app.state()["endings_completed"] == ["shura"]
     (app.root / "achievement_state.json").unlink()
     answer = app.client.get("/api/state")
-    assert answer.status_code == 404
+    assert answer.status_code == 200
+    assert answer.get_json()["slots"] == {}
     assert answer.get_json()["endings_completed"] == ["shura"]
 
 

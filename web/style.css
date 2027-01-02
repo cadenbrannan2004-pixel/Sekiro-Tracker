@@ -176,6 +176,7 @@ h2:focus-visible { outline-offset: 4px; border-radius: 4px; }
 .question, .update { max-width: 760px; font-size: 13px; background: var(--card); border: 1px solid var(--accent-text); border-radius: var(--radius); padding: 12px 16px; }
 .update { margin: 0 0 14px; border-width: 2px; }
 .question { margin-top: 14px; }
+.save-problem { margin: 0 0 14px; }
 .question:empty, .panel-note:empty { display: none; }
 .question p, .update-text { margin: 0 0 10px; }
 .update-text { overflow-wrap: anywhere; }
@@ -269,7 +270,7 @@ h2:focus-visible { outline-offset: 4px; border-radius: 4px; }
 a.button { text-decoration: none; }
 .button:hover { filter: brightness(1.08); }
 .button.plain { color: var(--text); background: var(--card); border-color: var(--dim); }
-.button[aria-disabled="true"] { opacity: 0.6; }
+.button:is([aria-disabled="true"], :disabled) { opacity: 0.6; }
 .button.danger { color: var(--accent-text); background: var(--card); border-color: var(--accent-text); }
 .button.danger:hover { color: var(--on-accent); background: var(--accent); border-color: var(--accent); filter: none; }
 .switch {

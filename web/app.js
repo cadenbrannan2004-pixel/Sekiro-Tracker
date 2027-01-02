@@ -859,6 +859,8 @@ function ngLabel(entry) {
 }
 
 const slotNumber = (id) => `Slot ${Number(id) + 1}`;
+const canEdit = () => lastData?.can_edit !== false;
+const readOnlyNote = () => canEdit() ? "" : "You can't change this until your save file is found.";
 const characterIn = (id) => lastData?.characters?.[id];
 const slotLabel = (id) => characterIn(id)?.name || slotNumber(id);
 
@@ -1054,6 +1056,11 @@ function say(el, text) {
 
 async function saveSlotName(id, character, input, savedEl) {
   if (characterIn(id)?.id !== character.id) return;
+  if (!canEdit()) {
+    input.dataset.unsaved = "true";
+    return;
+  }
+  delete input.dataset.unsaved;
   const submitted = input.value;
   const { ok, body } = await save(`the name for ${slotNumber(id)}`, "/api/slot-names", { slot: id, character: character.id, name: submitted });
   const now = characterIn(id);
@@ -1081,7 +1088,6 @@ function newNameRow(id, character) {
                  `<button id="${esc(controlId("undo", id, character))}" type="button" class="button plain" hidden></button>`;
   const input = li.querySelector("input");
   const button = li.querySelector("button");
-  input.disabled = !character || Boolean(character.ask);
   input.addEventListener("keydown", (event) => { if (event.key === "Enter") input.blur(); });
   input.addEventListener("change", () => saveSlotName(id, character, input, li.querySelector(".saved")));
   button.addEventListener("click", () => {
@@ -1091,14 +1097,19 @@ function newNameRow(id, character) {
 }
 
 function renderNameRow(li, id, entry) {
-  const { name = "", previous } = characterIn(id) ?? {};
+  const character = characterIn(id);
+  const { name = "", previous } = character ?? {};
   const input = li.querySelector("input");
   const button = li.querySelector("button");
-  const typing = document.activeElement === input && input.value !== input.dataset.name;
+  const focused = document.activeElement === input;
+  const typing = (focused || input.dataset.unsaved) && input.value !== input.dataset.name;
   if (!typing && input.value !== name) input.value = name;
   input.dataset.name = name;
+  input.disabled = !character || Boolean(character.ask) || (!canEdit() && !typing);
+  if (input.dataset.unsaved && canEdit() && !focused) input.dispatchEvent(new Event("change"));
   li.querySelector(".ng").textContent = ngLabel(entry);
   button.hidden = !previous;
+  button.disabled = !canEdit();
   button.textContent = previous ? `Bring back ${keptText(previous)}` : "";
 }
 
@@ -1141,11 +1152,13 @@ function renderView() {
   const slots = lastData.slots || {};
   const ids = Object.keys(slots);
   if (ids.length && !(selectedSlot in slots)) selectedSlot = ids[0];
+  renderSaveProblem();
   renderTabs(slots);
   renderQuestion(slots);
   renderCopiedNotice();
+  for (const button of document.querySelectorAll("#question button, #copied-notice button")) button.disabled = !canEdit();
 
-  setText("slot-names-note", ids.length && lastData.characters_error ? `${lastData.characters_error}.` : "");
+  setText("slot-names-note", ids.length && lastData.characters_error ? `${lastData.characters_error}.` : ids.length ? readOnlyNote() : "");
   if (openPage === "settings") renderSettings(slots);
   slotHistory = ids.length ? (historyBySlot[characterIn(selectedSlot)?.id ?? selectedSlot] ??= newHistory()) : newHistory();
   if (endings.length) renderEndings();
@@ -1200,19 +1213,57 @@ function agoText(seconds) {
 
 let connected = false;
 
+const saveProblemBox = document.getElementById("save-problem");
+
+function saveProblemText() {
+  const old = lastData.waiting === undefined ? "Your progress here may be out of date. " : "";
+  if (lastData.save_problem === "unreadable") {
+    return {
+      status: "Can't read your save",
+      title: "The tracker can't read your save right now.",
+      detail: `${old}If this message stays, restart the tracker or choose another save.`,
+    };
+  }
+  return old
+    ? { status: "Save file missing", title: "Your save file is missing.", detail: `${old}If you moved it, choose it again.` }
+    : { status: "No save found", title: "No Sekiro save was found.", detail: "Rest at an idol in the game to make one, or choose the save you already have." };
+}
+
+function renderSaveProblem() {
+  const problem = lastData.save_problem ? saveProblemText() : null;
+  const text = problem ? `<strong>${problem.title}</strong> ${problem.detail}` : "";
+  const line = saveProblemBox.querySelector("p");
+  if (line.innerHTML === text) return;
+  const hadFocus = saveProblemBox.contains(document.activeElement);
+  saveProblemBox.hidden = !problem;
+  line.innerHTML = text;
+  if (!problem && hadFocus) focusPage();
+}
+
+saveProblemBox.querySelector("a").addEventListener("click", (event) => {
+  event.preventDefault();
+  location.hash = "#/settings";
+  showPage();
+  pathInput.scrollIntoView({ block: "center" });
+  pathInput.focus({ preventScroll: true });
+});
+
 function renderConnected() {
   if (!connected || !lastData) return;
+  const updated = lastData.updated ? ` · updated ${agoText(Date.now() / 1000 - lastData.updated)}` : "";
+  if (lastData.save_problem) {
+    setStatus(saveProblemText().status, "error", updated);
+    return;
+  }
   if (lastData.waiting) {
-    setStatus("Waiting for this save to be read…");
+    setStatus("Save found. Reading it now…");
     return;
   }
   if (!Object.keys(lastData.slots || {}).length) {
-    setStatus("no active save slots found", "error");
+    setStatus("No characters in this save yet");
     return;
   }
-  const file = lastData.save_file || "save file";
-  const updated = lastData.updated ? ` · updated ${agoText(Date.now() / 1000 - lastData.updated)}` : "";
-  setStatus(`Watching ${file}`, "ok", updated);
+  setStatus(`Watching ${lastData.save_file || "your save"}`, "ok", updated);
 }
 
 async function readState() {
@@ -1227,17 +1278,13 @@ async function readState() {
 function applyState(result) {
   connected = Boolean(result?.ok);
   if (result && syncAfterPoll) syncSaved();
-  if (!result) setStatus("server unreachable, is server.py running?", "error");
+  if (!result) setStatus("The tracker stopped responding. Close it and open it again.", "error");
   else if (connected) {
     lastData = result.body;
     renderConnected();
     renderAll();
   } else {
-    setStatus(result.body.error || `error ${result.status}`, "error");
-    if (result.status === 404 && result.body.achievements) {
-      lastData = { waiting: true, slots: {}, achievements: result.body.achievements, endings_completed: result.body.endings_completed, bosses: result.body.bosses };
-      renderAll();
-    }
+    setStatus(result.body.error ? `${result.body.error}.` : "The tracker had a problem. Close it and open it again.", "error");
   }
   stateChecked = true;
   showPage();
@@ -1332,9 +1379,9 @@ function setText(id, text) {
 function renderEndings() {
   const container = document.getElementById("endings");
   const character = characterIn(selectedSlot);
-  setText("endings-note", endingsNote(character));
+  setText("endings-note", endingsNote(character) || (character && !endings.every(isLocked) ? readOnlyNote() : ""));
   if (endings.some((ending) => isLocked(ending) && ending.requirements.some((req) => stepLabel(ending, req) === noticeLabel))) clearNotice();
-  const key = JSON.stringify([character?.id, character?.endings, character?.ask, lastData?.endings_completed]);
+  const key = JSON.stringify([character?.id, character?.endings, character?.ask, lastData?.endings_completed, canEdit()]);
   if (key === endingsKey) return;
   endingsKey = key;
   keepOpenAndFocused(container, () => drawEndings(container));
@@ -1371,7 +1418,7 @@ function drawEndings(container) {
       const li = document.createElement("li");
       const checkboxId = controlId(`req-${req.id}`, selectedSlot, character);
       const state = locked ? `checked aria-disabled="true" aria-describedby="${esc(`locked-${ending.id}`)}"`
-        : `${ticked.has(req.id) ? "checked" : ""} ${usable ? "" : "disabled"}`;
+        : `${ticked.has(req.id) ? "checked" : ""} ${usable && canEdit() ? "" : "disabled"}`;
       li.innerHTML = `<input type="checkbox" id="${esc(checkboxId)}" ${state}>` +
                       `<label for="${esc(checkboxId)}">${esc(req.text)}</label>${guideLinks(`step:${req.id}`, req.text)}`;
       ul.appendChild(li);

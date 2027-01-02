@@ -233,6 +233,51 @@ def check_endings(window: webview.Window, steam: dict[str, bool], folder: Path) 
     return problems
 
 
+def check_save_problems(window: webview.Window, folder: Path) -> list[str]:
+    save = app_settings.save_path()
+    shown = "saveProblemBox.checkVisibility() && saveProblemBox.textContent.includes(%s)"
+    kept = " && document.querySelectorAll('#slot-tabs button').length === 1"
+    problems: list[str] = []
+
+    def expect(what: str, check: str) -> None:
+        wait_until(lambda: window.evaluate_js(f"Boolean({check})"))
+        if not window.evaluate_js(f"Boolean({check})"):
+            problems.append(what)
+
+    for kind, text in (("unreadable", "can't read your save"), ("missing", "is missing")):
+        tracker.save_problem = save, kind
+        expect(f"{kind}: no warning, or the progress is gone", shown % json.dumps(text) + kept)
+        window.evaluate_js("saveProblemBox.querySelector('a').click(); null")
+        expect(f"{kind}: the link didn't open the save location",
+               "openPage === 'settings' && document.activeElement === pathInput")
+        tracker.save_problem = None
+        expect(f"{kind}: the warning stayed", "!saveProblemBox.checkVisibility()" + kept)
+    controls = "[...document.querySelectorAll('#slot-names input, #endings .ending:not(.locked) input')]"
+    can_edit = controls + ".length > 1 && " + controls + ".every((el) => el.disabled === %s)"
+    away = save.with_suffix(".away")
+    window.evaluate_js("location.hash = '#/settings'; showPage(); null")
+    save.rename(away)
+    tracker.save_problem = save, "missing"
+    expect("deleted save: no warning", shown % json.dumps("is missing") + kept)
+    expect("deleted save: the controls still work", can_edit % "true")
+    name = "document.querySelector('#slot-names input')"
+    window.evaluate_js(f"{name}.value = 'Half typed'; {name}.dispatchEvent(new Event('change')); renderAll(); null")
+    time.sleep(1)
+    expect("deleted save: a typed name was lost or sent",
+           f"{name}.value === 'Half typed' && document.getElementById('notice').textContent === ''"
+           " && Object.values(lastData.characters)[0].name === ''")
+    away.rename(save)
+    tracker.save_problem = None
+    expect("deleted save: the controls stayed off", can_edit % "false")
+    expect("deleted save: the typed name wasn't saved afterwards",
+           f"{name}.value === 'Half typed' && Object.values(lastData.characters)[0].name === 'Half typed'")
+    app_settings.save_path = lambda: folder / "nothing here"
+    expect("no save: the page doesn't say so", shown % json.dumps("No Sekiro save was found"))
+    app_settings.save_path = lambda: save
+    expect("no save: the message stayed", "!saveProblemBox.checkVisibility()" + kept)
+    return problems
+
+
 def check_item_links(window: webview.Window) -> list[str]:
     problems: list[str] = []
 
@@ -291,6 +336,7 @@ def main() -> None:
                     wait_until(lambda: opened)
                     problems += check_item_links(window)
                     problems += check_endings(window, steam, Path(folder))
+                    problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)
             finally:
