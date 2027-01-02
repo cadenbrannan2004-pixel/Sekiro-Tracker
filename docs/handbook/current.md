@@ -47,7 +47,7 @@ Every branch starts from `dev` and its PR goes to `dev`. [How it works](releasin
 | Endings | Four manual requirement lists for each character, each with a warning. An ending Steam has is [completed and locked](decisions.md#accepted-direction--2027-01-01) for the whole account. |
 | Guidance | Video links attached to individual entries, and [wiki picture links](guide-links.md) for some |
 
-The requirements behind the other achievements are researched but not tracked. Skill tracking, route planning, and progress-aware advice remain future work.
+The requirements behind the other achievements are researched but not tracked. The Skills page is built and still needs the [check on the owner's save](research.md#check-your-skills). Route planning, and progress-aware advice remain future work.
 
 ## Verification boundary
 

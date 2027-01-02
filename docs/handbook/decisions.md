@@ -53,6 +53,13 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - Turning off a section hides its page and its sidebar entry. Settings is always there.
 - The original colors, both themes, and the icons stay. Ninjutsu has its own icon, because This Run uses the flame.
 
+**A Skills page with one closed line per tree.** The owner chose this on 2027-01-01 over a page that lists every skill at once.
+
+- It shows the 42 skills that Height of Technique needs, for the selected character. It has its own place in the sidebar and can be turned off.
+- It says how many unspent points the character has and how many more the rest need. That number never goes below 0.
+- If the skills can't be read, the page says so and never shows 0 of 42.
+- It must not be released until the owner has run the [check on their own save](research.md#check-your-skills).
+
 **Light is the default theme.** In the owner's words: "the light mode should be the default mode when on first download and load up of the application." The app starts in light whatever the system uses, and Reset all settings goes back to light. A saved choice always wins. This replaces following the system theme.
 
 **No petals.** The owner asked for the falling petals to be removed completely. A settings file that still mentions them keeps working.

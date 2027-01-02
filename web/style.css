@@ -471,7 +471,7 @@ h2, h3 { color: var(--heading); }
 .item-name { flex: 1; min-width: 0; }
 .item-name .pieces { color: var(--heading); }
 #achievements-list li { break-inside: avoid; }
-.checklist li.yes .item-name { color: var(--dim); }
+.checklist li.yes .item-name, #skills-list .area li.yes > span:not(.mark) { color: var(--dim); }
 .checklist li.unknown .item-name { color: var(--dim); font-style: italic; }
 
 .source {
@@ -628,6 +628,7 @@ h2, h3 { color: var(--heading); }
 .area ul { list-style: none; margin: 2px 0 6px; padding: 0; }
 .areas .area ul li { gap: 10px; min-height: 28px; padding: 2px 0; margin: 0; border: 0; }
 .areas .area ul li:hover { background: none; }
+#skills-list .area li .region-tag { margin-left: auto; }
 .area li .video, .area li .pictures { margin-left: auto; }
 .area li .video + .pictures { margin-left: 0; }
 .areas .area ul li.video-slot { margin: 6px 0 12px; padding: 0; border: 1px solid transparent; }
@@ -856,12 +857,13 @@ footer {
 :root[data-hidden-sections~="beads"] [data-section="beads"],
 :root[data-hidden-sections~="gourds"] [data-section="gourds"],
 :root[data-hidden-sections~="tools"] [data-section="tools"],
+:root[data-hidden-sections~="skills"] [data-section="skills"],
 :root[data-hidden-sections~="materials"] [data-section="materials"],
 :root[data-hidden-sections~="endings"] [data-section="endings"],
 :root[data-hidden-sections~="beads"][data-hidden-sections~="gourds"][data-hidden-sections~="tools"][data-hidden-sections~="endings"] .stat-group.character,
 :root[data-hidden-sections~="bosses"] .stat-group.account { display: none; }
 
-:root[data-hide-collected="on"] .checklist:not(#achievements-list) li.yes:not(.new, .just-seen, .upgrading, .here),
+:root[data-hide-collected="on"] .checklist:not(#achievements-list) li.yes:not(.new, .just-seen, .upgrading, .here, :has(.new, .just-seen, .here)),
 :root[data-hide-collected="on"] .boss-card.yes:not(.new, .just-seen, .here),
 :root[data-hide-collected="on"] .region.complete:not(:has(.new, .just-seen, .here)),
 :root[data-hide-collected="on"] .place-areas li.found { display: none; }

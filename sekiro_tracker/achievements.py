@@ -7,6 +7,7 @@ from .material_map import get_collected, get_material_runs
 from .playthrough import get_playthrough
 from .prosthetic_map import get_prosthetic_state, get_prosthetic_upgrades, get_prosthetic_videos
 from .quantity_targets import get_quantity_state
+from .skill_map import get_skills
 
 
 def build_report(slot_data: bytes) -> dict:
@@ -27,6 +28,7 @@ def build_report(slot_data: bytes) -> dict:
             "upgrades": get_prosthetic_upgrades(slot_data),
             "videos": get_prosthetic_videos(),
         },
+        "skills": get_skills(slot_data),
         "quantity_targets": quantities,
         "boss_kills": get_boss_kills(slot_data),
         "playthrough": playthrough,

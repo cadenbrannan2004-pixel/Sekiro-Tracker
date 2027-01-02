@@ -16,6 +16,7 @@
     <symbol id="icon-beads" viewBox="0 0 24 24"><circle cx="20" cy="5" r="1.6"/><circle cx="18.9" cy="9" r="1.6"/><circle cx="16" cy="11.9" r="1.6"/><circle cx="12" cy="13" r="1.6"/><circle cx="8" cy="11.9" r="1.6"/><circle cx="5.1" cy="9" r="1.6"/><circle cx="4" cy="5" r="1.6"/><path d="M12 14.6v3.4M10.5 22l1.5-4 1.5 4"/></symbol>
     <symbol id="icon-gourds" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><circle cx="12" cy="16" r="5.5"/><path d="M12 4V2M12 2h2"/></symbol>
     <symbol id="icon-tools" viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="icon-skills" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="12" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v9M5 16.5V12h14v4.5"/></symbol>
     <symbol id="icon-materials" viewBox="0 0 24 24"><path d="M3 4h18M3 20h18"/><rect x="5" y="4" width="14" height="16" rx="1"/><path d="M8.5 9h7M8.5 12h7M8.5 15h4"/></symbol>
     <!-- "route" from Lucide, ISC License, https://lucide.dev/icons/route -->
     <symbol id="icon-farming" viewBox="0 0 24 24"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></symbol>
@@ -46,6 +47,7 @@
       <li data-section="beads"><a href="#/beads"><svg class="section-icon" aria-hidden="true"><use href="#icon-beads"/></svg>Prayer Beads</a></li>
       <li data-section="gourds"><a href="#/gourds"><svg class="section-icon" aria-hidden="true"><use href="#icon-gourds"/></svg>Gourd Seeds</a></li>
       <li data-section="tools"><a href="#/tools"><svg class="section-icon" aria-hidden="true"><use href="#icon-tools"/></svg>Prosthetic Tools</a></li>
+      <li data-section="skills"><a href="#/skills"><svg class="section-icon" aria-hidden="true"><use href="#icon-skills"/></svg>Skills</a></li>
       <li data-section="materials"><a href="#/materials"><svg class="section-icon" aria-hidden="true"><use href="#icon-materials"/></svg>Materials &amp; Texts</a></li>
       <li data-section="farming"><a href="#/farming"><svg class="section-icon" aria-hidden="true"><use href="#icon-farming"/></svg>Farming</a></li>
       <li data-section="bosses"><a href="#/bosses"><svg class="section-icon" aria-hidden="true"><use href="#icon-bosses"/></svg>Bosses</a></li>
@@ -215,6 +217,22 @@
         <p>Its room is blocked once the castle is invaded. The Offering Box may sell it for 2,800 sen after the Divine Dragon, but guides disagree.</p>
       </details>
       <ul id="tools-list" class="checklist"></ul>
+    </section>
+
+    <section class="panel" data-page="skills" hidden>
+      <div class="panel-head">
+        <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-skills"/></svg>Skills</h2>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="mark yes"></span>Learned</li>
+          <li><span class="mark no"></span>Not yet</li>
+        </ul>
+      </div>
+      <div class="page-total" data-total="skills">
+        <span class="stat-value">–</span>
+        <div class="bar-track"><div class="bar-fill"></div></div>
+      </div>
+      <p id="skills-note" class="panel-note"></p>
+      <ul id="skills-list" class="checklist areas"></ul>
     </section>
 
     <div class="columns" data-page="materials" hidden>
@@ -398,6 +416,7 @@
       <label class="switch-row"><span>Prayer Beads</span><input class="switch" type="checkbox" role="switch" data-section-toggle="beads"></label>
       <label class="switch-row"><span>Gourd Seeds</span><input class="switch" type="checkbox" role="switch" data-section-toggle="gourds"></label>
       <label class="switch-row"><span>Prosthetic Tools</span><input class="switch" type="checkbox" role="switch" data-section-toggle="tools"></label>
+      <label class="switch-row"><span>Skills</span><input class="switch" type="checkbox" role="switch" data-section-toggle="skills"></label>
       <label class="switch-row"><span>Materials &amp; Texts</span><input class="switch" type="checkbox" role="switch" data-section-toggle="materials"></label>
       <label class="switch-row"><span>Farming</span><input class="switch" type="checkbox" role="switch" data-section-toggle="farming"></label>
       <label class="switch-row"><span>Bosses</span><input class="switch" type="checkbox" role="switch" data-section-toggle="bosses"></label>

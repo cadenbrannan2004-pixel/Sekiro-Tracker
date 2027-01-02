@@ -173,7 +173,7 @@ function fitWindow() {
 }
 addEventListener("resize", fitWindow);
 
-for (const id of ["beads-regions", "gourds-list", "tools-list", "texts-list", "ninjutsu-list", "boss-cards", "hidden-boss-cards"]) {
+for (const id of ["beads-regions", "gourds-list", "tools-list", "skills-list", "texts-list", "ninjutsu-list", "boss-cards", "hidden-boss-cards"]) {
   document.getElementById(id).insertAdjacentHTML("afterend",
     `<p class="hidden-note">Everything here is done and hidden.</p>`);
 }
@@ -878,6 +878,39 @@ function renderAreas(areas) {
   }
 }
 
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+const pointsLeft = (skills) => skills.reduce((sum, skill) => sum + (skill.collected ? 0 : skill.points), 0);
+
+function skillsNote(skills, unspent) {
+  if (skills.every((skill) => skill.collected === null)) return "Your skills can't be read from this save.";
+  if (typeof unspent !== "number") return "";
+  const needed = Math.max(0, pointsLeft(skills) - unspent);
+  return `${plural(unspent, "unspent point")}.` +
+    (needed ? ` ${needed} more needed for the rest.` : pointsLeft(skills) ? " That's enough for the rest." : "");
+}
+
+function renderSkills(trees, unspent) {
+  const all = trees.flatMap((tree) => tree.skills);
+  const listEl = document.getElementById("skills-list");
+  listEl.innerHTML = "";
+  renderTotal("skills", all);
+  setText("skills-note", skillsNote(all, unspent));
+  if (all.every((skill) => skill.collected === null)) return;
+  for (const { name, skills } of trees) {
+    const learned = skills.filter((skill) => skill.collected).length;
+    const mark = learned === skills.length ? "yes" : learned ? "part" : "no";
+    const label = mark === "yes" ? `All ${learned} learned` : `${learned} of ${skills.length} learned · ${plural(pointsLeft(skills), "point")} to go`;
+    const li = document.createElement("li");
+    li.className = mark;
+    li.innerHTML = `<span class="mark ${mark}" aria-hidden="true"></span>` +
+      `<details class="area" data-warning="${esc(`skills-${name}`)}">` +
+      `<summary id="${esc(`skills-${name}`)}">${esc(name)} <span class="region-tag">${esc(label)}</span></summary>` +
+      `<ul>${skills.map((skill) => statusItem(skill.name, { label: skill.collected ? "Learned" : plural(skill.points, "point"), mark: markFor(skill.collected) }, markFor(skill.collected))).join("")}</ul></details>`;
+    listEl.appendChild(li);
+    li.querySelectorAll("ul > li").forEach((row, i) => markNew(row, `skills:${skills[i].name}`, skills[i].collected));
+  }
+}
+
 const ACHIEVEMENT_STATUS = { yes: "Complete", no: "Not yet", unknown: "Unknown" };
 
 function piecesText(rows, label) {
@@ -1005,7 +1038,7 @@ let shownHash = null;
 let jump = null;
 const pages = [...document.querySelectorAll("[data-page]")];
 const noData = document.getElementById("no-data");
-const CHARACTER_PAGES = ["beads", "gourds", "tools", "materials"];
+const CHARACTER_PAGES = ["beads", "gourds", "tools", "skills", "materials"];
 
 function showPage() {
   const hidden = setting("hiddenSections", "").split(" ");
@@ -1120,6 +1153,8 @@ function findable() {
       const mark = i.status === "unknown" ? "unknown" : i.status === "found" ? "yes" : "no";
       return { ...collected("run", "Idol", { ...i, region: area.name, collected: { yes: true, no: false }[mark] ?? null }, `idol:${i.id}`), area: `area-${area.id}` };
     })),
+    ...(report.skills ?? []).flatMap((tree) => tree.skills.filter((skill) => skill.collected !== null).map((skill) =>
+      ({ ...row("skills", "Skill", skill, tree.name, `skills:${skill.name}`, markFor(skill.collected), skill.collected ? "Learned" : "Not learned"), area: `skills-${tree.name}` }))),
     ...[...(bosses.required ?? []), ...(bosses.hidden ?? [])].map((b) => {
       const mark = markFor(b.defeated);
       return row("bosses", "Boss, whole account", b, b.region, `bosses:${b.name}`, mark, BOSS_MARK_LABELS[mark]);
@@ -1359,11 +1394,11 @@ function renderAll() {
 }
 
 function clearCharacter() {
-  for (const id of ["beads-regions", "gourds-list", "tools-list", "tools-count",
+  for (const id of ["beads-regions", "gourds-list", "tools-list", "tools-count", "skills-list", "skills-note",
                     "texts-list", "quantities-list", "ninjutsu-list", "ninjutsu-count"]) {
     document.getElementById(id).innerHTML = "";
   }
-  for (const id of ["beads", "gourds", "tools"]) showTotal(id, "–", "0", "0%");
+  for (const id of ["beads", "gourds", "tools", "skills"]) showTotal(id, "–", "0", "0%");
 }
 
 function renderView() {
@@ -1418,6 +1453,8 @@ function renderView() {
   document.getElementById("tools-count").textContent =
     upgradesMax && toolsReadable ? `${upgradesDone} / ${upgradesMax} upgrades` : "";
   renderTotal("tools", toolRows);
+
+  renderSkills(report.skills, slots[selectedSlot].stats?.skill_points);
 
   renderQuantities(document.getElementById("texts-list"), document.getElementById("quantities-list"),
                    document.getElementById("ninjutsu-list"), report.quantity_targets, lastData.account_materials || {}, slots[selectedSlot].stats?.ng_plus);

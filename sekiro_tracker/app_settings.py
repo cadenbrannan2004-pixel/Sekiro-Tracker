@@ -22,7 +22,7 @@ CHOICES = {
     "sidebar": ("open", "closed"),
     "keepOnTop": ("on", "off"),
 }
-SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "farming", "endings")
+SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "skills", "materials", "farming", "endings")
 DEFAULT_REFRESH_SECONDS = 3
 CHOICES["lastPage"] = (*SECTIONS, "achievements")
 
