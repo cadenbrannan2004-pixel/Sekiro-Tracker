@@ -39,4 +39,5 @@ def main():
 
 
 if __name__ == "__main__":
+    server.backup.finish_at_launch(server.STATE_PATH.parent)
     main()

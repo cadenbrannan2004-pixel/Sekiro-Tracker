@@ -2,13 +2,17 @@ from copy import deepcopy
 from pathlib import Path
 from secrets import token_hex
 
-from . import STATE_LOCK, StateFileError, load_json, save_json
+from . import STATE_LOCK, StateFileError, identical, load_json, save_json
+from .endings import ENDINGS
 
 FILE_NAME = "characters.json"
 OLD_NAMES = "slot_names.json"
 OLD_ENDINGS = "ending_state.json"
 VERSION = 2
 SPLIT_STEP, NEW_STEP = "purification_owl_father", "purification_bell_charm"
+STEPS = {step.id for ending in ENDINGS for step in ending.requirements}
+CONTENT = ("name", "endings", "owed")
+MAX_NAME_LENGTH = 32
 NEWER_FILE = "Your names and ending ticks are safe, but this version of the app is too old to show them. Update the app to use them"
 CHANGED_FILE = "Something else changed your names or ticks at the same time, so nothing was saved"
 UNKNOWN_ACCOUNT = "The tracker can't tell which Steam account owns this save, so names and ending ticks are turned off"
@@ -38,6 +42,7 @@ def _is_character(value) -> bool:
         and (value.get("play_time") is None or type(value["play_time"]) is int)
         and isinstance(value.get("previous"), list)
         and all(map(_is_content, value["previous"]))
+        and ("instead" not in value or _is_content(value["instead"]))
     )
 
 
@@ -95,26 +100,65 @@ def _save_changes(folder: Path, read: dict, data: dict) -> None:
     save_json(folder / FILE_NAME, data)
 
 
-def _without_old_files(character: dict) -> dict:
-    previous = [row | {"owed": []} for row in character["previous"] if _content(row)]
-    return character | {"id": token_hex(8), "owed": [], "previous": previous}
+def _known_content(content: dict) -> dict:
+    endings = {step: ticked for step, ticked in content["endings"].items() if step in STEPS}
+    return {"name": content["name"][:MAX_NAME_LENGTH], "endings": endings, "owed": []}
 
 
-def _only_own_data(accounts: dict) -> dict:
-    return {
-        id: account | {"slots": {slot: _without_old_files(row) for slot, row in account["slots"].items()}}
-        for id, account in accounts.items()
+def _known_character(character: dict) -> dict:
+    known = _known_content(character) | {
+        "id": character["id"],
+        "play_time": character.get("play_time"),
+        "previous": [_known_content(row) for row in character["previous"] if _content(row)],
     }
+    flags = {key: True for key in ("ask", "empty") if character.get(key)}
+    instead = {"instead": _known_content(character["instead"])} if "instead" in character else {}
+    return known | flags | instead
+
+
+def _known_account(account: dict) -> dict:
+    slots = {slot: _known_character(row) for slot, row in account["slots"].items()}
+    return {"slots": slots} | ({"notice": True} if account.get("notice") else {})
 
 
 def to_back_up(folder: Path) -> dict:
     _, data = _load(folder)
-    return {"version": VERSION, "claimed": True, "accounts": _only_own_data(data["accounts"])}
+    accounts = {id: _known_account(account) for id, account in data["accounts"].items()}
+    return {"version": VERSION, "claimed": True, "accounts": accounts}
 
 
 def check_backup(saved: dict) -> dict:
     data = _checked(saved)
-    return data | {"accounts": _only_own_data(data["accounts"])}
+    accounts = {id: _known_account(account) for id, account in data["accounts"].items()}
+    if not identical(saved, {"version": VERSION, "claimed": True, "accounts": accounts}):
+        raise StateFileError("the characters have the wrong shape")
+    return data
+
+
+def _joined_previous(first: list[dict], last: list[dict]) -> list[dict]:
+    return [row for row in first if row not in last] + last
+
+
+def _restored(saved: dict, current: dict | None) -> dict:
+    saved = deepcopy(saved)
+    if current is not None and saved["id"] == current["id"]:
+        previous = _joined_previous(current["previous"], saved["previous"])
+        empty = {"empty": True} if current.get("empty") else {}
+        return saved | {"play_time": current.get("play_time"), "previous": previous} | empty
+    _keep_instead(saved)
+    if current is None:
+        if _content(saved) and not saved.get("empty"):
+            saved |= {"id": token_hex(8), "ask": True}
+        return saved
+    if not _content(saved) or _content(saved) == _content(current):
+        return current
+    current = deepcopy(current)
+    instead = current.pop("instead", _blank()) if current.get("ask") else {key: current[key] for key in CONTENT}
+    if current.get("ask"):
+        _set_aside(current, _blank())
+    previous = _joined_previous(saved["previous"], current["previous"])
+    content = {key: saved[key] for key in CONTENT}
+    return current | content | {"id": token_hex(8), "previous": previous, "ask": True, "instead": instead}
 
 
 def with_backup(folder: Path, saved: dict) -> dict:
@@ -124,7 +168,12 @@ def with_backup(folder: Path, saved: dict) -> dict:
         if str(exc) == NEWER_FILE:
             raise
         data = {"version": VERSION, "accounts": {}}
-    return data | {"claimed": True, "accounts": data["accounts"] | saved["accounts"]}
+    accounts = data["accounts"]
+    for id, account in saved["accounts"].items():
+        current = accounts.get(id, {"slots": {}})
+        slots = {slot: _restored(row, current["slots"].get(slot)) for slot, row in account["slots"].items()}
+        accounts[id] = account | current | {"slots": current["slots"] | slots}
+    return data | {"claimed": True}
 
 
 def _load_old(folder: Path, name: str) -> dict:
@@ -156,6 +205,12 @@ def _set_aside(character: dict, replacement: dict) -> None:
     character |= replacement
 
 
+def _keep_instead(character: dict) -> None:
+    instead = character.pop("instead", None)
+    if instead and (_content(instead) or instead["owed"]):
+        character["previous"].append(instead)
+
+
 def _blank() -> dict:
     return {"name": "", "endings": {}, "owed": []}
 
@@ -165,6 +220,7 @@ def _notice_change(character: dict, play_time: int | None) -> None:
     dropped = play_time is not None and before is not None and play_time < before
     if character.pop("empty", False) or dropped:
         character["id"] = token_hex(8)
+        _keep_instead(character)
         if _content(character):
             character["ask"] = True
         else:
@@ -252,7 +308,8 @@ def _last(character: dict) -> dict | None:
 def _show(character: dict) -> dict:
     shown = {"id": character["id"], "name": "", "endings": []}
     if character.get("ask"):
-        return shown | {"ask": _summary(character)}
+        instead = _content(character.get("instead", _blank()))
+        return shown | {"ask": _summary(character) | ({"instead": _summary(instead)} if instead else {})}
     shown["name"] = character["name"]
     shown["endings"] = [id for id, ticked in character["endings"].items() if ticked]
     if _last(character):
@@ -313,15 +370,20 @@ def tick(requirement: str, checked: bool):
     return change
 
 
-def same(character: dict) -> None:
+def _answered(character: dict) -> None:
     if not character.pop("ask", False):
         raise ChangedError("This was already answered")
     character["id"] = token_hex(8)
 
 
+def same(character: dict) -> None:
+    _answered(character)
+    _keep_instead(character)
+
+
 def new(character: dict) -> None:
-    same(character)
-    _set_aside(character, _blank())
+    _answered(character)
+    _set_aside(character, character.pop("instead", None) or _blank())
 
 
 def undo(character: dict) -> None:

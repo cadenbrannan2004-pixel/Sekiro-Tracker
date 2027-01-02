@@ -33,6 +33,7 @@ Source runs use the repository root. The packaged executable redirects persisten
 | `ending_state.json` | Old ending ticks shared by every save. Copied once in the same way. |
 | `settings.json` | Application preferences, optional save path, and the window's last size and position |
 | `before_restore.json` | The four files a restore replaces, as they were just before it. Undo restore puts them back and deletes this file. [backup.py](../../sekiro_tracker/backup.py) writes it. |
+| `restore_in_progress.json` | The same copy while a restore or an undo is running. See [restoring a backup](#restoring-a-backup). |
 
 ### Which character is it
 
@@ -60,6 +61,18 @@ A read without characters doesn't claim anything, because there is nobody to giv
 **Controls belong to a character, not a slot.** Name boxes, answer buttons, the undo button, and ending checkboxes carry the character's ID. When the character behind one changes, the control and any unsaved text are removed and focus moves to the page heading. The next key press can't change someone else.
 
 Each file is written to a temporary `.tmp` file first. Git ignores both, because some hold Steam IDs. The local server only serves files from the `web` folder, and `/api/state` includes the totals but not the account they belong to.
+
+### Restoring a backup
+
+**One file is both the copy and the marker.** A restore writes the current data to `restore_in_progress.json` and waits until it is on the disk. It then replaces the four files and renames the copy to `before_restore.json`. An undo renames that file back to `restore_in_progress.json`, puts the old data back, and deletes it. The copy is never gone while the files are mixed.
+
+**If something fails,** the old data is put back at once. If that fails too, the file stays. While it exists the tracker shows no names or ticks and writes none of its data. The app puts the old data back the next time it opens, before it reads anything. If the copy itself is damaged, it is left alone and the tracker stays locked.
+
+**Characters keep their random ID in a backup.** When the slot has the same ID, the names and ticks come back without a question. Any other character gets the Same or New question. "Same" uses the backup and sets aside what the slot had. "New" keeps what the slot had and sets the backup's aside. A slot used since the backup was made, and not in it, is left alone.
+
+**A backup is never written over a game save.** The tracker compares the files themselves, so another name or a link to the save is noticed. It also refuses any file that starts like a Sekiro save, and its own folder. It checks again right before it replaces a file.
+
+**Known gap:** two copies of the app open at once don't wait for each other during a restore.
 
 The [updater](../../sekiro_tracker/updater.py) asks GitHub for the latest release in packaged builds, when the app opens, every four hours while it stays open, and when the player presses **Check for updates**. The app asks at most once a minute after a check that worked. The request says nothing about the player. The answer is one of four: up to date, update available, couldn't check, or running from source. An automatic check that fails stays quiet.
 

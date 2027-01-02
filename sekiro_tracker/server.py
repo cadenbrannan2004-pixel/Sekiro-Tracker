@@ -6,7 +6,7 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-from . import PROJECT_ROOT, StateFileError, load_json
+from . import PROJECT_ROOT, STATE_LOCK, UNFINISHED, UNFINISHED_NAME, StateFileError, load_json
 from flask import Flask, Response, jsonify, request, send_file, send_from_directory
 
 from . import app_settings, backup, characters, save_picker, updater
@@ -21,7 +21,6 @@ from .tracker import SNAPSHOT_FORMAT, problem_with, read_again, was_read
 APP_ROOT = PROJECT_ROOT
 STATE_PATH = APP_ROOT / "achievement_state.json"
 WEB_DIR = APP_ROOT / "web"
-MAX_NAME_LENGTH = 32
 TOKEN = secrets.token_urlsafe(32)
 
 app = Flask(__name__, static_folder=None)
@@ -296,6 +295,9 @@ def api_state():
     error = state.pop("characters_error", "")
     slots = state.get("slots", {})
     state |= characters.show(STATE_PATH.parent, account, slots)
+    with STATE_LOCK:
+        if (STATE_PATH.parent / UNFINISHED_NAME).exists():
+            error = UNFINISHED
     if error:
         state |= {"characters": {}, "characters_error": error}
     state["achievements"] = achievement_list
@@ -324,7 +326,7 @@ def api_slot_names_post():
     if not _names_character(payload) or not isinstance(name, str):
         return jsonify({"error": "expected {slot, character, name: <string>}"}), 400
 
-    name = name.strip()[:MAX_NAME_LENGTH]
+    name = name.strip()[:characters.MAX_NAME_LENGTH]
     _edit_character(_editable_snapshot(), payload, characters.rename(name))
     return jsonify({"ok": True, "name": name})
 

@@ -1,10 +1,14 @@
 from collections.abc import Callable
 from pathlib import Path
 
-from . import STATE_LOCK, StateFileError, load_json, save_json
+from . import STATE_LOCK, StateFileError, identical, load_json, save_json
 from .material_map import MATERIALS
 from .steam_achievements import is_steam_id64
 
+PLACES = {
+    name: {str(min(place.flags)): place.total for places in areas.values() for place in places}
+    for name, areas in MATERIALS.items()
+}
 FILE_NAME = "account_materials.json"
 COPY_NAME = "account_materials.backup.json"
 EMPTY = {"total": 0, "at_least": False, "places": {}}
@@ -62,11 +66,39 @@ def to_back_up(folder: Path) -> dict:
     copy, copy_error = _load(folder / COPY_NAME)
     if record is None and copy is None and (record_error or copy_error):
         raise record_error or copy_error
-    return _join(record or {}, copy or {}, _join_accounts)
+    return {
+        account: {name: _known_entry(name, entry) for name, entry in rows.items() if name in MATERIALS}
+        for account, rows in _join(record or {}, copy or {}, _join_accounts).items()
+    }
+
+
+def _known_places(name: str, places: dict[str, int]) -> dict[str, int]:
+    return {id: min(count, PLACES[name][id]) for id, count in places.items() if id in PLACES[name]}
+
+
+def _known_entry(name: str, entry: dict) -> dict:
+    slots = {
+        id: {
+            "amount": slot["amount"],
+            "play_time": slot.get("play_time"),
+            "places": _known_places(name, slot["places"]),
+        }
+        for id, slot in entry.get("slots", {}).items()
+    }
+    return {
+        "total": entry["total"],
+        "at_least": entry["at_least"],
+        "places": _known_places(name, entry["places"]),
+        "slots": slots,
+    }
 
 
 def check_backup(saved: dict) -> dict:
-    if not _is_records(saved):
+    if not _is_records(saved) or any(
+        name not in MATERIALS or not identical(entry, _known_entry(name, entry))
+        for rows in saved.values()
+        for name, entry in rows.items()
+    ):
         raise StateFileError("the account totals have the wrong shape")
     return saved
 

@@ -456,8 +456,22 @@ def check_backup(window: webview.Window, folder: Path) -> list[str]:
             expect("it doesn't ask first", "window.asked === 'Replace your names, ticks and settings?'")
             expect("saying no changes something", f"{name} === 'After' && !undoButton.checkVisibility()")
     expect("the restore didn't work", f"{message} === 'Restored.' && {name} === 'Before' && undoButton.checkVisibility()")
+    expect("Undo restore doesn't have the focus after a restore", "document.activeElement === undoButton")
     press("undoButton", True)
     expect("the undo didn't work", f"{message} === 'The restore was undone.' && {name} === 'After' && !undoButton.checkVisibility()")
+    expect("Restore doesn't have the focus after an undo", "document.activeElement === restoreButton")
+    saved = json.loads(path.read_text())
+    for account in saved["characters"]["accounts"].values():
+        for character in account["slots"].values():
+            character["id"] = "0" * 16
+    path.write_text(json.dumps(saved))
+    press("restoreButton", True)
+    if windows_dialog:
+        pick_in_windows_dialog(window, str(path))
+    expect("it doesn't ask about another character",
+           f"{message} === 'Restored.' && questionEl.textContent.includes('Before') && questionEl.textContent.includes('After')")
+    window.evaluate_js("questionEl.querySelector('[data-answer=new]')?.click(); null")
+    expect("New doesn't keep the slot's own name", f"{name} === 'After' && !questionEl.textContent")
     expect("the page isn't ready", "document.getElementById('area-castle') && endings.length && farming")
     rename("")
     window.create_file_dialog = real

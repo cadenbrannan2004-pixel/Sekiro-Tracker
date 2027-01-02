@@ -13,6 +13,7 @@ boss_state.json
 account_materials.json
 characters.json
 before_restore.json
+restore_in_progress.json
 Sekiro Tracker backup*.json
 account_materials.backup.json
 *.tmp

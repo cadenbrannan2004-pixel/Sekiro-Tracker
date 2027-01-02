@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from contextlib import suppress
 from datetime import date
 from pathlib import Path
@@ -7,16 +8,15 @@ from secrets import token_hex
 
 import webview
 
-from . import STATE_LOCK, StateFileError, account_materials, app_settings, characters, save_picker
-from . import load_json, save_json
-from .save_reader import NUM_SLOTS
+from . import STATE_LOCK, UNFINISHED, UNFINISHED_NAME, StateFileError, load_json, refuse_if_unfinished
+from . import account_materials, app_settings, characters, save_picker
 from .steam_achievements import is_steam_id64
 
 APP, FORMAT = "Sekiro Tracker", 1
 UNDO_NAME = "before_restore.json"
 FILE_TYPES = ("Sekiro Tracker backups (*.json)",)
-MAX_BYTES, MAX_NUMBER, MAX_TEXT, MAX_NAME = 5_000_000, 10**9, 200, 32
-SLOTS = {str(slot) for slot in range(NUM_SLOTS)}
+MAX_BYTES, MAX_NUMBER, MAX_TEXT = 5_000_000, 10**9, 200
+KEYS = {"app", "format", "characters", "totals", "settings"}
 UNCHANGED = "Nothing was changed"
 
 _chosen: dict | None = None
@@ -45,7 +45,7 @@ def collect(folder: Path) -> dict:
 
 
 def back_up(folder: Path, window: webview.Window) -> str | None:
-    collect(folder)
+    _own_backup(folder)
     picked = save_picker.ask(
         window,
         dialog_type=webview.FileDialog.SAVE,
@@ -53,7 +53,40 @@ def back_up(folder: Path, window: webview.Window) -> str | None:
         save_filename=f"Sekiro Tracker backup {date.today()}.json",
         file_types=FILE_TYPES,
     )
-    return write(folder, Path(picked), collect(folder))
+    return write(folder, Path(picked), _own_backup(folder))
+
+
+def _own_backup(folder: Path) -> dict:
+    data = collect(folder)
+    try:
+        _checked(data)
+    except (StateFileError, KeyError, TypeError) as exc:
+        raise StateFileError("Some of the tracker's own data is damaged, so no backup was made") from exc
+    return data
+
+
+def _is_same(one: Path, other: Path) -> bool:
+    try:
+        return os.path.samefile(one, other)
+    except OSError:
+        return False
+
+
+def _reason_to_refuse(folder: Path, path: Path) -> str | None:
+    own = [*_paths(folder).values(), folder / UNDO_NAME, folder / UNFINISHED_NAME]
+    if any(_is_same(path.parent, file.parent) for file in own) or any(_is_same(path, file) for file in own):
+        return "The tracker keeps its own files in that folder. Choose another one"
+    save = app_settings.save_path()
+    try:
+        with open(path, "rb") as file:
+            is_game_save = file.read(4) == b"BND4"
+    except FileNotFoundError:
+        is_game_save = False
+    except OSError:
+        return "The backup couldn't be saved there. Choose another folder"
+    if is_game_save or (save and _is_same(path, save)):
+        return "That's a game save, so nothing was written. Choose another name"
+    return None
 
 
 def write(folder: Path, path: Path, data: dict) -> str | None:
@@ -61,12 +94,15 @@ def write(folder: Path, path: Path, data: dict) -> str | None:
         path = path.with_name(f"{path.name}.json")
         if path.exists():
             return f"{path.name} already exists. Choose another name"
-    if path.parent.resolve() in {file.parent.resolve() for file in _paths(folder).values()}:
-        return "The tracker keeps its own files in that folder. Choose another one"
+    if refused := _reason_to_refuse(folder, path):
+        return refused
     tmp = path.with_name(f"{path.name}.{token_hex(4)}.tmp")
     try:
         with open(tmp, "x") as file:
             json.dump(data, file, indent=2)
+            _reach_the_disk(file)
+        if refused := _reason_to_refuse(folder, path):
+            return refused
         os.replace(tmp, path)
     except OSError:
         return "The backup couldn't be saved there. Choose another folder"
@@ -108,27 +144,27 @@ def read(path: Path) -> dict:
 
 
 def _checked(data: dict) -> dict:
-    parts = {key: data[key] for key in ("characters", "totals", "settings")}
-    if data["format"] != FORMAT or not all(isinstance(part, dict) and _is_sane(part) for part in parts.values()):
+    if data.keys() != KEYS or type(data["format"]) is not int or data["format"] != FORMAT:
         raise StateFileError("wrong shape")
-    accounts = characters.check_backup(parts["characters"])["accounts"]
-    totals = account_materials.check_backup(parts["totals"])
-    for account in {*accounts, *totals}:
-        if not (account.isascii() and account.isdecimal() and is_steam_id64(int(account))):
-            raise StateFileError("wrong account")
-    for account in accounts.values():
-        if type(account.get("notice", False)) is not bool:
-            raise StateFileError("wrong account")
-        for slot, character in account["slots"].items():
-            names = [row["name"] for row in (character, *character["previous"])]
-            flags = [character.get(key, False) for key in ("ask", "empty")]
-            if slot not in SLOTS or any(type(flag) is not bool for flag in flags) or any(len(name) > MAX_NAME for name in names):
-                raise StateFileError("wrong character")
-    return {
-        "characters": {"accounts": accounts},
-        "totals": totals,
+    parts = {key: data[key] for key in ("characters", "totals", "settings")}
+    if not all(isinstance(part, dict) and _is_sane(part) for part in parts.values()):
+        raise StateFileError("wrong shape")
+    checked = {
+        "characters": characters.check_backup(parts["characters"]),
+        "totals": account_materials.check_backup(parts["totals"]),
         "settings": app_settings.check_backup(parts["settings"]),
     }
+    accounts = checked["characters"]["accounts"]
+    for account in {*accounts, *checked["totals"]}:
+        if not (account.isascii() and account.isdecimal() and is_steam_id64(int(account))):
+            raise StateFileError("wrong account")
+    found = [account["slots"] for account in accounts.values()]
+    if not all(re.fullmatch("[0-9a-f]{16}", character["id"]) for slots in found for character in slots.values()):
+        raise StateFileError("wrong character")
+    found += [entry["slots"] for rows in checked["totals"].values() for entry in rows.values()]
+    if any(slot not in app_settings.SLOTS for slots in found for slot in slots):
+        raise StateFileError("wrong slot")
+    return checked
 
 
 def _is_sane(value) -> bool:
@@ -142,7 +178,7 @@ def _is_sane(value) -> bool:
 
 
 def can_undo(folder: Path) -> bool:
-    return (folder / UNDO_NAME).exists()
+    return (folder / UNDO_NAME).exists() or (folder / UNFINISHED_NAME).exists()
 
 
 def restore(folder: Path) -> None:
@@ -150,8 +186,9 @@ def restore(folder: Path) -> None:
     saved, _chosen = _chosen, None
     if saved is None:
         raise StateFileError(f"Choose the backup again. {UNCHANGED}")
-    undo = folder / UNDO_NAME
+    marker = folder / UNFINISHED_NAME
     with STATE_LOCK:
+        refuse_if_unfinished(folder)
         totals = account_materials.with_backup(folder, saved["totals"])
         new = {
             characters.FILE_NAME: characters.with_backup(folder, saved["characters"]),
@@ -161,37 +198,74 @@ def restore(folder: Path) -> None:
         }
         try:
             before = {name: _content(path) for name, path in _paths(folder).items()}
-            older_undo = _content(undo)
-            save_json(undo, before)
+            _write(marker, json.dumps(before))
         except OSError as exc:
             raise StateFileError(f"Your current data couldn't be copied first. {UNCHANGED}") from exc
         try:
             for name, path in _paths(folder).items():
-                save_json(path, new[name])
+                _write(path, json.dumps(new[name], indent=2))
+            os.replace(marker, folder / UNDO_NAME)
         except OSError as exc:
-            _put_back(folder, before, "The restore didn't work. Use Undo restore to get your data back")
-            with suppress(OSError):
-                _write(undo, older_undo)
+            finish(folder)
             raise StateFileError(f"The restore didn't work. {UNCHANGED}") from exc
 
 
 def undo_restore(folder: Path) -> None:
-    undo = folder / UNDO_NAME
+    undo, marker = folder / UNDO_NAME, folder / UNFINISHED_NAME
     with STATE_LOCK:
-        before = load_json(undo, None)
-        names = _paths(folder)
-        if before is None:
-            raise StateFileError("There's no restore to undo")
-        if before.keys() != names.keys() or not all(text is None or isinstance(text, str) for text in before.values()):
-            raise StateFileError(f"{UNDO_NAME} is damaged or can't be read")
-        kept = app_settings.with_backup({})
-        _put_back(folder, before, "The undo didn't finish. Try it again")
-        settings = {key: value for key, value in app_settings.load().items() if key not in ("savePath", "window")}
+        if not marker.exists():
+            if not undo.exists():
+                raise StateFileError("There's no restore to undo")
+            _read_copy(undo)
+            try:
+                os.replace(undo, marker)
+            except OSError as exc:
+                raise StateFileError(f"The undo didn't work. {UNCHANGED}") from exc
+        finish(folder)
+
+
+def finish(folder: Path) -> None:
+    marker = folder / UNFINISHED_NAME
+    with STATE_LOCK:
+        if not marker.exists():
+            return
+        before = _read_copy(marker)
         try:
-            save_json(app_settings.SETTINGS_PATH, settings | kept)
-            undo.unlink()
+            before["settings.json"] = _with_current_places(before["settings.json"])
+            for name, path in _paths(folder).items():
+                _write(path, before[name])
+            marker.unlink()
         except OSError as exc:
-            raise StateFileError("The undo didn't finish. Try it again") from exc
+            raise StateFileError(UNFINISHED) from exc
+
+
+def finish_at_launch(folder: Path) -> None:
+    try:
+        finish(folder)
+    except StateFileError as exc:
+        print(f"Could not finish a restore: {exc}")
+
+
+def _read_copy(path: Path) -> dict:
+    copy = load_json(path, {})
+    if copy.keys() != _paths(path.parent).keys() or not all(
+        text is None or isinstance(text, str) and max(map(ord, text), default=0) < 256 for text in copy.values()
+    ):
+        raise StateFileError(f"{path.name} is damaged or can't be read")
+    return copy
+
+
+def _with_current_places(before: str | None) -> str | None:
+    try:
+        now = load_json(app_settings.SETTINGS_PATH, {})
+        old = json.loads(before.encode("latin-1")) if before else {}
+    except (StateFileError, ValueError):
+        return before
+    if not isinstance(old, dict):
+        return before
+    kept = {key: value for key, value in now.items() if key in app_settings.PLACES}
+    joined = {key: value for key, value in old.items() if key not in app_settings.PLACES} | kept
+    return before if joined == old else json.dumps(joined, indent=2)
 
 
 def _content(path: Path) -> str | None:
@@ -201,24 +275,21 @@ def _content(path: Path) -> str | None:
         return None
 
 
+def _reach_the_disk(file) -> None:
+    file.flush()
+    os.fsync(file.fileno())
+
+
 def _write(path: Path, content: str | None) -> None:
     if content is None:
         path.unlink(missing_ok=True)
         return
     tmp = path.with_suffix(".tmp")
     try:
-        tmp.write_bytes(content.encode("latin-1"))
+        with open(tmp, "wb") as file:
+            file.write(content.encode("latin-1"))
+            _reach_the_disk(file)
         os.replace(tmp, path)
     finally:
-        tmp.unlink(missing_ok=True)
-
-
-def _put_back(folder: Path, before: dict, problem: str) -> None:
-    failed = None
-    for name, path in _paths(folder).items():
-        try:
-            _write(path, before[name])
-        except (OSError, UnicodeError) as exc:
-            failed = exc
-    if failed:
-        raise StateFileError(problem) from failed
+        with suppress(OSError):
+            tmp.unlink(missing_ok=True)

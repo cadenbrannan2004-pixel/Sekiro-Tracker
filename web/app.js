@@ -233,7 +233,7 @@ function showSaveInfo(info) {
 
 const loadSaveInfo = () => fetch("/api/settings").then((res) => res.json()).then(showSaveInfo).catch(() => {});
 
-loadSaveInfo();
+const firstSaveInfo = loadSaveInfo();
 
 async function finishSave({ ok, unknown, reason }) {
   if (ok) showSaveMessage("Saved. Your progress will update in a moment.", "ok");
@@ -314,8 +314,11 @@ restoreButton.addEventListener("click", async () => {
 undoButton.addEventListener("click", () => {
   if (!choosingSave && confirm("Undo the restore? Anything you changed since then is lost.")) changeAll("undo", "The restore was undone.");
 });
-showBackupMessage(sessionStorage.getItem("backupDone") ?? "", "ok");
-sessionStorage.removeItem("backupDone");
+if (sessionStorage.getItem("backupDone")) {
+  showBackupMessage(sessionStorage.getItem("backupDone"), "ok");
+  sessionStorage.removeItem("backupDone");
+  firstSaveInfo.then(() => [undoButton, restoreButton, backupMessage].find((el) => el.checkVisibility())?.focus());
+}
 
 chooseButton.addEventListener("click", chooseSave);
 findButton.addEventListener("click", () => useSave(""));
@@ -994,10 +997,11 @@ function renderQuestion(slots) {
   questionId = id;
   questionEl.innerHTML = "";
   if (!character) return;
-  const { name } = character.ask;
+  const { name, instead } = character.ask;
   questionEl.innerHTML =
     `<p><strong>${esc(name ? `Is ${slotNumber(slot)} still “${name}”?` : `Is ${slotNumber(slot)} still the same character?`)}</strong> ` +
-    `“Same” keeps ${esc(keptText(character.ask))}, and is right after restoring a backup too. “New” starts blank, and you can undo it in Settings.</p>` +
+    (instead ? `“Same” uses ${esc(keptText(character.ask))} from your backup. “New” keeps ${esc(keptText(instead))}.`
+      : `“Same” keeps ${esc(keptText(character.ask))}, and is right after restoring a backup too. “New” starts blank, and you can undo it in Settings.`) + `</p>` +
     `<div class="answers"><button type="button" class="button plain" id="${esc(controlId("same", slot, character))}" data-answer="same">Same character</button>` +
     `<button type="button" class="button plain" id="${esc(controlId("new", slot, character))}" data-answer="new">New character</button></div>`;
   for (const button of questionEl.querySelectorAll("button")) {

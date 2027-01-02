@@ -3,8 +3,8 @@ import html
 import re
 from pathlib import Path
 
-from . import PROJECT_ROOT, STATE_LOCK, StateFileError, load_json, save_json
-from .save_reader import default_save_path, is_sekiro_save
+from . import PROJECT_ROOT, STATE_LOCK, StateFileError, identical, load_json, refuse_if_unfinished, save_json
+from .save_reader import NUM_SLOTS, default_save_path, is_sekiro_save
 
 SETTINGS_PATH = PROJECT_ROOT / "settings.json"
 
@@ -21,6 +21,8 @@ CHOICES = {
 }
 SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "farming", "endings")
 DEFAULT_REFRESH_SECONDS = 3
+PLACES = ("savePath", "window")
+SLOTS = tuple(str(slot) for slot in range(NUM_SLOTS))
 CHOICES["lastPage"] = (*SECTIONS, "achievements")
 
 
@@ -33,6 +35,7 @@ def load() -> dict:
 
 def reset() -> None:
     with STATE_LOCK:
+        refuse_if_unfinished(SETTINGS_PATH.parent)
         SETTINGS_PATH.unlink(missing_ok=True)
 
 
@@ -65,8 +68,8 @@ def update(payload: dict) -> str | None:
         for key, allowed in CHOICES.items():
             if payload.get(key) in allowed:
                 settings[key] = payload[key]
-        if isinstance(payload.get("selectedSlot"), str):
-            settings["selectedSlot"] = payload["selectedSlot"][:8]
+        if payload.get("selectedSlot") in SLOTS:
+            settings["selectedSlot"] = payload["selectedSlot"]
         if isinstance(payload.get("hiddenSections"), list):
             settings["hiddenSections"] = [s for s in SECTIONS if s in payload["hiddenSections"]]
 
@@ -78,21 +81,19 @@ def valid_values(settings: dict) -> dict:
     values = {key: settings[key] for key, allowed in CHOICES.items() if settings.get(key) in allowed}
     if isinstance(settings.get("hiddenSections"), list):
         values["hiddenSections"] = [s for s in SECTIONS if s in settings["hiddenSections"]]
-    if isinstance(settings.get("selectedSlot"), str):
+    if settings.get("selectedSlot") in SLOTS:
         values["selectedSlot"] = settings["selectedSlot"]
     return values
 
 
 def check_backup(saved: dict) -> dict:
-    values = valid_values(saved)
-    lists = {"hiddenSections", "selectedSlot"}
-    if any(key in saved and key not in values for key in {*CHOICES, *lists}):
+    if not identical(saved, valid_values(saved)):
         raise StateFileError("the settings have the wrong shape")
-    return values
+    return saved
 
 
 def with_backup(saved: dict) -> dict:
-    return {key: value for key, value in load().items() if key in ("savePath", "window")} | saved
+    return {key: value for key, value in load().items() if key in PLACES} | saved
 
 
 def html_attrs(settings: dict) -> str:
