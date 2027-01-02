@@ -488,6 +488,13 @@ def check_backup(window: webview.Window, folder: Path) -> list[str]:
     window.evaluate_js("poller.refresh(); null")
     expect("a restore that another copy left isn't put back", f"{message}.includes('your old data was put back') && {name} === 'Kept'")
     expect("the page isn't ready again", "document.getElementById('area-castle') && endings.length && farming")
+    server.backup._held.pop(folder).close()
+    (folder / "restore_in_progress.json").write_text("{}")
+    window.evaluate_js("poller.refresh(); null")
+    expect("a damaged copy doesn't reload the page", f"recovery === 2 && {message}.includes('its copy is damaged') && {name} === 'Kept'")
+    expect("the page isn't ready after a damaged copy", "document.getElementById('area-castle') && endings.length && farming")
+    press("backUpButton", True)
+    expect("no backup can be made after the reload", f"{message} === 'Backed up.'")
     rename("")
     window.create_file_dialog = real
     return problems

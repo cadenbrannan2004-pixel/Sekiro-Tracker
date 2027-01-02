@@ -74,7 +74,9 @@ Each file is written to a temporary `.tmp` file first. Git ignores both, because
 
 **Only the first copy of the app can back up, restore or undo.** It holds a lock on `tracker.lock` for as long as it runs. The system lets go of the lock when the app closes or crashes. Another copy leaves an unfinished restore alone and says "The tracker is already open. Use that window." It tries the lock again each time, so the copy started by an update takes over once the old one closes. If the folder can't be locked at all, it says so instead.
 
-**A click never carries on past another copy's crashed restore.** If taking the lock finds one, the old data is put back and the click stops there. The page says so and reloads. For Undo restore, putting the data back is the undo, so the older undo copy stays. If the crashed restore's copy is damaged, the click only shows that message. Until the page has reloaded, later clicks stop too.
+**A click never carries on past another copy's crashed restore.** If taking the lock finds one, the old data is put back and the click stops there. The page says so and reloads. For Undo restore, putting the data back is the undo, so the older undo copy stays. If the crashed restore's copy is damaged, the click only shows that message.
+
+**Each recovery has a number.** The page gets it when it loads, and sends it with every back up, choose, restore and undo. The tracker refuses an older number, so a page from before a recovery can't change anything until it has reloaded. Each check for new progress also returns the number, and the page reloads when it differs. Showing a message never changes what is allowed.
 
 **Totals under a folder number stay on the PC.** Older versions saved some totals under a folder's number, such as a date, instead of a Steam account. A backup leaves them out, a restore keeps them, and a backup file that has one is refused.
 

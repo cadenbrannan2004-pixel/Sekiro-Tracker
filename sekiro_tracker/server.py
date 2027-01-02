@@ -68,10 +68,10 @@ def file_error(exc):
 
 @app.route("/")
 def index():
-    backup.page_opened()
+    recovery = backup.recovery()["recovery"]
     attrs = app_settings.html_attrs(app_settings.load())
     page = (WEB_DIR / "index.html").read_text(encoding="utf-8")
-    page = page.replace('<html lang="en">', f'<html lang="en" data-version="{updater.VERSION}" data-token="{TOKEN}"{attrs}>', 1)
+    page = page.replace('<html lang="en">', f'<html lang="en" data-version="{updater.VERSION}" data-token="{TOKEN}" data-recovery="{recovery}"{attrs}>', 1)
     headers = {"Cache-Control": "no-store", "X-Frame-Options": "DENY"}
     return Response(page, mimetype="text/html", headers=headers)
 
@@ -118,20 +118,22 @@ def api_backup_post():
     payload = request.get_json(force=True, silent=True) or {}
     folder = STATE_PATH.parent
     work = {"save": backup.back_up, "choose": backup.choose}.get(str(payload.get("step")))
-    if work is None:
-        return jsonify({"error": "expected {step: save or choose}"}), 400
+    page = payload.get("recovery")
+    if work is None or type(page) is not int:
+        return jsonify({"error": "expected {step: save or choose, recovery: <number>}"}), 400
     if not save_picker.available():
         return jsonify({"error": "Open the tracker's own window to choose a file"}), 409
-    return jsonify(save_picker.start(lambda window: work(folder, window)))
+    return jsonify(save_picker.start(lambda window: work(folder, window, page)))
 
 
 @app.route("/api/restore", methods=["POST"])
 def api_restore_post():
     payload = request.get_json(force=True, silent=True) or {}
     change = {"restore": backup.restore, "undo": backup.undo_restore}.get(str(payload.get("step")))
-    if change is None:
-        return jsonify({"error": "expected {step: restore or undo}"}), 400
-    change(STATE_PATH.parent)
+    page = payload.get("recovery")
+    if change is None or type(page) is not int:
+        return jsonify({"error": "expected {step: restore or undo, recovery: <number>}"}), 400
+    change(STATE_PATH.parent, page)
     return jsonify({"ok": True})
 
 
@@ -308,7 +310,7 @@ def api_state():
     with STATE_LOCK:
         if unfinished.exists():
             error = UNFINISHED
-    state |= {"notice": backup.take_notice(), "put_back": backup.put_back_message()}
+    state |= {"notice": backup.take_notice()} | backup.recovery()
     if error:
         state |= {"characters": {}, "characters_error": error}
     state["achievements"] = achievement_list

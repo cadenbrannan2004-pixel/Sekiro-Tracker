@@ -277,6 +277,7 @@ async function useFileWindow(url, payload) {
   return result.ok && result.body.error ? { ok: false, reason: `${result.body.error}.` } : result;
 }
 
+const recovery = Number(root.dataset.recovery);
 const backUpButton = document.getElementById("back-up");
 const restoreButton = document.getElementById("restore");
 const undoButton = document.getElementById("undo-restore");
@@ -294,7 +295,7 @@ function showBackupError({ unknown, reason }) {
 }
 
 async function changeAll(step, done) {
-  const result = await post("/api/restore", { step });
+  const result = await post("/api/restore", { step, recovery });
   if (!result.ok) {
     showBackupError(result);
     return;
@@ -310,14 +311,14 @@ function reloadWith(text) {
 backUpButton.addEventListener("click", async () => {
   if (choosingSave) return;
   showBackupMessage();
-  const result = await useFileWindow("/api/backup", { step: "save" });
+  const result = await useFileWindow("/api/backup", { step: "save", recovery });
   if (!result.ok) showBackupError(result);
   else if (result.body.saved) showBackupMessage("Backed up.", "ok");
 });
 restoreButton.addEventListener("click", async () => {
   if (choosingSave) return;
   showBackupMessage();
-  const result = await useFileWindow("/api/backup", { step: "choose" });
+  const result = await useFileWindow("/api/backup", { step: "choose", recovery });
   if (!result.ok) showBackupError(result);
   else if (result.body.saved && confirm("Replace your names, ticks and settings?")) await changeAll("restore", "Restored.");
 });
@@ -1408,8 +1409,8 @@ async function readState() {
   try {
     const res = await fetch("/api/state", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     const body = await (res.ok ? res.json() : res.json().catch(() => ({})));
-    if (body.notice) showNoticeText(`${body.notice}.`);
-    if (body.put_back) reloadWith(`${body.put_back}.`);
+    if (res.ok && body.recovery !== recovery) reloadWith(`${body.outcome}.`);
+    else if (body.notice) showNoticeText(`${body.notice}.`);
     return { ok: res.ok, status: res.status, body };
   } catch (err) {
     return null;

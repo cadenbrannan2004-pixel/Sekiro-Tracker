@@ -1,15 +1,19 @@
 import errno
 import json
 import os
+import re
 import subprocess
 import sys
+import threading
 from collections.abc import Callable, Iterator
 from copy import deepcopy
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import Mock
 
 import pytest
+import webview
 from flask.testing import FlaskClient
 
 from sekiro_tracker import (
@@ -55,7 +59,8 @@ def folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     monkeypatch.setattr(app_settings, "SETTINGS_PATH", data / "settings.json")
     monkeypatch.setattr(backup, "_chosen", None)
     monkeypatch.setattr(backup, "_notice", "")
-    monkeypatch.setattr(backup, "_put_back", False, raising=False)
+    monkeypatch.setattr(backup, "_recovery", 0, raising=False)
+    monkeypatch.setattr(backup, "_outcome", "", raising=False)
     monkeypatch.setattr(server, "default_save_path", lambda: None)
     write(data, "Wolf", 5, {"theme": "dark", "savePath": "here", "window": {"x": 1}})
     yield data
@@ -105,7 +110,7 @@ def saved_file(folder: Path) -> Path:
 
 def restore(folder: Path, path: Path) -> None:
     backup._chosen = backup.read(path)
-    backup.restore(folder)
+    backup.restore(folder, backup._recovery)
 
 
 def test_a_backup_brings_everything_back_and_can_be_undone(folder: Path) -> None:
@@ -119,7 +124,7 @@ def test_a_backup_brings_everything_back_and_can_be_undone(folder: Path) -> None
     for file in FILES[1:]:
         assert json.loads((folder / file).read_text())[ME]["Lapis Lazuli"]["total"] == 9
     assert backup.can_undo(folder)
-    backup.undo_restore(folder)
+    backup.undo_restore(folder, backup._recovery)
     after = contents(folder)
     assert json.loads(after.pop("settings.json")) == json.loads(before.pop("settings.json"))
     assert after == before
@@ -168,7 +173,7 @@ def test_undo_keeps_the_save_location_and_window_chosen_since(folder: Path) -> N
     restore(folder, saved_file(folder))
     settings = app_settings.load() | {"savePath": "new", "window": {"x": 2}}
     (folder / "settings.json").write_text(json.dumps(settings))
-    backup.undo_restore(folder)
+    backup.undo_restore(folder, backup._recovery)
     assert app_settings.load() == {"theme": "dark", "savePath": "new", "window": {"x": 2}}
 
 
@@ -288,7 +293,7 @@ def test_a_damaged_list_can_be_replaced_and_brought_back(folder: Path) -> None:
     (folder / "characters.json").write_bytes(b"\xff{broken")
     restore(folder, path)
     assert names(folder) == {ME: "Wolf"}
-    backup.undo_restore(folder)
+    backup.undo_restore(folder, backup._recovery)
     assert (folder / "characters.json").read_bytes() == b"\xff{broken"
 
 
@@ -384,7 +389,7 @@ def test_a_wrong_backup_is_refused_before_anything_changes(
         backup.read(path)
     assert str(refused.value).endswith("Nothing was changed")
     with pytest.raises(StateFileError, match="Choose the backup again"):
-        backup.restore(folder)
+        backup.restore(folder, backup._recovery)
     assert contents(folder) == before and not backup.can_undo(folder)
 
 
@@ -439,7 +444,7 @@ def test_a_failure_at_any_step_never_mixes_old_and_new(
     act = (
         (lambda: restore(folder, path))
         if what == "restore"
-        else (lambda: backup.undo_restore(folder))
+        else (lambda: backup.undo_restore(folder, backup._recovery))
     )
     act()
     finished = without_leftovers(folder)
@@ -519,7 +524,7 @@ def test_a_damaged_copy_is_kept_but_never_used(folder: Path, damage: str) -> Non
     undo.write_text(broken)
     before = contents(folder)
     with pytest.raises(StateFileError, match="damaged. Nothing was changed"):
-        backup.undo_restore(folder)
+        backup.undo_restore(folder, backup._recovery)
     assert contents(folder) == before and undo.read_text() == broken
 
     os.replace(undo, folder / UNFINISHED_NAME)
@@ -576,12 +581,12 @@ if sys.argv[3] == "crash":
         replace(*names)
 
     os.replace = stop
-    backup.restore(folder)
+    backup.restore(folder, 0)
 say(all(map(refused, (
-    lambda: backup.back_up(folder, None),
-    lambda: backup.choose(folder, None),
-    lambda: backup.restore(folder),
-    lambda: backup.undo_restore(folder),
+    lambda: backup.back_up(folder, None, 0),
+    lambda: backup.choose(folder, None, 0),
+    lambda: backup.restore(folder, 0),
+    lambda: backup.undo_restore(folder, 0),
 ))))
 input()
 say(backup.owns(folder))
@@ -617,7 +622,7 @@ def test_a_second_copy_never_touches_a_running_restore(
         restore(folder, path)
     assert answers == [["False", "True", "False"]]
     assert names(folder) == {ME: "Wolf"} and app_settings.load() == {"theme": "dark"}
-    backup.undo_restore(folder)
+    backup.undo_restore(folder, backup._recovery)
     assert names(folder) == {ME: "Renamed"} and app_settings.load() == {"theme": "light"}
 
 
@@ -635,6 +640,7 @@ def test_a_crashed_copy_lets_go_and_its_restore_is_taken_back(folder: Path) -> N
 class Window:
     def __init__(self, folder: Path) -> None:
         self.opened, self.path = 0, folder.parent / "new backup.json"
+        self.native = SimpleNamespace(Invoke=lambda show: show())
 
     def create_file_dialog(self, **_options: object) -> tuple[str]:
         self.opened += 1
@@ -660,76 +666,129 @@ def crash_another_copy(folder: Path, path: Path) -> dict[str, bytes]:
     return before
 
 
+class Page:
+    def __init__(self, client: FlaskClient) -> None:
+        self.client = client
+        number = re.search(r'data-recovery="(\d+)"', client.get("/").get_data(as_text=True))
+        self.recovery = int(number[1]) if number else 0
+
+    def click(self, step: str) -> str:
+        sent = {"step": step, "recovery": self.recovery}
+        if step in ("restore", "undo"):
+            return self.client.post("/api/restore", json=sent).get_json().get("error", "")
+        assert self.client.post("/api/backup", json=sent).status_code == 200
+        for thread in threading.enumerate():
+            if "_choose" in thread.name:
+                thread.join(10)
+        return self.client.get("/api/save-picker").get_json()["error"]
+
+    def must_reload(self) -> bool:
+        return self.client.get("/api/state").get_json()["recovery"] != self.recovery
+
+
 @pytest.mark.parametrize("has_older_copy", [True, False])
 def test_undo_after_another_copy_crashed_takes_back_only_that_restore(
     folder: Path, refreshed: list[bool], has_older_copy: bool
 ) -> None:
-    client: FlaskClient = server.app.test_client()
     path = saved_file(folder)
     undo = folder / backup.UNDO_NAME
     if has_older_copy:
         write(folder, "Oldest", 2, {})
         restore(folder, path)
     older = undo.read_bytes() if has_older_copy else None
+    page = Page(server.app.test_client())
     before = crash_another_copy(folder, path)
     refreshed.clear()
     tracker.read_again.clear()
     for _ in range(2):
-        response = client.post("/api/restore", json={"step": "undo"})
-        assert (response.status_code, response.get_json()) == (200, {"ok": True})
+        assert page.click("undo") == ""
         assert without_leftovers(folder) == before
         assert (undo.read_bytes() if undo.exists() else None) == older
     assert tracker.read_again.is_set() and refreshed == [True]
 
 
+@pytest.mark.parametrize("has_poll", [True, False])
 @pytest.mark.parametrize("is_damaged", [True, False])
-@pytest.mark.parametrize("what", ["back up", "choose", "restore", "undo"])
-def test_a_click_stops_when_it_finds_another_copys_crashed_restore(
-    folder: Path, refreshed: list[bool], what: str, is_damaged: bool
+@pytest.mark.parametrize("step", ["save", "choose", "restore", "undo"])
+def test_a_page_from_before_a_recovery_changes_nothing_until_it_reloads(
+    folder: Path,
+    refreshed: list[bool],
+    monkeypatch: pytest.MonkeyPatch,
+    step: str,
+    is_damaged: bool,
+    has_poll: bool,
 ) -> None:
+    client: FlaskClient = server.app.test_client()
+    window = Window(folder)
+    monkeypatch.setattr(webview, "windows", [window])
     path = saved_file(folder)
+    write(folder, "Oldest", 2, {})
+    restore(folder, path)
+    older = (folder / backup.UNDO_NAME).read_bytes()
+    page = Page(client)
     before = crash_another_copy(folder, path)
     if is_damaged:
         (folder / UNFINISHED_NAME).write_text("{}")
         before = without_leftovers(folder)
         before.pop(UNFINISHED_NAME)
-    window: Any = Window(folder)
+    refreshed.clear()
+    tracker.read_again.clear()
     backup._chosen = backup.read(path)
-    act = {
-        "back up": lambda: backup.back_up(folder, window),
-        "choose": lambda: backup.choose(folder, window),
-        "restore": lambda: backup.restore(folder),
-        "undo": lambda: backup.undo_restore(folder),
-    }[what]
-    if what == "undo" and not is_damaged:
-        act()
-    else:
-        with pytest.raises(StateFileError, match="is damaged" if is_damaged else "was put back"):
-            act()
-    assert not window.opened and not window.path.exists()
-    after = without_leftovers(folder)
+    take_over = backup._take_over
+
+    def take_over_and_poll(folder: Path) -> None:
+        take_over(folder)
+        client.get("/api/state")
+
+    if has_poll:
+        monkeypatch.setattr(backup, "_take_over", take_over_and_poll)
+    expected = "is damaged" if is_damaged else "was put back"
+    for _ in range(3):
+        error = page.click(step)
+        assert error == "" if step == "undo" and not is_damaged else expected in error
+        after = without_leftovers(folder)
+        assert {name: after[name] for name in after if "damaged" not in name} == before
+        assert (folder / backup.UNDO_NAME).read_bytes() == older
+        assert not window.opened and not window.path.exists()
     assert len(list(folder.glob("damaged_restore_copy_*.json"))) == is_damaged
-    assert {name: after[name] for name in after if "damaged" not in name} == before
-    assert tracker.read_again.is_set() and len(refreshed) == 1
-    assert not backup.take_notice()
-
-
-def test_the_page_reloads_after_it_finds_another_copys_crashed_restore(
-    folder: Path, refreshed: list[bool]
-) -> None:
-    client: FlaskClient = server.app.test_client()
-    path = saved_file(folder)
-    before = crash_another_copy(folder, path)
-    for _ in range(2):
-        assert client.get("/api/state").get_json()["put_back"] == backup.PUT_BACK
-    assert without_leftovers(folder) == before
     assert tracker.read_again.is_set() and refreshed == [True]
-    window: Any = Window(folder)
-    with pytest.raises(StateFileError, match="was put back"):
-        backup.back_up(folder, window)
-    assert client.get("/").status_code == 200
-    assert client.get("/api/state").get_json()["put_back"] == ""
-    assert backup.back_up(folder, window) is None and window.path.exists()
+    assert page.must_reload()
+
+    page = Page(client)
+    assert not page.must_reload()
+    if step == "choose":
+        window.path = path
+    assert page.click(step) == ""
+    assert window.opened == (step in ("save", "choose"))
+    if step == "save":
+        assert window.path.exists()
+    if step == "undo":
+        assert names(folder) == {ME: "Oldest"}
+
+
+def test_a_late_recovery_counts_too(
+    folder: Path, refreshed: list[bool], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = saved_file(folder)
+    write(folder, "Oldest", 2, {})
+    restore(folder, path)
+    page = Page(server.app.test_client())
+    before = crash_another_copy(folder, path)
+    with monkeypatch.context() as locked:
+        locked.setattr(Path, "read_bytes", Mock(side_effect=PermissionError))
+        assert "Restart the tracker" in page.click("undo")
+    assert not page.must_reload()
+    for _ in range(2):
+        assert page.click("undo") == ""
+        assert without_leftovers(folder) == before
+    assert page.must_reload()
+
+
+@pytest.mark.parametrize("sent", [{}, {"recovery": None}, {"recovery": True}, {"recovery": "0"}])
+def test_a_request_without_a_recovery_number_is_refused(folder: Path, sent: dict) -> None:
+    client: FlaskClient = server.app.test_client()
+    for address, step in (("restore", "undo"), ("backup", "save")):
+        assert client.post(f"/api/{address}", json={"step": step} | sent).status_code == 400
 
 
 def test_a_backup_is_not_chosen_while_a_restore_is_unfinished(folder: Path) -> None:
@@ -737,7 +796,7 @@ def test_a_backup_is_not_chosen_while_a_restore_is_unfinished(folder: Path) -> N
     os.replace(folder / backup.UNDO_NAME, folder / UNFINISHED_NAME)
     window: Any = Window(folder)
     with pytest.raises(StateFileError, match="Restart the tracker"):
-        backup.choose(folder, window)
+        backup.choose(folder, window, backup._recovery)
     assert not window.opened
 
 
@@ -752,7 +811,7 @@ def test_a_folder_that_cannot_be_locked_is_not_called_open(
             updater, "lock_file", Mock(side_effect=OSError(errno.ENOLCK, "no locks"))
         )
     with pytest.raises(StateFileError, match="couldn't use its own folder"):
-        backup.undo_restore(folder)
+        backup.undo_restore(folder, backup._recovery)
     assert not backup.owns(folder)
 
 
@@ -842,17 +901,17 @@ def test_the_page_can_restore_and_undo(folder: Path, monkeypatch: pytest.MonkeyP
     (folder / "settings.json").write_text('{"keepOnTop": "on"}')
     path = saved_file(folder)
     (folder / "settings.json").write_text("{}")
-    assert client.post("/api/restore", json={"step": "restore"}).status_code == 500
+    assert client.post("/api/restore", json={"step": "restore", "recovery": 0}).status_code == 500
     backup._chosen = backup.read(path)
     tracker.read_again.clear()
-    assert client.post("/api/restore", json={"step": "restore"}).status_code == 200
+    assert client.post("/api/restore", json={"step": "restore", "recovery": 0}).status_code == 200
     assert tracker.read_again.is_set()
     assert client.get("/api/settings").get_json()["canUndoRestore"] is True
-    assert client.post("/api/restore", json={"step": "undo"}).status_code == 200
+    assert client.post("/api/restore", json={"step": "undo", "recovery": 0}).status_code == 200
     assert client.get("/api/settings").get_json()["canUndoRestore"] is False
     assert on_top == [True, False]
     assert client.post("/api/restore", json={}).status_code == 400
-    assert client.post("/api/backup", json={"step": "save"}).status_code == 409
+    assert client.post("/api/backup", json={"step": "save", "recovery": 0}).status_code == 409
     tracker.read_again.clear()
 
 

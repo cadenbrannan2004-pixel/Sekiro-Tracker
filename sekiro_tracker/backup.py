@@ -27,7 +27,8 @@ PUT_BACK = "A restore didn't finish, so your old data was put back"
 _chosen: dict | None = None
 _held: dict[Path, BinaryIO] = {}
 _notice = ""
-_put_back = False
+_recovery = 0
+_outcome = ""
 
 
 class PutBackError(StateFileError):
@@ -53,17 +54,22 @@ def _take_lock(folder: Path) -> None:
     _held[folder] = file
 
 
+def _recovered(outcome: str) -> None:
+    global _notice, _recovery, _outcome
+    _recovery, _outcome = _recovery + 1, outcome
+    _notice = DAMAGED if outcome == DAMAGED else ""
+
+
 def _take_over(folder: Path) -> None:
-    global _notice, _put_back
     with STATE_LOCK:
         if folder in _held:
             return
         _take_lock(folder)
         found = (folder / UNFINISHED_NAME).exists()
         try:
-            _put_back = finish(folder) or _put_back
+            if finish(folder):
+                _recovered(PUT_BACK)
         except StateFileError as exc:
-            _notice = DAMAGED if str(exc) == DAMAGED else ""
             print(f"Could not finish a restore: {exc}")
     if found:
         on_change()
@@ -83,30 +89,33 @@ def take_notice() -> str:
     return notice
 
 
-def put_back_message() -> str:
-    return PUT_BACK if _put_back else ""
+def recovery() -> dict:
+    with STATE_LOCK:
+        return {"recovery": _recovery, "outcome": _outcome}
 
 
-def page_opened() -> None:
-    global _put_back
-    _put_back = False
+def _refuse_old_page(page: int) -> None:
+    with STATE_LOCK:
+        if page != _recovery:
+            raise (PutBackError if _outcome == PUT_BACK else StateFileError)(_outcome)
 
 
-def _start(folder: Path) -> None:
+def _start(folder: Path, page: int) -> None:
     _take_over(folder)
-    if notice := take_notice():
-        raise StateFileError(notice)
-    if _put_back:
-        raise PutBackError(PUT_BACK)
+    _refuse_old_page(page)
 
 
 @contextmanager
-def _replacing() -> Iterator[None]:
+def _replacing(page: int) -> Iterator[None]:
+    allowed = False
     try:
         with STATE_LOCK:
+            _refuse_old_page(page)
+            allowed = True
             yield
     finally:
-        on_change()
+        if allowed:
+            on_change()
 
 
 def _paths(folder: Path) -> dict[str, Path]:
@@ -132,8 +141,8 @@ def collect(folder: Path) -> dict:
         }
 
 
-def back_up(folder: Path, window: webview.Window) -> str | None:
-    _start(folder)
+def back_up(folder: Path, window: webview.Window, page: int) -> str | None:
+    _start(folder, page)
     _own_backup(folder)
     picked = save_picker.ask(
         window,
@@ -142,7 +151,10 @@ def back_up(folder: Path, window: webview.Window) -> str | None:
         save_filename=f"Sekiro Tracker backup {date.today()}.json",
         file_types=FILE_TYPES,
     )
-    return write(folder, Path(picked), _own_backup(folder))
+    with STATE_LOCK:
+        _refuse_old_page(page)
+        data = _own_backup(folder)
+    return write(folder, Path(picked), data)
 
 
 def _own_backup(folder: Path) -> dict:
@@ -201,9 +213,9 @@ def write(folder: Path, path: Path, data: dict) -> str | None:
     return None
 
 
-def choose(folder: Path, window: webview.Window) -> str | None:
+def choose(folder: Path, window: webview.Window, page: int) -> str | None:
     global _chosen
-    _start(folder)
+    _start(folder, page)
     refuse_if_unfinished(folder)
     _chosen = None
     picked = save_picker.ask(window, directory=_documents(), file_types=FILE_TYPES)
@@ -272,14 +284,14 @@ def can_undo(folder: Path) -> bool:
     return (folder / UNDO_NAME).exists() or (folder / UNFINISHED_NAME).exists()
 
 
-def restore(folder: Path) -> None:
+def restore(folder: Path, page: int) -> None:
     global _chosen
-    _start(folder)
+    _start(folder, page)
     saved, _chosen = _chosen, None
     if saved is None:
         raise StateFileError(f"Choose the backup again. {UNCHANGED}")
     marker = folder / UNFINISHED_NAME
-    with _replacing():
+    with _replacing(page):
         refuse_if_unfinished(folder)
         totals = account_materials.with_backup(folder, saved["totals"])
         new = {
@@ -302,23 +314,29 @@ def restore(folder: Path) -> None:
             raise StateFileError(f"The restore didn't work. {UNCHANGED}") from exc
 
 
-def undo_restore(folder: Path) -> None:
-    undo, marker = folder / UNDO_NAME, folder / UNFINISHED_NAME
+def undo_restore(folder: Path, page: int) -> None:
     try:
-        _start(folder)
+        _start(folder, page)
+        with _replacing(page):
+            _undo(folder)
     except PutBackError:
         return
-    with _replacing():
-        if not marker.exists():
-            if not undo.exists():
-                raise StateFileError("There's no restore to undo")
-            try:
-                if _read_copy(undo) is None:
-                    raise StateFileError(f"The copy of your old data is damaged. {UNCHANGED}")
-                os.replace(undo, marker)
-            except OSError as exc:
-                raise StateFileError(f"The undo didn't work. {UNCHANGED}") from exc
-        finish(folder)
+
+
+def _undo(folder: Path) -> None:
+    undo, marker = folder / UNDO_NAME, folder / UNFINISHED_NAME
+    if finish(folder):
+        _recovered(PUT_BACK)
+        return
+    if not undo.exists():
+        raise StateFileError("There's no restore to undo")
+    try:
+        if _read_copy(undo) is None:
+            raise StateFileError(f"The copy of your old data is damaged. {UNCHANGED}")
+        os.replace(undo, marker)
+    except OSError as exc:
+        raise StateFileError(f"The undo didn't work. {UNCHANGED}") from exc
+    finish(folder)
 
 
 def finish(folder: Path) -> bool:
@@ -330,6 +348,7 @@ def finish(folder: Path) -> bool:
             before = _read_copy(marker)
             if before is None:
                 os.replace(marker, folder / f"damaged_restore_copy_{token_hex(4)}.json")
+                _recovered(DAMAGED)
                 raise StateFileError(DAMAGED)
             before["settings.json"] = _with_current_places(before["settings.json"])
             for name, path in _paths(folder).items():
