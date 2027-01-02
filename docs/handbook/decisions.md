@@ -139,18 +139,18 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - This covers every item icon on the Farming and Materials & Texts pages. It is done in CSS, and the image files are unchanged.
 - Lapis Lazuli's own glow ended in a straight edge, so the page fades it out.
 
+**Every PR is short and shows its change.** In the owner's words: "there always needs to be screenshots and/or tables to show the changes. Also PRs should be short and concise with no jargen."
+
+- Before and after screenshots when something looks different, a table when it doesn't, or both. Screenshots use made-up save data and show no Steam ID.
+- What changes for players comes first. Code names, test internals, and long explanations stay out. What wasn't tested is still said.
+- The rule is in [AGENTS.md](../../AGENTS.md), [CONTRIBUTING.md](../../CONTRIBUTING.md#what-your-pull-request-needs), and the PR template.
+
 **Say what was just saved.** Approved by the owner on 2027-01-01.
 
 - A short message appears for a few seconds when the selected character gets something new, such as "Prayer Bead found, 12 of 40". Several new things share one message. It is on by default.
 - It covers Prayer Beads, Gourd Seeds, Prosthetic Tools, Esoteric Texts, Ninjutsu and bosses beaten this run. Idols and materials are left out because they change too often.
 - It says nothing on the first read, after switching characters or saves, or after the save was missing.
 - A soft sound can play at the same moment. It is off by default, and the page makes the tone itself, so there is no sound file or license.
-
-**Every PR is short and shows its change.** In the owner's words: "there always needs to be screenshots and/or tables to show the changes. Also PRs should be short and concise with no jargen."
-
-- Before and after screenshots when something looks different, a table when it doesn't, or both. Screenshots use made-up save data and show no Steam ID.
-- What changes for players comes first. Code names, test internals, and long explanations stay out. What wasn't tested is still said.
-- The rule is in [AGENTS.md](../../AGENTS.md), [CONTRIBUTING.md](../../CONTRIBUTING.md#what-your-pull-request-needs), and the PR template.
 
 **Say when the save is missing or can't be read.** Approved by the owner.
 

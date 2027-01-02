@@ -1,5 +1,4 @@
 import json
-import sys
 import tempfile
 import threading
 import time
@@ -10,7 +9,6 @@ import webview
 from flask import request
 from werkzeug.serving import make_server
 
-from SekiroApp import allow_sound
 from sekiro_tracker import app_settings, server, tracker
 
 LINKED = ["lapis-lazuli", "phantom-kunai", "pine-resin-ember", "malcontents-ring"]
@@ -347,6 +345,8 @@ def main() -> None:
             steam["Shura"] = True
         return {name: value for name, value in steam.items() if name != "fires during an edit"}
 
+    from SekiroApp import allow_sound
+
     allow_sound()
     with tempfile.TemporaryDirectory() as folder:
         save = Path(folder) / "S0000.sl2"
@@ -374,11 +374,10 @@ def main() -> None:
                     problems += check_item_links(window)
                     problems += check_endings(window, steam, Path(folder))
                     problems += json.loads(window.evaluate_js(CHECK_PICKUPS))
-                    if sys.platform == "win32":
-                        window.evaluate_js(START_SOUND)
-                        wait_until(lambda: window.evaluate_js("testSound.state === 'running'"))
-                        if not window.evaluate_js("testSound.state === 'running'"):
-                            problems.append("the new item sound needs a click first")
+                    window.evaluate_js(START_SOUND)
+                    wait_until(lambda: window.evaluate_js("testSound.state === 'running'"))
+                    if not window.evaluate_js("testSound.state === 'running'"):
+                        problems.append("the new item sound needs a click first")
                     problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)
