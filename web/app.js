@@ -233,7 +233,7 @@ const loadSaveInfo = () => fetch("/api/settings").then((res) => res.json()).then
 loadSaveInfo();
 
 async function finishSave({ ok, unknown, reason }) {
-  lastPickup = null;
+  resetPickups();
   if (ok) showSaveMessage("Saved. Your progress will update in a moment.", "ok");
   else showSaveMessage(unknown ? `Couldn't confirm the change. ${reason}` : `${reason} Nothing was changed.`, "error");
   await loadSaveInfo();
@@ -241,6 +241,7 @@ async function finishSave({ ok, unknown, reason }) {
 }
 
 async function useSave(savePath) {
+  resetPickups();
   showSaveMessage();
   const result = await post("/api/settings", { savePath });
   if (result.ok) pathInput.value = "";
@@ -254,6 +255,7 @@ const readPicker = () => fetch("/api/save-picker", { signal: AbortSignal.timeout
 async function chooseSave() {
   if (choosingSave) return;
   choosingSave = true;
+  resetPickups();
   showSaveMessage();
   let result = await post("/api/save-picker", {});
   while (result.ok && result.body.open) {
@@ -1218,6 +1220,7 @@ function renderView() {
   const slots = lastData.slots || {};
   const ids = Object.keys(slots);
   if (ids.length && !(selectedSlot in slots)) selectedSlot = ids[0];
+  if (!pickups.isFor(pickupKey())) resetPickups();
   renderSaveProblem();
   renderTabs(slots);
   renderQuestion(slots);
@@ -1339,54 +1342,72 @@ function renderConnected() {
 
 const PICKUP_MESSAGE_MS = 6000;
 const pickupEl = document.getElementById("pickup");
-let lastPickup = null;
-let pickupShownFrom = null;
+const pickupNews = document.getElementById("pickup-news");
+const pickups = createPickups();
+let pickupsShown = 0;
 
 function clearPickup() {
   clearTimeout(pickupEl.timer);
-  pickupEl.innerHTML = "";
-  pickupShownFrom = null;
+  pickupEl.textContent = pickupNews.textContent = "";
+  pickupsShown = 0;
+}
+
+function resetPickups() {
+  pickups.reset();
+  clearPickup();
+}
+
+function pickupKey() {
+  const character = characterIn(selectedSlot);
+  const slot = lastData?.slots?.[selectedSlot];
+  const readable = slot?.report && character && !character.ask && canEdit() && !lastData.save_problem && !choosingSave;
+  return readable ? `${character.id}:${slot.stats?.ng_plus}` : null;
 }
 
 function notePickups() {
-  const character = characterIn(selectedSlot);
-  const report = lastData.slots?.[selectedSlot]?.report;
-  const readable = report && character && !character.ask && !lastData.save_problem;
-  const before = lastPickup;
-  lastPickup = readable ? { id: character.id, progress: progressOf(report) } : null;
-  if (!lastPickup || before?.id !== lastPickup.id) {
-    clearPickup();
-    return;
-  }
-  if (!pickupLines(before.progress, lastPickup.progress).length) return;
+  const key = pickupKey();
+  if (!key) return;
+  const now = progressOf(lastData.slots[selectedSlot].report);
+  const finds = pickups.read(key, now);
+  if (!finds.length) return;
   if (setting("pickupSound", "off") === "on") playPickupSound();
   if (setting("pickupMessage", "on") === "off") return;
-  const from = pickupShownFrom ?? before.progress;
-  clearPickup();
-  pickupShownFrom = from;
-  pickupEl.innerHTML = `<ul>${pickupLines(from, lastPickup.progress).map((line) => `<li>${esc(line)}</li>`).join("")}</ul>`;
+  clearTimeout(pickupEl.timer);
+  pickupEl.textContent = pickupText(finds, now, pickupsShown);
+  pickupNews.textContent = pickupText(finds, now);
+  pickupsShown += finds.length;
   pickupEl.timer = setTimeout(clearPickup, PICKUP_MESSAGE_MS);
 }
 
 async function playPickupSound() {
-  const audio = new AudioContext();
-  await Promise.race([audio.resume(), new Promise((done) => setTimeout(done, 500))]).catch(() => {});
-  if (audio.state !== "running") {
-    audio.close();
-    return;
+  let audio = null;
+  const close = async () => {
+    try {
+      await audio?.close();
+    } catch {}
+  };
+  try {
+    audio = new AudioContext();
+    await Promise.race([audio.resume(), new Promise((done) => setTimeout(done, 500))]);
+    if (audio.state !== "running") {
+      await close();
+      return;
+    }
+    const volume = audio.createGain();
+    volume.connect(audio.destination);
+    volume.gain.setValueAtTime(0, audio.currentTime);
+    volume.gain.linearRampToValueAtTime(0.12, audio.currentTime + 0.02);
+    volume.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.9);
+    const tone = audio.createOscillator();
+    tone.frequency.setValueAtTime(587, audio.currentTime);
+    tone.frequency.setValueAtTime(880, audio.currentTime + 0.12);
+    tone.connect(volume);
+    tone.onended = close;
+    tone.start();
+    tone.stop(audio.currentTime + 0.9);
+  } catch {
+    await close();
   }
-  const volume = audio.createGain();
-  volume.connect(audio.destination);
-  volume.gain.setValueAtTime(0, audio.currentTime);
-  volume.gain.linearRampToValueAtTime(0.12, audio.currentTime + 0.02);
-  volume.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.9);
-  const tone = audio.createOscillator();
-  tone.frequency.setValueAtTime(587, audio.currentTime);
-  tone.frequency.setValueAtTime(880, audio.currentTime + 0.12);
-  tone.connect(volume);
-  tone.onended = () => audio.close();
-  tone.start();
-  tone.stop(audio.currentTime + 0.9);
 }
 
 document.getElementById("pickup-sound").addEventListener("change", (event) => {
@@ -1404,6 +1425,7 @@ async function readState() {
 
 function applyState(result) {
   connected = Boolean(result?.ok);
+  if (!connected) resetPickups();
   if (result && syncAfterPoll) syncSaved();
   if (!result) setStatus("The tracker stopped responding. Close it and open it again.", "error");
   else if (connected) {
