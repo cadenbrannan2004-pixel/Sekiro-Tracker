@@ -10,16 +10,19 @@ SETTINGS_PATH = PROJECT_ROOT / "settings.json"
 
 CHOICES = {
     "theme": ("light", "dark"),
+    "textSize": ("90", "100", "115", "130"),
     "hideCollected": ("on", "off"),
     "newHighlight": ("seen", "1m", "5m", "off"),
     "pickupMessage": ("on", "off"),
     "pickupSound": ("on", "off"),
     "refresh": ("1", "3", "5", "10"),
     "videos": ("inline", "youtube"),
+    "openOn": ("run", "last"),
     "sidebar": ("open", "closed"),
 }
 SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "farming", "endings")
 DEFAULT_REFRESH_SECONDS = 3
+CHOICES["lastPage"] = (*SECTIONS, "achievements")
 
 
 def load() -> dict:

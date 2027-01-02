@@ -12,6 +12,7 @@ These are the current parser assumptions. Record the game version and evidence w
 | Was an achievement unlocked? | [Steam reader](../../sekiro_tracker/steam_achievements.py) associates local schema entries with account stats using English names. [Boss mappings](../../sekiro_tracker/boss_map.py) use these for bosses with an achievement, and the save for the other three. Account unlocks do not establish current-run kills. |
 | Which scales and Lapis Lazuli were collected this run? | [The material map](../../sekiro_tracker/material_map.py) reads the [scale and Lapis Lazuli flags](#scale-and-lapis-lazuli-flags). |
 | Which idols are found this run? | [The idol map](../../sekiro_tracker/idol_map.py) reads the [idol flags](#idol-flags) and takes route closures from the run view. |
+| How long has this character played, and what can it spend? | [Stats reader](../../sekiro_tracker/stats_reader.py). See [play time, sen, and skill points](#play-time-sen-and-skill-points). |
 | Which bosses are beaten this run? | [The run view](../../sekiro_tracker/playthrough.py) reads the [boss flags](#boss-flags) for the selected character. |
 
 [Character identity and NG+ research](character-identity.md) covers account ownership, play time, checksums, and slot reuse.
@@ -41,6 +42,22 @@ The three lists are read once per character and remembered until the next charac
 - The three late New Game+ snapshots from one player and the older NG+2 one all have the 10 tools and 30 upgrades.
 
 Only the carried list counts as ownership. A separate table earlier in the slot repeats every tool, and the tracker does not use it. Which game version introduced the newer layout is not known.
+
+## Play time, sen, and skill points
+
+Checked on 26 public snapshots, in both layouts. Nothing here is confirmed on the owner's PC yet.
+
+| Number | Where | Evidence | Confidence |
+| --- | --- | --- | --- |
+| Play time, in seconds | `0x33F80` | [Two other projects](character-identity.md) read it as seconds. The snapshots run from 0 to 99 hours, and the progress in each fits. | High |
+| Sen held now | `0x344D0` | [Two](https://github.com/alfizari/Sekiro-Save-Editor/blob/b9b80e41bd94efe08cf6fc2613a6aae6e590720d/sekiro_save_editor_gui.py) [projects](https://github.com/harshit51290/Omnexa/blob/af636c058eee10a46b82c15b7793df8123ec0532/src/parsers/sekiro.rs) use it. The next number, `0x344D4`, looks like all the sen ever earned, because it is never lower and grows with play time. | High |
+| Unspent skill points | Item 1200 in the inventory | [Published game data](https://github.com/soulsmods/Paramdex/blob/ff7245e524329bc3eab00036723d2bd53384cedf/SDT/Names/EquipParamGoods.txt) names it "Skill points". The sum below matches exactly in 24 of 26 snapshots. | High |
+
+**`0x345B4` is not skill points.** The tracker used to call it that, but never showed it. Its source labels it that way too. It appears to be the XP collected toward the next point. It goes up to 20,001 in the snapshots, far more than the points anyone could hold. The sum below never uses it, so the sum doesn't confirm what it is.
+
+**The sum behind item 1200** — `0x345A8` counts every skill point ever earned. In 24 of the 26 snapshots, points earned minus item 1200 is exactly the cost of the tree skills the character owns. The other two are 10 and 20 points over. Both characters hold the finished Dancing Dragon Mask, item 5510, whose attack upgrades cost 5 each. Those upgrades could explain both, but nobody has shown that either character bought any.
+
+A character with no points left has no item 1200, so that is a real 0. If the inventory can't be read, the number is unknown.
 
 ## Achievement catalog
 
@@ -281,6 +298,80 @@ This needs the Windows desktop and takes one pickup.
 7. Share only the flag IDs and what was collected. Never share the save copies or the path that the snapshot command prints, because both contain a Steam ID.
 
 The most useful checks are one carp, one pickup, one scale bought from the Exiled Memorial Mob, one Lapis Lazuli bought from a Pot Noble, and Koremori's reward if a run uses his bait.
+
+## Skills
+
+**All 42 tree skills can be read from the save.** A learned skill is an entry in the carried inventory, stored the same way as a prosthetic tool. This was checked on 26 public snapshots from seven people, in both layouts. It is not confirmed on the owner's PC yet, and the app doesn't show skills.
+
+**Sources** — The IDs are in [published game data](https://github.com/soulsmods/Paramdex/blob/ff7245e524329bc3eab00036723d2bd53384cedf/SDT/Names/EquipParamWeapon.txt), which describes each effect, and in the [Sekiro Save Editor](https://github.com/alfizari/Sekiro-Save-Editor/blob/b9b80e41bd94efe08cf6fc2613a6aae6e590720d/weapons.json), which has the in-game names. The two agree on all 42. Costs and trees come from [PowerPyx](https://www.powerpyx.com/sekiro-shadows-die-twice-all-combat-styles-skills-locations/).
+
+**Evidence**
+
+- **The points match exactly in 24 of 26 snapshots.** `0x345A8` counts every skill point earned, and item 1200 is the points not spent yet. Earned minus unspent is exactly the cost of the skills owned in those 24. The other two spent 10 and 20 more. Both hold the finished Dancing Dragon Mask, item 5510, whose attack upgrades cost 5 points each. Those upgrades could explain the difference, but nobody has shown that those two characters bought any.
+- Three snapshots own all 42 skills and have spent exactly 125 points, the published total.
+- No snapshot has a skill without its tree's text, or an improved skill without the one before it.
+- Spiral Cloud Passage appears in 4 snapshots, always with Floating Passage. That fits the [hidden requirement](achievement-requirements.md#skills) but doesn't prove it.
+
+**What it can't show** — No snapshot catches the moment New Game+ starts, so it's still unknown if Empowered Mortal Draw disappears until the Mortal Blade is found again. If the inventory can't be read, every skill is unknown.
+
+All 42 skills were seen in public saves, six of them in fewer than five. "Seen in" counts the snapshots that own the skill. Confidence is medium for those six.
+
+| Tree | Skill | ID | Points | Seen in | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| Shinobi Arts | Whirlwind Slash | 210000 | 1 | 22 | High |
+| Shinobi Arts | Mid-air Deflection | 200100 | 1 | 20 | High |
+| Shinobi Arts | A Shinobi's Karma: Body | 650000 | 2 | 19 | High |
+| Shinobi Arts | Mid-air Combat Arts | 200500 | 3 | 8 | High |
+| Shinobi Arts | A Shinobi's Karma: Mind | 650100 | 3 | 13 | High |
+| Shinobi Arts | Breath of Life: Light | 660000 | 5 | 10 | High |
+| Shinobi Arts | Mikiri Counter | 200300 | 2 | 22 | High |
+| Shinobi Arts | Run and Slide | 200400 | 1 | 19 | High |
+| Shinobi Arts | Suppress Presence | 620000 | 2 | 19 | High |
+| Shinobi Arts | Shinobi Eyes | 660400 | 3 | 17 | High |
+| Shinobi Arts | Suppress Sound | 620100 | 3 | 11 | High |
+| Shinobi Arts | Vault Over | 200600 | 2 | 12 | High |
+| Shinobi Arts | Shadowrush | 211000 | 6 | 6 | High |
+| Prosthetic Arts | Chasing Slice | 301000 | 1 | 17 | High |
+| Prosthetic Arts | Fang and Blade | 301100 | 2 | 9 | High |
+| Prosthetic Arts | Mid-air Prosthetic Tool | 200200 | 3 | 9 | High |
+| Prosthetic Arts | Sculptor's Karma: Blood | 650200 | 2 | 7 | High |
+| Prosthetic Arts | Sculptor's Karma: Scars | 650300 | 3 | 6 | High |
+| Prosthetic Arts | Projected Force | 301200 | 1 | 8 | High |
+| Prosthetic Arts | Grappling Hook Attack | 200000 | 1 | 16 | High |
+| Prosthetic Arts | Nightjar Slash | 310000 | 2 | 8 | High |
+| Prosthetic Arts | Emma's Medicine: Potency | 640000 | 4 | 15 | High |
+| Prosthetic Arts | Nightjar Slash Reversal | 310100 | 3 | 8 | High |
+| Prosthetic Arts | Emma's Medicine: Aroma | 640100 | 5 | 12 | High |
+| Prosthetic Arts | Living Force | 301300 | 4 | 8 | High |
+| Ashina Arts | Ichimonji | 410000 | 2 | 17 | High |
+| Ashina Arts | Ascending Carp | 660600 | 2 | 17 | High |
+| Ashina Arts | Descending Carp | 660700 | 1 | 17 | High |
+| Ashina Arts | Breath of Nature: Light | 660200 | 2 | 12 | High |
+| Ashina Arts | Flowing Water | 660800 | 3 | 8 | High |
+| Ashina Arts | Ichimonji: Double | 410100 | 3 | 10 | High |
+| Ashina Arts | Ashina Cross | 411000 | 5 | 8 | High |
+| Temple Arts | Praying Strikes | 510000 | 2 | 13 | High |
+| Temple Arts | Virtuous Deed | 630000 | 3 | 7 | High |
+| Temple Arts | Praying Strikes - Exorcism | 510100 | 3 | 5 | High |
+| Temple Arts | Most Virtuous Deed | 630100 | 4 | 4 | Medium |
+| Temple Arts | Senpou Leaping Kicks | 511000 | 3 | 4 | Medium |
+| Temple Arts | Devotion | 660500 | 3 | 3 | Medium |
+| Temple Arts | High Monk | 511100 | 4 | 4 | Medium |
+| Mushin Arts | Shadowfall | 610100 | 6 | 3 | Medium |
+| Mushin Arts | Spiral Cloud Passage | 611100 | 9 | 4 | Medium |
+| Mushin Arts | Empowered Mortal Draw | 612100 | 5 | 5 | High |
+
+Skills outside the trees are stored the same way but cost no points and don't count: Shinobi Medicine ranks 1 to 3, A Beast's Karma, Breath of Life: Shadow, Breath of Nature: Shadow, and the skills from bosses and shops.
+
+### Check your skills
+
+This needs the Windows desktop and about two minutes. Nothing has to be bought.
+
+1. Load a character, look at the skill trees, then quit to the main menu.
+2. Run `uv run --locked python -m tools.check_skills`.
+3. Check that each tree's missing skills match the game, and read the line about the points. It says if they match exactly, could be attack upgrades, or are unexplained.
+
+The result holds no Steam ID, so it can be shared. A character in New Game+ is the most useful one.
 
 ## Verify a candidate mapping
 
