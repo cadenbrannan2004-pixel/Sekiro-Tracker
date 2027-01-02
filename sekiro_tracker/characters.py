@@ -9,9 +9,9 @@ OLD_NAMES = "slot_names.json"
 OLD_ENDINGS = "ending_state.json"
 VERSION = 2
 SPLIT_STEP, NEW_STEP = "purification_owl_father", "purification_bell_charm"
-NEWER_FILE = f"{FILE_NAME} was saved by a newer version of the app. Your names and ending ticks are safe, but this version can't show or change them. Get the newer version to use them"
-CHANGED_FILE = f"Something else changed {FILE_NAME} at the same time, so nothing was saved. Try again in a moment"
-UNKNOWN_ACCOUNT = "The tracker can't tell which Steam account this save belongs to, so names and ending ticks can't be shown or saved"
+NEWER_FILE = "Your names and ending ticks are safe, but this version of the app is too old to show them. Update the app to use them"
+CHANGED_FILE = "Something else changed your names or ticks at the same time, so nothing was saved"
+UNKNOWN_ACCOUNT = "The tracker can't tell which Steam account owns this save, so names and ending ticks are turned off"
 
 
 class ChangedError(Exception):

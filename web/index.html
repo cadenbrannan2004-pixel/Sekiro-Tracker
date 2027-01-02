@@ -33,7 +33,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
     </button>
     <h1>Sekiro Tracker</h1>
-    <span id="status" class="status" aria-live="polite"><span><span id="status-text">Connecting…</span><span id="status-age" aria-live="off"></span></span></span>
+    <span id="status" class="status" aria-live="polite"><span><span id="status-text">Loading…</span><span id="status-age" aria-live="off"></span></span></span>
   </header>
 
   <nav id="sidebar" class="sidebar" aria-label="Categories">
@@ -72,7 +72,7 @@
     <div id="copied-notice" class="question" role="status"></div>
     <div id="question" class="question" role="status"></div>
 
-    <p id="no-data" class="no-data" hidden>Nothing to show yet. This page fills in once the tracker can read your save.</p>
+    <p id="no-data" class="no-data" hidden>Nothing to show until the tracker reads your save.</p>
 
     <div data-page="run" hidden>
       <section class="panel">
@@ -81,13 +81,13 @@
           <span id="run-count" class="count"></span>
         </div>
         <p id="run-now" class="run-now">This run's bosses can't be read yet.</p>
-        <p class="panel-note">The selected character's current run only. It starts over in New Game+.</p>
+        <p class="panel-note">This starts over in New Game+.</p>
       </section>
 
       <div class="stat-groups">
         <section class="stat-group character" aria-labelledby="character-title">
           <h2 id="character-title">This Character</h2>
-          <p class="hint">What the selected character has, not just from this run. You tick the endings yourself, until Steam has them</p>
+          <p class="hint">Includes this character's earlier runs</p>
           <div class="summary">
             <a class="stat" href="#/beads" data-section="beads" data-total="beads">
               <span class="stat-label"><svg class="section-icon" aria-hidden="true"><use href="#icon-beads"/></svg>Prayer Beads</span>
@@ -113,7 +113,7 @@
         </section>
         <section class="stat-group account" aria-labelledby="account-title">
           <h2 id="account-title">Whole Account</h2>
-          <p class="hint">Every character on this account together</p>
+          <p class="hint">Every character combined</p>
           <div class="summary">
             <a class="stat" href="#/bosses" data-section="bosses" data-total="bosses">
               <span class="stat-label"><svg class="section-icon" aria-hidden="true"><use href="#icon-bosses"/></svg>Bosses</span>
@@ -136,7 +136,7 @@
             <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-endings"/></svg>Areas and Idols This Run</h2>
             <span id="areas-count" class="count"></span>
           </div>
-          <p class="panel-note">This shows the idols you have lit in this run. An area with none may still be one you have visited. This isn't progress for Ashina Traveler, because what that achievement checks isn't known.</p>
+          <p class="panel-note">The idols you've lit this run. This doesn't track the Ashina Traveler achievement.</p>
           <ul id="areas-list" class="checklist areas"></ul>
         </section>
       </div>
@@ -156,12 +156,12 @@
         <span class="stat-value">–</span>
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
-      <p class="panel-note">What the selected character has, not just from this run.</p>
+      <p class="panel-note">Includes this character's earlier runs.</p>
       <details class="warning" data-warning="tip-beads">
         <summary id="tip-beads">Missed a miniboss, or need to dive?</summary>
-        <p>Missed a miniboss in the castle or the outskirts? Once they leave, look for their bead in the Offering Box at the Dilapidated Temple. It'll cost you 1,500 or 2,200 sen. Guides don't agree that Lone Shadow Masanaga's bead moves there, so beat him while you can!</p>
-        <p>Shigekichi of the Red Guard only shows up in the final invasion, across the bridge from the Old Grave idol. Guides disagree on whether that counts as Ashina Outskirts or Ashina Castle.</p>
-        <p>For anything underwater, you can't dive until you beat the Corrupted Monk in Ashina Depths.</p>
+        <p>If a miniboss in the castle or outskirts has left, look for the bead in the Offering Box at the Dilapidated Temple for 1,500 or 2,200 sen. Guides disagree on Lone Shadow Masanaga's bead, so beat him while you can.</p>
+        <p>Shigekichi of the Red Guard only appears in the final invasion, across the bridge from the Old Grave idol.</p>
+        <p>You can't dive until you beat the Corrupted Monk in Ashina Depths.</p>
       </details>
       <div id="beads-regions" class="bead-columns"></div>
     </section>
@@ -174,7 +174,7 @@
         <span class="stat-value">–</span>
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
-      <p class="panel-note">What the selected character has, not just from this run.</p>
+      <p class="panel-note">Includes this character's earlier runs.</p>
       <ul id="gourds-list" class="checklist"></ul>
     </section>
 
@@ -187,10 +187,10 @@
         <span class="stat-value">–</span>
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
-      <p class="panel-note">Tools are tracked once they're fitted to the Shinobi Prosthetic, not when first picked up. The bar shows each tool's upgrades from the Sculptor.</p>
+      <p class="panel-note">A tool counts once it's fitted to your Shinobi Prosthetic, not when you pick it up.</p>
       <details class="warning" data-warning="tip-tools">
-        <summary id="tip-tools">One of these is easier to get early</summary>
-        <p>Get the Loaded Spear before the castle is invaded, because its room is blocked after that. Miss it and the Offering Box may have it for 2,800 sen after the Divine Dragon, but guides don't agree on that.</p>
+        <summary id="tip-tools">Get the Loaded Spear early</summary>
+        <p>Its room is blocked once the castle is invaded. The Offering Box may sell it for 2,800 sen after the Divine Dragon, but guides disagree.</p>
       </details>
       <ul id="tools-list" class="checklist"></ul>
     </section>
@@ -204,7 +204,7 @@
         <ul id="texts-list" class="checklist"></ul>
         <details class="warning" data-warning="tip-mushin">
           <summary id="tip-mushin">How to get the Mushin text</summary>
-          <p>Learn the last skill in one of the other texts first, then talk to the Tengu at Great Serpent Shrine or Isshin.</p>
+          <p>Learn the last skill in another text, then talk to Isshin or the Tengu at Great Serpent Shrine.</p>
         </details>
         <h3 class="list-title">Materials</h3>
         <ul id="quantities-list" class="held"></ul>
@@ -225,7 +225,7 @@
           <div class="panel-head">
             <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-materials"/></svg>One-Time Upgrade Materials</h2>
           </div>
-          <p id="once-note" class="panel-note">Each one is needed for one tool upgrade. This is a guide only, so the tracker doesn't check if you have them.</p>
+          <p id="once-note" class="panel-note">Each one is needed for one tool upgrade. The tracker doesn't check if you have them.</p>
           <ul id="once-list" class="held"></ul>
         </section>
       </div>
@@ -248,7 +248,7 @@
           <p id="farm-when"></p>
           <div id="farm-routes"></div>
           <details id="farm-boosts" class="warning">
-            <summary>Tips for more drops and sen on any route</summary>
+            <summary>Get more drops and sen</summary>
             <ul></ul>
           </details>
         </div>
@@ -257,14 +257,14 @@
 
     <section class="panel" data-page="bosses" hidden>
       <div class="panel-head">
-        <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-bosses"/></svg>Bosses - Man Without Equal</h2>
+        <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-bosses"/></svg>Bosses for Man Without Equal</h2>
         <span id="bosses-count" class="count"></span>
       </div>
       <div class="page-total" data-total="bosses">
         <span class="stat-value">–</span>
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
-      <p class="panel-note">Completion is account-wide, read from the Steam account that owns this save. Bosses without an achievement are read from your save instead, and count if any character in it has beaten them.</p>
+      <p class="panel-note">Read from this save's Steam account. Bosses without an achievement count if any character in the save has beaten them.</p>
       <ul id="boss-cards" class="boss-cards"></ul>
 
       <div class="panel-head sub-head">
@@ -283,14 +283,14 @@
         <span class="stat-value">–</span>
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
-      <p class="panel-note">Completion is account-wide, read from the Steam account that owns this save. Piece counts are for the selected character only.</p>
+      <p class="panel-note">Read from this save's Steam account.</p>
       <ul id="achievements-list" class="checklist regions"></ul>
     </section>
 
     <section class="endings-section" data-page="endings" hidden>
       <div class="section-head">
         <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-endings"/></svg>Endings</h2>
-        <span class="hint">A checklist for the selected character. An ending Steam already has is completed for you</span>
+        <span class="hint">For this character. Endings you already have on Steam are filled in</span>
       </div>
       <div class="page-total" data-total="endings">
         <span class="stat-value">–</span>
@@ -317,20 +317,20 @@
         <h3>Tracking</h3>
       </div>
       <label class="switch-row">
-        <span>Hide collected items<small>Show only what's still missing. Achievements, this run and endings stay visible.</small></span>
+        <span>Hide collected items<small>Achievements, endings and this run still show everything.</small></span>
         <input class="switch" type="checkbox" role="switch" data-setting="hideCollected" data-default="off">
       </label>
       <label class="switch-row">
         <span>"New this session" highlight</span>
         <select class="setting-select" data-setting="newHighlight" data-default="seen">
-          <option value="seen">Until hovered</option>
+          <option value="seen">Until you point at it</option>
           <option value="1m">For 1 minute</option>
           <option value="5m">For 5 minutes</option>
           <option value="off">Off</option>
         </select>
       </label>
       <label class="switch-row">
-        <span>Check the save every<small>Slower uses less CPU while the game runs</small></span>
+        <span>Check the save every<small>Slower is easier on your PC</small></span>
         <select class="setting-select" data-setting="refresh" data-default="3">
           <option value="1">1 second</option>
           <option value="3">3 seconds</option>
@@ -342,7 +342,7 @@
       <div class="panel-head sub-head">
         <h3>Sections</h3>
       </div>
-      <p class="panel-note">Turning one off hides its page and its sidebar entry.</p>
+      <p class="panel-note">Turn off the pages you don't need.</p>
       <label class="switch-row"><span>This Run</span><input class="switch" type="checkbox" role="switch" data-section-toggle="run"></label>
       <label class="switch-row"><span>Prayer Beads</span><input class="switch" type="checkbox" role="switch" data-section-toggle="beads"></label>
       <label class="switch-row"><span>Gourd Seeds</span><input class="switch" type="checkbox" role="switch" data-section-toggle="gourds"></label>
@@ -359,14 +359,14 @@
         <span>Play video guides</span>
         <select class="setting-select" data-setting="videos" data-default="inline">
           <option value="inline">In the page</option>
-          <option value="youtube">On YouTube, in a new tab</option>
+          <option value="youtube">On YouTube</option>
         </select>
       </label>
 
       <div class="panel-head sub-head">
         <h3>Save File</h3>
       </div>
-      <p class="panel-note">Leave blank to find your save automatically. Paste a full path to track a different S0000.sl2, such as another Steam account's or a backup.</p>
+      <p class="panel-note">Leave this blank to find your save automatically. To use another save, paste the full location of its S0000.sl2 file.</p>
       <form id="save-path-form" class="path-row">
         <input id="save-path" type="text" autocomplete="off" spellcheck="false" aria-label="Save file location">
         <button type="submit" class="button">Save</button>
@@ -376,7 +376,7 @@
       <div class="panel-head sub-head">
         <h3>Save Names</h3>
       </div>
-      <p class="panel-note">Give each save its own name. If a save looks like it has a different character, the tracker asks you before using the old name. Leave a field blank to go back to "Slot N".</p>
+      <p class="panel-note">Leave a name blank to go back to the slot number.</p>
       <p id="slot-names-note" class="panel-note" role="status"></p>
       <p id="brought-back" class="panel-note" role="status"></p>
       <ul id="slot-names" class="name-list"></ul>
@@ -384,7 +384,7 @@
       <div class="panel-head sub-head">
         <h3>Reset</h3>
       </div>
-      <p class="panel-note">Puts every setting on this page back to its default. Save names and checklists are kept.</p>
+      <p class="panel-note">Save names and checklists are kept.</p>
       <button id="reset-settings" type="button" class="button danger">Reset all settings</button>
 
       <div class="panel-head sub-head">
@@ -394,7 +394,7 @@
     </section>
 
     <footer>
-      <span>Read-only: this tool never writes to your save file.</span>
+      <span>This tool never changes your save file.</span>
       <span>Fan-made tool, not affiliated with FromSoftware or Activision</span>
     </footer>
   </main>

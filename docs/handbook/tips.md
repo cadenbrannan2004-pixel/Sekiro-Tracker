@@ -1,6 +1,6 @@
 # Tips and where they come from
 
-Every tip in the app was checked against several guides on 2026-12-30, and the owner approved the new wording the same day. **None of it has been checked in the game.** The app's own files hold the current text. This page keeps the verdicts and sources behind it.
+Every tip in the app was checked against several guides on 2026-12-30, and the owner approved that wording the same day. The text was shortened on 2027-01-01, and the owner still has to check it. **None of it has been checked in the game.** The app's own files hold the current text. This page keeps the verdicts and sources behind it.
 
 ## How to read a verdict
 
@@ -194,20 +194,30 @@ The owner hasn't settled any of these.
 
 **What siding with Owl costs** — Two of the eight beads are in the second Hirata Estate, three are in Fountainhead Palace, and three come after the Divine Dragon. That count is ours.
 
-**Where the app differs from the review** — The gourd seed in Mibu Village is listed under Ashina Depths, like the bead there and the idols. Bead regions keep the invasion they belong to, except Shigekichi's. Near Secret Passage never shows as closed. A note says guides reach it after the Divine Dragon and that we haven't confirmed whether it opens sooner.
+**Where the app differs from the review** — The gourd seed in Mibu Village is listed under Ashina Depths, like the bead there and the idols. Bead regions keep the invasion they belong to, except Shigekichi's. Near Secret Passage never shows as closed. A note says it may not open until after the Divine Dragon.
 
 ## Tips that are new
 
 | Where | Tip | Sources |
 | --- | --- | --- |
-| Prayer beads | Miss a miniboss in the castle or the outskirts? Once they leave, look for their bead in the Offering Box at the Dilapidated Temple. It'll cost you 1,500 or 2,200 sen | [Fandom][fd-1], [Item notes][notes] |
-| Fountainhead Palace, on the areas page | Bring Kuro his items, let Emma help you with the incense, then pray in the Wedding Cave in Ashina Depths | [Gamepressure][gp-7], [PowerPyx][px-1] |
+| Prayer beads | If a miniboss in the castle or outskirts has left, look for the bead in the Offering Box at the Dilapidated Temple for 1,500 or 2,200 sen | [Fandom][fd-1], [Item notes][notes] |
+| Fountainhead Palace, on the areas page | Bring Kuro his items, let Emma help with the incense, then pray in the Wedding Cave in Ashina Depths | [Gamepressure][gp-7], [PowerPyx][px-1] |
 | Anything underwater | You can't dive until you beat the Corrupted Monk in Ashina Depths | [PowerPyx][px-5], [Gamepressure][gp-12], [Fandom][fd-17] |
 | Ninjutsu page | Bloodsmoke comes from Genichiro, Puppeteer from the Folding Screen Monkeys, and Bestowal from finishing the Headless Ape with the Mortal Blade | [PowerPyx][px-7], [Samurai Gamers][sg-5] |
-| Mushin Esoteric Text | Learn the last skill in one of the other texts first, then talk to the Tengu at Great Serpent Shrine or Isshin | [Gamepressure][gp-15], [Fandom][fd-20] |
-| Loaded Spear | Get this before the castle is invaded, because its room is blocked after that. Miss it and the Offering Box may have it for 2,800 sen after the Divine Dragon | [PowerPyx][px-9], [GameWith][gw-2], [Fandom][fd-21] |
+| Mushin Esoteric Text | Learn the last skill in another text, then talk to Isshin or the Tengu at Great Serpent Shrine | [Gamepressure][gp-15], [Fandom][fd-20] |
+| Loaded Spear | Its room is blocked once the castle is invaded. The Offering Box may sell it for 2,800 sen after the Divine Dragon | [PowerPyx][px-9], [GameWith][gw-2], [Fandom][fd-21] |
 
 The app adds that guides disagree about Lone Shadow Masanaga's bead moving to the Offering Box, and about the Loaded Spear still being there after the Divine Dragon.
+
+## Left out to keep the app short
+
+These are still true or still open. They were cut on 2027-01-01 because a player can manage without them:
+
+- **Great Serpent:** the other snake, the one guarding a shrine, can't be killed.
+- **Listening in on Kuro:** some guides say it works before the Owl fight too.
+- **Return ending:** a few players finished late steps after the dragon.
+- **Shigekichi:** guides disagree on which area he's in. The app still says where to find him.
+- **Pine Resin Ember and Malcontent's Ring:** we found no way to miss them.
 
 ## Confirmed without changes
 
@@ -250,7 +260,7 @@ The app adds that guides disagree about Lone Shadow Masanaga's bead moving to th
 
 **Lapis Lazuli and Treasure Carp Scales**
 
-- All the tool upgrades need 10 on one character, and one run has at most 6. ([PowerPyx][px-3], [Fandom][fd-19], [GameWith][gw-3])
+- All the tool upgrades need 10 on one character, but one run has at most 6. ([PowerPyx][px-3], [Fandom][fd-19], [GameWith][gw-3])
 - No achievement needs all 42. ([PowerPyx][px-4], [PowerPyx][px-6])
 - The other scale places, their areas and all 42 scales ([PowerPyx][px-4], [Fandom][fd-17], [Gamepressure][gp-14], [Item notes][notes])
 - Defeat the Demon of Hatred (2) ([PowerPyx][px-3], [Fandom][fd-19], [Gamepressure][gp-16])

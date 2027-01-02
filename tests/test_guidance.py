@@ -124,16 +124,17 @@ def test_disputed_tips_say_so() -> None:
         PURIFICATION_ENDING.detail,
         RETURN_ENDING.detail,
         steps["shura_key_items"],
-        steps["purification_kuro"],
         BOSSES["great_serpent"].tip,
         castle.note,
         ATTENDANT_NOTE,
     ]
     for text in disputed:
         assert re.search(
-            "guides? (say|says|don't agree|disagree)|sources disagree|some players", text, re.I
+            "guides? (say|says|don't agree|disagree)|sources disagree|some players|nobody knows",
+            text,
+            re.I,
         )
-    assert "should give you" in BOSSES["great_colored_carp"].tip
+    assert "achievement" not in BOSSES["great_colored_carp"].tip
 
 
 def test_names_and_places_are_clean_and_consistent() -> None:

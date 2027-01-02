@@ -129,7 +129,7 @@ def test_open_choice_closes_nothing(beaten: list[str]) -> None:
     run = get_playthrough(slot(*beaten))
     assert run["route"] == "open"
     assert run["choice_next"] is (beaten == BEFORE_CHOICE)
-    assert "doesn't show your answer" in run["choice"]["detail"]
+    assert "only shows your answer once" in run["choice"]["detail"]
     assert having("choice", *beaten) == LOYAL_ONLY | set(SHURA)
     assert not having("closed", *beaten)
 
