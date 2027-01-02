@@ -18,6 +18,7 @@ def main() -> None:
         [sys.executable, "-m", "tools.check_version"],
         [sys.executable, "-m", "pytest", "-rx"],
         ["node", "--check", "web/app.js"],
+        ["node", "tools/test_page_order.js"],
         ["node", "tools/test_poll.js"],
         ["node", "tools/test_material_text.js"],
         ["node", "tools/test_pickups.js"],

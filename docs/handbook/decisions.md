@@ -53,6 +53,12 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - Turning off a section hides its page and its sidebar entry. Settings is always there.
 - The original colors, both themes, and the icons stay. Ninjutsu has its own icon, because This Run uses the flame.
 
+**The player can reorder the sidebar, and nothing else is customized.** The owner chose this on 2027-01-01.
+
+- The list in Settings that hides pages also moves them up or down. Settings stays last, and This Run stays the home page wherever it sits.
+- A page added in a later version goes after the page it normally follows. Names the app doesn't know are ignored.
+- The owner turned down background images and GIFs, accent colors, moving cards, and character pictures. Don't build them or leave room for them.
+
 **A Skills page with one closed line per tree.** The owner chose this on 2027-01-01 over a page that lists every skill at once.
 
 - It shows the 42 skills that Height of Technique needs, for the selected character. It has its own place in the sidebar and can be turned off.
