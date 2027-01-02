@@ -12,6 +12,7 @@ These are the current parser assumptions. Record the game version and evidence w
 | Was an achievement unlocked? | [Steam reader](../../sekiro_tracker/steam_achievements.py) associates local schema entries with account stats using English names. [Boss mappings](../../sekiro_tracker/boss_map.py) use these for bosses with an achievement, and the save for the other three. Account unlocks do not establish current-run kills. |
 | Which scales and Lapis Lazuli were collected this run? | [The material map](../../sekiro_tracker/material_map.py) reads the [scale and Lapis Lazuli flags](#scale-and-lapis-lazuli-flags). |
 | Which idols are found this run? | [The idol map](../../sekiro_tracker/idol_map.py) reads the [idol flags](#idol-flags) and takes route closures from the run view. |
+| How long has this character played, and what can it spend? | [Stats reader](../../sekiro_tracker/stats_reader.py). See [play time, sen, and skill points](#play-time-sen-and-skill-points). |
 | Which bosses are beaten this run? | [The run view](../../sekiro_tracker/playthrough.py) reads the [boss flags](#boss-flags) for the selected character. |
 
 [Character identity and NG+ research](character-identity.md) covers account ownership, play time, checksums, and slot reuse.
@@ -39,6 +40,22 @@ The reader follows the size of section 1002 to section 1003 and shifts all three
 - The three late New Game+ snapshots from one player and the older NG+2 one all have the 10 tools and 30 upgrades.
 
 Only the carried list counts as ownership. A separate table earlier in the slot repeats every tool, and the tracker does not use it. Which game version introduced the newer layout is not known.
+
+## Play time, sen, and skill points
+
+Checked on 26 public snapshots, in both layouts. Nothing here is confirmed on the owner's PC yet.
+
+| Number | Where | Evidence | Confidence |
+| --- | --- | --- | --- |
+| Play time, in seconds | `0x33F80` | [Two other projects](character-identity.md) read it as seconds. The snapshots run from 0 to 99 hours, and the progress in each fits. | High |
+| Sen held now | `0x344D0` | [Two](https://github.com/alfizari/Sekiro-Save-Editor/blob/b9b80e41bd94efe08cf6fc2613a6aae6e590720d/sekiro_save_editor_gui.py) [projects](https://github.com/harshit51290/Omnexa/blob/af636c058eee10a46b82c15b7793df8123ec0532/src/parsers/sekiro.rs) use it. The next number, `0x344D4`, looks like all the sen ever earned, because it is never lower and grows with play time. | High |
+| Unspent skill points | Item 1200 in the inventory | [Published game data](https://github.com/soulsmods/Paramdex/blob/ff7245e524329bc3eab00036723d2bd53384cedf/SDT/Names/EquipParamGoods.txt) names it "Skill points". The sum below fits every snapshot. | High |
+
+**`0x345B4` is not skill points.** The tracker used to call it that, but never showed it. Its source labels it that way too. It holds the XP collected toward the next point, up to 20,001 in the snapshots.
+
+**The sum that proves it** — `0x345A8` counts every skill point ever earned. In 24 of the 26 snapshots, points earned minus item 1200 is exactly the cost of the tree skills the character owns. The other two are 10 and 20 points over. Attack upgrades from the Dancing Dragon Mask cost 5 each, which would explain both.
+
+A character with no points left has no item 1200, so that is a real 0. If the inventory can't be read, the number is unknown.
 
 ## Achievement catalog
 

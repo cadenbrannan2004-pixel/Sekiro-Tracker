@@ -194,6 +194,19 @@ def wait_until(ready) -> None:
         time.sleep(0.1)
 
 
+CHECK_RUN_NUMBERS = """JSON.stringify([
+  runStats({ play_time: 0, sen: 0, skill_points: 0 }),
+  runStats({ play_time: 137099, sen: 1234567, skill_points: 5 }),
+  runStats({ skill_points: null }),
+].map((html) => [...html.matchAll(/<dd>(.*?)<\\/dd>/g)].map((found) => found[1])))"""
+
+
+def check_run_numbers(window: webview.Window) -> list[str]:
+    shown = json.loads(window.evaluate_js(CHECK_RUN_NUMBERS))
+    expected = [["0m", "0", "0"], ["38h 4m", "1,234,567", "5"], ["Unknown"] * 3]
+    return [] if shown == expected else [f"this run's numbers: {shown}"]
+
+
 def check_endings(window: webview.Window, steam: dict[str, bool], folder: Path) -> list[str]:
     save = folder / ACCOUNT / "S0000.sl2"
     save.parent.mkdir()
@@ -335,6 +348,7 @@ def main() -> None:
                     problems = json.loads(window.evaluate_js(CHECK_LINKS))
                     wait_until(lambda: opened)
                     problems += check_item_links(window)
+                    problems += check_run_numbers(window)
                     problems += check_endings(window, steam, Path(folder))
                     problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
