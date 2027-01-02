@@ -48,6 +48,10 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+:root { zoom: var(--zoom, 1); }
+:root[data-text-size="90"] { --zoom: 0.9; }
+:root[data-text-size="115"] { --zoom: 1.15; }
+:root[data-text-size="130"] { --zoom: 1.3; }
 html { scrollbar-color: var(--dim) var(--bg); }
 ::selection { background: var(--accent); color: var(--on-accent); }
 a { color: var(--accent-text); text-underline-offset: 3px; }
@@ -129,14 +133,10 @@ body { padding: var(--bar) 0 var(--notice, 0); }
 .version [role="status"]:empty { display: none; }
 .scrim { display: none; position: fixed; inset: var(--bar) 0 0; z-index: 6; background: rgba(0, 0, 0, 0.5); }
 
-@media (min-width: 901px) {
-  :root:not([data-sidebar="closed"]) .sidebar { display: flex; }
-  :root:not([data-sidebar="closed"]) body { padding-left: var(--sidebar); }
-}
-@media (max-width: 900px) {
-  :root.nav-open .sidebar { display: flex; }
-  :root.nav-open .scrim { display: block; }
-}
+:root:not(.narrow, [data-sidebar="closed"]) .sidebar { display: flex; }
+:root:not(.narrow, [data-sidebar="closed"]) body { padding-left: var(--sidebar); }
+:root.narrow.nav-open .sidebar { display: flex; }
+:root.narrow.nav-open .scrim { display: block; }
 
 .page {
   position: relative;
@@ -509,7 +509,7 @@ h2, h3 { color: var(--heading); }
 .held li.video-slot {
   display: block;
   width: 100%;
-  max-width: clamp(360px, (100vh - var(--bar) - 54px) * 16 / 9, 640px);
+  max-width: clamp(360px, (100vh / var(--zoom, 1) - var(--bar) - 54px) * 16 / 9, 640px);
   min-height: 0;
   margin: 6px 0 12px;
   padding: 0;
@@ -870,19 +870,19 @@ footer {
 .hidden-note { display: none; margin: 0; font-size: 13px; color: var(--dim); }
 :root[data-hide-collected="on"] :not(:empty, :has(li:not(.yes), li:is(.new, .just-seen, .upgrading, .here))) + .hidden-note { display: block; }
 
-@container page (max-width: 920px) {
+@container page (max-width: 65.714em) {
   .regions { columns: 2; }
 }
 
-@container page (max-width: 880px) {
+@container page (max-width: 62.857em) {
   .stat-groups { flex-direction: column; }
 }
 
-@container page (max-width: 760px) {
+@container page (max-width: 54.286em) {
   .columns { grid-template-columns: minmax(0, 1fr); }
 }
 
-@container page (max-width: 608px) {
+@container page (max-width: 43.429em) {
   .endings { grid-template-columns: 1fr; }
   .summary { gap: 10px; }
   .stat-label::after { content: none; }
@@ -894,7 +894,7 @@ footer {
   .boss-cards { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 }
 
-@container page (max-width: 430px) {
+@container page (max-width: 30.714em) {
   .summary { grid-auto-flow: row; }
   .item-name { flex-basis: 110px; }
   .region-tag { flex-shrink: 1; }
@@ -965,7 +965,7 @@ span.item-picture { display: grid; place-items: center; font-size: 15px; font-we
 .farm-choice select { flex: 1; }
 #farm-when { margin: 6px 0 0; font-size: 12px; color: var(--dim); }
 #farm-when b { font-weight: 600; color: var(--text); }
-.farm-video { width: 100%; max-width: calc((100vh - var(--bar) - 160px) * 16 / 9); min-height: 202px; aspect-ratio: 16 / 9; margin-top: 10px; overflow: hidden; background: #000; border-radius: var(--radius); scroll-margin: calc(var(--bar) + 8px) 0 8px; }
+.farm-video { width: 100%; max-width: calc((100vh / var(--zoom, 1) - var(--bar) - 160px) * 16 / 9); min-height: 202px; aspect-ratio: 16 / 9; margin-top: 10px; overflow: hidden; background: #000; border-radius: var(--radius); scroll-margin: calc(var(--bar) + 8px) 0 8px; }
 .farm-video iframe { display: block; width: 100%; height: 100%; border: 0; }
 .farm-watch { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; padding: 22px; font-size: 18px; scroll-margin: calc(var(--bar) + 8px) 0 8px; }
 .farm-watch svg { width: 18px; height: 18px; fill: currentColor; }
@@ -993,7 +993,7 @@ span.item-picture { display: grid; place-items: center; font-size: 15px; font-we
 .route-note b { font-weight: 600; color: var(--text); }
 .farm-notes { margin-top: 16px; }
 
-@container page (max-width: 640px) {
+@container page (max-width: 45.714em) {
   .item-picture { width: 40px; height: 40px; }
   .farm { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .farm-pick #farm-open { display: flex; }

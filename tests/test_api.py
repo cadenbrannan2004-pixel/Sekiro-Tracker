@@ -43,6 +43,14 @@ def test_light_is_the_default_theme(client: FlaskClient) -> None:
     assert "data-theme=" not in html_tag(client)
 
 
+def test_text_size_is_in_the_first_response_and_other_sizes_are_ignored(
+    client: FlaskClient,
+) -> None:
+    for size in ("130", "500"):
+        assert client.post("/api/settings", json={"textSize": size}).status_code == 200
+        assert ' data-text-size="130"' in html_tag(client)
+
+
 @pytest.mark.parametrize("theme", ["dark", "light"])
 def test_saved_theme_is_in_the_first_response_until_reset(client: FlaskClient, theme: str) -> None:
     assert client.post("/api/settings", json={"theme": theme}).status_code == 200
