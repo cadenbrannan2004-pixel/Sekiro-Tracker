@@ -23,8 +23,8 @@ function clearNotice() {
 
 function showNotice(label, { unknown, reason }) {
   const text = unknown
-    ? `Couldn't confirm that ${label} was saved. ${reason} Please check it before trying again.`
-    : `Couldn't save ${label}. ${reason} Please try again.`;
+    ? `Couldn't confirm that ${label} was saved. ${reason} Check it before trying again.`
+    : `Couldn't save ${label}. ${reason} Try again.`;
   noticeLabel = label;
   noticeEl.innerHTML = `<div class="status error"><span>${esc(text)}</span>` +
                        `<button type="button" class="video-close" aria-label="Dismiss message">×</button></div>`;
@@ -49,10 +49,10 @@ async function sendPost(url, payload) {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     const body = await (res.ok ? res.json() : res.json().catch(() => ({})));
-    return { ok: res.ok, body, reason: body.error ? `Reason: ${body.error}.` : `The tracker reported error ${res.status}.` };
+    return { ok: res.ok, body, reason: body.error ? `${body.error}.` : "The tracker had a problem." };
   } catch (e) {
     syncAfterPoll = true;
-    const reason = e.name === "TimeoutError" ? "The tracker took too long to respond." : "The tracker isn't responding.";
+    const reason = e.name === "TimeoutError" ? "The tracker took too long." : "The tracker isn't responding.";
     return { ok: false, unknown: true, body: {}, reason };
   }
 }
@@ -165,7 +165,7 @@ narrow.addEventListener("change", () => {
 
 for (const id of ["beads-regions", "gourds-list", "tools-list", "texts-list", "ninjutsu-list", "boss-cards", "hidden-boss-cards"]) {
   document.getElementById(id).insertAdjacentHTML("afterend",
-    `<p class="hidden-note">Nothing left here. "Hide collected items" is on, so finished items are hidden.</p>`);
+    `<p class="hidden-note">Everything here is done and hidden.</p>`);
 }
 
 const sectionToggles = [...document.querySelectorAll("[data-section-toggle]")];
@@ -184,7 +184,7 @@ applySetting.hiddenSections = (hidden) => {
 for (const input of sectionToggles) {
   input.addEventListener("change", () => {
     const hidden = sectionToggles.filter((i) => !i.checked).map((i) => i.dataset.sectionToggle);
-    saveSetting("the choice of visible sections", "hiddenSections", hidden);
+    saveSetting("your choice of pages", "hiddenSections", hidden);
   });
 }
 
@@ -235,7 +235,7 @@ document.getElementById("save-path-form").addEventListener("submit", async (even
 });
 
 document.getElementById("reset-settings").addEventListener("click", async () => {
-  if (!confirm("Reset all settings to their defaults? Save names and checklists are kept.")) return;
+  if (!confirm("Reset all settings? Save names and checklists are kept.")) return;
   const { ok } = await save("the settings reset", "/api/settings/reset", {});
   if (ok) location.reload();
 });
@@ -266,7 +266,7 @@ function markFor(value) {
   return "unknown";
 }
 
-const MARK_LABELS = { yes: "Collected", no: "Not yet", unknown: "Unknown, can't be read from the save" };
+const MARK_LABELS = { yes: "Collected", no: "Not yet", unknown: "Unknown" };
 
 const linksFor = (key) => LINKS[key] || {};
 
@@ -576,15 +576,15 @@ function placeArea(key, { name, places }, tracked) {
 
 function runSummary(run, account, ng) {
   return `<p class="run-found"><b>This run:</b> ${esc(runText(run))}</p>` +
-    (pickupsReset(run, account, ng) ? `<p class="held-note">Pickups reset each New Game+, so this list covers only this run.</p>` : "") +
-    (run.found === run.total ? `<p class="held-note all-found">"Hide collected items" is on, so these places are hidden.</p>` : "");
+    (pickupsReset(run, account, ng) ? `<p class="held-note">This list starts over in New Game+.</p>` : "") +
+    (run.found === run.total ? `<p class="held-note all-found">Everything here is done and hidden.</p>` : "");
 }
 
 function goodToKnow(name, info, account) {
   const notes = [
     info.context,
-    "The total counts every character the tracker has seen. Spending lowers what you hold, not the total.",
-    account?.at_least && "The total may be higher, because runs finished before the tracker was installed, or while it was closed, can't be known.",
+    "The total counts every character the tracker has seen, including what they spent.",
+    account?.at_least && "The total may be higher, because the tracker can't see what happened while it was closed or not installed.",
     ...(info.run?.notes || []),
   ].filter(Boolean);
   return `<details class="warning" data-warning="${esc(`notes:${name}`)}">` +
@@ -606,8 +606,8 @@ function materialCard(name, { info, account, ng, guide }) {
     (stats.length ? `<dl class="held-stats">${stats.map(([label, scope, value]) =>
       `<div><dt>${label}<small>${scope}</small></dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : "") +
     (account && !account.saved
-      ? `<p class="held-note record-warning">There's a problem with the tracker's record for this account, so this total may be too low.</p>` : "") +
-    (!info && recorded ? `<p class="held-note">No characters are in the save now.</p>` : "") +
+      ? `<p class="held-note record-warning">The tracker can't use its saved totals, so this may be too low.</p>` : "") +
+    (!info && recorded ? `<p class="held-note">No characters in this save.</p>` : "") +
     (info?.run ? runSummary(info.run, account, ng) : "") +
     (areas ? `<ul class="place-areas">${areas.map((area) => placeArea(key, area, Boolean(info))).join("")}</ul>` : "") +
     (info ? goodToKnow(name, info, account) : "") + `</li>`;
@@ -670,10 +670,10 @@ const TROPHY_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h6
 function achievementLine(name) {
   return name
     ? `<span class="achievement">${TROPHY_ICON}${esc(name)}</span>`
-    : `<span class="achievement none">No Steam achievement, read from your save</span>`;
+    : `<span class="achievement none">No Steam achievement</span>`;
 }
 
-const BOSS_MARK_LABELS = { yes: "Defeated", no: "Not yet", unknown: "Not readable" };
+const BOSS_MARK_LABELS = { yes: "Defeated", no: "Not yet", unknown: "Unknown" };
 
 function renderBossCards(listEl, bosses) {
   listEl.innerHTML = "";
@@ -827,7 +827,7 @@ function piecesText(rows, label) {
   const found = rows.filter((r) => r.collected === true).length;
   const unreadable = rows.filter((r) => markFor(r.collected) === "unknown").length;
   if (unreadable === rows.length) return `${label[0].toUpperCase()}${label.slice(1)} on this character: unknown`;
-  return `${found} / ${rows.length} ${label} on this character` + (unreadable ? ` · ${unreadable} unreadable` : "");
+  return `${found} / ${rows.length} ${label} on this character` + (unreadable ? ` · ${unreadable} unknown` : "");
 }
 
 function renderAchievements(achievements, pieces = {}) {
@@ -846,7 +846,7 @@ function renderAchievements(achievements, pieces = {}) {
   }
   renderTotal("achievements", achievements.map((ach) => ({ collected: ach.complete })));
   document.getElementById("achievements-count").textContent =
-    achievements.every((ach) => markFor(ach.complete) === "unknown") ? "Steam status not found" : "";
+    achievements.every((ach) => markFor(ach.complete) === "unknown") ? "Steam achievements not found" : "";
 }
 
 let selectedSlot = root.dataset.selectedSlot ?? null;
@@ -889,7 +889,7 @@ function renderQuestion(slots) {
   const { name } = character.ask;
   questionEl.innerHTML =
     `<p><strong>${esc(name ? `Is ${slotNumber(slot)} still “${name}”?` : `Is ${slotNumber(slot)} still the same character?`)}</strong> ` +
-    `It looks different from last time. “Same” keeps ${esc(keptText(character.ask))}, and is also right if you restored a backup. “New” starts blank, and you can undo it in Settings.</p>` +
+    `“Same” keeps ${esc(keptText(character.ask))}, and is right after restoring a backup too. “New” starts blank, and you can undo it in Settings.</p>` +
     `<div class="answers"><button type="button" class="button plain" id="${esc(controlId("same", slot, character))}" data-answer="same">Same character</button>` +
     `<button type="button" class="button plain" id="${esc(controlId("new", slot, character))}" data-answer="new">New character</button></div>`;
   for (const button of questionEl.querySelectorAll("button")) {
@@ -907,11 +907,11 @@ function renderQuestion(slots) {
 function renderCopiedNotice() {
   if (Boolean(lastData.copied_notice) === copiedNotice.hasChildNodes()) return;
   copiedNotice.innerHTML = lastData.copied_notice
-    ? `<p>Each character has their own endings checklist now. Your old ticks were copied to every character in this save, so untick anything that doesn't fit.</p>` +
+    ? `<p>Each character now has their own endings checklist. Your old ticks were copied to all of them, so untick any that don't fit.</p>` +
       `<div class="answers"><button id="got-it" type="button" class="button plain">Got it</button></div>`
     : "";
   copiedNotice.querySelector("button")?.addEventListener("click", async () => {
-    const { ok } = await save("that you read the message", "/api/characters/notice", {});
+    const { ok } = await save("your answer", "/api/characters/notice", {});
     if (!ok) return;
     lastData.copied_notice = false;
     renderCopiedNotice();
@@ -932,7 +932,7 @@ function renderTabs(slots) {
     btn.innerHTML = esc(slotLabel(id)) + (characterIn(id)?.ask ? `<span class="ng" title="Same character or a new one?">?</span>` : "") + (ng ? `<span class="ng">${ng}</span>` : "");
     btn.addEventListener("click", () => {
       selectedSlot = id;
-      saveSetting("your selected character for next time", "selectedSlot", id);
+      saveSetting("your selected character", "selectedSlot", id);
       renderAll();
     });
     nav.appendChild(btn);
@@ -963,8 +963,8 @@ function showPage() {
   const accountOnly = name === "materials" && hasAccountTotals();
   noData.hidden = !(stateChecked && missing && !accountOnly);
   setText("no-data", name === "materials" && farming
-    ? "No character to read yet. You can still look up where each material is found."
-    : "Nothing to show yet. This page fills in once the tracker can read your save.");
+    ? "No character yet, but you can still see where each material is found."
+    : "Nothing to show until the tracker reads your save.");
   if (!noData.hidden) document.querySelector(`[data-page="${name}"] .panel-head`).after(noData);
   if (name !== openPage) switchPage(name);
   showTarget();
@@ -1111,7 +1111,7 @@ function renderSettings(slots) {
     if (list.children[index]?.id !== rowIds[index]) list.insertBefore(newNameRow(id, characterIn(id)), list.children[index] ?? null);
     renderNameRow(list.children[index], id, slots[id]);
   });
-  if (!ids.length) list.innerHTML = `<li class="settings-empty">No saves found yet.</li>`;
+  if (!ids.length) list.innerHTML = `<li class="settings-empty">No characters yet.</li>`;
 }
 
 function renderAll() {
@@ -1304,7 +1304,7 @@ async function loadEndings() {
     const res = await fetch("/api/endings", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     const body = await res.json().catch(() => ({}));
     if (res.ok && body.endings) loaded = body.endings;
-    else reason = body.error ? `Reason: ${body.error}.` : `The tracker reported error ${res.status}.`;
+    else reason = body.error ? `${body.error}.` : "The tracker had a problem.";
   } catch (e) {}
   loadingEndings = false;
   if (endings.length) return;
@@ -1313,15 +1313,15 @@ async function loadEndings() {
     renderEndings();
     return;
   }
-  const text = `Couldn't load the endings checklist. ${reason} This page will keep trying.`;
+  const text = `Couldn't load the endings. ${reason} Trying again…`;
   if (endingsError.textContent !== text) endingsError.textContent = text;
 }
 
 function endingsNote(character) {
   if (endings.length && endings.every(isLocked)) return "";
-  if (character?.ask) return "Your ticks are kept. Answer the question at the top to use this checklist.";
+  if (character?.ask) return "Answer the question at the top to use this checklist. Your ticks are kept.";
   if (lastData?.characters_error) return `${lastData.characters_error}.`;
-  return character ? "" : "You can tick these once the tracker can read a character.";
+  return character ? "" : "You can tick these once the tracker reads a character.";
 }
 
 function setText(id, text) {
@@ -1360,7 +1360,7 @@ function drawEndings(container) {
       ? `<span class="count done">Complete</span>`
       : `<span class="count">${usable ? doneCount : "–"} / ${ending.requirements.length}</span>`;
     const guide = ending.video && ending.video.startsWith("https://")
-      ? `<a class="guide" href="${esc(ending.video)}" target="_blank" rel="noopener" id="${esc(`video-guide:${ending.id}`)}" data-video-key="${esc(`guide:${ending.id}`)}">${PLAY_ICON}Watch the ending guide</a>`
+      ? `<a class="guide" href="${esc(ending.video)}" target="_blank" rel="noopener" id="${esc(`video-guide:${ending.id}`)}" data-video-key="${esc(`guide:${ending.id}`)}">${PLAY_ICON}Watch the guide</a>`
       : "";
     block.innerHTML = `<h3><span>${esc(ending.name)}</span>${progress}</h3><div class="ending-links">${guide}${picturesLink(`ending:${ending.id}`, ending.name)}</div>` +
                       (locked ? `<p class="locked-note" id="${esc(`locked-${ending.id}`)}">${LOCK_ICON}Completed on this Steam account</p>` : "") +
@@ -1452,7 +1452,7 @@ function routeCard(route, stage) {
     (route.note ? `<p class="route-note">${esc(route.note)}</p>` : "") +
     (drops.length ? `<h5>Possible drops</h5><ul class="drops">${drops.map(({ key: drop }) =>
       `<li${drop === farmItem ? ` class="wanted"` : ""}>${itemPicture(drop)}<span>${esc(farming.items[drop])}</span></li>`).join("")}</ul>` : "") +
-    warningDetails(`farm:${route.id}`, route.name, route.ends && { summary: "Availability later in the game", detail: route.ends }) +
+    warningDetails(`farm:${route.id}`, route.name, route.ends && { summary: "May change later in the game", detail: route.ends }) +
     `</article>`;
 }
 
@@ -1519,7 +1519,7 @@ async function loadFarming() {
     setUpFarming(await res.json());
     setText("farm-error", "");
   } catch (e) {
-    setText("farm-error", "Couldn't load the farming routes. This page will keep trying.");
+    setText("farm-error", "Couldn't load the farming routes. Trying again…");
   }
   loadingFarming = false;
 }
@@ -1571,7 +1571,7 @@ function showUpdateBox(shown) {
 function offerUpdate({ current, latest, page }) {
   if (latest !== offered) {
     offered = latest;
-    updateText.innerHTML = `<strong>You're on an old version!</strong> You have v${esc(current)}, and ${esc(latest)} is out with the latest features and fixes. Your progress is kept when you update.`;
+    updateText.innerHTML = `<strong>You're on an old version!</strong> You have v${esc(current)}, and ${esc(latest)} is out. Updating keeps your progress.`;
     updateLink.href = page;
     updateButton.textContent = "Update now";
   }
@@ -1585,7 +1585,7 @@ function showUpdateFix({ page, fix }) {
   updateLink.href = page;
   updateLink.textContent = "Download it again";
   showUpdateBox(true);
-  updateText.innerHTML = `<strong>The update didn't work, and the old version couldn't be put back.</strong> Your progress is safe. Closing the app hides these steps, so write them down first:
+  updateText.innerHTML = `<strong>The update didn't work, and the old version couldn't be put back.</strong> Your progress is safe. Write these steps down first, because closing the app hides them:
     <ol>
       <li>Close every open Sekiro Tracker.</li>
       <li>Open this folder: <strong>${esc(fix.folder).replaceAll("\\", "\\<wbr>")}</strong><p>If you can't see .exe or .old, turn on “File name extensions” in the View menu.</p></li>
@@ -1593,17 +1593,17 @@ function showUpdateFix({ page, fix }) {
       <li>If there's a <strong>${esc(fix.app)}</strong>, move it to another folder.</li>
       <li>Rename <strong>${esc(fix.backup)}</strong> to <strong>${esc(fix.app)}</strong> and open it.</li>
     </ol>
-    Or download the latest version again and use that.`;
+    Or download the latest version again.`;
   positionPlayer();
   if (focused) updateLink.focus();
 }
 
 const CHECK_RESULTS = {
   current: () => "You're up to date!",
-  available: ({ latest }) => `${latest} is available. The update button is at the top of the page.`,
-  failed: () => "Couldn't check for updates. Make sure you're online and try again in a bit.",
+  available: ({ latest }) => `${latest} is out. You can update at the top of the page.`,
+  failed: () => "Couldn't check for updates. Make sure you're online and try again.",
   source: () => "Updates only work in the downloaded app.",
-  stuck: () => "The last update needs fixing by hand. The steps are at the top of the page.",
+  stuck: () => "The last update failed. The steps to fix it are at the top of the page.",
 };
 
 async function checkForUpdate(asked) {
@@ -1630,7 +1630,7 @@ checkButton.addEventListener("click", () => checkForUpdate(true));
 laterButton.addEventListener("click", () => {
   if (updating) return;
   sessionStorage.setItem("laterVersion", offered);
-  setText("check-result", `${offered} is ready when you are. “Check for updates” brings the button back.`);
+  setText("check-result", `Press “Check for updates” to see it again.`);
   showUpdateBox(false);
   focusPage();
 });

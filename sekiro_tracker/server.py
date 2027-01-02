@@ -40,7 +40,7 @@ def only_this_page():
                    and request.headers.get("Origin") == f"http://{request.host}"
                    and secrets.compare_digest(token.encode(), TOKEN.encode()))
     if not allowed:
-        return jsonify({"error": "This didn't come from the tracker's own page. Reopen the tracker and try again"}), 403
+        return jsonify({"error": "The tracker didn't recognize this page. Restart the tracker and try again"}), 403
 
 
 @app.errorhandler(StateFileError)
@@ -56,14 +56,14 @@ def character_changed(exc):
 @app.errorhandler(EndingCompleted)
 def ending_completed(exc):
     return jsonify({
-        "error": "Steam shows this ending as completed, so its steps are locked",
+        "error": "Steam already has this ending, so its steps are locked",
         "completed": exc.ending,
     }), 409
 
 
 @app.errorhandler(OSError)
 def file_error(exc):
-    return jsonify({"error": "A file the tracker needs couldn't be read or written"}), 500
+    return jsonify({"error": "The tracker couldn't read or save one of its files"}), 500
 
 
 @app.route("/")
@@ -142,7 +142,7 @@ def api_update_post():
     with _update_lock:
         update = _update
         if update["status"] != "available" or payload.get("version") != update["version"]:
-            return jsonify({"error": "That version isn't the latest one any more. Check for updates again"}), 409
+            return jsonify({"error": "That version isn't the latest. Check for updates again"}), 409
         if not _installing.acquire(blocking=False):
             return jsonify({"error": "The update is already being installed"}), 409
     try:

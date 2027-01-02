@@ -9,9 +9,9 @@ OWL = "great_shinobi_owl"
 NOBLE_REWARD = "Use a Pot Noble's Truly Precious Bait, then check where his pot was"
 CARP_NOTE = "A carp counts once it's killed, so remember to pick up its scale."
 DIVE_NOTE = "You can't dive until you beat the Corrupted Monk in Ashina Depths."
-ATTENDANT_NOTE = "Get both attendant rewards before you poison the Great Carp. Guides don't agree on whether you can still get them afterwards."
-SHOP_NOTE = "What you bought may include an earlier run, because we haven't confirmed that shops start over in New Game+."
-REWARD_NOTE = "The reward for Koremori's bait may not count here, because it hasn't been seen in a save yet."
+ATTENDANT_NOTE = "Get both attendant rewards before you poison the Great Carp, because guides disagree on whether you can after."
+SHOP_NOTE = "What you bought may include an earlier run."
+REWARD_NOTE = "The reward for Koremori's bait may not count here."
 
 
 @dataclass(frozen=True)

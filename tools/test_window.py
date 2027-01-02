@@ -63,7 +63,7 @@ CHECK_LINKS = """(() => {
       expect(`${what}: its stage isn't shown`, document.getElementById("farm-when").textContent.toLowerCase().startsWith(stage));
       expect(`${what}: the story warning belongs to late routes only`, shown(`[data-warning="farm-stage:late"]`).length === (stage === "late" ? 1 : 0));
       expect(`${what}: a route says for certain that it ends`, [...document.querySelectorAll(`.route [data-warning="farm:${id}"] summary`)].every((line) =>
-        line.textContent === "Availability later in the game" && line.getAttribute("aria-label").startsWith(`${line.textContent}: `)));
+        line.textContent === "May change later in the game" && line.getAttribute("aria-label").startsWith(`${line.textContent}: `)));
       expect(`${what}: a drop has no name`, [...document.querySelectorAll(".drops li")].every((li) => li.textContent.trim()));
     }
   }

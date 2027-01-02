@@ -2,7 +2,7 @@
 
 The routes are in [farming_map.py](../../sekiro_tracker/farming_map.py), and their videos are in [links.js](../../web/links.js). Researched on 2026-12-31 from guides, wikis, and videos. **Nobody has tested them in the game for this project.**
 
-**To change a route,** edit it in `farming_map.py`. A `*` after a drop marks what the route is farmed for. Never rename an ID, because the video link uses it. Keep `summary` to one or two sentences that say where the route goes, who you fight, and where you rest. The video shows the rest. [test_farming.py](../../tests/test_farming.py) checks that every material has a route or a reason at every stage, that idols are real, and that every item has its icon.
+**To change a route,** edit it in `farming_map.py`. A `*` after a drop marks what the route is farmed for. Never rename an ID, because the video link uses it. Keep `summary` to one or two short sentences that say where the route goes and who you fight. The page already shows the starting idol, and the video shows the rest. [test_farming.py](../../tests/test_farming.py) checks that every material has a route or a reason at every stage, that idols are real, and that every item has its icon.
 
 ## What the 30 upgrades need
 

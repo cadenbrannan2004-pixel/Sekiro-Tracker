@@ -15,7 +15,7 @@ class QuantityTarget:
 
 
 QUANTITY_TARGETS: list[QuantityTarget] = [
-    QuantityTarget("Lapis Lazuli", 6400, context="All the tool upgrades need 10 on one character, and one run has at most 6.", needed=10),
+    QuantityTarget("Lapis Lazuli", 6400, context="All the tool upgrades need 10 on one character, but one run has at most 6.", needed=10),
     QuantityTarget("Treasure Carp Scale", 10000, context="No achievement needs all 42."),
     QuantityTarget("Shinobi Esoteric Text", 2920, checkbox=True, video="https://youtu.be/aH-lHErhCjI?si=I6hQ8qhasIwkqHmt&t=40"),
     QuantityTarget("Prosthetic Esoteric Text", 2921, checkbox=True, video="https://youtu.be/aH-lHErhCjI?si=JrDBnPV5fDf3dYLA&t=69"),

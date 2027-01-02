@@ -370,7 +370,7 @@ def test_a_record_from_a_newer_version_is_never_changed(app: App, changed_format
     def refuses_everything() -> None:
         state = app.state()
         assert state["characters"] == {}
-        assert "newer version" in state["characters_error"]
+        assert "too old" in state["characters_error"]
         assert state["slots"]["0"]["stats"]["play_time"] == 100
         assert app.tick(STEP_B, id=id) == app.post("slot-names", id=id, name="Owl") == 500
         assert app.post("characters", id=id, answer="undo") == 500
@@ -379,7 +379,7 @@ def test_a_record_from_a_newer_version_is_never_changed(app: App, changed_format
 
     refuses_everything()
     for seen in (tracker._file_version(app.save), None):
-        with pytest.raises(StateFileError, match="newer version"):
+        with pytest.raises(StateFileError, match="too old"):
             tracker.update_snapshot(app.save, seen)
         refuses_everything()
 
@@ -785,7 +785,7 @@ def test_a_locked_step_says_why_and_a_wrong_character_comes_first(app: App) -> N
     answer = app.client.post("/api/endings", json=body)
     assert answer.status_code == 409
     assert answer.get_json() == {
-        "error": "Steam shows this ending as completed, so its steps are locked",
+        "error": "Steam already has this ending, so its steps are locked",
         "completed": "shura",
     }
     answer = app.client.post("/api/endings", json=body | {"character": "x"})

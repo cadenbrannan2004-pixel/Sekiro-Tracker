@@ -161,7 +161,7 @@ def _download(update: dict, new: Path) -> None:
         os.fsync(file.fileno())
         file.seek(0)
         if hashlib.file_digest(file, "sha256").hexdigest() != update["sha256"]:
-            raise ValueError("The download didn't match GitHub's checksum, so it was discarded")
+            raise ValueError("The download failed its safety check, so it was deleted")
 
 
 def _launch(exe: Path) -> None:

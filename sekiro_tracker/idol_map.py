@@ -62,9 +62,9 @@ AREAS = [
             Idol("Ashina Reservoir", 11120001),
             Idol("Near Secret Passage", 11120000),
         ),
-        note="When the castle is invaded, every idol here stops working except Abandoned Dungeon Entrance. "
-        "Travel there, walk back in, and touch each one again. One guide says you have to beat the bosses there first. "
-        "Guides reach Near Secret Passage after the Divine Dragon. We haven't confirmed whether it opens sooner.",
+        note="When the castle is invaded, only Abandoned Dungeon Entrance still works here. "
+        "Walk in from there and touch the other idols again. One guide says to beat the bosses first. "
+        "Near Secret Passage may not open before the Divine Dragon.",
     ),
     Area(
         "dungeon",
@@ -127,7 +127,7 @@ AREAS = [
             Idol("Sanctuary", 12500005),
         ),
         needs="great_shinobi_owl",
-        note="To get here, bring Kuro his items, let Emma help you with the incense, "
+        note="To get here, bring Kuro his items, let Emma help with the incense, "
         "then pray in the Wedding Cave in Ashina Depths.",
     ),
 ]

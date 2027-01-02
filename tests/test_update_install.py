@@ -204,7 +204,7 @@ def test_cleanup_deletes_only_what_the_updater_made(app: App) -> None:
 
 
 def test_a_bad_checksum_leaves_nothing_behind(app: App) -> None:
-    with pytest.raises(ValueError, match="checksum"):
+    with pytest.raises(ValueError, match="safety check"):
         updater.install(app.update(data=b"something else"))
     assert app.files() == {app.exe.name: OLD}
     app.launch.assert_not_called()
