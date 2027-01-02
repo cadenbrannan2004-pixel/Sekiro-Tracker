@@ -1,3 +1,4 @@
+import ctypes
 import json
 import sys
 from pathlib import Path
@@ -136,6 +137,28 @@ def test_windows_opens_in_the_center_without_a_usable_place(
     assert (options["x"], options["y"]) == position
     assert (options["width"], options["height"]) == (1280, 860)
     assert options["screen"] is None
+
+
+@pytest.mark.parametrize("window", [None, PLACE], ids=["first", "saved"])
+@pytest.mark.parametrize("broken", ["work area", "scale"])
+def test_windows_opens_even_if_the_screen_cannot_be_measured(
+    monkeypatch: pytest.MonkeyPatch, window: dict | None, broken: str
+) -> None:
+    monkeypatch.undo()
+    monkeypatch.setattr(app_settings, "load", lambda: {"window": window})
+    create = MagicMock()
+    user32 = SimpleNamespace(SetProcessDPIAware=Mock(), SystemParametersInfoW=Mock(return_value=0))
+    if broken == "work area":
+        user32.GetDpiForSystem = lambda: 96
+    monkeypatch.setattr(app_window, "WINDOWS", True)
+    monkeypatch.setattr(ctypes, "windll", SimpleNamespace(user32=user32), raising=False)
+    monkeypatch.setattr(ctypes, "WinError", lambda: OSError("no work area"), raising=False)
+    monkeypatch.setattr(app_window, "webview", SimpleNamespace(create_window=create, screens=[]))
+    monkeypatch.setattr(server, "keep_on_top", server.keep_on_top)
+    app_window.open_window("")
+    options = create.call_args.kwargs
+    assert "x" not in options and "y" not in options
+    assert (options["width"], options["height"]) == (1280, 860)
 
 
 def test_a_mac_centers_the_window_itself(monkeypatch: pytest.MonkeyPatch) -> None:
