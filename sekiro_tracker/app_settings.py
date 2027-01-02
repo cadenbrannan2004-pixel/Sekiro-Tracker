@@ -15,10 +15,12 @@ CHOICES = {
     "newHighlight": ("seen", "1m", "5m", "off"),
     "refresh": ("1", "3", "5", "10"),
     "videos": ("inline", "youtube"),
+    "openOn": ("run", "last"),
     "sidebar": ("open", "closed"),
 }
 SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "farming", "endings")
 DEFAULT_REFRESH_SECONDS = 3
+CHOICES["lastPage"] = (*SECTIONS, "achievements")
 
 
 def load() -> dict:

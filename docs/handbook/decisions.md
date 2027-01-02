@@ -55,6 +55,8 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **No petals.** The owner asked for the falling petals to be removed completely. A settings file that still mentions them keeps working.
 
+**The tracker can open on the last page.** Approved by the owner on 2027-01-01. It opens on This Run unless the player picks the last page they used. Settings never counts as the last page. If the last page has been turned off since, the first page that is still on opens.
+
 **The next release is v2.0.0.** In the owner's words: "Also the 1.0 needs to change to a 2.0 since this is a complete appplication redo." It was going to be v1.1.0, which was never tagged or published. v1.0.0 stays as the name of the release published on 2026-11-12.
 
 **Work is tested together on `dev` before it reaches `main`.** The owner approved a test branch. Every branch starts from `dev` and its PR goes there. The combined build is tested on Windows, then one PR brings it to `main`, where the release is tagged. From v2.0.0 on, this keeps `main` at what has been released. It also shows problems that appear only when changes meet. [The steps are in the release guide](releasing.md#branches).
