@@ -357,9 +357,9 @@ def main() -> None:
                     problems = json.loads(window.evaluate_js(CHECK_LINKS))
                     wait_until(lambda: opened)
                     problems += check_item_links(window)
-                    problems += json.loads(window.evaluate_js(CHECK_COMPACT))
                     problems += check_endings(window, steam, Path(folder))
                     problems += check_save_problems(window, Path(folder))
+                    problems += json.loads(window.evaluate_js(CHECK_COMPACT))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)
             finally:
