@@ -8,7 +8,6 @@ from . import app_settings, server
 NORMAL = {"width": 1280, "height": 860}
 MIN_SIZE = (480, 400)
 TITLE_BAR = 40
-FARTHEST = 32767
 MAC_FULL_SCREEN = 1 << 14
 
 WINDOWS = sys.platform == "win32"
@@ -58,30 +57,33 @@ def saved_place(settings: dict) -> dict | None:
     if not isinstance(saved, dict):
         return None
     place = {key: saved.get(key) for key in ("x", "y", "width", "height")}
-    if any(type(value) is not int or abs(value) > FARTHEST for value in place.values()):
+    if any(type(value) is not int for value in place.values()):
         return None
     if place["width"] < MIN_SIZE[0] or place["height"] < MIN_SIZE[1]:
         return None
-    if not on_a_screen(place, screen_areas()):
+    screens = screen_areas()
+    if not all(half_visible(**{**place, "height": height}, screens=screens) for height in (place["height"], TITLE_BAR)):
         return None
     return {**place, "maximized": WINDOWS and saved.get("maximized") is True}
 
 
-def on_a_screen(place: dict, areas: list[tuple[float, float, float, float]]) -> bool:
-    return any(
-        min(place["x"] + place["width"], left + width) - max(place["x"], left) >= 2 * TITLE_BAR
-        and -TITLE_BAR / 2 <= place["y"] - top <= height - TITLE_BAR
-        for left, top, width, height in areas
+def half_visible(x: int, y: int, width: int, height: int, screens: list[tuple[int, int, int, int]]) -> bool:
+    visible = sum(
+        max(0, min(x + width, left + across) - max(x, left)) * max(0, min(y + height, top + down) - max(y, top))
+        for left, top, across, down in screens
     )
+    return 2 * visible >= width * height
 
 
-def screen_areas() -> list[tuple[float, float, float, float]]:
+def screen_areas() -> list[tuple[int, int, int, int]]:
     if WINDOWS:
         ctypes.windll.user32.SetProcessDPIAware()
         scale = windows_scale()
-        return [(s.x / scale, s.y / scale, s.width / scale, s.height / scale) for s in webview.screens]
-    main = webview.screens[0]
-    return [(s.x, main.height - s.y - s.height, s.width, s.height) for s in webview.screens]
+        areas = [(s.x / scale, s.y / scale, s.width / scale, s.height / scale) for s in webview.screens]
+    else:
+        main = webview.screens[0]
+        areas = [(s.x, main.height - s.y - s.height, s.width, s.height) for s in webview.screens]
+    return [(round(x), round(y), round(width), round(height)) for x, y, width, height in areas]
 
 
 def windows_scale() -> float:

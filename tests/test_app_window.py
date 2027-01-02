@@ -11,6 +11,9 @@ from sekiro_tracker import app_settings, app_window, server
 PLACE = {"x": 100, "y": 50, "width": 900, "height": 700}
 LAPTOP = (0, 0, 1440, 900)
 MONITOR = (1440, -200, 1920, 1080)
+DESKTOP = (0, 0, 1920, 1080)
+LEFT = (-1920, 0, 1920, 1080)
+ABOVE = (0, -1080, 1920, 1080)
 
 
 @pytest.fixture(autouse=True)
@@ -22,23 +25,39 @@ def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 @pytest.mark.parametrize(
-    ("moved", "areas", "found"),
+    ("place", "areas", "kept"),
     [
-        ({}, [LAPTOP], True),
-        ({"x": 1500, "y": -150}, [LAPTOP, MONITOR], True),
-        ({"x": 1500, "y": -150}, [LAPTOP], False),
-        ({"x": -7, "y": 0}, [LAPTOP], True),
-        ({"x": -850}, [LAPTOP], False),
-        ({"x": 1400}, [LAPTOP], False),
-        ({"y": 890}, [LAPTOP], False),
-        ({"y": -300}, [LAPTOP], False),
-        ({}, [], False),
+        ((100, 50, 900, 700), [LAPTOP], True),
+        ((100, 50, 900, 700), [], False),
+        ((-32680, 50, 32766, 700), [DESKTOP], False),
+        ((-1700, 50, 1800, 900), [DESKTOP], False),
+        ((-1700, 50, 1800, 900), [LEFT, DESKTOP], True),
+        ((100, 50, 900, 32766), [DESKTOP], False),
+        ((100, 50, 32766, 700), [DESKTOP], False),
+        ((990, 50, 900, 700), [LAPTOP, MONITOR], True),
+        ((1500, -150, 900, 700), [LAPTOP, MONITOR], True),
+        ((1500, -150, 900, 700), [LAPTOP], False),
+        ((-1800, 100, 900, 700), [LEFT, DESKTOP], True),
+        ((-1800, 100, 900, 700), [DESKTOP], False),
+        ((100, -500, 900, 700), [DESKTOP, ABOVE], True),
+        ((-7, 0, 900, 700), [LAPTOP], True),
+        ((-100, 50, 900, 700), [LAPTOP], True),
+        ((100, 450, 900, 700), [LAPTOP], True),
+        ((-450, 50, 900, 700), [LAPTOP], True),
+        ((-451, 50, 900, 700), [LAPTOP], False),
+        ((100, 890, 900, 700), [LAPTOP], False),
+        ((100, -100, 900, 700), [LAPTOP], False),
+        ((10**400, 50, 900, 700), [LAPTOP], False),
+        ((-(10**400), 50, 2 * 10**400, 700), [LAPTOP], False),
     ],
 )
-def test_a_place_counts_only_if_its_title_bar_can_be_reached(
-    moved: dict, areas: list, found: bool
+def test_a_place_is_kept_only_if_half_the_window_and_title_bar_show(
+    monkeypatch: pytest.MonkeyPatch, place: tuple, areas: list, kept: bool
 ) -> None:
-    assert app_window.on_a_screen({**PLACE, **moved}, areas) is found
+    monkeypatch.setattr(app_window, "screen_areas", lambda: areas)
+    saved = dict(zip(("x", "y", "width", "height"), place, strict=True))
+    expected = {**saved, "maximized": False} if kept else None
+    assert app_window.saved_place({"window": saved}) == expected
 
 
 @pytest.mark.parametrize(
@@ -52,15 +71,9 @@ def test_a_place_counts_only_if_its_title_bar_can_be_reached(
         {**PLACE, "width": True},
         {**PLACE, "width": 100},
         {**PLACE, "height": 10},
-        {**PLACE, "x": 5000},
-        {**PLACE, "x": 2**31},
-        {**PLACE, "y": -(2**31)},
-        {**PLACE, "width": 2**31},
-        {**PLACE, "height": 2**31},
-        {**PLACE, "x": -(2**31), "width": 2**31 + 1000},
     ],
 )
-def test_a_missing_damaged_or_lost_place_is_ignored(saved: object) -> None:
+def test_a_missing_or_damaged_place_is_ignored(saved: object) -> None:
     assert app_window.saved_place({"window": saved}) is None
 
 
