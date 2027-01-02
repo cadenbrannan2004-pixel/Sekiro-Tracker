@@ -32,7 +32,6 @@ No findings from the audit are open.
 
 ## Maintenance backlog
 
-- Profile repeated inventory scans before changing the parser.
 - Separate frontend API calls, state, rendering, and video playback as the interface evolves.
 - Reconcile the public README with tested coverage.
 - Review old experimental branches for unique work before considering cleanup.

@@ -55,6 +55,8 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **No petals.** The owner asked for the falling petals to be removed completely. A settings file that still mentions them keeps working.
 
+**The tracker can open on the last page.** Approved by the owner on 2027-01-01. It opens on This Run unless the player picks the last page they used. Settings never counts as the last page. If the last page has been turned off since, the first page that is still on opens.
+
 **The next release is v2.0.0.** In the owner's words: "Also the 1.0 needs to change to a 2.0 since this is a complete appplication redo." It was going to be v1.1.0, which was never tagged or published. v1.0.0 stays as the name of the release published on 2026-11-12.
 
 **Work is tested together on `dev` before it reaches `main`.** The owner approved a test branch. Every branch starts from `dev` and its PR goes there. The combined build is tested on Windows, then one PR brings it to `main`, where the release is tagged. From v2.0.0 on, this keeps `main` at what has been released. It also shows problems that appear only when changes meet. [The steps are in the release guide](releasing.md#branches).
@@ -158,6 +160,19 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - It appears only after three failed reads in a row, because the game may be in the middle of saving.
 - If the save is gone, old progress stays only when that exact save was the last one read since the tracker started. If the save was found automatically, it must also belong to the active Steam account, when that is known. Names, answers, and ending ticks can't be changed until the save is found. A name the player already typed is kept and saved then.
 - The warning never shows the save's location or the Steam ID. Settings still shows the location, because the player chooses it there.
+
+**Settings the owner approved on 2027-01-01**, in this order. Each one is its own small PR.
+
+1. Text size: small, normal, large, or extra large. It scales the whole page. Built.
+2. A short message when something new is saved.
+3. A soft sound for the same moment, off by default.
+4. Hide spoilers, off by default. Search must respect it.
+5. Open on This Run or on the last page.
+6. A compact view with tighter rows.
+7. Back up and restore the player's own data. It never touches the game save.
+8. Window transparency, only if the app window supports it properly.
+
+Matching the PC's light or dark theme is not approved. The owner is thinking about custom pictures and moving things around, but nothing is approved there.
 
 **Keep the app's text short.** In the owner's words: "use /pstack:unslop any and all useless or long explanations throughout the whole entire applications. This should only effect the in app wording and descriptions. Remove any long chunky areas and make sure there is no jargon appearing as well in these explanations/descriptions."
 

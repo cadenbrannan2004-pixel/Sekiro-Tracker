@@ -1,8 +1,10 @@
 import struct
+from unittest.mock import Mock
 
 import pytest
 from save_layout import CARRIED, GOOD, KEY_ITEMS, SLOT_SIZE, STORAGE, WEAPON, blank_slot, put_item
 
+from sekiro_tracker import inventory_reader
 from sekiro_tracker.achievements import build_report
 from sekiro_tracker.inventory_reader import find_inventory_shift, get_good_quantity
 from sekiro_tracker.prosthetic_map import PROSTHETIC_TOOLS
@@ -111,3 +113,20 @@ def test_a_new_section_size_still_leads_to_the_inventory() -> None:
     struct.pack_into("<III", data, 0x33F8C + 0x20 + 0x1700, 1003, 101, 0x6C18C)
     put_item(data, CARRIED["new"] + 0xB8, WEAPON, 73000)
     assert tools(bytes(data))["owned"]["Loaded Axe"] is True
+
+
+def test_each_character_is_scanned_once_and_never_mixed_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    inventory_reader.read_items.cache_clear()
+    scan = Mock(wraps=inventory_reader.parse_region)
+    monkeypatch.setattr(inventory_reader, "parse_region", scan)
+    saves = []
+    for amount in (4, 9):
+        data = blank_slot()
+        put_item(data, CARRIED["new"], GOOD, 6400, amount)
+        saves.append(bytes(data))
+    held = [
+        build_report(save)["quantity_targets"]["Lapis Lazuli"]["have"]
+        for save in (*saves, broken("blank"), saves[0])
+    ]
+    assert held == [4, 9, None, 4]
+    assert scan.call_count == 3 * 3
