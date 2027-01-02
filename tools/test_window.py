@@ -123,6 +123,40 @@ CHECK_BACK = """JSON.stringify(Object.entries({
     && document.querySelectorAll('#farm-items [aria-pressed="true"]').length === 1,
 }).filter(([, ok]) => !ok).map(([what]) => what))"""
 
+CHECK_ORDER = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`page order: ${what}`); };
+  const sent = [];
+  const realPost = post;
+  post = (_url, body) => { sent.push(body.pageOrder); return Promise.resolve({ ok: true }); };
+  const links = () => [...sidebar.querySelectorAll("li a")].map((a) => a.hash.slice(2)).join();
+  const rows = () => [...pageList.children].map((row) => row.dataset.pageRow).join();
+  const move = (name, step) => pageRow(name).querySelector(`[data-step="${step}"]`);
+  const normal = [...normalOrder, "settings"].join();
+  const before = openPage;
+  location.hash = "#/settings";
+  showPage();
+  move("run", 1).focus();
+  move("run", 1).click();
+  expect("the page didn't move", links().startsWith("beads,run,gourds") && links() === `${rows()},settings`);
+  expect("focus was lost", document.activeElement === move("run", 1));
+  expect("the move isn't announced", orderStatus.textContent === "This Run is now 2 of 10.");
+  move("beads", -1).click();
+  expect("the first page moves up", sent.length === 1 && move("beads", -1).ariaDisabled === "true");
+  history.replaceState(null, "", location.pathname);
+  showPage();
+  expect("This Run isn't the home page", openPage === "run");
+  normalOrderButton.click();
+  expect("the normal order didn't come back", links() === normal && rows() === normalOrder.join() && sent[1].length === 0);
+  showOrder(["endings", "nonsense", "run", "endings", "settings"]);
+  expect("a damaged order breaks the sidebar", links() === `endings,${normal.replace(",endings", "")}`);
+  showOrder();
+  post = realPost;
+  location.hash = `#/${before}`;
+  showPage();
+  return JSON.stringify(problems);
+})()"""
+
 CHECK_OPEN_ON = """(() => {
   const problems = [];
   const expect = (what, ok) => { if (!ok) problems.push(`open on: ${what}`); };
@@ -471,6 +505,7 @@ def main() -> None:
                     wait_until(lambda: window.evaluate_js(ready))
                     problems = json.loads(window.evaluate_js(CHECK_LINKS))
                     wait_until(lambda: opened)
+                    problems += json.loads(window.evaluate_js(CHECK_ORDER))
                     problems += json.loads(window.evaluate_js(CHECK_OPEN_ON))
                     problems += check_item_links(window)
                     problems += check_run_numbers(window)

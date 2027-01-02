@@ -378,16 +378,21 @@
       <div class="panel-head sub-head">
         <h3>Sections</h3>
       </div>
-      <p class="panel-note">Turn off the pages you don't need.</p>
-      <label class="switch-row"><span>This Run</span><input class="switch" type="checkbox" role="switch" data-section-toggle="run"></label>
-      <label class="switch-row"><span>Prayer Beads</span><input class="switch" type="checkbox" role="switch" data-section-toggle="beads"></label>
-      <label class="switch-row"><span>Gourd Seeds</span><input class="switch" type="checkbox" role="switch" data-section-toggle="gourds"></label>
-      <label class="switch-row"><span>Prosthetic Tools</span><input class="switch" type="checkbox" role="switch" data-section-toggle="tools"></label>
-      <label class="switch-row"><span>Skills</span><input class="switch" type="checkbox" role="switch" data-section-toggle="skills"></label>
-      <label class="switch-row"><span>Materials &amp; Texts</span><input class="switch" type="checkbox" role="switch" data-section-toggle="materials"></label>
-      <label class="switch-row"><span>Farming</span><input class="switch" type="checkbox" role="switch" data-section-toggle="farming"></label>
-      <label class="switch-row"><span>Bosses</span><input class="switch" type="checkbox" role="switch" data-section-toggle="bosses"></label>
-      <label class="switch-row"><span>Endings</span><input class="switch" type="checkbox" role="switch" data-section-toggle="endings"></label>
+      <p class="panel-note">Turn off the pages you don't need, and move the others up or down.</p>
+      <ul id="page-list" class="page-list">
+        <li data-page-row="run"><label class="switch-row"><span>This Run</span><input class="switch" type="checkbox" role="switch" data-section-toggle="run"></label></li>
+        <li data-page-row="beads"><label class="switch-row"><span>Prayer Beads</span><input class="switch" type="checkbox" role="switch" data-section-toggle="beads"></label></li>
+        <li data-page-row="gourds"><label class="switch-row"><span>Gourd Seeds</span><input class="switch" type="checkbox" role="switch" data-section-toggle="gourds"></label></li>
+        <li data-page-row="tools"><label class="switch-row"><span>Prosthetic Tools</span><input class="switch" type="checkbox" role="switch" data-section-toggle="tools"></label></li>
+        <li data-page-row="skills"><label class="switch-row"><span>Skills</span><input class="switch" type="checkbox" role="switch" data-section-toggle="skills"></label></li>
+        <li data-page-row="materials"><label class="switch-row"><span>Materials &amp; Texts</span><input class="switch" type="checkbox" role="switch" data-section-toggle="materials"></label></li>
+        <li data-page-row="farming"><label class="switch-row"><span>Farming</span><input class="switch" type="checkbox" role="switch" data-section-toggle="farming"></label></li>
+        <li data-page-row="bosses"><label class="switch-row"><span>Bosses</span><input class="switch" type="checkbox" role="switch" data-section-toggle="bosses"></label></li>
+        <li data-page-row="achievements"><div class="switch-row"><span>Achievements</span><small>Always on</small></div></li>
+        <li data-page-row="endings"><label class="switch-row"><span>Endings</span><input class="switch" type="checkbox" role="switch" data-section-toggle="endings"></label></li>
+      </ul>
+      <button id="normal-order" type="button" class="button plain">Use the normal order</button>
+      <p id="order-status" class="path-message" role="status"></p>
       <label class="switch-row">
         <span>Open the tracker on</span>
         <select id="open-on" class="setting-select" data-setting="openOn" data-default="run">
@@ -446,6 +451,7 @@
   <script src="poll.js"></script>
   <script src="material_text.js"></script>
   <script src="links.js"></script>
+  <script src="page_order.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

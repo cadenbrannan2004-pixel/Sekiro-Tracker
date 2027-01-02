@@ -273,6 +273,14 @@ a.button { text-decoration: none; }
 .button:is([aria-disabled="true"], :disabled) { opacity: 0.6; }
 .button.danger { color: var(--accent-text); background: var(--card); border-color: var(--accent-text); }
 .button.danger:hover { color: var(--on-accent); background: var(--accent); border-color: var(--accent); filter: none; }
+.page-list { list-style: none; max-width: 520px; margin: 0 0 10px; padding: 0; }
+.page-list li { display: flex; align-items: center; gap: 14px; min-height: 42px; }
+.page-list .switch-row { flex: 1; min-width: 0; }
+.page-list div.switch-row { cursor: auto; }
+.page-list small { margin: 0; }
+.move-buttons { display: flex; gap: 4px; }
+.move-buttons .button { width: 28px; height: 28px; padding: 0; }
+.move-buttons .button[aria-disabled="true"] { opacity: 0.35; }
 .switch {
   appearance: none;
   position: relative;

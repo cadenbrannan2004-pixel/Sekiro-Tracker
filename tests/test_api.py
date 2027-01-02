@@ -63,6 +63,26 @@ def test_old_petals_setting_is_ignored(client: FlaskClient, old: str) -> None:
     assert client.get("/api/settings").get_json()["settings"] == {**kept, "sidebar": "closed"}
 
 
+@pytest.mark.parametrize(
+    ("sent", "kept"),
+    [
+        (["endings", "achievements", "run"], ["endings", "achievements", "run"]),
+        (["beads", "settings", "beads", "nonsense", 7, None, {}, "run"], ["beads", "run"]),
+        ([], []),
+    ],
+)
+def test_page_order_keeps_known_names_once(
+    client: FlaskClient, sent: list[object], kept: list[str]
+) -> None:
+    assert client.post("/api/settings", json={"pageOrder": sent}).status_code == 200
+    assert client.get("/api/settings").get_json()["settings"]["pageOrder"] == kept
+    assert f'data-page-order="{" ".join(kept)}"' in html_tag(client)
+    server.app_settings.SETTINGS_PATH.write_text(json.dumps({"pageOrder": sent}))
+    assert client.get("/api/settings").get_json()["settings"]["pageOrder"] == kept
+    client.post("/api/settings/reset", json={})
+    assert "data-page-order" not in html_tag(client)
+
+
 def test_last_page_is_in_the_first_response_and_other_names_are_ignored(
     client: FlaskClient,
 ) -> None:

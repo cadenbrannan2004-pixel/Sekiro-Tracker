@@ -188,6 +188,71 @@ for (const input of sectionToggles) {
   });
 }
 
+const sidebarPages = new Map([...sidebar.querySelectorAll("li")].map((li) => [li.querySelector("a").hash.slice(2), li]));
+const settingsLink = sidebarPages.get("settings");
+sidebarPages.delete("settings");
+const normalOrder = [...sidebarPages.keys()];
+const pageList = document.getElementById("page-list");
+const pageRow = (name) => pageList.querySelector(`[data-page-row="${name}"]`);
+const pageName = (name) => pageRow(name).querySelector("span").textContent;
+const normalOrderButton = document.getElementById("normal-order");
+const orderStatus = document.getElementById("order-status");
+let pageOrder = normalOrder;
+savedSettings.pageOrder = (root.dataset.pageOrder || "").split(" ");
+
+for (const name of normalOrder) {
+  const buttons = document.createElement("div");
+  buttons.className = "move-buttons";
+  buttons.innerHTML = [["up", -1, "↑"], ["down", 1, "↓"]].map(([way, step, arrow]) =>
+    `<button type="button" class="button plain" data-step="${step}" aria-label="Move ${esc(pageName(name))} ${way}">${arrow}</button>`).join("");
+  buttons.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (button) movePage(name, Number(button.dataset.step), button);
+  });
+  pageRow(name).prepend(buttons);
+}
+
+function showOrder(saved = []) {
+  const focused = document.activeElement;
+  const order = fullOrder(saved, normalOrder);
+  if (order.join() !== pageOrder.join()) {
+    orderStatus.textContent = "";
+    for (const name of order) {
+      settingsLink.before(sidebarPages.get(name));
+      pageList.append(pageRow(name));
+    }
+    if (document.activeElement !== focused) focused.focus({ preventScroll: true });
+  }
+  pageOrder = order;
+  order.forEach((name, i) => {
+    const [up, down] = pageRow(name).querySelectorAll(".move-buttons button");
+    up.setAttribute("aria-disabled", i === 0);
+    down.setAttribute("aria-disabled", i === order.length - 1);
+  });
+  normalOrderButton.setAttribute("aria-disabled", order.join() === normalOrder.join());
+}
+
+const saveOrder = (order) => saveSetting("the page order", "pageOrder", order.join() === normalOrder.join() ? [] : order);
+
+function movePage(name, step, button) {
+  button.focus();
+  const to = pageOrder.indexOf(name) + step;
+  if (!pageOrder[to]) return;
+  const order = pageOrder.filter((other) => other !== name);
+  order.splice(to, 0, name);
+  saveOrder(order);
+  button.scrollIntoView({ block: "nearest" });
+  orderStatus.textContent = `${pageName(name)} is now ${to + 1} of ${order.length}.`;
+}
+
+showOrder(savedSettings.pageOrder);
+applySetting.pageOrder = showOrder;
+normalOrderButton.addEventListener("click", () => {
+  if (normalOrderButton.ariaDisabled === "true") return;
+  saveOrder(normalOrder);
+  orderStatus.textContent = "The pages are back in the normal order.";
+});
+
 const pathInput = document.getElementById("save-path");
 const pathMessage = document.getElementById("save-path-message");
 let savedPath = null;
@@ -1001,7 +1066,7 @@ const CHARACTER_PAGES = ["beads", "gourds", "tools", "skills", "materials"];
 
 function showPage() {
   const hidden = setting("hiddenSections", "").split(" ");
-  const names = pages.map((page) => page.dataset.page).filter((name) => !hidden.includes(name));
+  const names = ["run", ...pageOrder, "settings"].filter((name) => !hidden.includes(name));
   const start = !openPage && !location.hash && setting("openOn", "run") === "last" ? setting("lastPage", "") : "";
   const [wanted, item = ""] = start ? [start] : location.hash.slice(2).split("/");
   const name = names.includes(wanted) || (wanted === "materials" && item) ? wanted : names[0];
