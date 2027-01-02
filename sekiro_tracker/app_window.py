@@ -11,6 +11,7 @@ MIN_SIZE = (480, 400)
 TITLE_BAR = 40
 GET_WORK_AREA = 48
 MAC_FULL_SCREEN = 1 << 14
+SCREEN_ERRORS = (OSError, AttributeError)
 
 WINDOWS = sys.platform == "win32"
 
@@ -63,7 +64,10 @@ def saved_place(settings: dict) -> dict | None:
         return None
     if place["width"] < MIN_SIZE[0] or place["height"] < MIN_SIZE[1]:
         return None
-    screens = screen_areas()
+    try:
+        screens = screen_areas()
+    except SCREEN_ERRORS:
+        return None
     if not all(half_visible(**{**place, "height": height}, screens=screens) for height in (place["height"], TITLE_BAR)):
         return None
     return {**place, "maximized": WINDOWS and saved.get("maximized") is True}
@@ -72,7 +76,10 @@ def saved_place(settings: dict) -> dict | None:
 def normal_position() -> dict[str, int]:
     if not WINDOWS:
         return {}
-    left, top, across, down = main_work_area()
+    try:
+        left, top, across, down = main_work_area()
+    except SCREEN_ERRORS:
+        return {}
     return {
         "x": round(left + max(0, across - NORMAL["width"]) / 2),
         "y": round(top + max(0, down - NORMAL["height"]) / 2),
