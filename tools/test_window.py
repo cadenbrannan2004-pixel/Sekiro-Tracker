@@ -239,7 +239,7 @@ CHECK_PICKUPS = """(() => {
     const characters = {};
     for (const id of ids) {
       slots[id] = structuredClone(real.slots[realSlot]);
-      characters[id] = { ...structuredClone(real.characters[realSlot]), id: `test ${id}` };
+      characters[id] = { ...structuredClone(real.characters[realSlot]), id: `test ${id} %(width)s` };
       slots[id].stats.ng_plus = ng;
       slots[id].report.prayer_beads.forEach((bead, i) => { bead.collected = i < count; });
     }
@@ -296,10 +296,10 @@ CHECK_PICKUPS = """(() => {
     many.slots.first.report.playthrough.bosses.forEach((boss) => { boss.status = "beaten"; });
     applyState({ ok: true, body: many });
     const [box, bar] = [pickupEl, topbar].map((el) => el.getBoundingClientRect());
-    expect(`no message at ${size}%`, shown().includes(" more."));
-    expect(`the message leaves the header at ${size}%`, box.top >= bar.top && box.bottom <= bar.bottom && box.right <= innerWidth && box.left >= sidebarToggle.getBoundingClientRect().right);
-    expect(`the message moves the page at ${size}%`, bar.height === height);
-    expect(`the message is cut off at ${size}%`, pickupEl.scrollHeight <= pickupEl.clientHeight + 1);
+    expect(`no message at ${size}%%`, shown().includes(" more."));
+    expect(`the message leaves the header at ${size}%%`, box.top >= bar.top && box.bottom <= bar.bottom && box.right <= innerWidth && box.left >= sidebarToggle.getBoundingClientRect().right);
+    expect(`the message moves the page at ${size}%%`, bar.height === height);
+    expect(`the message is cut off at ${size}%%`, pickupEl.scrollHeight <= pickupEl.clientHeight + 1);
   }
   applySetting.textSize("100");
   const ready = [...document.querySelectorAll("iframe, [data-src]")].map((el) => el.src || el.dataset.src);
@@ -624,9 +624,10 @@ def main() -> None:
                     problems += check_run_numbers(window)
                     problems += check_endings(window, steam, Path(folder))
                     problems += check_picker(window, Path(folder))
-                    window.resize(480, 400)
-                    wait_until(lambda: window.evaluate_js("innerWidth") <= 480)
-                    problems += json.loads(window.evaluate_js(CHECK_PICKUPS))
+                    for width in (480, 464):
+                        window.resize(width, 400)
+                        wait_until(lambda: window.evaluate_js("innerWidth") <= width)
+                        problems += json.loads(window.evaluate_js(CHECK_PICKUPS % {"width": width}))
                     window.resize(800, 600)
                     window.evaluate_js(BREAK_SOUND)
                     wait_until(lambda: window.evaluate_js("window.soundDone !== undefined"))
