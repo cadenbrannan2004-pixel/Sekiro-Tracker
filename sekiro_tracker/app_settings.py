@@ -45,7 +45,7 @@ def update(payload: dict) -> str | None:
             return "expected savePath to be a string"
         path = path.strip().strip('"')
         if path and not Path(path).is_file():
-            return f"No file found at {path}"
+            return "That file couldn't be found"
         if path and not is_sekiro_save(Path(path)):
             return "That file isn't a Sekiro save the tracker can read"
 
