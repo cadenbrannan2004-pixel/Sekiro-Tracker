@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sekiro Tracker</title>
   <link rel="icon" href="DeathKanji.ico">
+  <script>document.documentElement.classList.toggle("narrow", innerWidth <= 9 * (document.documentElement.dataset.textSize || 100));</script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -313,6 +314,15 @@
       <div class="panel-head sub-head">
         <h3>Appearance</h3>
       </div>
+      <label class="switch-row">
+        <span>Text size<small>Makes everything on the page bigger or smaller.</small></span>
+        <select class="setting-select" data-setting="textSize" data-default="100">
+          <option value="90">Small</option>
+          <option value="100">Normal</option>
+          <option value="115">Large</option>
+          <option value="130">Extra large</option>
+        </select>
+      </label>
       <label class="switch-row">
         <span>Dark mode</span>
         <input id="theme-toggle" class="switch" type="checkbox" role="switch">

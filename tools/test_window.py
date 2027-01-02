@@ -94,6 +94,25 @@ CHECK_LINKS = """(() => {
   const heading = document.querySelector(`[data-page="endings"] h2`);
   const { top, bottom } = heading.getBoundingClientRect();
   expect("focus moves to a heading that is off screen", document.activeElement === heading && top >= 0 && bottom <= innerHeight);
+  for (const size of ["130", "90", "100"]) {
+    applySetting.textSize(size);
+    const big = (what) => `text size ${size}: ${what}`;
+    expect(big("the page didn't scale"), Math.abs(topbar.getBoundingClientRect().height / topbar.offsetHeight - size / 100) < 0.02);
+    expect(big("the sidebar doesn't suit the width"), root.classList.contains("narrow") === innerWidth <= 9 * size);
+    for (const { page } of [...document.querySelectorAll("[data-page]")].map((el) => el.dataset)) {
+      go(page);
+      expect(big(`${page} is wider than the window`), root.scrollWidth <= root.clientWidth);
+    }
+    go("beads");
+    openVideoKey = document.querySelector("[data-page=beads] a[data-video-key]").dataset.videoKey;
+    player.hidden = false;
+    document.querySelector("[data-page=beads] details")?.setAttribute("open", "");
+    placeVideo();
+    const slot = document.querySelector(".video-slot")?.getBoundingClientRect();
+    const over = player.getBoundingClientRect();
+    expect(big("the video isn't in its place"), slot && ["top", "left", "width"].every((side) => Math.abs(slot[side] - over[side]) < 2));
+    closeVideo();
+  }
   document.querySelector(`[id="pictures-page:beads"]`).click();
   return JSON.stringify(problems);
 })()""" % json.dumps(LINKED)
