@@ -7,7 +7,7 @@ from pathlib import Path
 import webview
 from werkzeug.serving import make_server
 
-from sekiro_tracker import app_settings, server, tracker, updater
+from sekiro_tracker import app_settings, app_window, server, tracker, updater
 
 if getattr(sys, "frozen", False):
     data_dir = Path(os.environ.get("APPDATA") or Path.home()) / "SekiroTracker"
@@ -43,11 +43,8 @@ def main():
     url = f"http://127.0.0.1:{httpd.server_port}"
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
-    background = "#0D1015" if app_settings.load().get("theme") == "dark" else "#F2EFE8"
-    window = webview.create_window(
-        "Sekiro Tracker", url, width=1280, height=860, min_size=(480, 400), background_color=background
-    )
-    if updater.FROZEN and window:
+    window = app_window.open_window(url)
+    if updater.FROZEN:
         window.events.loaded += updater.remove_leftover
     webview.start(icon=str(server.WEB_DIR / "DeathKanji.ico"))
     httpd.shutdown()

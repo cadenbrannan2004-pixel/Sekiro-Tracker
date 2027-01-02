@@ -1,5 +1,7 @@
 import ctypes
 import json
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -10,7 +12,7 @@ import webview
 from flask import request
 from werkzeug.serving import make_server
 
-from sekiro_tracker import app_settings, server, tracker
+from sekiro_tracker import app_settings, app_window, server, tracker
 
 LINKED = ["lapis-lazuli", "phantom-kunai", "pine-resin-ember", "malcontents-ring"]
 
@@ -243,12 +245,73 @@ CHECK_ITEM = """(() => {
   }).filter(([, ok]) => !ok).map(([what]) => what));
 })()"""
 
+CHECK_COMPACT = """(() => {
+  const problems = [];
+  const start = openPage;
+  const textSize = root.dataset.textSize;
+  const measure = (size) => pages.map(({ dataset: { page } }) => {
+    location.hash = `#/${page}`;
+    showPage();
+    const small = [...document.querySelectorAll(".page :is(.checklist li, .ending li, .switch-row, .tab, .farm-pick button), .sidebar a")]
+      .filter((el) => el.checkVisibility() && el.getBoundingClientRect().height < 24);
+    if (small.length) problems.push(`compact ${page}: too small to click at ${size}%: ${small[0].textContent}`);
+    return [page, root.scrollHeight];
+  });
+  for (const size of ["100", "90"]) {
+    root.dataset.textSize = size;
+    const normal = new Map(measure(size));
+    root.dataset.compact = "on";
+    for (const [page, height] of measure(size)) {
+      if (height > normal.get(page) || (page === "beads" && height === normal.get(page))) problems.push(`compact ${page}: it isn't shorter at ${size}%`);
+    }
+    delete root.dataset.compact;
+  }
+  if (textSize) root.dataset.textSize = textSize; else delete root.dataset.textSize;
+  location.hash = `#/${start}`;
+  showPage();
+  return JSON.stringify(problems);
+})()"""
+
 CHECK_BACK = """JSON.stringify(Object.entries({
   "Back didn't return to Farming": openPage === "farming" && location.hash === "#/farming",
   "Back lost the picked item": farmItem === "sen" && document.getElementById("farm-title").textContent === "Sen"
     && document.getElementById("farm-sen").getAttribute("aria-pressed") === "true"
     && document.querySelectorAll('#farm-items [aria-pressed="true"]').length === 1,
 }).filter(([, ok]) => !ok).map(([what]) => what))"""
+
+CHECK_ORDER = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`page order: ${what}`); };
+  const sent = [];
+  const realPost = post;
+  post = (_url, body) => { sent.push(body.pageOrder); return Promise.resolve({ ok: true }); };
+  const links = () => [...sidebar.querySelectorAll("li a")].map((a) => a.hash.slice(2)).join();
+  const rows = () => [...pageList.children].map((row) => row.dataset.pageRow).join();
+  const move = (name, step) => pageRow(name).querySelector(`[data-step="${step}"]`);
+  const normal = [...normalOrder, "settings"].join();
+  const before = openPage;
+  location.hash = "#/settings";
+  showPage();
+  move("run", 1).focus();
+  move("run", 1).click();
+  expect("the page didn't move", links().startsWith("beads,run,gourds") && links() === `${rows()},settings`);
+  expect("focus was lost", document.activeElement === move("run", 1));
+  expect("the move isn't announced", orderStatus.textContent === "This Run is now 2 of 10.");
+  move("beads", -1).click();
+  expect("the first page moves up", sent.length === 1 && move("beads", -1).ariaDisabled === "true");
+  history.replaceState(null, "", location.pathname);
+  showPage();
+  expect("This Run isn't the home page", openPage === "run");
+  normalOrderButton.click();
+  expect("the normal order didn't come back", links() === normal && rows() === normalOrder.join() && sent[1].length === 0);
+  showOrder(["endings", "nonsense", "run", "endings", "settings"]);
+  expect("a damaged order breaks the sidebar", links() === `endings,${normal.replace(",endings", "")}`);
+  showOrder();
+  post = realPost;
+  location.hash = `#/${before}`;
+  showPage();
+  return JSON.stringify(problems);
+})()"""
 
 CHECK_OPEN_ON = """(() => {
   const problems = [];
@@ -881,6 +944,94 @@ def check_item_links(window: webview.Window) -> list[str]:
     return problems
 
 
+def is_on_top(window: webview.Window) -> bool:
+    return window.native.TopMost if app_window.WINDOWS else window.native.level() > 0
+
+
+def off_center(window: webview.Window) -> list[str]:
+    from webview.platforms.winforms import WinForms
+
+    bounds, area = window.native.Bounds, WinForms.Screen.PrimaryScreen.WorkingArea
+    problems = []
+    for side, start, size, area_start, area_size in (
+        ("across", bounds.X, bounds.Width, area.X, area.Width),
+        ("down", bounds.Y, bounds.Height, area.Y, area.Height),
+    ):
+        before, after = start - area_start, area_start + area_size - start - size
+        if abs(before - after if size <= area_size else before) > 3:
+            problems.append(f"not centered {side}: {before} before, {after} after")
+    return problems
+
+
+def reopen(folder: str, step: str) -> None:
+    app_settings.SETTINGS_PATH = Path(folder) / "settings.json"
+    app_settings.save_path = lambda: None
+    create = webview.create_window
+    webview.create_window = lambda *args, **options: create(*args, **options, hidden=True)
+    httpd = make_server("127.0.0.1", 0, server.app, threaded=True)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    window = app_window.open_window(f"http://127.0.0.1:{httpd.server_port}")
+    problems = ["the page never loaded"]
+
+    def keep_on_top(choice: str) -> None:
+        window.evaluate_js(f'saveSetting("keep on top", "keepOnTop", "{choice}"); null')
+        wait_until(lambda: is_on_top(window) == (choice == "on"))
+        if is_on_top(window) != (choice == "on"):
+            problems.append(f"{step}: keep on top did not turn {choice}")
+
+    def use_the_window() -> None:
+        try:
+            if not window.events.loaded.wait(60):
+                return
+            problems.clear()
+            if is_on_top(window) != (step not in ("fresh", "first", "lost")):
+                problems.append(f"{step}: keep on top started wrong")
+            if app_window.WINDOWS and step in ("fresh", "lost"):
+                problems.extend(f"{step}: {problem}" for problem in off_center(window))
+            if step == "first":
+                window.resize(900, 620)
+                window.move(70, 60)
+                for choice in ("on", "off", "on"):
+                    keep_on_top(choice)
+            if step == "maximize":
+                window.maximize()
+            if step == "minimize":
+                window.minimize()
+            time.sleep(1)
+        finally:
+            if not app_window.WINDOWS:
+                window.events.closing.set()
+            window.destroy()
+
+    webview.start(use_the_window)
+    httpd.shutdown()
+    assert not problems, problems
+
+
+def check_reopening() -> None:
+    with tempfile.TemporaryDirectory() as folder:
+        settings = Path(folder) / "settings.json"
+
+        def run(step: str) -> dict:
+            command = [sys.executable, "-m", "tools.test_window", folder, step]
+            subprocess.run(command, check=True, timeout=120)
+            return json.loads(settings.read_text())["window"]
+
+        fresh = run("fresh")
+        settings.unlink()
+        first = run("first")
+        assert (first["width"], first["height"], first["maximized"]) == (900, 620, False), first
+        assert run("again") == first
+        assert run("minimize") == first
+        if app_window.WINDOWS:
+            for step in ("maximize", "still maximized"):
+                place = run(step)
+                assert place == {**first, "maximized": True}, (step, place)
+        settings.write_text(json.dumps({"window": {**first, "x": 90000}}))
+        lost = run("lost")
+        assert lost == fresh, (lost, fresh)
+
+
 def main() -> None:
     opened: list[str] = []
     webbrowser.open = lambda url, *_: bool(opened.append(url)) or True
@@ -918,6 +1069,7 @@ def main() -> None:
                     wait_until(lambda: window.evaluate_js(ready))
                     problems = json.loads(window.evaluate_js(CHECK_LINKS))
                     wait_until(lambda: opened)
+                    problems += json.loads(window.evaluate_js(CHECK_ORDER))
                     problems += json.loads(window.evaluate_js(CHECK_OPEN_ON))
                     problems += check_item_links(window)
                     problems += check_run_numbers(window)
@@ -941,6 +1093,7 @@ def main() -> None:
                     if not window.evaluate_js("testSound.state === 'running'"):
                         problems.append("the new item sound needs a click first")
                     problems += check_save_problems(window, Path(folder))
+                    problems += json.loads(window.evaluate_js(CHECK_COMPACT))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)
             finally:
@@ -952,8 +1105,12 @@ def main() -> None:
     assert not problems, problems
     assert len(opened) == 2, f"opened in the browser: {opened}"
     assert "gamepressure.com" in opened[0] and opened[1].endswith("/licenses.txt"), opened
+    check_reopening()
     print("window ok")
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1:
+        reopen(*sys.argv[1:])
+    else:
+        main()

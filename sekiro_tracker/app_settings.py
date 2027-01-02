@@ -12,6 +12,7 @@ CHOICES = {
     "theme": ("light", "dark"),
     "textSize": ("90", "100", "115", "130"),
     "hideCollected": ("on", "off"),
+    "compact": ("on", "off"),
     "newHighlight": ("seen", "1m", "5m", "off"),
     "pickupMessage": ("on", "off"),
     "pickupSound": ("on", "off"),
@@ -20,10 +21,12 @@ CHOICES = {
     "hideSpoilers": ("on", "off"),
     "openOn": ("run", "last"),
     "sidebar": ("open", "closed"),
+    "keepOnTop": ("on", "off"),
 }
 SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "skills", "materials", "farming", "endings")
 DEFAULT_REFRESH_SECONDS = 3
-CHOICES["lastPage"] = (*SECTIONS, "achievements")
+PAGES = (*SECTIONS, "achievements")
+CHOICES["lastPage"] = PAGES
 
 
 def load() -> dict:
@@ -36,6 +39,11 @@ def load() -> dict:
 def reset() -> None:
     with STATE_LOCK:
         SETTINGS_PATH.unlink(missing_ok=True)
+
+
+def save_window(place: dict) -> None:
+    with STATE_LOCK:
+        save_json(SETTINGS_PATH, {**load_json(SETTINGS_PATH, {}), "window": place})
 
 
 def update(payload: dict) -> str | None:
@@ -66,15 +74,23 @@ def update(payload: dict) -> str | None:
             settings["selectedSlot"] = payload["selectedSlot"][:8]
         if isinstance(payload.get("hiddenSections"), list):
             settings["hiddenSections"] = [s for s in SECTIONS if s in payload["hiddenSections"]]
+        if isinstance(payload.get("pageOrder"), list):
+            settings["pageOrder"] = known_pages(payload["pageOrder"])
 
         save_json(SETTINGS_PATH, settings)
     return None
+
+
+def known_pages(names: list) -> list[str]:
+    return list(dict.fromkeys(name for name in names if name in PAGES))
 
 
 def valid_values(settings: dict) -> dict:
     values = {key: settings[key] for key, allowed in CHOICES.items() if settings.get(key) in allowed}
     if isinstance(settings.get("hiddenSections"), list):
         values["hiddenSections"] = [s for s in SECTIONS if s in settings["hiddenSections"]]
+    if isinstance(settings.get("pageOrder"), list):
+        values["pageOrder"] = known_pages(settings["pageOrder"])
     if isinstance(settings.get("selectedSlot"), str):
         values["selectedSlot"] = settings["selectedSlot"]
     return values
@@ -82,8 +98,9 @@ def valid_values(settings: dict) -> dict:
 
 def html_attrs(settings: dict) -> str:
     values = valid_values(settings)
-    if "hiddenSections" in values:
-        values["hiddenSections"] = " ".join(values["hiddenSections"])
+    for key in ("hiddenSections", "pageOrder"):
+        if key in values:
+            values[key] = " ".join(values[key])
 
     attrs = ""
     for key, value in values.items():

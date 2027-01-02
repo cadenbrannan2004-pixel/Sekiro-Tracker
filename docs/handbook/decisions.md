@@ -38,6 +38,8 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **The current run also shows areas and idols.** They sit with the run's bosses in one This Run section, with one closed line per area. The save shows idols found, not places visited, so an area without one says "No idols found yet", never "not reached" or "missed". An idol says it opens after a boss only when published sources support that, and an area or idol is cut off only when the save proves it. This is not shown as progress for Ashina Traveler, because its trigger is unknown.
 
+**A compact view for small windows.** Approved by the owner on 2027-01-01. It is off by default. It tightens the space around rows and cards and keeps the text the same size. Rows and buttons stay at least 24 pixels tall.
+
 **Hidden achievements keep their names.** Showing their names with the short descriptions is fine as it is.
 
 ## Accepted direction · 2026-12-30
@@ -50,6 +52,12 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - The character picker, save status, update prompt, and error notice are on every page, including pages that cover the whole account.
 - Turning off a section hides its page and its sidebar entry. Settings is always there.
 - The original colors, both themes, and the icons stay. Ninjutsu has its own icon, because This Run uses the flame.
+
+**The player can reorder the sidebar, and nothing else is customized.** The owner chose this on 2027-01-01.
+
+- The list in Settings that hides pages also moves them up or down. Settings stays last, and This Run stays the home page wherever it sits.
+- A page added in a later version goes after the page it normally follows. Names the app doesn't know are ignored.
+- The owner turned down background images and GIFs, accent colors, moving cards, and character pictures. Don't build them or leave room for them.
 
 **A Skills page with one closed line per tree.** The owner chose this on 2027-01-01 over a page that lists every skill at once.
 
@@ -166,6 +174,16 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - Each icon sits straight on the page, with a faint dark shadow in the light theme and a pale glow in the dark one, so dark items stay visible. Skill XP is plain text in the heading color.
 - This covers every item icon on the Farming and Materials & Texts pages. It is done in CSS, and the image files are unchanged.
 - Lapis Lazuli's own glow ended in a straight edge, so the page fades it out.
+
+**The next round of improvements is approved.** Each part is its own PR, so the owner can take some for v2.0.0 and leave others.
+
+| Part | What was approved |
+| --- | --- |
+| Window | A "Keep on top" setting, off at first. The window remembers its size and position. |
+| This Run numbers | Play time, sen, and unspent skill points for the selected character, in one small row. A number that can't be read is never shown as 0. |
+| Search | One box that finds beads, gourd seeds, idols, and bosses, and opens the item. It reveals no more than the pages do. |
+| Faster save reading | The same results with less work, if the code stays easy to follow. |
+| Skill tracker | Research only. The page needs its own approval. |
 
 **Every PR is short and shows its change.** In the owner's words: "there always needs to be screenshots and/or tables to show the changes. Also PRs should be short and concise with no jargen."
 

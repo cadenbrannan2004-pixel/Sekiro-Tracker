@@ -57,6 +57,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 ## M5 · Companion interface — Dashboard merged, video and picture links in dev, rest proposed
 
 - [x] A [dashboard with a sidebar the player can hide](decisions.md#accepted-direction--2026-12-30), one page per category with its guides, and the current run as the home page. Merged in [PR #31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31).
+- [ ] Approved on 2027-01-01. Let the player [reorder the sidebar pages](decisions.md#accepted-direction--2026-12-30) in Settings. Built, waiting for the owner's review. Background images and GIFs, accent colors, moving cards, and character pictures were turned down.
 - [x] Add [videos and "See pictures" links](guide-links.md) for idols, ending steps, the story choice, bosses, and materials. Merged into `dev` in [PR #39](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/39).
 - [ ] Approved on 2027-01-01. [Pick the save file](decisions.md#accepted-direction--2027-01-01) instead of typing its location. Built, waiting for the owner's review.
 - [x] Shorter, plainer text in the app. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #48](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/48).
@@ -68,6 +69,11 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 - [ ] Approved on 2027-01-01. Back up and restore.
 - [ ] Approved on 2027-01-01. Window transparency, if the app window supports it.
 - [ ] Proposed. Try the [design scenario](decisions.md#proposed-design-test) with a player in the Windows app.
+- [ ] A "Keep on top" setting, and a window that remembers its size and position. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
+- [ ] Play time, sen, and unspent skill points on This Run. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
+- [ ] One search box for beads, gourd seeds, idols, and bosses. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
+- [ ] Faster save reading with the same results. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
+- [ ] Research how the 42 skills show up in a save. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). The page itself is not.
 
 **Done when** a player can locate a missing item, use its guide, and confirm collection from that item's page, in a full or compact window.
 
