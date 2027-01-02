@@ -364,7 +364,8 @@ def check_reopening() -> None:
         assert run("minimize") == first
         if app_window.WINDOWS:
             for step in ("maximize", "still maximized"):
-                assert run(step) == {**first, "maximized": True}, step
+                place = run(step)
+                assert place == {**first, "maximized": True}, (step, place)
         settings.write_text(json.dumps({"window": {**first, "x": 90000}}))
         lost = run("lost")
         assert (lost["width"], lost["height"]) == (1280, 860), lost

@@ -15,7 +15,8 @@ WINDOWS = sys.platform == "win32"
 
 def open_window(url: str) -> webview.Window:
     settings = app_settings.load()
-    place = saved_place(settings) or NORMAL
+    place = saved_place(settings) or {**NORMAL, "maximized": False}
+    maximized = place.pop("maximized")
     window = webview.create_window(
         "Sekiro Tracker",
         url,
@@ -25,6 +26,8 @@ def open_window(url: str) -> webview.Window:
         screen=webview.screens[0] if "x" in place and not WINDOWS else None,
         **place,
     )
+    if maximized:
+        window.events.shown += window.maximize
     window.events.closing += lambda: remember(window)
     server.keep_on_top = lambda on: keep_on_top(window, on)
     return window
