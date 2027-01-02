@@ -98,6 +98,24 @@ CHECK_LINKS = """(() => {
   return JSON.stringify(problems);
 })()""" % json.dumps(LINKED)
 
+PICK_ITEM = 'location.hash = "#/farming"; showPage(); document.getElementById("farm-sen").click(); null'
+
+CHECK_ITEM = """(() => {
+  const heading = document.getElementById("material-%(key)s");
+  const row = heading?.closest("li");
+  const box = heading?.getBoundingClientRect();
+  const areas = [...(row?.querySelectorAll(".area") ?? [])];
+  const text = row?.querySelector(".held-head p");
+  return JSON.stringify(Object.entries({
+    "Materials didn't open": openPage === "materials" && location.hash === "#/materials/%(key)s",
+    "the item isn't shown": heading?.checkVisibility() && box.top >= topbar.offsetHeight && box.bottom <= innerHeight,
+    "the item isn't focused": heading && document.activeElement === heading,
+    "its places or directions aren't shown": "%(key)s" === "lapis-lazuli"
+      ? areas.length && areas.every((area) => area.open && [...area.querySelectorAll("li")].some((li) => li.checkVisibility()))
+      : text?.checkVisibility() && text.textContent.trim(),
+  }).filter(([, ok]) => !ok).map(([what]) => what));
+})()"""
+
 CHECK_COMPACT = """(() => {
   const problems = [];
   const start = openPage;
@@ -118,24 +136,6 @@ CHECK_COMPACT = """(() => {
   location.hash = `#/${start}`;
   showPage();
   return JSON.stringify(problems);
-})()"""
-
-PICK_ITEM = 'location.hash = "#/farming"; showPage(); document.getElementById("farm-sen").click(); null'
-
-CHECK_ITEM = """(() => {
-  const heading = document.getElementById("material-%(key)s");
-  const row = heading?.closest("li");
-  const box = heading?.getBoundingClientRect();
-  const areas = [...(row?.querySelectorAll(".area") ?? [])];
-  const text = row?.querySelector(".held-head p");
-  return JSON.stringify(Object.entries({
-    "Materials didn't open": openPage === "materials" && location.hash === "#/materials/%(key)s",
-    "the item isn't shown": heading?.checkVisibility() && box.top >= topbar.offsetHeight && box.bottom <= innerHeight,
-    "the item isn't focused": heading && document.activeElement === heading,
-    "its places or directions aren't shown": "%(key)s" === "lapis-lazuli"
-      ? areas.length && areas.every((area) => area.open && [...area.querySelectorAll("li")].some((li) => li.checkVisibility()))
-      : text?.checkVisibility() && text.textContent.trim(),
-  }).filter(([, ok]) => !ok).map(([what]) => what));
 })()"""
 
 CHECK_BACK = """JSON.stringify(Object.entries({
