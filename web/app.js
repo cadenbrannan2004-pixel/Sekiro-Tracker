@@ -111,7 +111,7 @@ for (const input of document.querySelectorAll("[data-setting]")) {
       positionPlayer();
       input.scrollIntoView({ block: "nearest" });
     }
-    if (key === "newHighlight" || key === "hideCollected") renderAll();
+    if (["newHighlight", "hideCollected", "hideSpoilers"].includes(key)) renderAll();
   };
   input.addEventListener("change", () => {
     saveSetting(rowLabel(input), key, input.type === "checkbox" ? (input.checked ? "on" : "off") : input.value);
@@ -371,6 +371,72 @@ function markFor(value) {
   return "unknown";
 }
 
+const spoilers = createSpoilers();
+const { isHidden } = spoilers;
+
+const SHOW_IT = "Click to show it";
+const SHOW_ENDING = `${SHOW_IT}. Its steps name bosses and areas.`;
+const HIDDEN_WARNING = { label: "Hidden warning", help: `You could miss something. ${SHOW_IT}.` };
+
+function cover(key, label, html, help = SHOW_IT) {
+  if (isHidden(key)) return `<button type="button" class="spoiler" data-spoiler="${esc(key)}" title="${help}">${label}</button>`;
+  return spoilers.wasShown(key) ? `<span data-shown="${esc(key)}" tabindex="-1">${html}</span>` : html;
+}
+
+const shownMark = (key) => spoilers.wasShown(key) ? ` data-shown="${esc(key)}"` : "";
+const coverArea = (name) => cover(areaKey(name), "Hidden area", esc(name));
+const coverText = (text, label = "Hidden tip") => cover(`text:${text}`, label, esc(text));
+
+function readSpoilers() {
+  const character = characterIn(selectedSlot);
+  const ticked = new Set(character?.endings);
+  const done = endings.filter((ending) => isLocked(ending) || ending.requirements.every((req) => ticked.has(req.id))).map(({ id }) => id);
+  spoilers.update(setting("hideSpoilers", "off") === "on",
+    reachedKeys(lastData?.slots?.[selectedSlot], lastData?.bosses, [...done, ...(lastData?.endings_completed ?? [])]));
+}
+
+const pageTips = [...document.querySelectorAll('.page details[data-warning^="tip-"]')].map((tip) => {
+  const button = document.createElement("button");
+  const { label, help } = "canMiss" in tip.dataset ? HIDDEN_WARNING : { label: "Hidden tip", help: SHOW_IT };
+  Object.assign(button, { type: "button", className: "spoiler", title: help, textContent: label });
+  button.classList.toggle("warning", "canMiss" in tip.dataset);
+  button.dataset.spoiler = `text:${tip.textContent}`;
+  tip.before(button);
+  return { tip, button };
+});
+
+function coverPageTips() {
+  for (const { tip, button } of pageTips) {
+    const key = button.dataset.spoiler;
+    tip.hidden = isHidden(key);
+    button.hidden = !tip.hidden;
+    if (spoilers.wasShown(key)) tip.dataset.shown = key;
+  }
+}
+
+function nameSpoilers() {
+  const counts = {};
+  for (const el of document.querySelectorAll(".spoiler, span[data-shown]")) {
+    const { spoiler, shown } = el.dataset;
+    const name = `${spoiler ? "spoiler" : "shown"}-${el.closest("[data-page]").dataset.page}-${spoiler ?? shown}`;
+    counts[name] = (counts[name] ?? 0) + 1;
+    el.id = `${name}-${counts[name]}`;
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-spoiler]");
+  if (!button) return;
+  const key = button.dataset.spoiler;
+  button.blur();
+  spoilers.show(key);
+  renderAll();
+  const shown = [...document.querySelectorAll(`[data-shown="${CSS.escape(key)}"]`)].find((el) => el.checkVisibility());
+  if (!shown) return;
+  if (shown.matches("details")) shown.open = true;
+  (shown.querySelector("summary") ?? shown).focus({ preventScroll: true });
+});
+
 const MARK_LABELS = { yes: "Collected", no: "Not yet", unknown: "Unknown" };
 
 const linksFor = (key) => LINKS[key] || {};
@@ -564,21 +630,27 @@ function upgradeMeter({ have, total }) {
          `<span class="upgrade-count">${have}/${total}</span></span>`;
 }
 
-function renderChecklist(listEl, rows, { tag, videos, group = listEl.id } = {}) {
+function renderChecklist(listEl, rows, { tag, videos, group = listEl.id, kind } = {}) {
   listEl.innerHTML = "";
   for (const row of rows) {
     const li = document.createElement("li");
     const mark = markFor(row.collected);
     li.className = mark;
     if (row.upgrades && row.upgrades.have !== null && row.upgrades.have < row.upgrades.total) li.classList.add("upgrading");
+    const area = areaKey(row.region);
+    const inHiddenArea = tag === "region" && isHidden(area);
+    const ownKey = `text:${row.name}`;
+    const key = inHiddenArea || (tag === "region" && spoilers.wasShown(area) && !isHidden(ownKey)) ? area : ownKey;
+    const hidden = kind && row.collected !== true && isHidden(key);
+    const name = esc(row.name || "(unnamed)");
     let tagHtml = "";
     if (tag === "source" && row.source) tagHtml = `<span class="source">${esc(row.source)}</span>`;
-    if (tag === "region" && row.region) tagHtml = `<span class="region-tag">${esc(row.region)}</span>`;
+    if (tag === "region" && row.region && !hidden) tagHtml = `<span class="region-tag">${esc(row.region)}</span>`;
     li.innerHTML = `<span class="mark ${mark}" role="img" aria-label="${MARK_LABELS[mark]}"></span>` +
-                    `<span class="item-name">${esc(row.name || "(unnamed)")}</span>` +
+                    `<span class="item-name">${kind && row.collected !== true ? cover(key, `Hidden ${inHiddenArea ? "area" : kind}`, name) : name}</span>` +
                     tagHtml +
                     (row.upgrades ? upgradeMeter(row.upgrades) : "") +
-                    (videos ? videoLink(row.video, true, `${group}:${row.name}`, row.name) : "");
+                    (videos ? videoLink(hidden ? "" : row.video, true, `${group}:${row.name}`, row.name) : "");
     listEl.appendChild(li);
     markNew(li, `${group}:${row.name}`, row.collected);
   }
@@ -628,6 +700,7 @@ function renderRegions(container, beads) {
 
   const hide = setting("hideCollected", "off") === "on";
   const size = (region) => {
+    if (isHidden(areaKey(region))) return 2;
     const shown = groups.get(region).filter((bead) => !hide || bead.collected !== true).length;
     return shown && shown + 2;
   };
@@ -641,9 +714,9 @@ function renderRegions(container, beads) {
     above += size(region);
     const block = document.createElement("div");
     block.className = "region";
-    block.innerHTML = `<h3><span>${esc(region)}</span><span class="count"></span></h3><ul class="checklist"></ul>`;
+    block.innerHTML = `<h3><span>${coverArea(region)}</span><span class="count"></span></h3><ul class="checklist"></ul>`;
     column.appendChild(block);
-    const regionDone = renderChecklist(block.querySelector("ul"), rows, { tag: "source", videos: true, group: `beads:${region}` });
+    const regionDone = isHidden(areaKey(region)) ? 0 : renderChecklist(block.querySelector("ul"), rows, { kind: "bead", tag: "source", videos: true, group: `beads:${region}` });
     block.querySelector(".count").textContent = countText(rows);
     block.classList.toggle("complete", regionDone === rows.length);
   }
@@ -651,33 +724,43 @@ function renderRegions(container, beads) {
 
 const materialKey = (name) => name.toLowerCase().replaceAll(" ", "-");
 
+const laterText = (label, after) => !after ? label : isHidden(`text:${after}`) ? "Opens later" : `${label} ${after}`;
+const statusText = (place) => place.status === "later" ? laterText(FOUND_STATUS.later.label, place.after) : placeStatus(place);
+
 function placeItem(place, sharedStatus) {
   const { name, hint, dive, found, total, status } = place;
   const done = status === "found";
+  const text = `${esc(name)}${hint && !done ? `<small>${esc(hint)}</small>` : ""}`;
   const tags = [
     dive && !done && "Needs diving",
     found && !done ? `${found} of ${total} found` : total > 1 && `${total} here`,
-    status && !sharedStatus && placeStatus(place),
+    status && !sharedStatus && statusText(place),
   ].filter(Boolean);
   const { label, mark } = found && !done ? { label: "Partly found", mark: "part" } : FOUND_STATUS[status] || {};
   return `<li class="${status || ""}">` +
     (status ? `<span class="mark ${mark}" role="img" aria-label="${esc(label)}"></span>` : "") +
-    `<span class="place">${esc(name)}${hint && !done ? `<small>${esc(hint)}</small>` : ""}</span>` +
+    `<span class="place">${done ? text : cover(`text:${name} ${hint}`, "Hidden place", text)}</span>` +
     tags.map((tag) => `<span class="region-tag">${esc(tag)}</span>`).join("") + `</li>`;
 }
 
 function placeArea(key, { name, places }, tracked) {
   const left = places.filter((p) => p.status !== "found");
-  const statuses = new Set(tracked ? left.map(placeStatus) : []);
+  const statuses = new Set(tracked ? left.map(statusText) : []);
   const { text, mark } = tracked ? foundText(places) : { text: `${sumOf(places, (p) => p.total)} here` };
   const allUnknown = mark === "unknown";
   const shared = statuses.size === 1 && (left.length > 1 || allUnknown) ? [...statuses][0] : "";
   const closed = tracked && left.length && left.length === places.length && mark === "no" && left.every((p) => p.status === "closed");
   const id = esc(`places-${key}-${materialKey(name)}`);
+  const area = areaKey(name);
+  const count = esc(text[0].toUpperCase() + text.slice(1));
+  if (isHidden(area)) {
+    return `<li>${tracked ? `<span class="mark ${closed ? "closed" : mark}" aria-hidden="true"></span>` : ""}` +
+      `<span>${cover(area, "Hidden area")} <span class="region-tag">${count}</span></span></li>`;
+  }
   return `<li class="${tracked && !left.length ? "found" : ""}">` +
     (tracked ? `<span class="mark ${closed ? "closed" : mark}" aria-hidden="true"></span>` : "") +
-    `<details class="area" data-warning="${id}"><summary id="${id}">${esc(name)} ` +
-    `<span class="region-tag">${esc(text[0].toUpperCase() + text.slice(1))}${shared && !allUnknown ? ` · ${esc(shared)}` : ""}</span></summary>` +
+    `<details class="area" data-warning="${id}"><summary id="${id}"${shownMark(area)}>${esc(name)} ` +
+    `<span class="region-tag">${count}${shared && !allUnknown ? ` · ${esc(shared)}` : ""}</span></summary>` +
     `<ul>${places.map((place) => placeItem(place, shared)).join("")}</ul></details></li>`;
 }
 
@@ -696,7 +779,7 @@ function goodToKnow(name, info, account) {
   ].filter(Boolean);
   return `<details class="warning" data-warning="${esc(`notes:${name}`)}">` +
     `<summary id="${esc(`notes-${name}`)}" aria-label="${esc(`Good to know: ${name}`)}">Good to know</summary>` +
-    `<ul>${notes.map((note) => `<li>${esc(note)}</li>`).join("")}</ul></details>`;
+    `<ul>${notes.map((note) => `<li>${coverText(note)}</li>`).join("")}</ul></details>`;
 }
 
 function materialCard(name, { info, account, ng, guide }) {
@@ -733,23 +816,27 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities, materials, ng
   const checkRows = (group) => entries
     .filter(([, info]) => info.checkbox && (info.group || "") === group)
     .map(([name, info]) => ({ name, collected: info.complete, video: info.video || linksFor(`item:${info.id}`).video }));
-  renderChecklist(textsEl, checkRows(""), { videos: true });
+  renderChecklist(textsEl, checkRows(""), { videos: true, kind: "text" });
   const ninjutsuRows = checkRows("ninjutsu");
-  renderChecklist(ninjutsuEl, ninjutsuRows, { videos: true });
+  renderChecklist(ninjutsuEl, ninjutsuRows, { videos: true, kind: "ninjutsu" });
   document.getElementById("ninjutsu-count").textContent = countText(ninjutsuRows);
 
   listEl.innerHTML = entries.filter(([, info]) => !info.checkbox)
     .map(([name, info]) => materialCard(name, { info, account: materials[name], ng })).join("");
 }
 
-function statusItem(name, { label, mark, id }, kind, links = "") {
+function statusItem(name, { label, mark, id, noun }, kind, links = "") {
   return `<li class="${kind}"${id ? ` id="${esc(id)}"` : ""}><span class="mark ${mark}" aria-hidden="true"></span>` +
-         `<span>${esc(name)}</span> <span class="region-tag">${esc(label)}</span>${links}</li>`;
+         `<span>${noun && mark !== "yes" ? coverText(name, `Hidden ${noun}`) : esc(name)}</span> <span class="region-tag">${esc(label)}</span>${links}</li>`;
 }
 
-function warningDetails(key, name, warning, links = "") {
+function warningDetails(key, name, warning, links = "", canMiss = true) {
   if (!warning) return "";
-  return `<details class="warning" data-warning="${esc(key)}">` +
+  const spoiler = `text:${warning.summary} ${warning.detail}`;
+  if (isHidden(spoiler)) {
+    return canMiss ? `<div class="warning">${cover(spoiler, HIDDEN_WARNING.label, "", HIDDEN_WARNING.help)}</div>` : cover(spoiler, "Hidden tip");
+  }
+  return `<details class="warning" data-warning="${esc(key)}"${shownMark(spoiler)}>` +
          `<summary id="${esc(`warning-${key}`)}" aria-label="${esc(`${warning.summary}: ${name}`)}">${esc(warning.summary)}</summary>` +
          `<p>${esc(warning.detail)}</p>${links && `<div class="opened-links">${links}</div>`}</details>`;
 }
@@ -764,6 +851,7 @@ function keepOpenAndFocused(container, render) {
   const focusedId = container.contains(document.activeElement) ? document.activeElement.id : "";
   const top = scrollY;
   render();
+  nameSpoilers();
   for (const details of container.querySelectorAll("details")) details.open = openWarnings.has(details.dataset.warning);
   if (scrollY !== top) scrollTo(0, top);
   if (!focusedId) return;
@@ -789,13 +877,14 @@ function renderBossCards(listEl, bosses) {
     const mark = markFor(boss.defeated);
     li.className = `boss-card ${mark}`;
     const status = `<span class="mark ${mark}" role="img" aria-label="${BOSS_MARK_LABELS[mark]}"></span>`;
-    const links = guideLinks(`boss:${boss.id}`, boss.name, boss.warning ? "Watch video" : "");
-    li.innerHTML = `<div class="boss-top">${status}${boss.warning ? "" : links}</div>` +
-                   `<h3>${esc(boss.name)}</h3>` +
-                   `<span class="region-tag">${esc(boss.region)}</span>` +
+    const key = `boss:${boss.id}`;
+    const links = guideLinks(key, boss.name, boss.warning ? "Watch video" : "");
+    li.innerHTML = isHidden(key) ? `<div class="boss-top">${status}</div><h3>${cover(key, "Hidden boss")}</h3>` : `<div class="boss-top">${status}${boss.warning ? "" : links}</div>` +
+                   `<h3>${cover(key, "", esc(boss.name))}</h3>` +
+                   `<span class="region-tag">${coverArea(boss.region)}</span>` +
                    achievementLine(boss.achievement) +
-                   (boss.note ? `<span class="boss-note">${esc(boss.note)}</span>` : "") +
-                   warningDetails(`tip-${boss.id}`, boss.name, boss.tip && { summary: "How to get it", detail: boss.tip }) +
+                   (boss.note ? `<span class="boss-note">${coverText(boss.note)}</span>` : "") +
+                   warningDetails(`tip-${boss.id}`, boss.name, boss.tip && { summary: "How to get it", detail: boss.tip }, "", false) +
                    warningDetails(`boss-${boss.id}`, boss.name, boss.warning, links);
     listEl.appendChild(li);
     markNew(li, `bosses:${boss.name}`, boss.defeated);
@@ -829,10 +918,16 @@ const RUN_STATUS = {
   unknown: { label: "Unknown", mark: "unknown" },
 };
 
+function bossNames(bosses) {
+  const shown = bosses.filter(({ id }) => !isHidden(`boss:${id}`));
+  const hidden = bosses.length - shown.length;
+  return [...shown.map(({ name }) => name), ...(hidden ? [hidden === 1 ? "Hidden boss" : `${hidden} hidden bosses`] : [])];
+}
+
 const orList = new Intl.ListFormat("en", { type: "disjunction" });
 
 function runHeadline(run) {
-  const names = (status) => run.bosses.filter((b) => b.status === status).map((b) => b.name);
+  const names = (status) => bossNames(run.bosses.filter((b) => b.status === status));
   if (run.finished) {
     const left = [...names("optional"), ...names("maybe_closed").map((name) => `${name}, which may be cut off`)];
     return ["This run's bosses are done", left.length ? `Optional bosses left: ${left.join("; ")}` : "No optional bosses left"];
@@ -883,12 +978,13 @@ function renderRun(entry) {
   for (const boss of run.bosses) {
     if (boss.id === "great_shinobi_owl" && run.choice) listEl.appendChild(choice);
     const { label, mark } = RUN_STATUS[boss.status];
+    const key = `boss:${boss.id}`;
     const li = document.createElement("li");
     li.className = boss.status;
     li.innerHTML = `<span class="mark ${mark}" aria-hidden="true"></span>` +
-                   `<div class="item-name">${esc(boss.name)}` +
-                   (boss.status === "next" ? `<small>${esc(boss.region)}</small>` : "") +
-                   warningDetails(`run-${boss.id}`, boss.name, boss.warning) +
+                   `<div class="item-name">${cover(key, "Hidden boss", esc(boss.name))}` +
+                   (boss.status === "next" && !isHidden(key) ? `<small>${coverArea(boss.region)}</small>` : "") +
+                   (isHidden(key) ? "" : warningDetails(`run-${boss.id}`, boss.name, boss.warning)) +
                    `</div><span class="region-tag">${label}</span>`;
     listEl.appendChild(li);
   }
@@ -931,13 +1027,20 @@ function renderAreas(areas) {
   for (const area of areas) {
     const { label, mark } = areaSummary(area);
     const li = document.createElement("li");
+    const key = `area:${area.id}`;
+    if (isHidden(key)) {
+      li.innerHTML = `<span class="mark ${mark}" aria-hidden="true"></span>` +
+        `<span>${cover(key, "Hidden area")} <span class="region-tag">${esc(label)}</span></span>`;
+      listEl.appendChild(li);
+      continue;
+    }
     li.innerHTML = `<span class="mark ${mark}" aria-hidden="true"></span>` +
       `<details class="area" data-warning="${esc(`area-${area.id}`)}">` +
-      `<summary id="${esc(`area-${area.id}`)}">${esc(area.name)} <span class="region-tag">${esc(label)}</span></summary>` +
-      (area.note ? `<p>${esc(area.note)}</p>` : "") +
+      `<summary id="${esc(`area-${area.id}`)}"${shownMark(key)}>${esc(area.name)} <span class="region-tag">${esc(label)}</span></summary>` +
+      (area.note ? `<p>${coverText(area.note)}</p>` : "") +
       `<ul>${area.idols.map((idol) => {
         const { label, mark } = FOUND_STATUS[idol.status];
-        return statusItem(idol.name, { label: idol.after ? `${label} ${idol.after}` : label, mark, id: `item-idol:${idol.id}` }, idol.status, idolLinks(idol));
+        return statusItem(idol.name, { label: laterText(label, idol.after), mark, id: `item-idol:${idol.id}`, noun: "idol" }, idol.status, isHidden(`text:${idol.name}`) ? "" : idolLinks(idol));
       }).join("")}</ul></details>`;
     listEl.appendChild(li);
   }
@@ -970,7 +1073,7 @@ function renderSkills(trees, unspent) {
     li.innerHTML = `<span class="mark ${mark}" aria-hidden="true"></span>` +
       `<details class="area" data-warning="${esc(`skills-${name}`)}">` +
       `<summary id="${esc(`skills-${name}`)}">${esc(name)} <span class="region-tag">${esc(label)}</span></summary>` +
-      `<ul>${skills.map((skill) => statusItem(skill.name, { label: skill.collected ? "Learned" : plural(skill.points, "point"), mark: markFor(skill.collected) }, markFor(skill.collected))).join("")}</ul></details>`;
+      `<ul>${skills.map((skill) => statusItem(skill.name, { label: skill.collected ? "Learned" : plural(skill.points, "point"), mark: markFor(skill.collected), noun: "skill" }, markFor(skill.collected))).join("")}</ul></details>`;
     listEl.appendChild(li);
     li.querySelectorAll("ul > li").forEach((row, i) => markNew(row, `skills:${skills[i].name}`, skills[i].collected));
   }
@@ -988,13 +1091,16 @@ function piecesText(rows, label) {
 function renderAchievements(achievements, pieces = {}) {
   const listEl = document.getElementById("achievements-list");
   listEl.innerHTML = "";
+  const bosses = [...(lastData.bosses?.required ?? []), ...(lastData.bosses?.hidden ?? [])];
   for (const ach of achievements) {
+    const boss = bosses.find(({ achievement }) => achievement === ach.name);
+    const key = boss ? `boss:${boss.id}` : `text:${ach.name} ${ach.description}`;
+    const text = `${esc(ach.name)}${ach.description ? `<small>${esc(ach.description)}</small>` : ""}`;
     const li = document.createElement("li");
     const mark = markFor(ach.complete);
     li.className = mark;
     li.innerHTML = `<span class="mark ${mark}" aria-hidden="true"></span>` +
-                   `<span class="item-name">${esc(ach.name)}` +
-                   (ach.description ? `<small>${esc(ach.description)}</small>` : "") +
+                   `<span class="item-name">${ach.complete === true ? text : cover(key, "Hidden achievement", text)}` +
                    (pieces[ach.pieces] ? `<small class="pieces">${esc(pieces[ach.pieces])}</small>` : "") +
                    `</span><span class="region-tag">${ACHIEVEMENT_STATUS[mark]}</span>`;
     listEl.appendChild(li);
@@ -1206,7 +1312,7 @@ let shownOptions = "";
 function findable() {
   const report = lastData?.slots?.[selectedSlot]?.report ?? {};
   const bosses = lastData?.bosses ?? {};
-  const row = (page, kind, item, place, id, mark, label) => ({ page, kind, name: item.name, place, id: `item-${id}`, mark, label });
+  const row = (page, kind, item, place, id, mark, label) => ({ page, kind, name: item.name, place, id: `item-${id}`, mark, label, spoilers: [areaKey(place), `text:${item.name}`] });
   const collected = (page, kind, item, id) => {
     const mark = markFor(item.collected);
     return row(page, kind, item, normalizeRegion(item.region), id, mark, { yes: "Found", no: "Not found", unknown: "Unknown" }[mark]);
@@ -1222,9 +1328,10 @@ function findable() {
       ({ ...row("skills", "Skill", skill, tree.name, `skills:${skill.name}`, markFor(skill.collected), skill.collected ? "Learned" : "Not learned"), area: `skills-${tree.name}` }))),
     ...[...(bosses.required ?? []), ...(bosses.hidden ?? [])].map((b) => {
       const mark = markFor(b.defeated);
-      return row("bosses", "Boss, whole account", b, b.region, `bosses:${b.name}`, mark, BOSS_MARK_LABELS[mark]);
+      return { ...row("bosses", "Boss, whole account", b, b.region, `bosses:${b.name}`, mark, BOSS_MARK_LABELS[mark]), spoilers: [`boss:${b.id}`] };
     }),
-  ].filter(({ page }) => !setting("hiddenSections", "").split(" ").includes(page));
+  ].filter(({ page, mark, spoilers: keys }) => !setting("hiddenSections", "").split(" ").includes(page) && (mark === "yes" || !keys.some(isHidden)))
+    .map((item) => isHidden(areaKey(item.place)) ? { ...item, place: "" } : item);
 }
 
 const plain = (text) => text.toLowerCase().replace(/[^a-z0-9 ]/g, "");
@@ -1245,7 +1352,7 @@ function renderFinder(fresh = false) {
   found = findItems(findInput.value);
   foundAt = fresh ? 0 : found.findIndex(({ id }) => id === selected);
   const options = found.map((item, i) =>
-    `<li id="find-${i}" role="option"><span>${esc(item.name)}<small>${esc(item.kind)} · ${esc(item.place)}</small></span>` +
+    `<li id="find-${i}" role="option"><span>${esc(item.name)}<small>${esc([item.kind, item.place].filter(Boolean).join(" · "))}</small></span>` +
     `<span class="find-status">${esc(item.label)}</span></li>`).join("") ||
     `<li role="option" aria-disabled="true" aria-selected="false">Nothing found</li>`;
   findResults.hidden = !searching;
@@ -1467,14 +1574,17 @@ function clearCharacter() {
 }
 
 function renderView() {
+  if (!(selectedSlot in (lastData?.slots ?? {}))) selectedSlot = Object.keys(lastData?.slots ?? {})[0] ?? selectedSlot;
+  readSpoilers();
+  coverPageTips();
   renderFarming();
   if (!lastData) {
+    if (endings.length) renderEndings();
     renderAccountOnly(document.getElementById("quantities-list"));
     return;
   }
   const slots = lastData.slots || {};
   const ids = Object.keys(slots);
-  if (ids.length && !(selectedSlot in slots)) selectedSlot = ids[0];
   if (!pickups.isFor(pickupKey())) resetPickups();
   renderSaveProblem();
   renderTabs(slots);
@@ -1503,7 +1613,7 @@ function renderView() {
   renderTotal("beads", report.prayer_beads);
 
   const gourdRows = report.gourd_seeds;
-  renderChecklist(document.getElementById("gourds-list"), gourdRows, { tag: "region", videos: true });
+  renderChecklist(document.getElementById("gourds-list"), gourdRows, { tag: "region", videos: true, kind: "seed" });
   renderTotal("gourds", gourdRows);
 
   const toolVideos = report.prosthetic_tools.videos || {};
@@ -1788,7 +1898,8 @@ function renderEndings() {
   const character = characterIn(selectedSlot);
   setText("endings-note", endingsNote(character) || (character && !endings.every(isLocked) ? readOnlyNote() : ""));
   if (endings.some((ending) => isLocked(ending) && ending.requirements.some((req) => stepLabel(ending, req) === noticeLabel))) clearNotice();
-  const key = JSON.stringify([character?.id, character?.endings, character?.ask, lastData?.endings_completed, canEdit()]);
+  readSpoilers();
+  const key = JSON.stringify([character?.id, character?.endings, character?.ask, lastData?.endings_completed, canEdit(), spoilers.version()]);
   if (key === endingsKey) return;
   endingsKey = key;
   keepOpenAndFocused(container, () => drawEndings(container));
@@ -1816,7 +1927,13 @@ function drawEndings(container) {
     const guide = ending.video && ending.video.startsWith("https://")
       ? `<a class="guide" href="${esc(ending.video)}" target="_blank" rel="noopener" id="${esc(`video-guide:${ending.id}`)}" data-video-key="${esc(`guide:${ending.id}`)}">${PLAY_ICON}Watch the guide</a>`
       : "";
-    block.innerHTML = `<h3><span>${esc(ending.name)}</span>${progress}</h3><div class="ending-links">${guide}${picturesLink(`ending:${ending.id}`, ending.name)}</div>` +
+    const key = `ending:${ending.id}`;
+    if (isHidden(key)) {
+      block.innerHTML = `<h3><span>${cover(key, `Ending ${endings.indexOf(ending) + 1}`, "", SHOW_ENDING)}</span>${progress}</h3>`;
+      container.appendChild(block);
+      continue;
+    }
+    block.innerHTML = `<h3><span>${cover(key, "", esc(ending.name))}</span>${progress}</h3><div class="ending-links">${guide}${picturesLink(`ending:${ending.id}`, ending.name)}</div>` +
                       (locked ? `<p class="locked-note" id="${esc(`locked-${ending.id}`)}">${LOCK_ICON}Completed on this Steam account</p>` : "") +
                       warningDetails(`ending-${ending.id}`, ending.name, ending.warning);
 
@@ -1849,6 +1966,7 @@ let farming = null;
 let farmItem = "skill-xp";
 const chosenRoutes = {};
 let farmKey = null;
+let shownRoutes = "";
 
 const itemPicture = (key) => key === "skill-xp"
   ? `<span class="item-picture" aria-hidden="true">XP</span>`
@@ -1858,6 +1976,7 @@ const canFarm = ({ kind }) => kind === "farm" || kind === "reward";
 const routeCount = (key) => { const n = allRoutes(key).length; return `${n} route${n === 1 ? "" : "s"}`; };
 const shortStage = ({ name }) => name.replace(" game", "");
 const routePlace = ({ idol, area }) => idol.includes(area) ? idol : `${idol}, ${area}`;
+const routeKey = ({ name, idol, area }) => isHidden(areaKey(area)) ? areaKey(area) : `text:${name} ${idol}`;
 
 function openFarmPicker(open) {
   farmOpen.setAttribute("aria-expanded", open);
@@ -1866,8 +1985,8 @@ function openFarmPicker(open) {
 function routeOptions(key) {
   return farming.stages.map((stage) => {
     const options = allRoutes(key).filter((route) => route.stage === stage.id).map((route) =>
-      `<option value="${esc(route.id)}">${esc(`${shortStage(stage)} · ${routePlace(route)}`)}</option>`).join("");
-    return options && `<optgroup label="${esc(`${stage.name}: ${stage.when}`)}">${options}</optgroup>`;
+      `<option value="${esc(route.id)}">${esc(`${shortStage(stage)} · ${isHidden(routeKey(route)) ? "Hidden route" : routePlace(route)}`)}</option>`).join("");
+    return options && `<optgroup label="${esc(isHidden(`text:${stage.when}`) ? stage.name : `${stage.name}: ${stage.when}`)}">${options}</optgroup>`;
   }).join("");
 }
 
@@ -1893,17 +2012,19 @@ function showFarmVideo() {
 }
 
 function routeCard(route, stage) {
+  if (isHidden(routeKey(route))) return `<p>${cover(routeKey(route), "Hidden route")}</p>`;
+  const shown = [areaKey(route.area), `text:${route.name} ${route.idol}`].find(spoilers.wasShown);
   const drops = [...route.drops].sort((a, b) => (b.key === farmItem) - (a.key === farmItem) || b.farm - a.farm);
   const numbers = [["Skill XP", route.xp], ["Sen", route.sen], ["Time", route.time]].filter(([, value]) => value);
   return `<article class="route" aria-labelledby="route-name">` +
     routeVideo(route) +
     warningDetails(`farm-stage:${stage.id}`, stage.name, stage.warning) +
-    `<h4 id="route-name">${esc(route.name)}</h4>` +
-    `<p class="route-summary">${esc(route.summary)}</p>` +
+    `<h4 id="route-name"${shown ? ` tabindex="-1"${shownMark(shown)}` : ""}>${esc(route.name)}</h4>` +
+    `<p class="route-summary">${coverText(route.summary)}</p>` +
     `<dl><div><dt>Start at</dt><dd><strong>${esc(route.idol)}</strong><small>${esc(route.area)}</small></dd></div>` +
-    (route.first ? `<div><dt>Needs first</dt><dd>${esc(route.first)}</dd></div>` : "") + `</dl>` +
+    (route.first ? `<div><dt>Needs first</dt><dd>${coverText(route.first)}</dd></div>` : "") + `</dl>` +
     (numbers.length ? `<p class="route-numbers">${numbers.map(([name, value]) => `<span><b>${name}</b> ${esc(value)}</span>`).join("")}</p>` : "") +
-    (route.note ? `<p class="route-note">${esc(route.note)}</p>` : "") +
+    (route.note ? `<p class="route-note">${coverText(route.note)}</p>` : "") +
     (drops.length ? `<h5>Possible drops</h5><ul class="drops">${drops.map(({ key: drop }) =>
       `<li${drop === farmItem ? ` class="wanted"` : ""}>${itemPicture(drop)}<span>${esc(farming.items[drop])}</span></li>`).join("")}</ul>` : "") +
     warningDetails(`farm:${route.id}`, route.name, route.ends && { summary: "May change later in the game", detail: route.ends }) +
@@ -1913,9 +2034,9 @@ function routeCard(route, stage) {
 function farmNotes({ note, gaps }) {
   return [...new Set(Object.values(gaps))].map((why) => {
     const stages = farming.stages.filter(({ id }) => gaps[id] === why).map((stage) => shortStage(stage).toLowerCase());
-    return `<p class="route-note"><b>No ${esc(stages.join(" or "))} route:</b> ${esc(why)}</p>`;
+    return `<p class="route-note"><b>No ${esc(stages.join(" or "))} route:</b> ${coverText(why)}</p>`;
   }).join("") +
-    (note ? `<p class="route-note">${esc(note)}</p>` : "");
+    (note ? `<p class="route-note">${coverText(note)}</p>` : "");
 }
 
 function farmNeed({ key, need }) {
@@ -1926,7 +2047,7 @@ function renderFarming() {
   if (!farming) return;
   const routes = allRoutes(farmItem);
   const route = routes.find(({ id }) => id === chosenRoutes[farmItem]) || routes[0];
-  const key = JSON.stringify([farmItem, route.id, setting("videos", "inline")]);
+  const key = JSON.stringify([farmItem, route.id, setting("videos", "inline"), spoilers.version()]);
   if (key === farmKey) { showFarmVideo(); return; }
   farmKey = key;
   for (const button of farmItems.querySelectorAll("button")) button.setAttribute("aria-pressed", button.value === farmItem);
@@ -1936,18 +2057,20 @@ function renderFarming() {
   farmOpen.innerHTML = `${itemPicture(farmItem)}<span>${esc(name)}</span><small>Change</small>`;
   document.getElementById("farm-title").textContent = name;
   document.getElementById("farm-summary").textContent = `${routeCount(farmItem)} · ${farmNeed(material)}`;
-  if (farmSelect.dataset.item !== farmItem) farmSelect.innerHTML = routeOptions(farmItem);
-  farmSelect.dataset.item = farmItem;
+  const options = routeOptions(farmItem);
+  if (shownRoutes !== options) farmSelect.innerHTML = shownRoutes = options;
   farmSelect.value = route.id;
   farmSelect.parentElement.hidden = routes.length < 2;
-  document.getElementById("farm-when").innerHTML = `<b>${esc(stage.name)}:</b> ${esc(stage.when)}`;
+  document.getElementById("farm-when").innerHTML = `<b>${esc(stage.name)}:</b> ${coverText(stage.when)}`;
+  document.querySelector("#farm-boosts ul").innerHTML = farming.boosts.map((tip) => `<li>${coverText(tip)}</li>`).join("");
+  document.getElementById("once-list").innerHTML = farming.materials.filter(({ kind }) => kind === "once").map(({ key, note }) =>
+    `<li><div class="held-head">${itemPicture(key)}<div><h3 id="material-${esc(key)}" tabindex="-1">${esc(farming.items[key])}</h3><p>${coverText(note)}</p></div></div></li>`).join("");
   farmRoutes.innerHTML = routeCard(route, stage) + `<div class="farm-notes">${farmNotes(material)}</div>`;
   showFarmVideo();
 }
 
 function setUpFarming(data) {
   farming = data;
-  document.querySelector("#farm-boosts ul").innerHTML = farming.boosts.map((tip) => `<li>${esc(tip)}</li>`).join("");
   document.querySelector(".farm").hidden = false;
   const option = ({ key }) =>
     `<li><button type="button" id="${esc(`farm-${key}`)}" value="${esc(key)}">${itemPicture(key)}<span>${esc(farming.items[key])}<small>${routeCount(key)}</small></span></button></li>`;
@@ -1956,8 +2079,6 @@ function setUpFarming(data) {
   const rewardsFirst = farming.materials.filter(canFarm).sort((a, b) => (b.key === "skill-xp") - (a.key === "skill-xp") || (b.kind === "reward") - (a.kind === "reward"));
   farmItems.innerHTML = `<ul aria-labelledby="farm-pick-title">${rewardsFirst.map(option).join("")}</ul>` +
     `<h4 id="farm-fixed-title">Can't be farmed<small>Opens Materials &amp; Texts</small></h4><ul aria-labelledby="farm-fixed-title">${farming.materials.filter((item) => !canFarm(item)).map(link).join("")}</ul>`;
-  document.getElementById("once-list").innerHTML = farming.materials.filter(({ kind }) => kind === "once").map(({ key, note }) =>
-    `<li><div class="held-head">${itemPicture(key)}<div><h3 id="material-${esc(key)}" tabindex="-1">${esc(farming.items[key])}</h3><p>${esc(note)}</p></div></div></li>`).join("");
   renderAll();
   showPage();
 }
