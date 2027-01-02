@@ -216,6 +216,7 @@ document.getElementById("save-path-form").addEventListener("submit", async (even
   const submitted = pathInput.value;
   const edit = latestPathEdit = {};
   const { ok, unknown, body, reason } = await post("/api/settings", { savePath: submitted });
+  lastPickup = null;
   if (ok) savedPath = submitted.trim().replace(/^"|"$/g, "");
   if (latestPathEdit !== edit) return;
   pathUnconfirmed = Boolean(unknown);
@@ -1266,6 +1267,62 @@ function renderConnected() {
   setStatus(`Watching ${lastData.save_file || "your save"}`, "ok", updated);
 }
 
+const PICKUP_MESSAGE_MS = 6000;
+const pickupEl = document.getElementById("pickup");
+let lastPickup = null;
+let pickupShownFrom = null;
+
+function clearPickup() {
+  clearTimeout(pickupEl.timer);
+  pickupEl.innerHTML = "";
+  pickupShownFrom = null;
+}
+
+function notePickups() {
+  const character = characterIn(selectedSlot);
+  const report = lastData.slots?.[selectedSlot]?.report;
+  const readable = report && character && !character.ask && !lastData.save_problem;
+  const before = lastPickup;
+  lastPickup = readable ? { id: character.id, progress: progressOf(report) } : null;
+  if (!lastPickup || before?.id !== lastPickup.id) {
+    clearPickup();
+    return;
+  }
+  if (!pickupLines(before.progress, lastPickup.progress).length) return;
+  if (setting("pickupSound", "off") === "on") playPickupSound();
+  if (setting("pickupMessage", "on") === "off") return;
+  const from = pickupShownFrom ?? before.progress;
+  clearPickup();
+  pickupShownFrom = from;
+  pickupEl.innerHTML = `<ul>${pickupLines(from, lastPickup.progress).map((line) => `<li>${esc(line)}</li>`).join("")}</ul>`;
+  pickupEl.timer = setTimeout(clearPickup, PICKUP_MESSAGE_MS);
+}
+
+async function playPickupSound() {
+  const audio = new AudioContext();
+  await Promise.race([audio.resume(), new Promise((done) => setTimeout(done, 500))]).catch(() => {});
+  if (audio.state !== "running") {
+    audio.close();
+    return;
+  }
+  const volume = audio.createGain();
+  volume.connect(audio.destination);
+  volume.gain.setValueAtTime(0, audio.currentTime);
+  volume.gain.linearRampToValueAtTime(0.12, audio.currentTime + 0.02);
+  volume.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.9);
+  const tone = audio.createOscillator();
+  tone.frequency.setValueAtTime(587, audio.currentTime);
+  tone.frequency.setValueAtTime(880, audio.currentTime + 0.12);
+  tone.connect(volume);
+  tone.onended = () => audio.close();
+  tone.start();
+  tone.stop(audio.currentTime + 0.9);
+}
+
+document.getElementById("pickup-sound").addEventListener("change", (event) => {
+  if (event.target.checked) playPickupSound();
+});
+
 async function readState() {
   try {
     const res = await fetch("/api/state", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
@@ -1283,6 +1340,7 @@ function applyState(result) {
     lastData = result.body;
     renderConnected();
     renderAll();
+    notePickups();
   } else {
     setStatus(result.body.error ? `${result.body.error}.` : "The tracker had a problem. Close it and open it again.", "error");
   }

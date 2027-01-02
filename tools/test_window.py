@@ -1,4 +1,5 @@
 import json
+import sys
 import tempfile
 import threading
 import time
@@ -9,6 +10,7 @@ import webview
 from flask import request
 from werkzeug.serving import make_server
 
+from SekiroApp import allow_sound
 from sekiro_tracker import app_settings, server, tracker
 
 LINKED = ["lapis-lazuli", "phantom-kunai", "pine-resin-ember", "malcontents-ring"]
@@ -179,6 +181,40 @@ CHECK_UNLOCKED_EDIT = "(() => {" + ENDING + """
   });
 })()"""
 
+CHECK_PICKUPS = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`new items: ${what}`); };
+  const shown = () => [...pickupEl.querySelectorAll("li")].map((li) => li.textContent).join("|");
+  const real = lastData;
+  const found = (count, changes = {}) => {
+    lastData = structuredClone(real);
+    lastData.slots[selectedSlot].report.prayer_beads.forEach((bead, i) => { bead.collected = i < count; });
+    Object.assign(lastData, changes);
+    notePickups();
+    return shown();
+  };
+  lastPickup = null;
+  expect("a message on the first read", found(3) === "");
+  expect("a message when nothing changed", found(3) === "");
+  expect("no message for a bead", found(4) === "Prayer Bead found, 4 of 40" && pickupEl.checkVisibility());
+  expect("two reads in a row aren't combined", found(5) === "2 Prayer Beads found, 5 of 40");
+  expect("the message stays when the save goes missing", found(6, { save_problem: "missing" }) === "");
+  expect("a message once the save is back", found(7) === "");
+  const other = structuredClone(real.characters);
+  other[selectedSlot].id = "someone else";
+  expect("a message after switching characters", found(9, { characters: other }) === "");
+  found(1);
+  root.dataset.pickupMessage = "off";
+  expect("a message when it's turned off", found(2) === "");
+  delete root.dataset.pickupMessage;
+  lastData = real;
+  lastPickup = null;
+  clearPickup();
+  return JSON.stringify(problems);
+})()"""
+
+START_SOUND = "window.testSound = new AudioContext(); null"
+
 OPEN_LICENSES = 'location.hash = "#/settings"; showPage(); document.getElementById("licenses").click(); null'
 
 
@@ -311,6 +347,7 @@ def main() -> None:
             steam["Shura"] = True
         return {name: value for name, value in steam.items() if name != "fires during an edit"}
 
+    allow_sound()
     with tempfile.TemporaryDirectory() as folder:
         save = Path(folder) / "S0000.sl2"
         save.write_bytes(synthetic_save())
@@ -336,6 +373,12 @@ def main() -> None:
                     wait_until(lambda: opened)
                     problems += check_item_links(window)
                     problems += check_endings(window, steam, Path(folder))
+                    problems += json.loads(window.evaluate_js(CHECK_PICKUPS))
+                    if sys.platform == "win32":
+                        window.evaluate_js(START_SOUND)
+                        wait_until(lambda: window.evaluate_js("testSound.state === 'running'"))
+                        if not window.evaluate_js("testSound.state === 'running'"):
+                            problems.append("the new item sound needs a click first")
                     problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)

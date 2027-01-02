@@ -17,6 +17,10 @@ if getattr(sys, "frozen", False):
     app_settings.SETTINGS_PATH = data_dir / "settings.json"
 
 
+def allow_sound():
+    os.environ.setdefault("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required")
+
+
 def watch():
     try:
         tracker.run()
@@ -25,6 +29,7 @@ def watch():
 
 
 def main():
+    allow_sound()
     threading.Thread(target=watch, daemon=True).start()
 
     httpd = make_server("127.0.0.1", 0, server.app, threaded=True)

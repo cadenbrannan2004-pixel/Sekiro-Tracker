@@ -12,6 +12,8 @@ CHOICES = {
     "theme": ("light", "dark"),
     "hideCollected": ("on", "off"),
     "newHighlight": ("seen", "1m", "5m", "off"),
+    "pickupMessage": ("on", "off"),
+    "pickupSound": ("on", "off"),
     "refresh": ("1", "3", "5", "10"),
     "videos": ("inline", "youtube"),
     "sidebar": ("open", "closed"),
