@@ -435,6 +435,7 @@ const newSince = {};
 const HIGHLIGHT_MS = { "1m": 60_000, "5m": 300_000 };
 
 function markNew(li, key, collected) {
+  li.id = `item-${key}`;
   const { seen, missing } = slotHistory;
   if (collected === false) missing.add(key);
   if (collected !== true || seen.has(key)) return;
@@ -635,8 +636,8 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities, materials, ng
     .map(([name, info]) => materialCard(name, { info, account: materials[name], ng })).join("");
 }
 
-function statusItem(name, { label, mark }, kind, links = "") {
-  return `<li class="${kind}"><span class="mark ${mark}" aria-hidden="true"></span>` +
+function statusItem(name, { label, mark, id }, kind, links = "") {
+  return `<li class="${kind}"${id ? ` id="${esc(id)}"` : ""}><span class="mark ${mark}" aria-hidden="true"></span>` +
          `<span>${esc(name)}</span> <span class="region-tag">${esc(label)}</span>${links}</li>`;
 }
 
@@ -830,7 +831,7 @@ function renderAreas(areas) {
       (area.note ? `<p>${esc(area.note)}</p>` : "") +
       `<ul>${area.idols.map((idol) => {
         const { label, mark } = FOUND_STATUS[idol.status];
-        return statusItem(idol.name, { label: idol.after ? `${label} ${idol.after}` : label, mark }, idol.status, idolLinks(idol));
+        return statusItem(idol.name, { label: idol.after ? `${label} ${idol.after}` : label, mark, id: `item-idol:${idol.id}` }, idol.status, idolLinks(idol));
       }).join("")}</ul></details>`;
     listEl.appendChild(li);
   }
@@ -989,6 +990,7 @@ function showPage() {
 
 function switchPage(name) {
   const focusInPage = pages.some((page) => page.contains(document.activeElement));
+  hereId = null;
   openPage = name;
   openMenu(false);
   for (const page of pages) page.hidden = page.dataset.page !== name;
@@ -1039,6 +1041,126 @@ function highlightTarget() {
   document.querySelector(".held > .target")?.classList.remove("target");
   if (highlighted) document.getElementById(`material-${highlighted.item}`)?.closest("li").classList.add("target");
 }
+
+const finder = document.getElementById("finder");
+const findOpen = document.getElementById("find-open");
+const findBox = finder.querySelector(".find-box");
+const findInput = document.getElementById("find-input");
+const findResults = document.getElementById("find-results");
+let hereId = null;
+let found = [];
+let foundAt = 0;
+
+function findable() {
+  const report = lastData?.slots?.[selectedSlot]?.report ?? {};
+  const bosses = lastData?.bosses ?? {};
+  const row = (page, kind, item, place, id, mark, label) => ({ page, kind, name: item.name, place, id: `item-${id}`, mark, label });
+  const collected = (page, kind, item, id) => {
+    const mark = markFor(item.collected);
+    return row(page, kind, item, normalizeRegion(item.region), id, mark, { yes: "Found", no: "Not found", unknown: "Unknown" }[mark]);
+  };
+  return [
+    ...(report.prayer_beads ?? []).map((b) => collected("beads", "Prayer bead", b, `beads:${normalizeRegion(b.region)}:${b.name}`)),
+    ...(report.gourd_seeds ?? []).map((g) => collected("gourds", "Gourd seed", g, `gourds-list:${g.name}`)),
+    ...(report.areas ?? []).flatMap((area) => area.idols.map((i) => {
+      const mark = i.status === "unknown" ? "unknown" : i.status === "found" ? "yes" : "no";
+      return { ...collected("run", "Idol", { ...i, region: area.name, collected: { yes: true, no: false }[mark] ?? null }, `idol:${i.id}`), area: `area-${area.id}` };
+    })),
+    ...[...(bosses.required ?? []), ...(bosses.hidden ?? [])].map((b) => {
+      const mark = markFor(b.defeated);
+      return row("bosses", "Boss, whole account", b, b.region, `bosses:${b.name}`, mark, BOSS_MARK_LABELS[mark]);
+    }),
+  ].filter(({ page }) => !setting("hiddenSections", "").split(" ").includes(page));
+}
+
+const plain = (text) => text.toLowerCase().replace(/[^a-z0-9 ]/g, "");
+
+function findItems(query) {
+  const words = plain(query).split(" ").filter(Boolean);
+  if (!words.length) return [];
+  const has = (text) => words.every((word) => plain(text).includes(word));
+  const matches = findable().filter(({ name, place }) => has(`${name} ${place}`));
+  return [...matches.filter(({ name }) => has(name)), ...matches.filter(({ name }) => !has(name))];
+}
+
+function renderFinder() {
+  findOpen.hidden = !findBox.hidden || !findable().length;
+  if (findBox.hidden) return;
+  const searching = Boolean(plain(findInput.value).trim());
+  found = findItems(findInput.value);
+  foundAt = Math.min(foundAt, Math.max(found.length - 1, 0));
+  findResults.innerHTML = found.map((item, i) =>
+    `<li id="find-${i}" role="option" aria-selected="${i === foundAt}"><span>${esc(item.name)}<small>${esc(item.kind)} · ${esc(item.place)}</small></span>` +
+    `<span class="find-status">${esc(item.label)}</span></li>`).join("") ||
+    `<li role="option" aria-disabled="true" aria-selected="false">Nothing found</li>`;
+  findResults.hidden = !searching;
+  findInput.setAttribute("aria-expanded", searching);
+  if (searching && found.length) findInput.setAttribute("aria-activedescendant", `find-${foundAt}`);
+  else findInput.removeAttribute("aria-activedescendant");
+  setText("find-count", !searching ? "" : found.length ? `${found.length} found` : "Nothing found");
+}
+
+function openFinder(open) {
+  findBox.hidden = !open;
+  findInput.value = "";
+  findResults.hidden = true;
+  foundAt = 0;
+  renderFinder();
+}
+
+function pickFound(item) {
+  if (!item) return;
+  openFinder(false);
+  location.hash = `#/${item.page}`;
+  showPage();
+  if (item.area) document.getElementById(item.area).closest("details").open = true;
+  hereId = item.id;
+  markHere();
+  const target = document.getElementById(hereId);
+  target?.focus({ preventScroll: true });
+  target?.scrollIntoView({ block: "center" });
+}
+
+function markHere() {
+  document.querySelector(".here")?.classList.remove("here");
+  const target = hereId && document.getElementById(hereId);
+  if (!target) return;
+  target.classList.add("here");
+  target.tabIndex = -1;
+}
+
+findOpen.addEventListener("click", () => {
+  openFinder(true);
+  findInput.focus();
+});
+findInput.addEventListener("input", () => {
+  foundAt = 0;
+  renderFinder();
+});
+finder.addEventListener("keydown", (event) => {
+  if (findBox.hidden || event.isComposing) return;
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+  if (event.key === "Escape") {
+    openFinder(false);
+    findOpen.focus();
+  } else if (event.key === "Enter") pickFound(found[foundAt]);
+  else if (step && found.length) {
+    foundAt = (foundAt + step + found.length) % found.length;
+    renderFinder();
+    document.getElementById(`find-${foundAt}`).scrollIntoView({ block: "nearest" });
+  } else return;
+  event.preventDefault();
+  event.stopPropagation();
+});
+finder.addEventListener("focusout", (event) => {
+  if (!findBox.hidden && document.hasFocus() && !finder.contains(event.relatedTarget)) openFinder(false);
+});
+findResults.addEventListener("pointerdown", (event) => event.preventDefault());
+findResults.addEventListener("mousedown", (event) => event.preventDefault());
+findResults.addEventListener("click", (event) => {
+  const option = event.target.closest("li[id]");
+  if (option) pickFound(found[Number(option.id.slice(5))]);
+});
 
 function focusPage() {
   const heading = document.querySelector(`[data-page="${openPage}"] h2`);
@@ -1143,7 +1265,11 @@ function renderSettings(slots) {
 function renderAll() {
   const before = document.activeElement;
   const top = scrollY;
-  keepOpenAndFocused(document.querySelector(".page"), renderView);
+  keepOpenAndFocused(document.querySelector(".page"), () => {
+    renderView();
+    markHere();
+  });
+  renderFinder();
   highlightTarget();
   placeVideo();
   const movedToHeading = document.activeElement !== before && document.activeElement.matches("h2");

@@ -194,6 +194,69 @@ def wait_until(ready) -> None:
         time.sleep(0.1)
 
 
+CHECK_FINDER = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`search: ${what}`); };
+  const press = (key) => findInput.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  const names = () => found.map((item) => item.name);
+  const start = (text) => {
+    location.hash = "#/run";
+    showPage();
+    findOpen.click();
+    findInput.value = text;
+    findInput.dispatchEvent(new Event("input"));
+  };
+  const home = lastData;
+  lastData = structuredClone(home);
+  for (const bead of lastData.slots[selectedSlot].report.prayer_beads) bead.collected = true;
+  setData("hideCollected", "on");
+  renderAll();
+
+  start("");
+  expect("results show before typing", !findResults.checkVisibility());
+  press("Escape");
+  expect("Esc leaves the box open", !findBox.checkVisibility() && document.activeElement === findOpen);
+
+  for (const [text, page, id] of [
+    ["ORIN water", "beads", "item-beads:Ashina Depths:O'Rin of the Water"],
+    ["glowing", "gourds", "item-gourds-list:Glowing Tree in the Middle of Mibu Village"],
+    ["dilapidated", "run", "item-idol:11100000"],
+    ["lady butterfly", "bosses", "item-bosses:Lady Butterfly"],
+  ]) {
+    start(text);
+    const at = found.findIndex((item) => item.id === id);
+    expect(`${text} isn't found`, at >= 0);
+    for (let i = 0; i < at; i++) press("ArrowDown");
+    press("Enter");
+    for (const moment of ["at once", "after a refresh"]) {
+      const target = document.getElementById(id);
+      expect(`${text} isn't shown ${moment}`, openPage === page && target?.checkVisibility() && target.matches(".here"));
+      expect(`${text} isn't focused ${moment}`, document.activeElement === target);
+      renderAll();
+    }
+    expect(`${text} leaves the box open`, findBox.hidden);
+  }
+  start("beads-of-nothing");
+  expect("no result isn't explained", findResults.textContent === "Nothing found");
+  press("Enter");
+  expect("Enter on no result leaves the page", openPage === "run" && !findBox.hidden);
+  press("Escape");
+
+  const missing = findable().filter((item) => !document.getElementById(item.id)).map((item) => item.id);
+  expect(`no row for ${missing}`, !missing.length);
+  expect("items are missing", findable().length > 110);
+  expect("it tells the story choice", !/choice|cut off/i.test(JSON.stringify(findable())));
+  showSections(["beads"]);
+  start("water");
+  expect("a hidden page is searched", !names().includes("O'Rin of the Water"));
+  press("Escape");
+  showSections();
+  setData("hideCollected");
+  lastData = home;
+  renderAll();
+  return JSON.stringify(problems);
+})()"""
+
 CHECK_RUN_NUMBERS = """JSON.stringify([
   runStats({ play_time: 0, sen: 0, skill_points: 0 }),
   runStats({ play_time: 137099, sen: 1234567, skill_points: 5 }),
@@ -349,6 +412,7 @@ def main() -> None:
                     wait_until(lambda: opened)
                     problems += check_item_links(window)
                     problems += check_run_numbers(window)
+                    problems += json.loads(window.evaluate_js(CHECK_FINDER))
                     problems += check_endings(window, steam, Path(folder))
                     problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)

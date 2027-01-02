@@ -133,6 +133,12 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - If Steam says no, or can't be read, the checklist stays manual. Unknown never locks anything.
 - The lock is worked out on every read and never saved. The player's own ticks stay as they were underneath.
 
+**Search is one small icon on This Run.** The owner isn't a fan of search, but accepts that it helps some people. They chose an icon beside the title over a box that always shows, and called it perfect.
+
+- The icon opens a small box. Results show only while typing, with no filters and no help text. Esc closes it.
+- It finds beads, gourd seeds, idols, and bosses by name or area. A result opens the item on its page, even when collected items are hidden.
+- It says if an item is found, and nothing about the story choice or what is cut off. Pages turned off in Settings aren't searched.
+
 **Item icons have no background.** The owner compared the grey tile, no background, and a parchment tile, and picked no background. In the owner's words: "A is fantastic go with that"
 
 - Each icon sits straight on the page, with a faint dark shadow in the light theme and a pale glow in the dark one, so dark items stay visible. Skill XP is plain text in the heading color.

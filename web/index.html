@@ -21,6 +21,7 @@
     <symbol id="icon-run" viewBox="0 0 24 24"><path d="M12 3c2 3 5.5 5 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.2-4.8 0 2 1 3.3 2.3 3.3 0-3-1.2-5.2 1-8z"/></symbol>
     <symbol id="icon-ninjutsu" viewBox="0 0 24 24"><path d="M12 12a1.5 1.5 0 0 1 3 0 3.5 3.5 0 0 1-7 0 5.5 5.5 0 0 1 11 0 7.5 7.5 0 0 1-15 0"/></symbol>
     <symbol id="icon-endings" viewBox="0 0 24 24"><path d="M2.5 5h19M5 9.5h14M7 5v16M17 5v16M12 5v4.5"/></symbol>
+    <symbol id="icon-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
     <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
   </svg>
 
@@ -83,7 +84,18 @@
       <section class="panel">
         <div class="panel-head">
           <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-run"/></svg>This Run</h2>
-          <span id="run-count" class="count"></span>
+          <div class="run-side">
+            <span id="run-count" class="count"></span>
+            <div id="finder" class="finder">
+              <button id="find-open" class="find-open" type="button" aria-label="Find an item" title="Find an item" hidden><svg aria-hidden="true"><use href="#icon-find"/></svg></button>
+              <div class="find-box" hidden>
+                <svg aria-hidden="true"><use href="#icon-find"/></svg>
+                <input id="find-input" type="text" role="combobox" aria-label="Find an item" aria-autocomplete="list" aria-controls="find-results" aria-expanded="false" autocomplete="off" spellcheck="false">
+              </div>
+              <ul id="find-results" class="find-results" role="listbox" aria-label="Items" hidden></ul>
+              <span id="find-count" role="status"></span>
+            </div>
+          </div>
         </div>
         <p id="run-now" class="run-now">This run's bosses can't be read yet.</p>
         <dl id="run-stats" class="run-stats"></dl>
