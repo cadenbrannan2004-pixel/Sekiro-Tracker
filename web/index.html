@@ -16,18 +16,21 @@
     <symbol id="icon-beads" viewBox="0 0 24 24"><circle cx="20" cy="5" r="1.6"/><circle cx="18.9" cy="9" r="1.6"/><circle cx="16" cy="11.9" r="1.6"/><circle cx="12" cy="13" r="1.6"/><circle cx="8" cy="11.9" r="1.6"/><circle cx="5.1" cy="9" r="1.6"/><circle cx="4" cy="5" r="1.6"/><path d="M12 14.6v3.4M10.5 22l1.5-4 1.5 4"/></symbol>
     <symbol id="icon-gourds" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><circle cx="12" cy="16" r="5.5"/><path d="M12 4V2M12 2h2"/></symbol>
     <symbol id="icon-tools" viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="icon-skills" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="12" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v9M5 16.5V12h14v4.5"/></symbol>
     <symbol id="icon-materials" viewBox="0 0 24 24"><path d="M3 4h18M3 20h18"/><rect x="5" y="4" width="14" height="16" rx="1"/><path d="M8.5 9h7M8.5 12h7M8.5 15h4"/></symbol>
     <!-- "route" from Lucide, ISC License, https://lucide.dev/icons/route -->
     <symbol id="icon-farming" viewBox="0 0 24 24"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></symbol>
     <symbol id="icon-run" viewBox="0 0 24 24"><path d="M12 3c2 3 5.5 5 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.2-4.8 0 2 1 3.3 2.3 3.3 0-3-1.2-5.2 1-8z"/></symbol>
     <symbol id="icon-ninjutsu" viewBox="0 0 24 24"><path d="M12 12a1.5 1.5 0 0 1 3 0 3.5 3.5 0 0 1-7 0 5.5 5.5 0 0 1 11 0 7.5 7.5 0 0 1-15 0"/></symbol>
     <symbol id="icon-endings" viewBox="0 0 24 24"><path d="M2.5 5h19M5 9.5h14M7 5v16M17 5v16M12 5v4.5"/></symbol>
+    <symbol id="icon-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
     <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
   </svg>
 
   <a id="skip-link" class="skip-link button" href="#main">Skip to content</a>
 
   <div id="notice" class="notice" role="alert"></div>
+  <p id="pickup-news" role="status"></p>
 
   <header class="topbar">
     <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="sidebar" aria-label="Sidebar">
@@ -35,6 +38,7 @@
     </button>
     <h1>Sekiro Tracker</h1>
     <span id="status" class="status" aria-live="polite"><span><span id="status-text">Loading…</span><span id="status-age" aria-live="off"></span></span></span>
+    <span id="pickup" class="pickup" aria-hidden="true"></span>
   </header>
 
   <nav id="sidebar" class="sidebar" aria-label="Categories">
@@ -43,6 +47,7 @@
       <li data-section="beads"><a href="#/beads"><svg class="section-icon" aria-hidden="true"><use href="#icon-beads"/></svg>Prayer Beads</a></li>
       <li data-section="gourds"><a href="#/gourds"><svg class="section-icon" aria-hidden="true"><use href="#icon-gourds"/></svg>Gourd Seeds</a></li>
       <li data-section="tools"><a href="#/tools"><svg class="section-icon" aria-hidden="true"><use href="#icon-tools"/></svg>Prosthetic Tools</a></li>
+      <li data-section="skills"><a href="#/skills"><svg class="section-icon" aria-hidden="true"><use href="#icon-skills"/></svg>Skills</a></li>
       <li data-section="materials"><a href="#/materials"><svg class="section-icon" aria-hidden="true"><use href="#icon-materials"/></svg>Materials &amp; Texts</a></li>
       <li data-section="farming"><a href="#/farming"><svg class="section-icon" aria-hidden="true"><use href="#icon-farming"/></svg>Farming</a></li>
       <li data-section="bosses"><a href="#/bosses"><svg class="section-icon" aria-hidden="true"><use href="#icon-bosses"/></svg>Bosses</a></li>
@@ -85,7 +90,18 @@
       <section class="panel">
         <div class="panel-head">
           <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-run"/></svg>This Run</h2>
-          <span id="run-count" class="count"></span>
+          <div class="run-side">
+            <span id="run-count" class="count"></span>
+            <div id="finder" class="finder">
+              <button id="find-open" class="find-open" type="button" aria-label="Find an item" title="Find an item" hidden><svg aria-hidden="true"><use href="#icon-find"/></svg></button>
+              <div class="find-box" hidden>
+                <svg aria-hidden="true"><use href="#icon-find"/></svg>
+                <input id="find-input" type="text" role="combobox" aria-label="Find an item" aria-autocomplete="list" aria-controls="find-results" aria-expanded="false" autocomplete="off" spellcheck="false">
+              </div>
+              <ul id="find-results" class="find-results" role="listbox" aria-label="Items" hidden></ul>
+              <span id="find-count" role="status"></span>
+            </div>
+          </div>
         </div>
         <p id="run-now" class="run-now">This run's bosses can't be read yet.</p>
         <dl id="run-stats" class="run-stats"></dl>
@@ -201,6 +217,22 @@
         <p>Its room is blocked once the castle is invaded. The Offering Box may sell it for 2,800 sen after the Divine Dragon, but guides disagree.</p>
       </details>
       <ul id="tools-list" class="checklist"></ul>
+    </section>
+
+    <section class="panel" data-page="skills" hidden>
+      <div class="panel-head">
+        <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-skills"/></svg>Skills</h2>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="mark yes"></span>Learned</li>
+          <li><span class="mark no"></span>Not yet</li>
+        </ul>
+      </div>
+      <div class="page-total" data-total="skills">
+        <span class="stat-value">–</span>
+        <div class="bar-track"><div class="bar-fill"></div></div>
+      </div>
+      <p id="skills-note" class="panel-note"></p>
+      <ul id="skills-list" class="checklist areas"></ul>
     </section>
 
     <div class="columns" data-page="materials" hidden>
@@ -334,21 +366,16 @@
         <input class="switch" type="checkbox" role="switch" data-setting="keepOnTop" data-default="off">
       </label>
 
+      <label class="switch-row">
+        <span>Compact view<small>Fits more on a small window.</small></span>
+        <input class="switch" type="checkbox" role="switch" data-setting="compact" data-default="off">
+      </label>
       <div class="panel-head sub-head">
         <h3>Tracking</h3>
       </div>
       <label class="switch-row">
         <span>Hide collected items<small>Achievements, endings and this run still show everything.</small></span>
         <input class="switch" type="checkbox" role="switch" data-setting="hideCollected" data-default="off">
-      </label>
-      <label class="switch-row">
-        <span>"New this session" highlight</span>
-        <select class="setting-select" data-setting="newHighlight" data-default="seen">
-          <option value="seen">Until you point at it</option>
-          <option value="1m">For 1 minute</option>
-          <option value="5m">For 5 minutes</option>
-          <option value="off">Off</option>
-        </select>
       </label>
       <label class="switch-row">
         <span>Check the save every<small>Slower is easier on your PC</small></span>
@@ -361,17 +388,44 @@
       </label>
 
       <div class="panel-head sub-head">
+        <h3>New Items</h3>
+      </div>
+      <label class="switch-row">
+        <span>"New this session" highlight</span>
+        <select class="setting-select" data-setting="newHighlight" data-default="seen">
+          <option value="seen">Until you point at it</option>
+          <option value="1m">For 1 minute</option>
+          <option value="5m">For 5 minutes</option>
+          <option value="off">Off</option>
+        </select>
+      </label>
+      <label class="switch-row">
+        <span>New item message<small>Says what you just got.</small></span>
+        <input class="switch" type="checkbox" role="switch" data-setting="pickupMessage" data-default="on">
+      </label>
+      <label class="switch-row">
+        <span>New item sound<small>Plays a soft sound when you get something.</small></span>
+        <input id="pickup-sound" class="switch" type="checkbox" role="switch" data-setting="pickupSound" data-default="off">
+      </label>
+
+      <div class="panel-head sub-head">
         <h3>Sections</h3>
       </div>
-      <p class="panel-note">Turn off the pages you don't need.</p>
-      <label class="switch-row"><span>This Run</span><input class="switch" type="checkbox" role="switch" data-section-toggle="run"></label>
-      <label class="switch-row"><span>Prayer Beads</span><input class="switch" type="checkbox" role="switch" data-section-toggle="beads"></label>
-      <label class="switch-row"><span>Gourd Seeds</span><input class="switch" type="checkbox" role="switch" data-section-toggle="gourds"></label>
-      <label class="switch-row"><span>Prosthetic Tools</span><input class="switch" type="checkbox" role="switch" data-section-toggle="tools"></label>
-      <label class="switch-row"><span>Materials &amp; Texts</span><input class="switch" type="checkbox" role="switch" data-section-toggle="materials"></label>
-      <label class="switch-row"><span>Farming</span><input class="switch" type="checkbox" role="switch" data-section-toggle="farming"></label>
-      <label class="switch-row"><span>Bosses</span><input class="switch" type="checkbox" role="switch" data-section-toggle="bosses"></label>
-      <label class="switch-row"><span>Endings</span><input class="switch" type="checkbox" role="switch" data-section-toggle="endings"></label>
+      <p class="panel-note">Turn off the pages you don't need, and move the others up or down.</p>
+      <ul id="page-list" class="page-list">
+        <li data-page-row="run"><label class="switch-row"><span>This Run</span><input class="switch" type="checkbox" role="switch" data-section-toggle="run"></label></li>
+        <li data-page-row="beads"><label class="switch-row"><span>Prayer Beads</span><input class="switch" type="checkbox" role="switch" data-section-toggle="beads"></label></li>
+        <li data-page-row="gourds"><label class="switch-row"><span>Gourd Seeds</span><input class="switch" type="checkbox" role="switch" data-section-toggle="gourds"></label></li>
+        <li data-page-row="tools"><label class="switch-row"><span>Prosthetic Tools</span><input class="switch" type="checkbox" role="switch" data-section-toggle="tools"></label></li>
+        <li data-page-row="skills"><label class="switch-row"><span>Skills</span><input class="switch" type="checkbox" role="switch" data-section-toggle="skills"></label></li>
+        <li data-page-row="materials"><label class="switch-row"><span>Materials &amp; Texts</span><input class="switch" type="checkbox" role="switch" data-section-toggle="materials"></label></li>
+        <li data-page-row="farming"><label class="switch-row"><span>Farming</span><input class="switch" type="checkbox" role="switch" data-section-toggle="farming"></label></li>
+        <li data-page-row="bosses"><label class="switch-row"><span>Bosses</span><input class="switch" type="checkbox" role="switch" data-section-toggle="bosses"></label></li>
+        <li data-page-row="achievements"><div class="switch-row"><span>Achievements</span><small>Always on</small></div></li>
+        <li data-page-row="endings"><label class="switch-row"><span>Endings</span><input class="switch" type="checkbox" role="switch" data-section-toggle="endings"></label></li>
+      </ul>
+      <button id="normal-order" type="button" class="button plain">Use the normal order</button>
+      <p id="order-status" class="path-message" role="status"></p>
       <label class="switch-row">
         <span>Open the tracker on</span>
         <select id="open-on" class="setting-select" data-setting="openOn" data-default="run">
@@ -447,9 +501,11 @@
     </footer>
   </main>
 
+  <script src="page_order.js"></script>
   <script src="poll.js"></script>
   <script src="material_text.js"></script>
   <script src="links.js"></script>
+  <script src="pickups.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

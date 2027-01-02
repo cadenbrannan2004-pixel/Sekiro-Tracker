@@ -178,7 +178,7 @@ function fitWindow() {
 }
 addEventListener("resize", fitWindow);
 
-for (const id of ["beads-regions", "gourds-list", "tools-list", "texts-list", "ninjutsu-list", "boss-cards", "hidden-boss-cards"]) {
+for (const id of ["beads-regions", "gourds-list", "tools-list", "skills-list", "texts-list", "ninjutsu-list", "boss-cards", "hidden-boss-cards"]) {
   document.getElementById(id).insertAdjacentHTML("afterend",
     `<p class="hidden-note">Everything here is done and hidden.</p>`);
 }
@@ -202,6 +202,71 @@ for (const input of sectionToggles) {
     saveSetting("your choice of pages", "hiddenSections", hidden);
   });
 }
+
+const sidebarPages = new Map([...sidebar.querySelectorAll("li")].map((li) => [li.querySelector("a").hash.slice(2), li]));
+const settingsLink = sidebarPages.get("settings");
+sidebarPages.delete("settings");
+const normalOrder = [...sidebarPages.keys()];
+const pageList = document.getElementById("page-list");
+const pageRow = (name) => pageList.querySelector(`[data-page-row="${name}"]`);
+const pageName = (name) => pageRow(name).querySelector("span").textContent;
+const normalOrderButton = document.getElementById("normal-order");
+const orderStatus = document.getElementById("order-status");
+let pageOrder = normalOrder;
+savedSettings.pageOrder = (root.dataset.pageOrder || "").split(" ");
+
+for (const name of normalOrder) {
+  const buttons = document.createElement("div");
+  buttons.className = "move-buttons";
+  buttons.innerHTML = [["up", -1, "↑"], ["down", 1, "↓"]].map(([way, step, arrow]) =>
+    `<button type="button" class="button plain" data-step="${step}" aria-label="Move ${esc(pageName(name))} ${way}">${arrow}</button>`).join("");
+  buttons.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (button) movePage(name, Number(button.dataset.step), button);
+  });
+  pageRow(name).prepend(buttons);
+}
+
+function showOrder(saved = []) {
+  const focused = document.activeElement;
+  const order = fullOrder(saved, normalOrder);
+  if (order.join() !== pageOrder.join()) {
+    orderStatus.textContent = "";
+    for (const name of order) {
+      settingsLink.before(sidebarPages.get(name));
+      pageList.append(pageRow(name));
+    }
+    if (document.activeElement !== focused) focused.focus({ preventScroll: true });
+  }
+  pageOrder = order;
+  order.forEach((name, i) => {
+    const [up, down] = pageRow(name).querySelectorAll(".move-buttons button");
+    up.setAttribute("aria-disabled", i === 0);
+    down.setAttribute("aria-disabled", i === order.length - 1);
+  });
+  normalOrderButton.setAttribute("aria-disabled", order.join() === normalOrder.join());
+}
+
+const saveOrder = (order) => saveSetting("the page order", "pageOrder", order.join() === normalOrder.join() ? [] : order);
+
+function movePage(name, step, button) {
+  button.focus();
+  const to = pageOrder.indexOf(name) + step;
+  if (!pageOrder[to]) return;
+  const order = pageOrder.filter((other) => other !== name);
+  order.splice(to, 0, name);
+  saveOrder(order);
+  button.scrollIntoView({ block: "nearest" });
+  orderStatus.textContent = `${pageName(name)} is now ${to + 1} of ${order.length}.`;
+}
+
+showOrder(savedSettings.pageOrder);
+applySetting.pageOrder = showOrder;
+normalOrderButton.addEventListener("click", () => {
+  if (normalOrderButton.ariaDisabled === "true") return;
+  saveOrder(normalOrder);
+  orderStatus.textContent = "The pages are back in the normal order.";
+});
 
 const pathInput = document.getElementById("save-path");
 const pathForm = document.getElementById("save-path-form");
@@ -241,6 +306,7 @@ const loadSaveInfo = () => fetch("/api/settings").then((res) => res.json()).then
 const firstSaveInfo = loadSaveInfo();
 
 async function finishSave({ ok, unknown, reason }) {
+  resetPickups();
   if (ok) showSaveMessage("Saved. Your progress will update in a moment.", "ok");
   else showSaveMessage(unknown ? `Couldn't confirm the change. ${reason}` : `${reason} Nothing was changed.`, "error");
   await loadSaveInfo();
@@ -248,6 +314,7 @@ async function finishSave({ ok, unknown, reason }) {
 }
 
 async function useSave(savePath) {
+  resetPickups();
   showSaveMessage();
   const result = await post("/api/settings", { savePath });
   if (result.ok) pathInput.value = "";
@@ -261,6 +328,7 @@ const readPicker = () => fetch("/api/save-picker", { signal: AbortSignal.timeout
 async function chooseSave() {
   if (choosingSave) return;
   choosingSave = true;
+  resetPickups();
   showSaveMessage();
   const result = await useFileWindow("/api/save-picker", {});
   if (!result.ok || result.body.saved) await finishSave(result);
@@ -541,6 +609,7 @@ const newSince = {};
 const HIGHLIGHT_MS = { "1m": 60_000, "5m": 300_000 };
 
 function markNew(li, key, collected) {
+  li.id = `item-${key}`;
   const { seen, missing } = slotHistory;
   if (collected === false) missing.add(key);
   if (collected !== true || seen.has(key)) return;
@@ -741,8 +810,8 @@ function renderQuantities(textsEl, listEl, ninjutsuEl, quantities, materials, ng
     .map(([name, info]) => materialCard(name, { info, account: materials[name], ng })).join("");
 }
 
-function statusItem(name, { label, mark }, kind, links = "") {
-  return `<li class="${kind}"><span class="mark ${mark}" aria-hidden="true"></span>` +
+function statusItem(name, { label, mark, id }, kind, links = "") {
+  return `<li class="${kind}"${id ? ` id="${esc(id)}"` : ""}><span class="mark ${mark}" aria-hidden="true"></span>` +
          `<span>${esc(name)}</span> <span class="region-tag">${esc(label)}</span>${links}</li>`;
 }
 
@@ -936,9 +1005,42 @@ function renderAreas(areas) {
       (area.note ? `<p>${esc(area.note)}</p>` : "") +
       `<ul>${area.idols.map((idol) => {
         const { label, mark } = FOUND_STATUS[idol.status];
-        return statusItem(idol.name, { label: idol.after ? `${label} ${idol.after}` : label, mark }, idol.status, idolLinks(idol));
+        return statusItem(idol.name, { label: idol.after ? `${label} ${idol.after}` : label, mark, id: `item-idol:${idol.id}` }, idol.status, idolLinks(idol));
       }).join("")}</ul></details>`;
     listEl.appendChild(li);
+  }
+}
+
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+const pointsLeft = (skills) => skills.reduce((sum, skill) => sum + (skill.collected ? 0 : skill.points), 0);
+
+function skillsNote(skills, unspent) {
+  if (skills.every((skill) => skill.collected === null)) return "Your skills can't be read from this save.";
+  if (typeof unspent !== "number") return "";
+  const needed = Math.max(0, pointsLeft(skills) - unspent);
+  return `${plural(unspent, "unspent point")}.` +
+    (needed ? ` ${needed} more needed for the rest.` : pointsLeft(skills) ? " That's enough for the rest." : "");
+}
+
+function renderSkills(trees, unspent) {
+  const all = trees.flatMap((tree) => tree.skills);
+  const listEl = document.getElementById("skills-list");
+  listEl.innerHTML = "";
+  renderTotal("skills", all);
+  setText("skills-note", skillsNote(all, unspent));
+  if (all.every((skill) => skill.collected === null)) return;
+  for (const { name, skills } of trees) {
+    const learned = skills.filter((skill) => skill.collected).length;
+    const mark = learned === skills.length ? "yes" : learned ? "part" : "no";
+    const label = mark === "yes" ? `All ${learned} learned` : `${learned} of ${skills.length} learned · ${plural(pointsLeft(skills), "point")} to go`;
+    const li = document.createElement("li");
+    li.className = mark;
+    li.innerHTML = `<span class="mark ${mark}" aria-hidden="true"></span>` +
+      `<details class="area" data-warning="${esc(`skills-${name}`)}">` +
+      `<summary id="${esc(`skills-${name}`)}">${esc(name)} <span class="region-tag">${esc(label)}</span></summary>` +
+      `<ul>${skills.map((skill) => statusItem(skill.name, { label: skill.collected ? "Learned" : plural(skill.points, "point"), mark: markFor(skill.collected) }, markFor(skill.collected))).join("")}</ul></details>`;
+    listEl.appendChild(li);
+    li.querySelectorAll("ul > li").forEach((row, i) => markNew(row, `skills:${skills[i].name}`, skills[i].collected));
   }
 }
 
@@ -1070,11 +1172,11 @@ let shownHash = null;
 let jump = null;
 const pages = [...document.querySelectorAll("[data-page]")];
 const noData = document.getElementById("no-data");
-const CHARACTER_PAGES = ["beads", "gourds", "tools", "materials"];
+const CHARACTER_PAGES = ["beads", "gourds", "tools", "skills", "materials"];
 
 function showPage() {
   const hidden = setting("hiddenSections", "").split(" ");
-  const names = pages.map((page) => page.dataset.page).filter((name) => !hidden.includes(name));
+  const names = ["run", ...pageOrder, "settings"].filter((name) => !hidden.includes(name));
   const start = !openPage && !location.hash && setting("openOn", "run") === "last" ? setting("lastPage", "") : "";
   const [wanted, item = ""] = start ? [start] : location.hash.slice(2).split("/");
   const name = names.includes(wanted) || (wanted === "materials" && item) ? wanted : names[0];
@@ -1106,6 +1208,7 @@ document.getElementById("open-on").addEventListener("change", rememberPage);
 
 function switchPage(name) {
   const focusInPage = pages.some((page) => page.contains(document.activeElement));
+  hereId = null;
   openPage = name;
   if (name !== "settings") lastPage = name;
   rememberPage();
@@ -1158,6 +1261,157 @@ function highlightTarget() {
   document.querySelector(".held > .target")?.classList.remove("target");
   if (highlighted) document.getElementById(`material-${highlighted.item}`)?.closest("li").classList.add("target");
 }
+
+const finder = document.getElementById("finder");
+const findOpen = document.getElementById("find-open");
+const findBox = finder.querySelector(".find-box");
+const findInput = document.getElementById("find-input");
+const findResults = document.getElementById("find-results");
+let hereId = null;
+let found = [];
+let foundAt = 0;
+let shownOptions = "";
+
+function findable() {
+  const report = lastData?.slots?.[selectedSlot]?.report ?? {};
+  const bosses = lastData?.bosses ?? {};
+  const row = (page, kind, item, place, id, mark, label) => ({ page, kind, name: item.name, place, id: `item-${id}`, mark, label });
+  const collected = (page, kind, item, id) => {
+    const mark = markFor(item.collected);
+    return row(page, kind, item, normalizeRegion(item.region), id, mark, { yes: "Found", no: "Not found", unknown: "Unknown" }[mark]);
+  };
+  return [
+    ...(report.prayer_beads ?? []).map((b) => collected("beads", "Prayer bead", b, `beads:${normalizeRegion(b.region)}:${b.name}`)),
+    ...(report.gourd_seeds ?? []).map((g) => collected("gourds", "Gourd seed", g, `gourds-list:${g.name}`)),
+    ...(report.areas ?? []).flatMap((area) => area.idols.map((i) => {
+      const mark = i.status === "unknown" ? "unknown" : i.status === "found" ? "yes" : "no";
+      return { ...collected("run", "Idol", { ...i, region: area.name, collected: { yes: true, no: false }[mark] ?? null }, `idol:${i.id}`), area: `area-${area.id}` };
+    })),
+    ...(report.skills ?? []).flatMap((tree) => tree.skills.filter((skill) => skill.collected !== null).map((skill) =>
+      ({ ...row("skills", "Skill", skill, tree.name, `skills:${skill.name}`, markFor(skill.collected), skill.collected ? "Learned" : "Not learned"), area: `skills-${tree.name}` }))),
+    ...[...(bosses.required ?? []), ...(bosses.hidden ?? [])].map((b) => {
+      const mark = markFor(b.defeated);
+      return row("bosses", "Boss, whole account", b, b.region, `bosses:${b.name}`, mark, BOSS_MARK_LABELS[mark]);
+    }),
+  ].filter(({ page }) => !setting("hiddenSections", "").split(" ").includes(page));
+}
+
+const plain = (text) => text.toLowerCase().replace(/[^a-z0-9 ]/g, "");
+
+function findItems(query) {
+  const words = plain(query).split(" ").filter(Boolean);
+  if (!words.length) return [];
+  const has = (text) => words.every((word) => plain(text).includes(word));
+  const matches = findable().filter(({ name, place }) => has(`${name} ${place}`));
+  return [...matches.filter(({ name }) => has(name)), ...matches.filter(({ name }) => !has(name))];
+}
+
+function renderFinder(fresh = false) {
+  findOpen.hidden = !findBox.hidden || !findable().length;
+  if (findBox.hidden) return;
+  const searching = Boolean(plain(findInput.value).trim());
+  const selected = found[foundAt]?.id;
+  found = findItems(findInput.value);
+  foundAt = fresh ? 0 : found.findIndex(({ id }) => id === selected);
+  const options = found.map((item, i) =>
+    `<li id="find-${i}" role="option"><span>${esc(item.name)}<small>${esc(item.kind)} · ${esc(item.place)}</small></span>` +
+    `<span class="find-status">${esc(item.label)}</span></li>`).join("") ||
+    `<li role="option" aria-disabled="true" aria-selected="false">Nothing found</li>`;
+  findResults.hidden = !searching;
+  findInput.setAttribute("aria-expanded", searching);
+  const changed = options !== shownOptions;
+  if (changed) {
+    const { scrollTop } = findResults;
+    findResults.innerHTML = shownOptions = options;
+    findResults.scrollTop = fresh ? 0 : scrollTop;
+  }
+  fitResults(fresh);
+  if (changed || fresh) selectFound();
+  setText("find-count", !searching ? "" : found.length ? `${found.length} found` : "Nothing found");
+}
+
+function fitResults(moveBox = false) {
+  if (findResults.hidden) return;
+  const scale = setting("textSize", "100") / 100;
+  const notice = parseFloat(root.style.getPropertyValue("--notice")) || 0;
+  const below = () => innerHeight / scale - notice - findBox.getBoundingClientRect().bottom / (root.currentCSSZoom ?? 1) - 12;
+  const covered = findBox.getBoundingClientRect().top < topbar.getBoundingClientRect().bottom;
+  if (moveBox && (covered || below() < 160)) findBox.scrollIntoView({ block: "start" });
+  findResults.style.maxHeight = `${Math.min(300, Math.max(80, below()))}px`;
+}
+
+function selectFound() {
+  for (const option of findResults.querySelectorAll("li[id]")) option.setAttribute("aria-selected", option.id === `find-${foundAt}`);
+  const option = document.getElementById(`find-${foundAt}`);
+  if (!option || findResults.hidden) {
+    findInput.removeAttribute("aria-activedescendant");
+    return;
+  }
+  findInput.setAttribute("aria-activedescendant", option.id);
+  const end = option.offsetTop + option.offsetHeight + 4 - findResults.clientHeight;
+  findResults.scrollTop = Math.max(Math.min(findResults.scrollTop, option.offsetTop - 4), end);
+}
+
+function openFinder(open) {
+  findBox.hidden = !open;
+  if (open) findInput.focus();
+  findInput.value = "";
+  findResults.hidden = true;
+  renderFinder(true);
+}
+
+function pickFound(item) {
+  if (!item) return;
+  openFinder(false);
+  location.hash = `#/${item.page}`;
+  showPage();
+  if (item.area) document.getElementById(item.area).closest("details").open = true;
+  hereId = item.id;
+  markHere();
+  const target = document.getElementById(hereId);
+  target?.focus({ preventScroll: true });
+  target?.scrollIntoView({ block: "center" });
+}
+
+function markHere() {
+  document.querySelector(".here")?.classList.remove("here");
+  const target = hereId && document.getElementById(hereId);
+  if (!target) return;
+  target.classList.add("here");
+  target.tabIndex = -1;
+}
+
+findOpen.addEventListener("click", () => openFinder(true));
+findInput.addEventListener("input", () => renderFinder(true));
+addEventListener("resize", () => {
+  fitResults(true);
+  selectFound();
+});
+addEventListener("scroll", () => fitResults(), { passive: true });
+finder.addEventListener("keydown", (event) => {
+  if (findBox.hidden || event.isComposing) return;
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+  if (event.key === "Escape") {
+    openFinder(false);
+    findOpen.focus();
+  } else if (event.key === "Enter") pickFound(found[foundAt]);
+  else if (step && found.length) {
+    foundAt = foundAt < 0 && step < 0 ? found.length - 1 : (foundAt + step + found.length) % found.length;
+    fitResults(true);
+    selectFound();
+  } else return;
+  event.preventDefault();
+  event.stopPropagation();
+});
+finder.addEventListener("focusout", (event) => {
+  if (!findBox.hidden && document.hasFocus() && !finder.contains(event.relatedTarget)) openFinder(false);
+});
+findResults.addEventListener("pointerdown", (event) => event.preventDefault());
+findResults.addEventListener("mousedown", (event) => event.preventDefault());
+findResults.addEventListener("click", (event) => {
+  const option = event.target.closest("li[id]");
+  if (option) pickFound(found[Number(option.id.slice(5))]);
+});
 
 function focusPage() {
   const heading = document.querySelector(`[data-page="${openPage}"] h2`);
@@ -1262,7 +1516,11 @@ function renderSettings(slots) {
 function renderAll() {
   const before = document.activeElement;
   const top = scrollY;
-  keepOpenAndFocused(document.querySelector(".page"), renderView);
+  keepOpenAndFocused(document.querySelector(".page"), () => {
+    renderView();
+    markHere();
+  });
+  renderFinder();
   highlightTarget();
   placeVideo();
   const movedToHeading = document.activeElement !== before && document.activeElement.matches("h2");
@@ -1270,11 +1528,11 @@ function renderAll() {
 }
 
 function clearCharacter() {
-  for (const id of ["beads-regions", "gourds-list", "tools-list", "tools-count",
+  for (const id of ["beads-regions", "gourds-list", "tools-list", "tools-count", "skills-list", "skills-note",
                     "texts-list", "quantities-list", "ninjutsu-list", "ninjutsu-count"]) {
     document.getElementById(id).innerHTML = "";
   }
-  for (const id of ["beads", "gourds", "tools"]) showTotal(id, "–", "0", "0%");
+  for (const id of ["beads", "gourds", "tools", "skills"]) showTotal(id, "–", "0", "0%");
 }
 
 function renderView() {
@@ -1286,6 +1544,7 @@ function renderView() {
   const slots = lastData.slots || {};
   const ids = Object.keys(slots);
   if (ids.length && !(selectedSlot in slots)) selectedSlot = ids[0];
+  if (!pickups.isFor(pickupKey())) resetPickups();
   renderSaveProblem();
   renderTabs(slots);
   renderQuestion(slots);
@@ -1328,6 +1587,8 @@ function renderView() {
   document.getElementById("tools-count").textContent =
     upgradesMax && toolsReadable ? `${upgradesDone} / ${upgradesMax} upgrades` : "";
   renderTotal("tools", toolRows);
+
+  renderSkills(report.skills, slots[selectedSlot].stats?.skill_points);
 
   renderQuantities(document.getElementById("texts-list"), document.getElementById("quantities-list"),
                    document.getElementById("ninjutsu-list"), report.quantity_targets, lastData.account_materials || {}, slots[selectedSlot].stats?.ng_plus);
@@ -1405,6 +1666,80 @@ function renderConnected() {
   setStatus(`Watching ${lastData.save_file || "your save"}`, "ok", updated);
 }
 
+const PICKUP_MESSAGE_MS = 6000;
+const pickupEl = document.getElementById("pickup");
+const pickupNews = document.getElementById("pickup-news");
+const pickups = createPickups();
+let pickupsShown = 0;
+
+function clearPickup() {
+  clearTimeout(pickupEl.timer);
+  pickupEl.textContent = pickupNews.textContent = "";
+  pickupsShown = 0;
+}
+
+function resetPickups() {
+  pickups.reset();
+  clearPickup();
+}
+
+function pickupKey() {
+  const character = characterIn(selectedSlot);
+  const slot = lastData?.slots?.[selectedSlot];
+  const readable = slot?.report && character && !character.ask && canEdit() && !lastData.save_problem && !choosingSave;
+  return readable ? `${character.id}:${slot.stats?.ng_plus}` : null;
+}
+
+function notePickups() {
+  const key = pickupKey();
+  if (!key) return;
+  const now = progressOf(lastData.slots[selectedSlot].report);
+  const finds = pickups.read(key, now);
+  if (!finds.length) return;
+  if (setting("pickupSound", "off") === "on") playPickupSound();
+  if (setting("pickupMessage", "on") === "off") return;
+  clearTimeout(pickupEl.timer);
+  pickupEl.textContent = pickupText(finds, now, pickupsShown);
+  pickupNews.textContent = pickupText(finds, now);
+  pickupsShown += finds.length;
+  pickupEl.timer = setTimeout(clearPickup, PICKUP_MESSAGE_MS);
+}
+
+async function playPickupSound() {
+  let audio = null;
+  const close = async () => {
+    try {
+      await audio?.close();
+    } catch {}
+  };
+  try {
+    audio = new AudioContext();
+    await Promise.race([audio.resume(), new Promise((done) => setTimeout(done, 500))]);
+    if (audio.state !== "running") {
+      await close();
+      return;
+    }
+    const volume = audio.createGain();
+    volume.connect(audio.destination);
+    volume.gain.setValueAtTime(0, audio.currentTime);
+    volume.gain.linearRampToValueAtTime(0.12, audio.currentTime + 0.02);
+    volume.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.9);
+    const tone = audio.createOscillator();
+    tone.frequency.setValueAtTime(587, audio.currentTime);
+    tone.frequency.setValueAtTime(880, audio.currentTime + 0.12);
+    tone.connect(volume);
+    tone.onended = close;
+    tone.start();
+    tone.stop(audio.currentTime + 0.9);
+  } catch {
+    await close();
+  }
+}
+
+document.getElementById("pickup-sound").addEventListener("change", (event) => {
+  if (event.target.checked) playPickupSound();
+});
+
 async function readState() {
   try {
     const res = await fetch("/api/state", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
@@ -1419,12 +1754,14 @@ async function readState() {
 
 function applyState(result) {
   connected = Boolean(result?.ok);
+  if (!connected) resetPickups();
   if (result && syncAfterPoll) syncSaved();
   if (!result) setStatus("The tracker stopped responding. Close it and open it again.", "error");
   else if (connected) {
     lastData = result.body;
     renderConnected();
     renderAll();
+    notePickups();
   } else {
     setStatus(result.body.error ? `${result.body.error}.` : "The tracker had a problem. Close it and open it again.", "error");
   }

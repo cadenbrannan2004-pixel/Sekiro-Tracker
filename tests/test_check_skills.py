@@ -3,9 +3,10 @@ import sys
 from pathlib import Path
 
 import pytest
-from save_layout import blank_slot, put_item
+from save_layout import CARRIED, Layout, blank_slot, put_item
 
-from tools.check_skills import SKILLS, describe, main
+from sekiro_tracker.skill_map import SKILLS, get_skills
+from tools.check_skills import describe, main
 
 INVENTORY = 0x8F70C
 WEAPON = 0x80000000
@@ -81,6 +82,21 @@ def test_points_are_compared_with_the_skills(
     assert result in report
     assert "-" not in report.splitlines()[1]
     assert ("could be" in report) is ("could be" in result)
+
+
+@pytest.mark.parametrize("layout", ["old", "new"])
+def test_learned_skills_are_read_in_both_layouts(layout: Layout) -> None:
+    data = blank_slot(layout)
+    put_item(data, CARRIED[layout], WEAPON, 410000)
+    trees = {tree["name"]: tree["skills"] for tree in get_skills(bytes(data))}
+    assert sum(skill["collected"] for skills in trees.values() for skill in skills) == 1
+    assert trees["Ashina Arts"][0] == {"name": "Ichimonji", "points": 2, "collected": True}
+
+
+def test_unreadable_skills_are_unknown_and_not_missing() -> None:
+    skills = [skill for tree in get_skills(bytes(0x100000)) for skill in tree["skills"]]
+    assert len(skills) == 42
+    assert all(skill["collected"] is None for skill in skills)
 
 
 def test_an_unreadable_slot_says_so() -> None:

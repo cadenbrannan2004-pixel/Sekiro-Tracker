@@ -38,6 +38,8 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **The current run also shows areas and idols.** They sit with the run's bosses in one This Run section, with one closed line per area. The save shows idols found, not places visited, so an area without one says "No idols found yet", never "not reached" or "missed". An idol says it opens after a boss only when published sources support that, and an area or idol is cut off only when the save proves it. This is not shown as progress for Ashina Traveler, because its trigger is unknown.
 
+**A compact view for small windows.** Approved by the owner on 2027-01-01. It is off by default. It tightens the space around rows and cards and keeps the text the same size. Rows and buttons stay at least 24 pixels tall.
+
 **Hidden achievements keep their names.** Showing their names with the short descriptions is fine as it is.
 
 ## Accepted direction · 2026-12-30
@@ -50,6 +52,19 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - The character picker, save status, update prompt, and error notice are on every page, including pages that cover the whole account.
 - Turning off a section hides its page and its sidebar entry. Settings is always there.
 - The original colors, both themes, and the icons stay. Ninjutsu has its own icon, because This Run uses the flame.
+
+**The player can reorder the sidebar, and nothing else is customized.** The owner chose this on 2027-01-01.
+
+- The list in Settings that hides pages also moves them up or down. Settings stays last, and This Run stays the home page wherever it sits.
+- A page added in a later version goes after the page it normally follows. Names the app doesn't know are ignored.
+- The owner turned down background images and GIFs, accent colors, moving cards, and character pictures. Don't build them or leave room for them.
+
+**A Skills page with one closed line per tree.** The owner chose this on 2027-01-01 over a page that lists every skill at once.
+
+- It shows the 42 skills that Height of Technique needs, for the selected character. It has its own place in the sidebar and can be turned off.
+- It says how many unspent points the character has and how many more the rest need. That number never goes below 0.
+- If the skills can't be read, the page says so and never shows 0 of 42.
+- It must not be released until the owner has run the [check on their own save](research.md#check-your-skills).
 
 **Light is the default theme.** In the owner's words: "the light mode should be the default mode when on first download and load up of the application." The app starts in light whatever the system uses, and Reset all settings goes back to light. A saved choice always wins. This replaces following the system theme.
 
@@ -135,6 +150,12 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - If Steam says no, or can't be read, the checklist stays manual. Unknown never locks anything.
 - The lock is worked out on every read and never saved. The player's own ticks stay as they were underneath.
 
+**Search is one small icon on This Run.** The owner isn't a fan of search, but accepts that it helps some people. They chose an icon beside the title over a box that always shows, and called it perfect.
+
+- The icon opens a small box. Results show only while typing, with no filters and no help text. Esc closes it.
+- It finds beads, gourd seeds, idols, and bosses by name or area. A result opens the item on its page, even when collected items are hidden.
+- It says if an item is found, and nothing about the story choice or what is cut off. Pages turned off in Settings aren't searched.
+
 **Item icons have no background.** The owner compared the grey tile, no background, and a parchment tile, and picked no background. In the owner's words: "A is fantastic go with that"
 
 - Each icon sits straight on the page, with a faint dark shadow in the light theme and a pale glow in the dark one, so dark items stay visible. Skill XP is plain text in the heading color.
@@ -167,6 +188,14 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - Before and after screenshots when something looks different, a table when it doesn't, or both. Screenshots use made-up save data and show no Steam ID.
 - What changes for players comes first. Code names, test internals, and long explanations stay out. What wasn't tested is still said.
 - The rule is in [AGENTS.md](../../AGENTS.md), [CONTRIBUTING.md](../../CONTRIBUTING.md#what-your-pull-request-needs), and the PR template.
+
+**Say what was just saved.** Approved by the owner on 2027-01-01.
+
+- A short message appears for a few seconds when the selected character gets something new, such as "Prayer Bead found, 12 of 40. And 3 more." It is on by default.
+- It takes the place of the save status in the header, so it never covers a control or moves the page. A screen reader reads only the newest find.
+- It covers Prayer Beads, Gourd Seeds, Prosthetic Tools, Esoteric Texts, Ninjutsu and bosses beaten this run. Idols and materials are left out because they change too often.
+- It says nothing on the first read, after switching characters or saves, when New Game+ begins, or after a failed refresh or a missing save. It never announces the same thing twice for a character while the app is open.
+- A soft sound can play at the same moment. It is off by default, and the page makes the tone itself, so there is no sound file or license.
 
 **Say when the save is missing or can't be read.** Approved by the owner.
 

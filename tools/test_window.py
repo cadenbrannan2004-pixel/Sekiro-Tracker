@@ -138,12 +138,73 @@ CHECK_ITEM = """(() => {
   }).filter(([, ok]) => !ok).map(([what]) => what));
 })()"""
 
+CHECK_COMPACT = """(() => {
+  const problems = [];
+  const start = openPage;
+  const textSize = root.dataset.textSize;
+  const measure = (size) => pages.map(({ dataset: { page } }) => {
+    location.hash = `#/${page}`;
+    showPage();
+    const small = [...document.querySelectorAll(".page :is(.checklist li, .ending li, .switch-row, .tab, .farm-pick button), .sidebar a")]
+      .filter((el) => el.checkVisibility() && el.getBoundingClientRect().height < 24);
+    if (small.length) problems.push(`compact ${page}: too small to click at ${size}%: ${small[0].textContent}`);
+    return [page, root.scrollHeight];
+  });
+  for (const size of ["100", "90"]) {
+    root.dataset.textSize = size;
+    const normal = new Map(measure(size));
+    root.dataset.compact = "on";
+    for (const [page, height] of measure(size)) {
+      if (height > normal.get(page) || (page === "beads" && height === normal.get(page))) problems.push(`compact ${page}: it isn't shorter at ${size}%`);
+    }
+    delete root.dataset.compact;
+  }
+  if (textSize) root.dataset.textSize = textSize; else delete root.dataset.textSize;
+  location.hash = `#/${start}`;
+  showPage();
+  return JSON.stringify(problems);
+})()"""
+
 CHECK_BACK = """JSON.stringify(Object.entries({
   "Back didn't return to Farming": openPage === "farming" && location.hash === "#/farming",
   "Back lost the picked item": farmItem === "sen" && document.getElementById("farm-title").textContent === "Sen"
     && document.getElementById("farm-sen").getAttribute("aria-pressed") === "true"
     && document.querySelectorAll('#farm-items [aria-pressed="true"]').length === 1,
 }).filter(([, ok]) => !ok).map(([what]) => what))"""
+
+CHECK_ORDER = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`page order: ${what}`); };
+  const sent = [];
+  const realPost = post;
+  post = (_url, body) => { sent.push(body.pageOrder); return Promise.resolve({ ok: true }); };
+  const links = () => [...sidebar.querySelectorAll("li a")].map((a) => a.hash.slice(2)).join();
+  const rows = () => [...pageList.children].map((row) => row.dataset.pageRow).join();
+  const move = (name, step) => pageRow(name).querySelector(`[data-step="${step}"]`);
+  const normal = [...normalOrder, "settings"].join();
+  const before = openPage;
+  location.hash = "#/settings";
+  showPage();
+  move("run", 1).focus();
+  move("run", 1).click();
+  expect("the page didn't move", links().startsWith("beads,run,gourds") && links() === `${rows()},settings`);
+  expect("focus was lost", document.activeElement === move("run", 1));
+  expect("the move isn't announced", orderStatus.textContent === "This Run is now 2 of 10.");
+  move("beads", -1).click();
+  expect("the first page moves up", sent.length === 1 && move("beads", -1).ariaDisabled === "true");
+  history.replaceState(null, "", location.pathname);
+  showPage();
+  expect("This Run isn't the home page", openPage === "run");
+  normalOrderButton.click();
+  expect("the normal order didn't come back", links() === normal && rows() === normalOrder.join() && sent[1].length === 0);
+  showOrder(["endings", "nonsense", "run", "endings", "settings"]);
+  expect("a damaged order breaks the sidebar", links() === `endings,${normal.replace(",endings", "")}`);
+  showOrder();
+  post = realPost;
+  location.hash = `#/${before}`;
+  showPage();
+  return JSON.stringify(problems);
+})()"""
 
 CHECK_OPEN_ON = """(() => {
   const problems = [];
@@ -229,6 +290,115 @@ CHECK_UNLOCKED_EDIT = "(() => {" + ENDING + """
   });
 })()"""
 
+CHECK_PICKUPS = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`new items: ${what}`); };
+  const shown = () => pickupEl.textContent;
+  const real = lastData;
+  const realSlot = selectedSlot;
+  const ids = ["first", "second"];
+  const state = (count, { ng = 0, ...changes } = {}) => {
+    const slots = {};
+    const characters = {};
+    for (const id of ids) {
+      slots[id] = structuredClone(real.slots[realSlot]);
+      characters[id] = { ...structuredClone(real.characters[realSlot]), id: `test ${id} %(width)s` };
+      slots[id].stats.ng_plus = ng;
+      slots[id].report.prayer_beads.forEach((bead, i) => { bead.collected = i < count; });
+    }
+    return { ...real, can_edit: true, slots, characters, ...changes };
+  };
+  const found = (count, changes) => { applyState({ ok: true, body: state(count, changes) }); return shown(); };
+  const choose = (id) => { selectedSlot = id; renderAll(); };
+  const quiet = (what, count, changes) => expect(what, found(count, changes) === "");
+  const next = (count, changes) => expect(`${count} beads aren't announced`, found(count, changes) === `Prayer Bead found, ${count} of 40.`);
+  selectedSlot = "first";
+  resetPickups();
+  quiet("a message on the first read", 3);
+  quiet("a message when nothing changed", 3);
+  next(4);
+  expect("the message can't be seen", pickupEl.checkVisibility());
+  expect("a second find loses the first", found(5) === "Prayer Bead found, 5 of 40. And 1 more.");
+  expect("the first find is read out again", pickupNews.textContent === "Prayer Bead found, 5 of 40.");
+  choose("second");
+  expect("the message stays after switching characters", shown() === "" && pickupNews.textContent === "");
+  choose("first");
+  quiet("switching away and back keeps the old start", 7);
+  next(8);
+  clearPickup();
+  quiet("an older save says something", 6);
+  quiet("going back to the newer save repeats a find", 8);
+  next(9);
+  quiet("New Game+ says something", 2, { ng: 1 });
+  next(3, { ng: 1 });
+  quiet("a missing save says something", 4, { ng: 1, can_edit: false });
+  quiet("a save that is back says something", 5, { ng: 1 });
+  next(6, { ng: 1 });
+  applyState(null);
+  expect("the message stays after a failed refresh", shown() === "");
+  quiet("a message right after a failed refresh", 7, { ng: 1 });
+  applyState({ ok: false, body: {} });
+  quiet("a message right after an error", 8, { ng: 1 });
+  next(9, { ng: 1 });
+  choosingSave = true;
+  quiet("a message while choosing a save", 10, { ng: 1 });
+  choosingSave = false;
+  quiet("a message after choosing a save", 11, { ng: 1 });
+  root.dataset.pickupMessage = "off";
+  quiet("a message when it's turned off", 12, { ng: 1 });
+  delete root.dataset.pickupMessage;
+
+  for (const size of ["100", "130"]) {
+    applySetting.textSize(size);
+    resetPickups();
+    const beads = (count) => state(count, { ng: Number(size) });
+    const many = beads(3);
+    applyState({ ok: true, body: beads(1) });
+    const height = topbar.getBoundingClientRect().height;
+    many.slots.first.report.gourd_seeds.forEach((seed) => { seed.collected = true; });
+    many.slots.first.report.playthrough.bosses.forEach((boss) => { boss.status = "beaten"; });
+    applyState({ ok: true, body: many });
+    const [box, bar] = [pickupEl, topbar].map((el) => el.getBoundingClientRect());
+    expect(`no message at ${size}%%`, shown().includes(" more."));
+    expect(`the message leaves the header at ${size}%%`, box.top >= bar.top && box.bottom <= bar.bottom && box.right <= innerWidth && box.left >= sidebarToggle.getBoundingClientRect().right);
+    expect(`the message moves the page at ${size}%%`, bar.height === height);
+    expect(`the message is cut off at ${size}%%`, pickupEl.scrollHeight <= pickupEl.clientHeight + 1);
+  }
+  applySetting.textSize("100");
+  const ready = [...document.querySelectorAll("iframe, [data-src]")].map((el) => el.src || el.dataset.src);
+  expect("a video starts by itself", !ready.some((src) => /autoplay=1/.test(src)));
+  selectedSlot = realSlot;
+  lastData = real;
+  resetPickups();
+  renderAll();
+  return JSON.stringify(problems);
+})()"""
+
+BREAK_SOUND = """(() => {
+  const real = window.AudioContext;
+  window.soundErrors = [];
+  addEventListener("unhandledrejection", (event) => soundErrors.push(String(event.reason)));
+  const fail = () => Promise.reject(new Error("no sound"));
+  const quiet = () => Promise.resolve();
+  const stop = () => { throw new Error("no sound"); };
+  const kinds = [
+    stop,
+    function () { return { state: "suspended", resume: fail, close: fail }; },
+    function () { return { state: "suspended", resume: quiet, close: stop }; },
+    function () { return { state: "running", resume: quiet, close: fail, createGain: stop }; },
+    function () { return { state: "running", resume: stop, close: quiet }; },
+  ];
+  const tries = kinds.map((kind) => { window.AudioContext = kind; return playPickupSound(); });
+  window.AudioContext = undefined;
+  tries.push(playPickupSound());
+  window.AudioContext = real;
+  Promise.allSettled(tries).then((done) => setTimeout(() => {
+    window.soundDone = done.filter(({ status }) => status === "rejected").length + soundErrors.length;
+  }, 100));
+})()"""
+
+START_SOUND = "window.testSound = new AudioContext(); null"
+
 OPEN_LICENSES = 'location.hash = "#/settings"; showPage(); document.getElementById("licenses").click(); null'
 
 
@@ -246,11 +416,203 @@ def wait_until(ready) -> None:
         time.sleep(0.1)
 
 
+CHECK_FINDER = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`search: ${what}`); };
+  const press = (key) => findInput.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  const names = () => found.map((item) => item.name);
+  const start = (text) => {
+    location.hash = "#/run";
+    showPage();
+    findOpen.click();
+    findInput.value = text;
+    findInput.dispatchEvent(new Event("input"));
+  };
+  const home = lastData;
+  lastData = structuredClone(home);
+  for (const bead of lastData.slots[selectedSlot].report.prayer_beads) bead.collected = true;
+  for (const { skills } of lastData.slots[selectedSlot].report.skills) for (const skill of skills) skill.collected = false;
+  setData("hideCollected", "on");
+  renderAll();
+
+  start("");
+  expect("results show before typing", !findResults.checkVisibility());
+  press("Escape");
+  expect("Esc leaves the box open", !findBox.checkVisibility() && document.activeElement === findOpen);
+
+  for (const [text, page, id] of [
+    ["ORIN water", "beads", "item-beads:Ashina Depths:O'Rin of the Water"],
+    ["glowing", "gourds", "item-gourds-list:Glowing Tree in the Middle of Mibu Village"],
+    ["dilapidated", "run", "item-idol:11100000"],
+    ["lady butterfly", "bosses", "item-bosses:Lady Butterfly"],
+    ["ichimonji double", "skills", "item-skills:Ichimonji: Double"],
+  ]) {
+    start(text);
+    const at = found.findIndex((item) => item.id === id);
+    expect(`${text} isn't found`, at >= 0);
+    for (let i = 0; i < at; i++) press("ArrowDown");
+    press("Enter");
+    for (const moment of ["at once", "after a refresh"]) {
+      const target = document.getElementById(id);
+      expect(`${text} isn't shown ${moment}`, openPage === page && target?.checkVisibility() && target.matches(".here"));
+      expect(`${text} isn't focused ${moment}`, document.activeElement === target);
+      renderAll();
+    }
+    expect(`${text} leaves the box open`, findBox.hidden);
+  }
+  start("beads-of-nothing");
+  expect("no result isn't explained", findResults.textContent === "Nothing found");
+  press("Enter");
+  expect("Enter on no result leaves the page", openPage === "run" && !findBox.hidden);
+  press("Escape");
+
+  const missing = findable().filter((item) => !document.getElementById(item.id)).map((item) => item.id);
+  expect(`no row for ${missing}`, !missing.length);
+  expect("items are missing", findable().length > 110);
+  expect("it tells the story choice", !/choice|cut off/i.test(JSON.stringify(findable())));
+  showSections(["beads"]);
+  start("water");
+  expect("a hidden page is searched", !names().includes("O'Rin of the Water"));
+  press("Escape");
+  showSections();
+  setData("hideCollected");
+  lastData = home;
+  renderAll();
+  return JSON.stringify(problems);
+})()"""
+
+CHECK_SKILLS = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`skills: ${what}`); };
+  const trees = structuredClone(lastData.slots[selectedSlot].report.skills);
+  const all = trees.flatMap((tree) => tree.skills);
+  const learn = (count) => all.forEach((skill, i) => { skill.collected = count === null ? null : i < count; });
+  const note = (count, unspent) => { learn(count); renderSkills(trees, unspent); return document.getElementById("skills-note").textContent; };
+  const rows = () => [...document.querySelectorAll("#skills-list > li")];
+  const total = () => document.querySelector('[data-page="skills"] .stat-value').textContent.replace(/\\s+/g, " ").trim();
+  location.hash = "#/skills";
+  showPage();
+  expect("unspent points aren't taken off", note(0, 3) === "3 unspent points. 122 more needed for the rest." && total().startsWith("0 / 42"));
+  expect("one point reads wrong", note(0, 1) === "1 unspent point. 124 more needed for the rest.");
+  expect("extra points go below zero", note(41, 9) === "9 unspent points. That's enough for the rest.");
+  expect("a finished list asks for more", note(42, 2) === "2 unspent points." && total().startsWith("42 / 42"));
+  setData("hideCollected", "on");
+  note(13, 0);
+  expect("a tree that was just finished is hidden", rows()[0].checkVisibility());
+  slotHistory = newHistory();
+  note(13, 0);
+  expect("a finished tree isn't hidden", !rows()[0].checkVisibility() && rows()[1].checkVisibility());
+  slotHistory = newHistory();
+  note(42, 0);
+  expect("nothing says everything is hidden", document.querySelector("#skills-list + .hidden-note").checkVisibility());
+  setData("hideCollected");
+  expect("unreadable skills look missing", note(null, null) === "Your skills can't be read from this save." && !rows().length && total().startsWith("–"));
+  historyBySlot[characterIn(selectedSlot)?.id ?? selectedSlot] = newHistory();
+  renderAll();
+  return JSON.stringify(problems);
+})()"""
+
 CHECK_RUN_NUMBERS = """JSON.stringify([
   runStats({ play_time: 0, sen: 0, skill_points: 0 }),
   runStats({ play_time: 137099, sen: 1234567, skill_points: 5 }),
   runStats({ skill_points: null }),
 ].map((html) => [...html.matchAll(/<dd>(.*?)<\\/dd>/g)].map((found) => found[1])))"""
+
+
+CHECK_FINDER_LIST = """((size) => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`search at ${size}%%: ${what}`); };
+  const press = (key) => findInput.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  const option = () => findResults.querySelector('[aria-selected="true"]');
+  const inView = () => {
+    const [item, list, box, bar] = [option(), findResults, findBox, topbar].map((el) => el.getBoundingClientRect());
+    return item.top >= list.top - 1 && item.bottom <= list.bottom + 1 && list.bottom <= innerHeight && box.top >= bar.bottom;
+  };
+  const beads = () => lastData.slots[selectedSlot].report.prayer_beads;
+  const home = lastData;
+  lastData = structuredClone(home);
+  applySetting.textSize(size);
+  location.hash = "#/run";
+  showPage();
+  scrollTo(0, 0);
+  findOpen.focus();
+  findOpen.click();
+  expect("opening it with the keyboard closes it again", !findBox.hidden && document.activeElement === findInput);
+  findInput.value = "ashina";
+  findInput.dispatchEvent(new Event("input"));
+  const steps = 14;
+  let lost = 0;
+  const places = new Set();
+  for (let i = 0; i < steps; i++) { press("ArrowDown"); lost += !inView(); places.add(scrollY); }
+  expect(`${lost} steps put the result or the box out of sight`, !lost);
+  expect("the arrows scroll the page", places.size === 1);
+  const [node, at, id] = [option(), findResults.scrollTop, found[foundAt].id];
+  renderAll();
+  expect("a refresh rebuilds the list", option() === node && findResults.scrollTop === at && at > 0);
+
+  const first = beads().find((bead) => found[0].id.endsWith(`:${bead.name}`));
+  first.collected = !first.collected;
+  renderAll();
+  expect("a changed label loses the selection", found[foundAt].id === id && option().id === `find-${steps}` && inView());
+  lastData.slots[selectedSlot].report.prayer_beads = beads().filter((bead) => bead !== first);
+  renderAll();
+  expect("a shorter list loses the selection", found[foundAt].id === id && option().id === `find-${steps - 1}` && inView());
+  for (const kind of ["required", "hidden"]) lastData.bosses[kind] = lastData.bosses[kind].filter((boss) => id !== `item-bosses:${boss.name}`);
+  expect("the test didn't remove the selected result", !findable().some((item) => item.id === id));
+  renderAll();
+  press("Enter");
+  expect("another result is picked when the selected one is gone",
+    found.length && !option() && !findInput.hasAttribute("aria-activedescendant") && !findBox.hidden && openPage === "run");
+  press("ArrowUp");
+  expect("the arrows don't start again from the end", foundAt === found.length - 1 && inView());
+  press("Escape");
+  lastData = home;
+  applySetting.textSize("100");
+  renderAll();
+  return JSON.stringify(problems);
+})("%s")"""
+
+
+SEARCH_BEFORE_RESIZE = """(() => {
+  applySetting.textSize("%s");
+  location.hash = "#/run";
+  showPage();
+  scrollTo(0, 0);
+  findOpen.click();
+  findInput.value = "ashina";
+  findInput.dispatchEvent(new Event("input"));
+  for (let i = 0; i < 14; i++) findInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+  return null;
+})()"""
+
+SEARCH_AFTER_RESIZE = """(() => {
+  const option = findResults.querySelector('[aria-selected="true"]');
+  const [item, list, box, bar] = [option, findResults, findBox, topbar].map((el) => el.getBoundingClientRect());
+  return option.id === "find-14" && item.top >= list.top - 1 && item.bottom <= list.bottom + 1 && list.bottom <= innerHeight && box.top >= bar.bottom;
+})()"""
+
+
+def check_finder_resize(window: webview.Window, size: str) -> list[str]:
+    window.resize(480, 700)
+    wait_until(lambda: window.evaluate_js("innerWidth <= 480 && innerHeight > 500"))
+    window.evaluate_js(SEARCH_BEFORE_RESIZE % size)
+    window.resize(480, 400)
+    wait_until(lambda: window.evaluate_js("innerHeight <= 400"))
+    wait_until(lambda: window.evaluate_js(SEARCH_AFTER_RESIZE))
+    fits = window.evaluate_js(SEARCH_AFTER_RESIZE)
+    window.evaluate_js('openFinder(false); applySetting.textSize("100"); null')
+    return [] if fits else [f"search at {size}%: a smaller window puts the result or the box out of sight"]
+
+
+def check_finder_list(window: webview.Window) -> list[str]:
+    problems = []
+    for size in ("100", "130"):
+        problems += check_finder_resize(window, size)
+    for size in ("100", "130"):
+        problems += json.loads(window.evaluate_js(CHECK_FINDER_LIST % size))
+    window.resize(800, 600)
+    wait_until(lambda: window.evaluate_js("innerWidth") > 700)
+    return problems
 
 
 def check_run_numbers(window: webview.Window) -> list[str]:
@@ -667,6 +1029,9 @@ def main() -> None:
             steam["Shura"] = True
         return {name: value for name, value in steam.items() if name != "fires during an edit"}
 
+    from SekiroApp import allow_sound
+
+    allow_sound({"pickupSound": "on"})
     with tempfile.TemporaryDirectory() as folder:
         save = Path(folder) / "S0000.sl2"
         save.write_bytes(synthetic_save())
@@ -690,13 +1055,31 @@ def main() -> None:
                     wait_until(lambda: window.evaluate_js(ready))
                     problems = json.loads(window.evaluate_js(CHECK_LINKS))
                     wait_until(lambda: opened)
+                    problems += json.loads(window.evaluate_js(CHECK_ORDER))
                     problems += json.loads(window.evaluate_js(CHECK_OPEN_ON))
                     problems += check_item_links(window)
                     problems += check_run_numbers(window)
+                    problems += check_finder_list(window)
+                    problems += json.loads(window.evaluate_js(CHECK_FINDER))
+                    problems += json.loads(window.evaluate_js(CHECK_SKILLS))
                     problems += check_endings(window, steam, Path(folder))
                     problems += check_backup(window, Path(folder))
                     problems += check_picker(window, Path(folder))
+                    for width in (480, 464):
+                        window.resize(width, 400)
+                        wait_until(lambda: window.evaluate_js("innerWidth") <= width)
+                        problems += json.loads(window.evaluate_js(CHECK_PICKUPS % {"width": width}))
+                    window.resize(800, 600)
+                    window.evaluate_js(BREAK_SOUND)
+                    wait_until(lambda: window.evaluate_js("window.soundDone !== undefined"))
+                    if window.evaluate_js("window.soundDone") != 0:
+                        problems.append("the new item sound throws an error")
+                    window.evaluate_js(START_SOUND)
+                    wait_until(lambda: window.evaluate_js("testSound.state === 'running'"))
+                    if not window.evaluate_js("testSound.state === 'running'"):
+                        problems.append("the new item sound needs a click first")
                     problems += check_save_problems(window, Path(folder))
+                    problems += json.loads(window.evaluate_js(CHECK_COMPACT))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)
             finally:
