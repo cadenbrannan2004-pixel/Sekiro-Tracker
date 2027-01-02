@@ -98,6 +98,28 @@ CHECK_LINKS = """(() => {
   return JSON.stringify(problems);
 })()""" % json.dumps(LINKED)
 
+CHECK_COMPACT = """(() => {
+  const problems = [];
+  const start = openPage;
+  const measure = () => pages.map(({ dataset: { page } }) => {
+    location.hash = `#/${page}`;
+    showPage();
+    const small = [...document.querySelectorAll(".page :is(.checklist li, .ending li, .switch-row, .tab, .farm-pick button), .sidebar a")]
+      .filter((el) => el.checkVisibility() && el.getBoundingClientRect().height < 24);
+    if (small.length) problems.push(`compact ${page}: too small to click: ${small[0].textContent}`);
+    return [page, root.scrollHeight];
+  });
+  const normal = new Map(measure());
+  root.dataset.compact = "on";
+  for (const [page, height] of measure()) {
+    if (height > normal.get(page) || (page === "beads" && height === normal.get(page))) problems.push(`compact ${page}: it isn't shorter`);
+  }
+  delete root.dataset.compact;
+  location.hash = `#/${start}`;
+  showPage();
+  return JSON.stringify(problems);
+})()"""
+
 PICK_ITEM = 'location.hash = "#/farming"; showPage(); document.getElementById("farm-sen").click(); null'
 
 CHECK_ITEM = """(() => {
@@ -335,6 +357,7 @@ def main() -> None:
                     problems = json.loads(window.evaluate_js(CHECK_LINKS))
                     wait_until(lambda: opened)
                     problems += check_item_links(window)
+                    problems += json.loads(window.evaluate_js(CHECK_COMPACT))
                     problems += check_endings(window, steam, Path(folder))
                     problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
