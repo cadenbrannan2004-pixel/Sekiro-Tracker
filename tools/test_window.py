@@ -1,3 +1,4 @@
+import ctypes
 import json
 import tempfile
 import threading
@@ -226,12 +227,123 @@ CHECK_UNLOCKED_EDIT = "(() => {" + ENDING + """
   });
 })()"""
 
+CHECK_PICKUPS = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`new items: ${what}`); };
+  const shown = () => pickupEl.textContent;
+  const real = lastData;
+  const realSlot = selectedSlot;
+  const ids = ["first", "second"];
+  const state = (count, { ng = 0, ...changes } = {}) => {
+    const slots = {};
+    const characters = {};
+    for (const id of ids) {
+      slots[id] = structuredClone(real.slots[realSlot]);
+      characters[id] = { ...structuredClone(real.characters[realSlot]), id: `test ${id} %(width)s` };
+      slots[id].stats.ng_plus = ng;
+      slots[id].report.prayer_beads.forEach((bead, i) => { bead.collected = i < count; });
+    }
+    return { ...real, can_edit: true, slots, characters, ...changes };
+  };
+  const found = (count, changes) => { applyState({ ok: true, body: state(count, changes) }); return shown(); };
+  const choose = (id) => { selectedSlot = id; renderAll(); };
+  const quiet = (what, count, changes) => expect(what, found(count, changes) === "");
+  const next = (count, changes) => expect(`${count} beads aren't announced`, found(count, changes) === `Prayer Bead found, ${count} of 40.`);
+  selectedSlot = "first";
+  resetPickups();
+  quiet("a message on the first read", 3);
+  quiet("a message when nothing changed", 3);
+  next(4);
+  expect("the message can't be seen", pickupEl.checkVisibility());
+  expect("a second find loses the first", found(5) === "Prayer Bead found, 5 of 40. And 1 more.");
+  expect("the first find is read out again", pickupNews.textContent === "Prayer Bead found, 5 of 40.");
+  choose("second");
+  expect("the message stays after switching characters", shown() === "" && pickupNews.textContent === "");
+  choose("first");
+  quiet("switching away and back keeps the old start", 7);
+  next(8);
+  clearPickup();
+  quiet("an older save says something", 6);
+  quiet("going back to the newer save repeats a find", 8);
+  next(9);
+  quiet("New Game+ says something", 2, { ng: 1 });
+  next(3, { ng: 1 });
+  quiet("a missing save says something", 4, { ng: 1, can_edit: false });
+  quiet("a save that is back says something", 5, { ng: 1 });
+  next(6, { ng: 1 });
+  applyState(null);
+  expect("the message stays after a failed refresh", shown() === "");
+  quiet("a message right after a failed refresh", 7, { ng: 1 });
+  applyState({ ok: false, body: {} });
+  quiet("a message right after an error", 8, { ng: 1 });
+  next(9, { ng: 1 });
+  choosingSave = true;
+  quiet("a message while choosing a save", 10, { ng: 1 });
+  choosingSave = false;
+  quiet("a message after choosing a save", 11, { ng: 1 });
+  root.dataset.pickupMessage = "off";
+  quiet("a message when it's turned off", 12, { ng: 1 });
+  delete root.dataset.pickupMessage;
+
+  for (const size of ["100", "130"]) {
+    applySetting.textSize(size);
+    resetPickups();
+    const beads = (count) => state(count, { ng: Number(size) });
+    const many = beads(3);
+    applyState({ ok: true, body: beads(1) });
+    const height = topbar.getBoundingClientRect().height;
+    many.slots.first.report.gourd_seeds.forEach((seed) => { seed.collected = true; });
+    many.slots.first.report.playthrough.bosses.forEach((boss) => { boss.status = "beaten"; });
+    applyState({ ok: true, body: many });
+    const [box, bar] = [pickupEl, topbar].map((el) => el.getBoundingClientRect());
+    expect(`no message at ${size}%%`, shown().includes(" more."));
+    expect(`the message leaves the header at ${size}%%`, box.top >= bar.top && box.bottom <= bar.bottom && box.right <= innerWidth && box.left >= sidebarToggle.getBoundingClientRect().right);
+    expect(`the message moves the page at ${size}%%`, bar.height === height);
+    expect(`the message is cut off at ${size}%%`, pickupEl.scrollHeight <= pickupEl.clientHeight + 1);
+  }
+  applySetting.textSize("100");
+  const ready = [...document.querySelectorAll("iframe, [data-src]")].map((el) => el.src || el.dataset.src);
+  expect("a video starts by itself", !ready.some((src) => /autoplay=1/.test(src)));
+  selectedSlot = realSlot;
+  lastData = real;
+  resetPickups();
+  renderAll();
+  return JSON.stringify(problems);
+})()"""
+
+BREAK_SOUND = """(() => {
+  const real = window.AudioContext;
+  window.soundErrors = [];
+  addEventListener("unhandledrejection", (event) => soundErrors.push(String(event.reason)));
+  const fail = () => Promise.reject(new Error("no sound"));
+  const quiet = () => Promise.resolve();
+  const stop = () => { throw new Error("no sound"); };
+  const kinds = [
+    stop,
+    function () { return { state: "suspended", resume: fail, close: fail }; },
+    function () { return { state: "suspended", resume: quiet, close: stop }; },
+    function () { return { state: "running", resume: quiet, close: fail, createGain: stop }; },
+    function () { return { state: "running", resume: stop, close: quiet }; },
+  ];
+  const tries = kinds.map((kind) => { window.AudioContext = kind; return playPickupSound(); });
+  window.AudioContext = undefined;
+  tries.push(playPickupSound());
+  window.AudioContext = real;
+  Promise.allSettled(tries).then((done) => setTimeout(() => {
+    window.soundDone = done.filter(({ status }) => status === "rejected").length + soundErrors.length;
+  }, 100));
+})()"""
+
+START_SOUND = "window.testSound = new AudioContext(); null"
+
 OPEN_LICENSES = 'location.hash = "#/settings"; showPage(); document.getElementById("licenses").click(); null'
 
 
 def synthetic_save() -> bytes:
     data = bytearray(0xA00484 + 10)
-    data[0] = data[0xA00484] = 1
+    data[:4] = b"BND4"
+    data[0x48:0x50] = (0x100010).to_bytes(8, "little")
+    data[0xA00484] = 1
     return bytes(data)
 
 
@@ -454,6 +566,115 @@ def check_endings(window: webview.Window, steam: dict[str, bool], folder: Path) 
     return problems
 
 
+def pick_in_windows_dialog(window: webview.Window, answer: str | None) -> None:
+    user32 = ctypes.windll.user32
+    user32.GetWindow.restype = user32.SendDlgItemMessageW.restype = ctypes.c_void_p
+    owner = ctypes.c_void_p(window.native.Handle.ToInt64())
+    dialogs: list[int] = []
+
+    def opened() -> bool:
+        found = user32.GetWindow(owner, 6)
+        if found and found != owner.value and user32.IsWindowVisible(ctypes.c_void_p(found)):
+            dialogs.append(found)
+        return bool(dialogs)
+
+    wait_until(opened)
+    assert dialogs, "the file picker never opened"
+    dialog = ctypes.c_void_p(dialogs[0])
+    assert window.evaluate_js("1 + 1") == 2, "the page froze while the picker was open"
+    time.sleep(1)
+    if answer is not None:
+        user32.SetDlgItemTextW(dialog, 0x47C, answer)
+    user32.PostMessageW(dialog, 0x111, 1 if answer is not None else 2, None)
+
+
+WINDOWS = hasattr(ctypes, "windll")
+
+
+def keep_on_top(window: webview.Window, on: bool) -> None:
+    if WINDOWS:
+        from webview.platforms.winforms import Func, Type
+
+        window.native.Invoke(Func[Type](lambda: setattr(window, "on_top", on)))
+    else:
+        window.on_top = on
+
+
+def check_picker(window: webview.Window, folder: Path) -> list[str]:
+    save = folder / "picked.sl2"
+    save.write_bytes(synthetic_save())
+    wrong = folder / "wrong.sl2"
+    wrong.write_bytes(b"not a save")
+    before = save.read_bytes()
+    problems: list[str] = []
+    asked: list[dict] = []
+    answers: list[str | None] = []
+    release = threading.Event()
+    real = window.create_file_dialog
+
+    def dialog(**options) -> tuple[str, ...] | None:
+        asked.append(options)
+        if WINDOWS:
+            return real(**options)
+        release.wait(20)
+        return (answers[-1],) if answers[-1] else None
+
+    def expect(what: str, check: str) -> None:
+        wait_until(lambda: window.evaluate_js(f"Boolean({check})"))
+        if not window.evaluate_js(f"Boolean({check})"):
+            problems.append(f"save picker: {what}")
+
+    def pick(button: str, answer: str | None) -> None:
+        asked.clear()
+        answers.append(answer)
+        release.clear()
+        window.evaluate_js(f"{button}.click(); {button}.click(); null")
+        wait_until(lambda: asked)
+        window.evaluate_js("post('/api/save-picker', {}); null")
+        if WINDOWS:
+            pick_in_windows_dialog(window, answer)
+        else:
+            time.sleep(0.5)
+            release.set()
+        expect("it never closed", "!choosingSave")
+        if len(asked) != 1:
+            problems.append(f"save picker: it opened {len(asked)} times")
+
+    def chosen() -> str:
+        return app_settings.load().get("savePath", "")
+
+    window.create_file_dialog = dialog
+    keep_on_top(window, True)
+    message = "document.querySelector('[data-page=settings] .save-message').textContent"
+    used = "document.getElementById('save-used').textContent"
+    window.evaluate_js("location.hash = '#/settings'; showPage(); null")
+    expect("the text box shows in the app", "chooseButton.checkVisibility() && !pathForm.checkVisibility()")
+    pick("chooseButton", None)
+    if chosen() or window.evaluate_js(message):
+        problems.append("save picker: canceling changed something")
+    pick("chooseButton", str(save))
+    expect("a good save isn't used", f"{used} === 'Using the save you chose.' && {message}.startsWith('Saved.')")
+    if not chosen() or not Path(chosen()).samefile(save) or save.read_bytes() != before:
+        problems.append("save picker: the wrong save is in use, or it changed")
+    kept = chosen()
+    pick("chooseButton", str(wrong))
+    expect("a wrong file isn't refused", f"{message}.endsWith('Nothing was changed.')")
+    if chosen() != kept:
+        problems.append("save picker: a wrong file replaced the save")
+    window.evaluate_js("findButton.focus(); findButton.click(); null")
+    expect("it can't go back to finding the save", "!findButton.checkVisibility() && document.activeElement === chooseButton")
+    if chosen():
+        problems.append("save picker: the chosen save is still in use")
+    tracker.save_problem = app_settings.save_path(), "unreadable"
+    expect("no warning", "saveProblemBox.checkVisibility()")
+    pick("saveProblemBox.querySelector('button')", None)
+    tracker.save_problem = None
+    expect("the warning stayed", "!saveProblemBox.checkVisibility()")
+    keep_on_top(window, False)
+    window.create_file_dialog = real
+    return problems
+
+
 def check_save_problems(window: webview.Window, folder: Path) -> list[str]:
     save = app_settings.save_path()
     shown = "saveProblemBox.checkVisibility() && saveProblemBox.textContent.includes(%s)"
@@ -468,9 +689,10 @@ def check_save_problems(window: webview.Window, folder: Path) -> list[str]:
     for kind, text in (("unreadable", "can't read your save"), ("missing", "is missing")):
         tracker.save_problem = save, kind
         expect(f"{kind}: no warning, or the progress is gone", shown % json.dumps(text) + kept)
-        window.evaluate_js("saveProblemBox.querySelector('a').click(); null")
-        expect(f"{kind}: the link didn't open the save location",
+        window.evaluate_js("showSaveInfo({ canPickSave: false }); saveProblemBox.querySelector('button').click(); null")
+        expect(f"{kind}: the button didn't open the save location without an app window",
                "openPage === 'settings' && document.activeElement === pathInput")
+        window.evaluate_js("loadSaveInfo(); null")
         tracker.save_problem = None
         expect(f"{kind}: the warning stayed", "!saveProblemBox.checkVisibility()" + kept)
     controls = "[...document.querySelectorAll('#slot-names input, #endings .ending:not(.locked) input')]"
@@ -532,6 +754,9 @@ def main() -> None:
             steam["Shura"] = True
         return {name: value for name, value in steam.items() if name != "fires during an edit"}
 
+    from SekiroApp import allow_sound
+
+    allow_sound({"pickupSound": "on"})
     with tempfile.TemporaryDirectory() as folder:
         save = Path(folder) / "S0000.sl2"
         save.write_bytes(synthetic_save())
@@ -562,6 +787,20 @@ def main() -> None:
                     problems += json.loads(window.evaluate_js(CHECK_FINDER))
                     problems += json.loads(window.evaluate_js(CHECK_SKILLS))
                     problems += check_endings(window, steam, Path(folder))
+                    problems += check_picker(window, Path(folder))
+                    for width in (480, 464):
+                        window.resize(width, 400)
+                        wait_until(lambda: window.evaluate_js("innerWidth") <= width)
+                        problems += json.loads(window.evaluate_js(CHECK_PICKUPS % {"width": width}))
+                    window.resize(800, 600)
+                    window.evaluate_js(BREAK_SOUND)
+                    wait_until(lambda: window.evaluate_js("window.soundDone !== undefined"))
+                    if window.evaluate_js("window.soundDone") != 0:
+                        problems.append("the new item sound throws an error")
+                    window.evaluate_js(START_SOUND)
+                    wait_until(lambda: window.evaluate_js("testSound.state === 'running'"))
+                    if not window.evaluate_js("testSound.state === 'running'"):
+                        problems.append("the new item sound needs a click first")
                     problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)

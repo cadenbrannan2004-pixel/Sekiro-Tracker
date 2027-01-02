@@ -199,49 +199,79 @@ for (const input of sectionToggles) {
 }
 
 const pathInput = document.getElementById("save-path");
-const pathMessage = document.getElementById("save-path-message");
-let savedPath = null;
-let shownPath = "";
-let pathUnconfirmed = false;
-let latestPathEdit = null;
+const pathForm = document.getElementById("save-path-form");
+const chooseButton = document.getElementById("choose-save");
+const findButton = document.getElementById("find-save");
+const saveWhere = document.getElementById("save-where");
+const pickerWait = 400;
+let canPickSave = null;
+let choosingSave = false;
 
-function showPathMessage(text, cls) {
-  pathMessage.textContent = text;
-  pathMessage.className = `path-message ${cls || ""}`;
+function showSaveMessage(text = "", cls = "") {
+  for (const line of document.querySelectorAll(".save-message")) {
+    line.textContent = text;
+    line.className = `path-message save-message ${cls}`;
+  }
 }
 
-const pathName = () => savedPath || "the automatic location";
-
-function showSavedPath(info) {
-  savedPath = info.savePath;
-  if (pathInput.value === shownPath) pathInput.value = shownPath = savedPath;
-  pathInput.placeholder = info.detectedSavePath || "No save found automatically";
-  if (pathUnconfirmed) showPathMessage(`The tracker is using ${pathName()}.`);
+function showSaveInfo(info) {
+  const path = info.savePath || info.detectedSavePath;
+  const found = path ? "Using the save the tracker found." : "No Sekiro save was found.";
+  setText("save-used", info.savePath ? "Using the save you chose." : found);
+  saveWhere.hidden = !path;
+  saveWhere.querySelector("p").textContent = path;
+  canPickSave = info.canPickSave;
+  chooseButton.hidden = !canPickSave;
+  pathForm.hidden = canPickSave;
+  const hadFocus = document.activeElement === findButton;
+  findButton.hidden = !info.savePath;
+  if (hadFocus && findButton.hidden) (canPickSave ? chooseButton : pathInput).focus();
 }
 
-fetch("/api/settings").then((res) => res.json()).then(showSavedPath).catch(() => {});
+const loadSaveInfo = () => fetch("/api/settings").then((res) => res.json()).then(showSaveInfo).catch(() => {});
 
-document.getElementById("save-path-form").addEventListener("submit", async (event) => {
+loadSaveInfo();
+
+async function finishSave({ ok, unknown, reason }) {
+  resetPickups();
+  if (ok) showSaveMessage("Saved. Your progress will update in a moment.", "ok");
+  else showSaveMessage(unknown ? `Couldn't confirm the change. ${reason}` : `${reason} Nothing was changed.`, "error");
+  await loadSaveInfo();
+  if (ok) setTimeout(poller.refresh, 1500);
+}
+
+async function useSave(savePath) {
+  resetPickups();
+  showSaveMessage();
+  const result = await post("/api/settings", { savePath });
+  if (result.ok) pathInput.value = "";
+  await finishSave(result);
+}
+
+const readPicker = () => fetch("/api/save-picker", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+  .then(async (res) => ({ ok: res.ok, body: await res.json() }))
+  .catch(() => ({ ok: false, unknown: true, reason: "The tracker isn't responding." }));
+
+async function chooseSave() {
+  if (choosingSave) return;
+  choosingSave = true;
+  resetPickups();
+  showSaveMessage();
+  let result = await post("/api/save-picker", {});
+  while (result.ok && result.body.open) {
+    await new Promise((resolve) => setTimeout(resolve, pickerWait));
+    result = await readPicker();
+  }
+  choosingSave = false;
+  if (!result.ok || result.body.saved) await finishSave(result);
+  else if (result.body.error) await finishSave({ ok: false, reason: `${result.body.error}.` });
+}
+
+chooseButton.addEventListener("click", chooseSave);
+findButton.addEventListener("click", () => useSave(""));
+pathForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  const submitted = pathInput.value;
-  const edit = latestPathEdit = {};
-  const { ok, unknown, body, reason } = await post("/api/settings", { savePath: submitted });
-  if (ok) savedPath = submitted.trim().replace(/^"|"$/g, "");
-  if (latestPathEdit !== edit) return;
-  pathUnconfirmed = Boolean(unknown);
-  if (unknown) {
-    shownPath = submitted;
-    showPathMessage(`Couldn't confirm that ${submitted.trim() || "the automatic location"} was saved. ${reason} Checking which file is in use…`, "error");
-    return;
-  }
-  if (!ok) {
-    const current = savedPath === null ? "" : ` Still using ${pathName()}.`;
-    showPathMessage(`Not saved. ${body.error ? `${body.error}.` : reason}${current}`, "error");
-    return;
-  }
-  if (pathInput.value === submitted) pathInput.value = shownPath = savedPath;
-  showPathMessage(savedPath ? `Saved. Switching to ${savedPath}…` : "Saved. Finding your save automatically…", "ok");
-  setTimeout(poller.refresh, 1500);
+  if (pathInput.value.trim()) useSave(pathInput.value);
 });
 
 document.getElementById("reset-settings").addEventListener("click", async () => {
@@ -1377,6 +1407,7 @@ function renderView() {
   const slots = lastData.slots || {};
   const ids = Object.keys(slots);
   if (ids.length && !(selectedSlot in slots)) selectedSlot = ids[0];
+  if (!pickups.isFor(pickupKey())) resetPickups();
   renderSaveProblem();
   renderTabs(slots);
   renderQuestion(slots);
@@ -1464,11 +1495,16 @@ function renderSaveProblem() {
   const hadFocus = saveProblemBox.contains(document.activeElement);
   saveProblemBox.hidden = !problem;
   line.innerHTML = text;
+  saveProblemBox.querySelector(".save-message").textContent = "";
   if (!problem && hadFocus) focusPage();
 }
 
-saveProblemBox.querySelector("a").addEventListener("click", (event) => {
-  event.preventDefault();
+saveProblemBox.querySelector("button").addEventListener("click", async () => {
+  if (canPickSave === null) await loadSaveInfo();
+  if (canPickSave) {
+    chooseSave();
+    return;
+  }
   location.hash = "#/settings";
   showPage();
   pathInput.scrollIntoView({ block: "center" });
@@ -1493,6 +1529,80 @@ function renderConnected() {
   setStatus(`Watching ${lastData.save_file || "your save"}`, "ok", updated);
 }
 
+const PICKUP_MESSAGE_MS = 6000;
+const pickupEl = document.getElementById("pickup");
+const pickupNews = document.getElementById("pickup-news");
+const pickups = createPickups();
+let pickupsShown = 0;
+
+function clearPickup() {
+  clearTimeout(pickupEl.timer);
+  pickupEl.textContent = pickupNews.textContent = "";
+  pickupsShown = 0;
+}
+
+function resetPickups() {
+  pickups.reset();
+  clearPickup();
+}
+
+function pickupKey() {
+  const character = characterIn(selectedSlot);
+  const slot = lastData?.slots?.[selectedSlot];
+  const readable = slot?.report && character && !character.ask && canEdit() && !lastData.save_problem && !choosingSave;
+  return readable ? `${character.id}:${slot.stats?.ng_plus}` : null;
+}
+
+function notePickups() {
+  const key = pickupKey();
+  if (!key) return;
+  const now = progressOf(lastData.slots[selectedSlot].report);
+  const finds = pickups.read(key, now);
+  if (!finds.length) return;
+  if (setting("pickupSound", "off") === "on") playPickupSound();
+  if (setting("pickupMessage", "on") === "off") return;
+  clearTimeout(pickupEl.timer);
+  pickupEl.textContent = pickupText(finds, now, pickupsShown);
+  pickupNews.textContent = pickupText(finds, now);
+  pickupsShown += finds.length;
+  pickupEl.timer = setTimeout(clearPickup, PICKUP_MESSAGE_MS);
+}
+
+async function playPickupSound() {
+  let audio = null;
+  const close = async () => {
+    try {
+      await audio?.close();
+    } catch {}
+  };
+  try {
+    audio = new AudioContext();
+    await Promise.race([audio.resume(), new Promise((done) => setTimeout(done, 500))]);
+    if (audio.state !== "running") {
+      await close();
+      return;
+    }
+    const volume = audio.createGain();
+    volume.connect(audio.destination);
+    volume.gain.setValueAtTime(0, audio.currentTime);
+    volume.gain.linearRampToValueAtTime(0.12, audio.currentTime + 0.02);
+    volume.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.9);
+    const tone = audio.createOscillator();
+    tone.frequency.setValueAtTime(587, audio.currentTime);
+    tone.frequency.setValueAtTime(880, audio.currentTime + 0.12);
+    tone.connect(volume);
+    tone.onended = close;
+    tone.start();
+    tone.stop(audio.currentTime + 0.9);
+  } catch {
+    await close();
+  }
+}
+
+document.getElementById("pickup-sound").addEventListener("change", (event) => {
+  if (event.target.checked) playPickupSound();
+});
+
 async function readState() {
   try {
     const res = await fetch("/api/state", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
@@ -1504,12 +1614,14 @@ async function readState() {
 
 function applyState(result) {
   connected = Boolean(result?.ok);
+  if (!connected) resetPickups();
   if (result && syncAfterPoll) syncSaved();
   if (!result) setStatus("The tracker stopped responding. Close it and open it again.", "error");
   else if (connected) {
     lastData = result.body;
     renderConnected();
     renderAll();
+    notePickups();
   } else {
     setStatus(result.body.error ? `${result.body.error}.` : "The tracker had a problem. Close it and open it again.", "error");
   }
@@ -1536,7 +1648,7 @@ function syncSaved() {
     .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
     .then((info) => {
       if (postsStarted !== started) return;
-      showSavedPath(info);
+      showSaveInfo(info);
       for (const [key, apply] of Object.entries(applySetting)) apply(savedSettings[key] = info.settings[key]);
       renderAll();
     })

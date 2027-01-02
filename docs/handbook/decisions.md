@@ -160,13 +160,29 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - What changes for players comes first. Code names, test internals, and long explanations stay out. What wasn't tested is still said.
 - The rule is in [AGENTS.md](../../AGENTS.md), [CONTRIBUTING.md](../../CONTRIBUTING.md#what-your-pull-request-needs), and the PR template.
 
+**Say what was just saved.** Approved by the owner on 2027-01-01.
+
+- A short message appears for a few seconds when the selected character gets something new, such as "Prayer Bead found, 12 of 40. And 3 more." It is on by default.
+- It takes the place of the save status in the header, so it never covers a control or moves the page. A screen reader reads only the newest find.
+- It covers Prayer Beads, Gourd Seeds, Prosthetic Tools, Esoteric Texts, Ninjutsu and bosses beaten this run. Idols and materials are left out because they change too often.
+- It says nothing on the first read, after switching characters or saves, when New Game+ begins, or after a failed refresh or a missing save. It never announces the same thing twice for a character while the app is open.
+- A soft sound can play at the same moment. It is off by default, and the page makes the tone itself, so there is no sound file or license.
+
 **Say when the save is missing or can't be read.** Approved by the owner.
 
-- "No save found" and "still reading it" are separate messages. The first links to the save location in Settings.
+- "No save found" and "still reading it" are separate messages. The first has a button to choose the save.
 - If the save stops being readable, a warning says progress may be out of date, and the last good progress stays on the page. It clears on the next good read.
 - It appears only after three failed reads in a row, because the game may be in the middle of saving.
 - If the save is gone, old progress stays only when that exact save was the last one read since the tracker started. If the save was found automatically, it must also belong to the active Steam account, when that is known. Names, answers, and ending ticks can't be changed until the save is found. A name the player already typed is kept and saved then.
-- The warning never shows the save's location or the Steam ID. Settings still shows the location, because the player chooses it there.
+- The warning never shows the save's location or the Steam ID. Settings shows the location only after the player opens **Show where it is**.
+
+**The player picks the save file instead of typing its location.** The owner asked for this on 2027-01-01.
+
+- **Choose save file** opens the computer's file picker in the Sekiro save folder, or in the home folder if that doesn't exist. Picking a file uses it at once.
+- The tracker checks that the file is a readable Sekiro save first. If it isn't, the page says so and keeps the current save. Canceling changes nothing.
+- **Find it automatically** goes back to the save the tracker finds.
+- The button in the missing save message opens the same picker.
+- A normal browser can't open the picker, so without an app window Settings keeps a text box.
 
 **Settings the owner approved on 2027-01-01**, in this order. Each one is its own small PR.
 

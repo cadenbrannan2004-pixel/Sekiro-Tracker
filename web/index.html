@@ -30,6 +30,7 @@
   <a id="skip-link" class="skip-link button" href="#main">Skip to content</a>
 
   <div id="notice" class="notice" role="alert"></div>
+  <p id="pickup-news" role="status"></p>
 
   <header class="topbar">
     <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="sidebar" aria-label="Sidebar">
@@ -37,6 +38,7 @@
     </button>
     <h1>Sekiro Tracker</h1>
     <span id="status" class="status" aria-live="polite"><span><span id="status-text">Loading…</span><span id="status-age" aria-live="off"></span></span></span>
+    <span id="pickup" class="pickup" aria-hidden="true"></span>
   </header>
 
   <nav id="sidebar" class="sidebar" aria-label="Categories">
@@ -73,7 +75,8 @@
 
     <section id="save-problem" class="question save-problem" aria-label="Save file" hidden>
       <p role="status"></p>
-      <div class="answers"><a class="button plain" href="#/settings">Choose your save file</a></div>
+      <div class="answers"><button type="button" class="button plain">Choose your save file</button></div>
+      <p class="path-message save-message" role="status"></p>
     </section>
 
     <div id="slot-tabs" class="slot-tabs" role="group" aria-label="Characters"></div>
@@ -367,6 +370,19 @@
         <input class="switch" type="checkbox" role="switch" data-setting="hideCollected" data-default="off">
       </label>
       <label class="switch-row">
+        <span>Check the save every<small>Slower is easier on your PC</small></span>
+        <select class="setting-select" data-setting="refresh" data-default="3">
+          <option value="1">1 second</option>
+          <option value="3">3 seconds</option>
+          <option value="5">5 seconds</option>
+          <option value="10">10 seconds</option>
+        </select>
+      </label>
+
+      <div class="panel-head sub-head">
+        <h3>New Items</h3>
+      </div>
+      <label class="switch-row">
         <span>"New this session" highlight</span>
         <select class="setting-select" data-setting="newHighlight" data-default="seen">
           <option value="seen">Until you point at it</option>
@@ -376,13 +392,12 @@
         </select>
       </label>
       <label class="switch-row">
-        <span>Check the save every<small>Slower is easier on your PC</small></span>
-        <select class="setting-select" data-setting="refresh" data-default="3">
-          <option value="1">1 second</option>
-          <option value="3">3 seconds</option>
-          <option value="5">5 seconds</option>
-          <option value="10">10 seconds</option>
-        </select>
+        <span>New item message<small>Says what you just got.</small></span>
+        <input class="switch" type="checkbox" role="switch" data-setting="pickupMessage" data-default="on">
+      </label>
+      <label class="switch-row">
+        <span>New item sound<small>Plays a soft sound when you get something.</small></span>
+        <input id="pickup-sound" class="switch" type="checkbox" role="switch" data-setting="pickupSound" data-default="off">
       </label>
 
       <div class="panel-head sub-head">
@@ -420,12 +435,20 @@
       <div class="panel-head sub-head">
         <h3>Save File</h3>
       </div>
-      <p class="panel-note">Leave this blank to find your save automatically. To use another save, paste the full location of its S0000.sl2 file.</p>
-      <form id="save-path-form" class="path-row">
-        <input id="save-path" type="text" autocomplete="off" spellcheck="false" aria-label="Save file location">
-        <button type="submit" class="button">Save</button>
+      <p id="save-used" class="panel-note" role="status"></p>
+      <div class="save-buttons">
+        <button id="choose-save" type="button" class="button" hidden>Choose save file</button>
+        <button id="find-save" type="button" class="button plain" hidden>Find it automatically</button>
+      </div>
+      <form id="save-path-form" class="path-row" hidden>
+        <input id="save-path" type="text" autocomplete="off" spellcheck="false" placeholder="Location of your S0000.sl2 file" aria-label="Save file location">
+        <button type="submit" class="button">Use this save</button>
       </form>
-      <p id="save-path-message" class="path-message" aria-live="polite"></p>
+      <p class="path-message save-message" role="status"></p>
+      <details id="save-where" class="save-where" hidden>
+        <summary>Show where it is</summary>
+        <p class="path-message"></p>
+      </details>
 
       <div class="panel-head sub-head">
         <h3>Save Names</h3>
@@ -456,6 +479,7 @@
   <script src="poll.js"></script>
   <script src="material_text.js"></script>
   <script src="links.js"></script>
+  <script src="pickups.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
