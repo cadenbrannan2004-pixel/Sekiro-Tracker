@@ -1106,6 +1106,7 @@ const findResults = document.getElementById("find-results");
 let hereId = null;
 let found = [];
 let foundAt = 0;
+let shownOptions = "";
 
 function findable() {
   const report = lastData?.slots?.[selectedSlot]?.report ?? {};
@@ -1141,29 +1142,58 @@ function findItems(query) {
   return [...matches.filter(({ name }) => has(name)), ...matches.filter(({ name }) => !has(name))];
 }
 
-function renderFinder() {
+function renderFinder(fresh = false) {
   findOpen.hidden = !findBox.hidden || !findable().length;
   if (findBox.hidden) return;
   const searching = Boolean(plain(findInput.value).trim());
+  const selected = found[foundAt]?.id;
   found = findItems(findInput.value);
-  foundAt = Math.min(foundAt, Math.max(found.length - 1, 0));
-  findResults.innerHTML = found.map((item, i) =>
-    `<li id="find-${i}" role="option" aria-selected="${i === foundAt}"><span>${esc(item.name)}<small>${esc(item.kind)} · ${esc(item.place)}</small></span>` +
+  foundAt = fresh ? 0 : found.findIndex(({ id }) => id === selected);
+  const options = found.map((item, i) =>
+    `<li id="find-${i}" role="option"><span>${esc(item.name)}<small>${esc(item.kind)} · ${esc(item.place)}</small></span>` +
     `<span class="find-status">${esc(item.label)}</span></li>`).join("") ||
     `<li role="option" aria-disabled="true" aria-selected="false">Nothing found</li>`;
   findResults.hidden = !searching;
   findInput.setAttribute("aria-expanded", searching);
-  if (searching && found.length) findInput.setAttribute("aria-activedescendant", `find-${foundAt}`);
-  else findInput.removeAttribute("aria-activedescendant");
+  const changed = options !== shownOptions;
+  if (changed) {
+    const { scrollTop } = findResults;
+    findResults.innerHTML = shownOptions = options;
+    findResults.scrollTop = fresh ? 0 : scrollTop;
+  }
+  fitResults(fresh);
+  if (changed || fresh) selectFound();
   setText("find-count", !searching ? "" : found.length ? `${found.length} found` : "Nothing found");
+}
+
+function fitResults(moveBox = false) {
+  if (findResults.hidden) return;
+  const scale = setting("textSize", "100") / 100;
+  const notice = parseFloat(root.style.getPropertyValue("--notice")) || 0;
+  const below = () => innerHeight / scale - notice - findBox.getBoundingClientRect().bottom / (root.currentCSSZoom ?? 1) - 12;
+  const covered = findBox.getBoundingClientRect().top < topbar.getBoundingClientRect().bottom;
+  if (moveBox && (covered || below() < 160)) findBox.scrollIntoView({ block: "start" });
+  findResults.style.maxHeight = `${Math.min(300, Math.max(80, below()))}px`;
+}
+
+function selectFound() {
+  for (const option of findResults.querySelectorAll("li[id]")) option.setAttribute("aria-selected", option.id === `find-${foundAt}`);
+  const option = document.getElementById(`find-${foundAt}`);
+  if (!option || findResults.hidden) {
+    findInput.removeAttribute("aria-activedescendant");
+    return;
+  }
+  findInput.setAttribute("aria-activedescendant", option.id);
+  const end = option.offsetTop + option.offsetHeight + 4 - findResults.clientHeight;
+  findResults.scrollTop = Math.max(Math.min(findResults.scrollTop, option.offsetTop - 4), end);
 }
 
 function openFinder(open) {
   findBox.hidden = !open;
+  if (open) findInput.focus();
   findInput.value = "";
   findResults.hidden = true;
-  foundAt = 0;
-  renderFinder();
+  renderFinder(true);
 }
 
 function pickFound(item) {
@@ -1187,14 +1217,10 @@ function markHere() {
   target.tabIndex = -1;
 }
 
-findOpen.addEventListener("click", () => {
-  openFinder(true);
-  findInput.focus();
-});
-findInput.addEventListener("input", () => {
-  foundAt = 0;
-  renderFinder();
-});
+findOpen.addEventListener("click", () => openFinder(true));
+findInput.addEventListener("input", () => renderFinder(true));
+addEventListener("resize", () => fitResults());
+addEventListener("scroll", () => fitResults(), { passive: true });
 finder.addEventListener("keydown", (event) => {
   if (findBox.hidden || event.isComposing) return;
   const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
@@ -1203,9 +1229,9 @@ finder.addEventListener("keydown", (event) => {
     findOpen.focus();
   } else if (event.key === "Enter") pickFound(found[foundAt]);
   else if (step && found.length) {
-    foundAt = (foundAt + step + found.length) % found.length;
-    renderFinder();
-    document.getElementById(`find-${foundAt}`).scrollIntoView({ block: "nearest" });
+    foundAt = foundAt < 0 && step < 0 ? found.length - 1 : (foundAt + step + found.length) % found.length;
+    fitResults(true);
+    selectFound();
   } else return;
   event.preventDefault();
   event.stopPropagation();
