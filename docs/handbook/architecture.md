@@ -70,6 +70,8 @@ The release is treated as untrusted. Only a plain `vMAJOR.MINOR.PATCH` tag, a SH
 - `.old` is deleted only by the new version, once its window has loaded. A copy that is no longer the exe on disk refuses to update. The file may have changed because an update worked or because one failed, so the message sends the player to a failed update's steps first.
 - Redirects must stay on HTTPS. The host isn't checked, because GitHub has [moved its download host before](https://github.com/lleontor705/cortex-ia/pull/98) and a fixed list could block every later update. The checksum decides what is installed.
 
+Text size zooms the whole page. Width rules for cards are written in `em`, because Mac and Windows measure `px` differently on a zoomed page. The narrow layout starts at 900 pixels times the text size.
+
 **Only the app's own page can change anything.** Every request must name `127.0.0.1` or `localhost`. Every edit and install must also be JSON, come from the page's own address, and carry a random token made at each launch. A web page in the player's browser has none of these. Other pages can't show the tracker in a frame. That doesn't affect YouTube videos inside the tracker. [The Windows workflow](../../.github/workflows/windows.yml) builds the executable.
 
 ## Quick checks from the repository root
