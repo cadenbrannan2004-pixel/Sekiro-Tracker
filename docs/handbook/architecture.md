@@ -18,6 +18,8 @@ The save picker is in [save_picker.py](../../sekiro_tracker/save_picker.py). It 
 
 [pickups.js](../../web/pickups.js) compares two reads of the same character to find what is new, and remembers what each character already had while the app is open. New Game+ counts as a new start. If the sound is on when the app starts, Windows lets the page play it without a click. Otherwise the click that turns it on is enough. The Mac window already allows it.
 
+[spoilers.js](../../web/spoilers.js) works out what the selected character has reached and holds the words that give away each boss, area and ending. Any text with such a word is covered until that thing is reached or clicked. New text needs no extra step unless it uses a new name for one of them.
+
 ## Where state lives
 
 Source runs use the repository root. The packaged executable redirects persistent files to `%APPDATA%\SekiroTracker` and loads bundled web assets from the extraction directory.

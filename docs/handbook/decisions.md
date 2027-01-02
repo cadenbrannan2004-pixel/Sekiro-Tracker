@@ -58,6 +58,16 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - If the skills can't be read, the page says so and never shows 0 of 42.
 - It must not be released until the owner has run the [check on their own save](research.md#check-your-skills).
 
+**Hide spoilers is a setting, off by default.** Approved by the owner on 2027-01-01. It covers the names and tips of bosses, areas and endings the selected character hasn't reached. A click shows one until the tracker closes.
+
+- An area is reached when one of its idols is lit, or a bead, seed or boss there is done.
+- A boss is reached when this character has beaten it, when Steam or another character in the save has it, or when it is up next in an area already reached.
+- An ending is reached when Steam has it or all its steps are ticked.
+- In New Game+ every boss and area is reached. Endings keep their own rule.
+- Anything that can't be read stays hidden.
+- A tip, skill, text or route is covered when it names something not reached. Prosthetic tool names always show. Totals never change.
+- Search leaves hidden things out. The new item message only names bosses that were just beaten.
+
 **Light is the default theme.** In the owner's words: "the light mode should be the default mode when on first download and load up of the application." The app starts in light whatever the system uses, and Reset all settings goes back to light. A saved choice always wins. This replaces following the system theme.
 
 **No petals.** The owner asked for the falling petals to be removed completely. A settings file that still mentions them keeps working.
@@ -193,7 +203,7 @@ The bosses and idols in This Run stay per run, as the owner asked.
 5. Open on This Run or on the last page.
 6. A compact view with tighter rows.
 7. Back up and restore the player's own data. It never touches the game save.
-8. Window transparency, only if the app window supports it properly.
+8. Window transparency. The owner declined it later the same day, so it won't be built.
 
 Matching the PC's light or dark theme is not approved. The owner is thinking about custom pictures and moving things around, but nothing is approved there.
 

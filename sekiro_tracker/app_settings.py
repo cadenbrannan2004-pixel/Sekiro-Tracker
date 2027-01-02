@@ -12,6 +12,7 @@ CHOICES = {
     "theme": ("light", "dark"),
     "textSize": ("90", "100", "115", "130"),
     "hideCollected": ("on", "off"),
+    "hideSpoilers": ("on", "off"),
     "newHighlight": ("seen", "1m", "5m", "off"),
     "pickupMessage": ("on", "off"),
     "pickupSound": ("on", "off"),

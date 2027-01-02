@@ -21,6 +21,7 @@ def main() -> None:
         ["node", "tools/test_poll.js"],
         ["node", "tools/test_material_text.js"],
         ["node", "tools/test_pickups.js"],
+        ["node", "tools/test_spoilers.js"],
     ):
         print("+", *command, flush=True)
         subprocess.run(command, check=True)
