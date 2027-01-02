@@ -65,7 +65,6 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 - [ ] Approved on 2027-01-01. Choose the page the tracker opens on.
 - [ ] Approved on 2027-01-01. A compact view.
 - [ ] Approved on 2027-01-01. [Back up and restore](decisions.md#accepted-direction--2027-01-01). Built, waiting for the owner's review.
-- [ ] Approved on 2027-01-01. Window transparency, if the app window supports it.
 - [ ] Proposed. Try the [design scenario](decisions.md#proposed-design-test) with a player in the Windows app.
 - [ ] A "Keep on top" setting, and a window that remembers its size and position. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
 - [ ] Play time, sen, and unspent skill points on This Run. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
