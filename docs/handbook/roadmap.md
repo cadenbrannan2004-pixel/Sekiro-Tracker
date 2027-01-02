@@ -22,6 +22,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 - [ ] M2.2a · Research [character identity, slot reuse, and NG+ detection](character-identity.md). Research and comparison tool merged in [PR #16](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/16). [Live Windows checks](character-identity.md#live-windows-checks) are pending.
 - [x] M2.2b · Merged into `dev` in [PR #35](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/35), not yet tested on Windows. Separate accounts and characters, including deleted characters and reused slots.
 - [ ] M2.2c · The checklist part was approved on 2026-12-30, and is in `dev` with M2.2b. It copies existing checklists without losing them. Ticks [stay in New Game+](decisions.md#accepted-direction--2026-12-30). Defining playthrough ownership for anything else is still proposed.
+- [ ] Say when the save is missing or can't be read (H13). Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Waits for the owner.
 - [ ] M2.3 · H04 to H07 are fixed and merged, in [PR #19](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/19), [PR #21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21), and [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Addressing the remaining findings in the [issue register](issues.md) is proposed.
 
 **Done when** regression tests cover interrupted reads, slot reuse, account switches, concurrent updates, and NG+ behavior.
@@ -42,11 +43,11 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 **Done when** every achievement has a verified tracking method or a clearly labeled fallback. Unavailable evidence must remain distinguishable from incomplete progress.
 
-## M4 · Guides and resources — Tip review in dev, farming in progress, rest proposed
+## M4 · Guides and resources — Tip review and farming in dev, rest proposed
 
 - [x] Review every tip in the app against several wikis, with [verdicts and sources](tips.md). Merged into `dev` in [PR #38](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/38).
-- [ ] [Easier scale and Lapis Lazuli cards](decisions.md#accepted-direction--2027-01-01), and links from Farming to what can't be farmed. Approved on 2027-01-01 and on `feature/farming-guides`.
-- [ ] Farming routes for sen, skill XP, and the upgrade materials that can be farmed, in early, mid, and late game, plus where to find the rest. [Approved on 2026-12-31](decisions.md#accepted-direction--2026-12-31). The [routes](farming.md) and the page are on `feature/farming-guides`. Kept out of `dev` until the owner reports the Windows test.
+- [x] [Easier scale and Lapis Lazuli cards](decisions.md#accepted-direction--2027-01-01), and links from Farming to what can't be farmed. Merged into `dev` in [PR #43](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/43).
+- [x] Farming routes for sen, skill XP, and the upgrade materials that can be farmed, in early, mid, and late game, plus where to find the rest. [Approved on 2026-12-31](decisions.md#accepted-direction--2026-12-31). Merged into `dev` in [PR #43](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/43). Nobody has tried the [routes](farming.md) in the game for this project.
 - [ ] Pilot one owner-written boss strategy and one gear location.
 - [ ] Connect each guide to stable objective IDs, prerequisites, spoiler information, and optional timestamped video links.
 
@@ -56,6 +57,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 - [x] A [dashboard with a sidebar the player can hide](decisions.md#accepted-direction--2026-12-30), one page per category with its guides, and the current run as the home page. Merged in [PR #31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31).
 - [x] Add [videos and "See pictures" links](guide-links.md) for idols, ending steps, the story choice, bosses, and materials. Merged into `dev` in [PR #39](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/39).
+- [ ] Shorter, plainer text in the app. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). [PR #48](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/48) waits for the owner.
 - [ ] Proposed. Try the [design scenario](decisions.md#proposed-design-test) with a player in the Windows app.
 
 **Done when** a player can locate a missing item, use its guide, and confirm collection from that item's page, in a full or compact window.
@@ -70,7 +72,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 ## M7 · Distribution — v2.0.0 release prep started, rest proposed
 
 - [ ] Automate a tagged Windows build with a consistent version and release notes. Merged in [PR #21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21). Pull requests build and smoke-test the exe. The tag path, which creates a draft release, has not been run.
-- [ ] Approved on 2026-12-30. Prepare v2.0.0. Correct the public README without changing the owner's voice, and check the [release steps](releasing.md#windows-builds-and-releases). Tagging and publishing wait for the owner.
+- [ ] Approved on 2026-12-30. Prepare v2.0.0. Correct the public README without changing the owner's voice, and check the [release steps](releasing.md#windows-builds-and-releases). [PR #47](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/47) brings `dev` to `main`. Merging it, tagging, and publishing wait for the owner.
 - [x] Warn players on an old version, with an update button and a way to check by hand. Merged into `dev` in [PR #36](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/36). A real update still needs Windows.
 - [ ] Proposed. Test clean installation, updates, failure recovery, and preservation of user data.
 

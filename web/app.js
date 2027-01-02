@@ -1204,17 +1204,17 @@ let connected = false;
 const saveProblemBox = document.getElementById("save-problem");
 
 function saveProblemText() {
-  const old = lastData.waiting === undefined ? "This is the last progress the tracker read, so it may be out of date. " : "";
+  const old = lastData.waiting === undefined ? "Your progress here may be out of date. " : "";
   if (lastData.save_problem === "unreadable") {
     return {
       status: "Can't read your save",
       title: "The tracker can't read your save right now.",
-      detail: `${old}It will keep trying. If this message stays, restart the tracker or choose another save in Settings.`,
+      detail: `${old}If this message stays, restart the tracker or choose another save.`,
     };
   }
   return old
-    ? { status: "Save file missing", title: "Your save file is missing.", detail: `${old}If you moved the file, choose it again in Settings.` }
-    : { status: "No save found", title: "No Sekiro save was found.", detail: "Play until the game saves, such as by resting at an idol. If you already have a save, choose it in Settings." };
+    ? { status: "Save file missing", title: "Your save file is missing.", detail: `${old}If you moved it, choose it again.` }
+    : { status: "No save found", title: "No Sekiro save was found.", detail: "Rest at an idol in the game to make one, or choose the save you already have." };
 }
 
 function renderSaveProblem() {

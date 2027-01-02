@@ -69,7 +69,13 @@ No game files are modified. Everything is read-only
 
 ## Status
 
-Gourd seeds are finished, all 9 have their flags now! Next up is testing and a need for input over what should be added or changed in the final product. The old dashboard was working with MY save file, but I still need to try this new one in game so that's where the testing comes in. It has a sidebar you can hide, a page for each category with the video guides right next to the items, and your current run as the home page. It starts in light mode, but dark mode is in the settings! The newer parts (bosses, idols, achievements, and the lapis and carp scale counts) need the most testing. The executable and download process are done too, and screenshots will be added here in the readme.
+Gourd seeds are finished, all 9 have their flags now! Next up is testing and a need for input over what should be added or changed in the final product. The old dashboard was working with MY save file, but I still need to try this new one in game so that's where the testing comes in. It has a sidebar you can hide, a page for each category with the video guides right next to the items, and your current run as the home page. It starts in light mode, but dark mode is in the settings! The newer parts (bosses, idols, achievements, and the lapis and carp scale counts) need the most testing. The executable and download process are done too, and here are a few screenshots with made-up progress!
+
+![This Run, the home page](docs/screenshots/this-run.png)
+
+![Prayer beads by area](docs/screenshots/prayer-beads.png)
+
+![The endings checklists in dark mode](docs/screenshots/endings-dark.png)
 
 ## Want to help?
 
