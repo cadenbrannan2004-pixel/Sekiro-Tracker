@@ -49,11 +49,11 @@ Checked on 26 public snapshots, in both layouts. Nothing here is confirmed on th
 | --- | --- | --- | --- |
 | Play time, in seconds | `0x33F80` | [Two other projects](character-identity.md) read it as seconds. The snapshots run from 0 to 99 hours, and the progress in each fits. | High |
 | Sen held now | `0x344D0` | [Two](https://github.com/alfizari/Sekiro-Save-Editor/blob/b9b80e41bd94efe08cf6fc2613a6aae6e590720d/sekiro_save_editor_gui.py) [projects](https://github.com/harshit51290/Omnexa/blob/af636c058eee10a46b82c15b7793df8123ec0532/src/parsers/sekiro.rs) use it. The next number, `0x344D4`, looks like all the sen ever earned, because it is never lower and grows with play time. | High |
-| Unspent skill points | Item 1200 in the inventory | [Published game data](https://github.com/soulsmods/Paramdex/blob/ff7245e524329bc3eab00036723d2bd53384cedf/SDT/Names/EquipParamGoods.txt) names it "Skill points". The sum below fits every snapshot. | High |
+| Unspent skill points | Item 1200 in the inventory | [Published game data](https://github.com/soulsmods/Paramdex/blob/ff7245e524329bc3eab00036723d2bd53384cedf/SDT/Names/EquipParamGoods.txt) names it "Skill points". The sum below matches exactly in 24 of 26 snapshots. | High |
 
-**`0x345B4` is not skill points.** The tracker used to call it that, but never showed it. Its source labels it that way too. It holds the XP collected toward the next point, up to 20,001 in the snapshots.
+**`0x345B4` is not skill points.** The tracker used to call it that, but never showed it. Its source labels it that way too. It appears to be the XP collected toward the next point. It goes up to 20,001 in the snapshots, far more than the points anyone could hold. The sum below never uses it, so the sum doesn't confirm what it is.
 
-**The sum that proves it** — `0x345A8` counts every skill point ever earned. In 24 of the 26 snapshots, points earned minus item 1200 is exactly the cost of the tree skills the character owns. The other two are 10 and 20 points over. Attack upgrades from the Dancing Dragon Mask cost 5 each, which would explain both.
+**The sum behind item 1200** — `0x345A8` counts every skill point ever earned. In 24 of the 26 snapshots, points earned minus item 1200 is exactly the cost of the tree skills the character owns. The other two are 10 and 20 points over. Attack upgrades from the Dancing Dragon Mask cost 5 each, so they could explain both. Nobody has shown that those two characters bought any.
 
 A character with no points left has no item 1200, so that is a real 0. If the inventory can't be read, the number is unknown.
 
