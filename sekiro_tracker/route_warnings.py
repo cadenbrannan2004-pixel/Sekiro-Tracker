@@ -8,33 +8,30 @@ class RouteWarning:
 
 
 ONE_ROUTE = "Can be missed on one story route"
-OWL_LOSSES = (
-    "Fountainhead Palace, the other three endings, every Lapis Lazuli, seven boss achievements, "
-    "one gourd seed and eight prayer beads"
-)
 
 BOSS_NEEDS_REFUSAL = RouteWarning(
     ONE_ROUTE,
-    "If you side with Owl on the castle roof, the run ends with the Shura ending and you can't fight this boss until a "
-    f"later run. You'd also miss {OWL_LOSSES}.",
+    "Siding with Owl on the castle roof ends the run with the Shura ending. You'd miss this boss and the rest of the "
+    "story, including Fountainhead Palace, until a later run.",
 )
 
 BOSS_NEEDS_OWL = RouteWarning(
     "Only found on one story route",
-    "You only fight this boss if you side with Owl on the castle roof, and that ends the run with the Shura ending. "
-    f"You'd miss {OWL_LOSSES} until a later run.",
+    "You only fight this boss if you side with Owl on the castle roof and take the Shura ending. "
+    "You'd miss the rest of the story, including Fountainhead Palace, until a later run.",
 )
 
 OWL_FATHER = RouteWarning(
     f"{ONE_ROUTE}, or after a late boss",
-    "You lose this boss, the Purification ending and two prayer beads for the run if you side with Owl, or if you beat "
-    "the Divine Dragon before Emma gives you the Father's Bell Charm. Beat him before the dragon even if you have the "
-    "bell, because guides disagree on whether you can after.",
+    "Side with Owl, or beat the Divine Dragon without the Father's Bell Charm from Emma, and you lose this boss, the "
+    "Purification ending and two prayer beads for the run. Beat him before the dragon, because guides disagree on "
+    "whether you can after.",
 )
 
 SHURA_ENDING = RouteWarning(
     "This route gives up other things for the run",
-    f"This ending stops the run early, so you'd miss {OWL_LOSSES} until a later run.",
+    "This ending stops the run early. You'd miss the rest of the story, including Fountainhead Palace and the other "
+    "three endings, until a later run.",
 )
 
 SEVERANCE_ENDING = RouteWarning(
@@ -44,28 +41,30 @@ SEVERANCE_ENDING = RouteWarning(
 
 PURIFICATION_ENDING = RouteWarning(
     f"{ONE_ROUTE}, or after a late boss",
-    "You lose this ending, Owl (Father) and two prayer beads for the run if you side with Owl, or if you beat the Divine "
-    "Dragon before Emma gives you the Father's Bell Charm. Guides disagree on the order, so to be safe beat Lady "
-    "Butterfly before you use the bell, and Owl (Father) before the dragon.",
+    "Side with Owl, or beat the Divine Dragon without the Father's Bell Charm from Emma, and you lose this ending, Owl "
+    "(Father) and two prayer beads for the run. Guides disagree on the order, so beat Lady Butterfly before you use the "
+    "bell and Owl (Father) before the dragon.",
 )
 
 RETURN_ENDING = RouteWarning(
     f"{ONE_ROUTE}. Safest to finish before a late boss",
-    "Siding with Owl closes this ending for the run. Finish all of the Divine Child's steps before you beat the Divine "
-    "Dragon too, because nobody knows the exact cutoff.",
+    "Siding with Owl closes this ending for the run. Finish the Divine Child's steps before you beat the Divine Dragon, "
+    "because nobody knows the exact cutoff.",
 )
 
 FARMING_CHOICE = RouteWarning(
     "A story choice can close every late game route",
-    "If you side with Owl on the castle roof, the run ends with the Shura ending and none of the late game routes open. "
-    "Farm the mid game routes before you answer him.",
+    "Siding with Owl on the castle roof ends the run with the Shura ending, so no late game routes open. Farm the mid "
+    "game routes before you answer him.",
 )
 
 CHOICE_OPEN = RouteWarning(
     "A story choice decides the rest of this run",
-    "If you side with Owl on the castle roof, you fight Emma and Isshin Ashina, then the run ends with the Shura ending. "
-    f"You'd miss {OWL_LOSSES}. If you turn him down, you fight him and go on to Fountainhead Palace, but you can't fight "
-    "those two. The save only shows your answer once you beat the next boss.",
+    "If you side with Owl on the castle roof, you fight Emma and Isshin Ashina and get the Shura ending. "
+    "You'd miss Fountainhead Palace, the other three endings, every Lapis Lazuli, seven boss achievements, "
+    "one gourd seed and eight prayer beads until a later run. "
+    "If you refuse, you fight Owl and go on to Fountainhead Palace, but you miss Emma and Isshin Ashina. "
+    "The save only shows your answer once you beat the next boss.",
 )
 
 OWL_REFUSED = RouteWarning(

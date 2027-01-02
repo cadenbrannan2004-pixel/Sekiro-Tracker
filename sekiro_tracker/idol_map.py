@@ -62,9 +62,9 @@ AREAS = [
             Idol("Ashina Reservoir", 11120001),
             Idol("Near Secret Passage", 11120000),
         ),
-        note="When the castle is invaded, every idol here stops working except Abandoned Dungeon Entrance. "
-        "Walk back in from there and touch each one again. One guide says to beat the bosses there first. "
-        "Near Secret Passage may not open until after the Divine Dragon.",
+        note="When the castle is invaded, only Abandoned Dungeon Entrance still works here. "
+        "Walk in from there and touch the other idols again. One guide says to beat the bosses first. "
+        "Near Secret Passage may not open before the Divine Dragon.",
     ),
     Area(
         "dungeon",

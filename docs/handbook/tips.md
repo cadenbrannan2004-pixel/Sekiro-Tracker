@@ -16,7 +16,7 @@ Guides copy each other, so two sources agreeing is weaker than it looks. The mos
 
 - **Keep saved IDs.** Ending steps, bosses, and areas have IDs that never change with the text. Players' ticks are saved under the step ID.
 - **Use one name everywhere.** Bead regions come from one list in [bead_map.py](../../sekiro_tracker/bead_map.py), which also sets their order on the page. A region that isn't on it stops the app from starting.
-- **Say it once.** What siding with Owl costs is one text in [route_warnings.py](../../sekiro_tracker/route_warnings.py), used by every warning.
+- **Say it once.** The full list of what siding with Owl costs appears once, in the story choice on This Run. The other warnings in [route_warnings.py](../../sekiro_tracker/route_warnings.py) say it in a few words.
 - **Keep spoilers in opened text.** Regions say "First Invasion", "Final Invasion", and "Second Visit", which don't say what happens.
 
 ## Still disputed
@@ -194,13 +194,13 @@ The owner hasn't settled any of these.
 
 **What siding with Owl costs** — Two of the eight beads are in the second Hirata Estate, three are in Fountainhead Palace, and three come after the Divine Dragon. That count is ours.
 
-**Where the app differs from the review** — The gourd seed in Mibu Village is listed under Ashina Depths, like the bead there and the idols. Bead regions keep the invasion they belong to, except Shigekichi's. Near Secret Passage never shows as closed. A note says it may not open until after the Divine Dragon.
+**Where the app differs from the review** — The gourd seed in Mibu Village is listed under Ashina Depths, like the bead there and the idols. Bead regions keep the invasion they belong to, except Shigekichi's. Near Secret Passage never shows as closed. A note says it may not open before the Divine Dragon.
 
 ## Tips that are new
 
 | Where | Tip | Sources |
 | --- | --- | --- |
-| Prayer beads | If a miniboss in the castle or outskirts has left, look for the bead in the Offering Box at the Dilapidated Temple for 1,500 or 2,200 sen | [Fandom][fd-1], [Item notes][notes] |
+| Prayer beads | If a miniboss has left the castle or outskirts, buy the bead from the Offering Box at the Dilapidated Temple for 1,500 or 2,200 sen | [Fandom][fd-1], [Item notes][notes] |
 | Fountainhead Palace, on the areas page | Bring Kuro his items, let Emma help with the incense, then pray in the Wedding Cave in Ashina Depths | [Gamepressure][gp-7], [PowerPyx][px-1] |
 | Anything underwater | You can't dive until you beat the Corrupted Monk in Ashina Depths | [PowerPyx][px-5], [Gamepressure][gp-12], [Fandom][fd-17] |
 | Ninjutsu page | Bloodsmoke comes from Genichiro, Puppeteer from the Folding Screen Monkeys, and Bestowal from finishing the Headless Ape with the Mortal Blade | [PowerPyx][px-7], [Samurai Gamers][sg-5] |

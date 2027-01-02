@@ -277,7 +277,7 @@ ROUTES = [
         "A spear monk walks past the corner behind the idol. Backstab him and go back to rest.",
         ("Blue Spear Monk",),
         ("scrap-iron*", "scrap-magnetite*", "adamantite-scrap*", "gokans-sugar", "bulging-coin-purse"),
-        first="Get the Father's Bell Charm before you beat the Divine Dragon, with the Purification steps on the Endings page. Visit before the dragon too, because guides disagree on what still works after. Beat Juzou there, unlock this idol, and ring the Demon Bell.",
+        first="Follow the Purification steps on the Endings page to get the Father's Bell Charm, and visit before you beat the Divine Dragon. Beat Juzou there, unlock this idol, and ring the Demon Bell.",
         xp="880 each run", sen="132 each run", time="About 15 seconds",
     ),
     Route(
