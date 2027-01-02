@@ -38,6 +38,8 @@ The bosses and idols in This Run stay per run, as the owner asked.
 
 **The current run also shows areas and idols.** They sit with the run's bosses in one This Run section, with one closed line per area. The save shows idols found, not places visited, so an area without one says "No idols found yet", never "not reached" or "missed". An idol says it opens after a boss only when published sources support that, and an area or idol is cut off only when the save proves it. This is not shown as progress for Ashina Traveler, because its trigger is unknown.
 
+**A compact view for small windows.** Approved by the owner on 2027-01-01. It is off by default. It tightens the space around rows and cards and keeps the text the same size. Rows and buttons stay at least 24 pixels tall.
+
 **Hidden achievements keep their names.** Showing their names with the short descriptions is fine as it is.
 
 ## Accepted direction · 2026-12-30

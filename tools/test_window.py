@@ -136,6 +136,33 @@ CHECK_ITEM = """(() => {
   }).filter(([, ok]) => !ok).map(([what]) => what));
 })()"""
 
+CHECK_COMPACT = """(() => {
+  const problems = [];
+  const start = openPage;
+  const textSize = root.dataset.textSize;
+  const measure = (size) => pages.map(({ dataset: { page } }) => {
+    location.hash = `#/${page}`;
+    showPage();
+    const small = [...document.querySelectorAll(".page :is(.checklist li, .ending li, .switch-row, .tab, .farm-pick button), .sidebar a")]
+      .filter((el) => el.checkVisibility() && el.getBoundingClientRect().height < 24);
+    if (small.length) problems.push(`compact ${page}: too small to click at ${size}%: ${small[0].textContent}`);
+    return [page, root.scrollHeight];
+  });
+  for (const size of ["100", "90"]) {
+    root.dataset.textSize = size;
+    const normal = new Map(measure(size));
+    root.dataset.compact = "on";
+    for (const [page, height] of measure(size)) {
+      if (height > normal.get(page) || (page === "beads" && height === normal.get(page))) problems.push(`compact ${page}: it isn't shorter at ${size}%`);
+    }
+    delete root.dataset.compact;
+  }
+  if (textSize) root.dataset.textSize = textSize; else delete root.dataset.textSize;
+  location.hash = `#/${start}`;
+  showPage();
+  return JSON.stringify(problems);
+})()"""
+
 CHECK_BACK = """JSON.stringify(Object.entries({
   "Back didn't return to Farming": openPage === "farming" && location.hash === "#/farming",
   "Back lost the picked item": farmItem === "sen" && document.getElementById("farm-title").textContent === "Sen"
@@ -799,6 +826,7 @@ def main() -> None:
                     if not window.evaluate_js("testSound.state === 'running'"):
                         problems.append("the new item sound needs a click first")
                     problems += check_save_problems(window, Path(folder))
+                    problems += json.loads(window.evaluate_js(CHECK_COMPACT))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)
             finally:
