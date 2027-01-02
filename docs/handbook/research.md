@@ -30,6 +30,8 @@ A slot is a chain of sections. Each starts with a 32-byte header holding its ID,
 
 The reader follows the size of section 1002 to section 1003 and shifts all three lists by the difference. It checks both IDs and the size of section 1003, which is the same in both layouts. If any check fails, tools, upgrades, texts, ninjutsu, and held amounts are unknown, never zero. Event flags and stats sit before the part that moved, so they were not affected.
 
+The three lists are read once per character and remembered until the next character is read. Every tool, text, material, and boss item is then looked up in that one result.
+
 **Evidence** — The same 26 public snapshots, 17 in the older layout and 9 in the newer one:
 
 - Of the 16 with more than nine hours played, the 9 that showed no tools are all in the older layout. They now show 9 or 10 tools and between 3 and 30 upgrades.

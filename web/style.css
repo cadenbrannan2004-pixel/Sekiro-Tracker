@@ -864,9 +864,12 @@ footer {
   .regions { columns: 2; }
 }
 
+@container page (max-width: 880px) {
+  .stat-groups { flex-direction: column; }
+}
+
 @container page (max-width: 760px) {
   .columns { grid-template-columns: minmax(0, 1fr); }
-  .stat-groups { flex-direction: column; }
 }
 
 @container page (max-width: 608px) {
@@ -881,7 +884,7 @@ footer {
   .boss-cards { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 }
 
-@container page (max-width: 400px) {
+@container page (max-width: 430px) {
   .summary { grid-auto-flow: row; }
   .item-name { flex-basis: 110px; }
   .region-tag { flex-shrink: 1; }
