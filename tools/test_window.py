@@ -479,6 +479,16 @@ def check_backup(window: webview.Window, folder: Path) -> list[str]:
     expect("it doesn't say that a copy is damaged", "noticeEl.checkVisibility() && noticeEl.textContent.includes('its copy is damaged')")
     window.evaluate_js("noticeEl.querySelector('button')?.click(); poller.refresh(); null")
     expect("the message can't be dismissed", "!noticeEl.textContent")
+    rename("Kept")
+    files = {name: server.backup._content(path) for name, path in server.backup._paths(folder).items()}
+    rename("Mixed")
+    server.backup._held.pop(folder).close()
+    copy = json.dumps({"files": files, "sha256": server.backup._checksum(files)})
+    server.backup._write(folder / "restore_in_progress.json", copy)
+    window.evaluate_js("poller.refresh(); null")
+    expect("a restore that another copy left isn't put back", f"{message}.includes('your old data was put back') && {name} === 'Kept'")
+    expect("the page isn't ready again", "document.getElementById('area-castle') && endings.length && farming")
+    rename("")
     window.create_file_dialog = real
     return problems
 

@@ -31,7 +31,7 @@ For a chat without repository instructions, share this starting prompt.
 
 The owner chose continuing T3 chats to keep decisions together and give implementation an independent review. On 2027-01-01 the owner chose to use only these three chats, on their Mac. There is no separate UI design chat any more.
 
-- [Sekiro Tracker · Orchestration](t3-thread://v2/5b492888-302b-4851-8532-267dbec0d06f/44562eaf-a194-40c9-a4f1-385847f91753) coordinates all changes and decisions with the owner, assigns work, evaluates findings and reports results.
+- [Sekiro Tracker · Orchestration](t3-thread://v2/5b492888-302b-4851-8532-267dbec0d06f/3fe2e5df-2b90-4ed0-af0c-de1dab7294fe) coordinates all changes and decisions with the owner, assigns work, evaluates findings and reports results.
 - [Sekiro Tracker · Implementation](t3-thread://v2/5b492888-302b-4851-8532-267dbec0d06f/mcp:0e628309-f1f4-4bec-9408-cf156d1b7835) uses Opus 5.6 at medium effort for coding, interface design, tests, docs and fixes.
 - [Sekiro Tracker · Code and PR review](t3-thread://v2/5b492888-302b-4851-8532-267dbec0d06f/mcp:9d10e4a9-f47c-42ff-b003-124ae091bee7) uses Astra 6.3 to review each code change and every PR, report findings to the orchestrator and recheck fixes.
 

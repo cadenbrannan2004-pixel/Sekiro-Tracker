@@ -40,7 +40,7 @@ def watch(monkeypatch: pytest.MonkeyPatch, *between_polls: Callable[[], object])
             raise StopWatcher
         step()
 
-    monkeypatch.setattr(tracker.time, "sleep", sleep)
+    monkeypatch.setattr(tracker.read_again, "wait", sleep)
     with pytest.raises(StopWatcher):
         tracker.run()
 

@@ -72,7 +72,9 @@ Each file is written to a temporary `.tmp` file first. Git ignores both, because
 
 **The copy has a checksum** over all four files, and over which of them were missing. If it doesn't match, the copy is never used. At the next start it is renamed to `damaged_restore_copy_*.json` and kept, the tracker carries on with the data that is there, and it says so once.
 
-**Only the first copy of the app can back up, restore or undo.** It holds a lock on `tracker.lock` for as long as it runs. The system lets go of the lock when the app closes or crashes. Another copy leaves an unfinished restore alone and says "The tracker is already open. Use that window." It tries the lock again each time, so the copy started by an update takes over once the old one closes.
+**Only the first copy of the app can back up, restore or undo.** It holds a lock on `tracker.lock` for as long as it runs. The system lets go of the lock when the app closes or crashes. Another copy leaves an unfinished restore alone and says "The tracker is already open. Use that window." It tries the lock again each time, so the copy started by an update takes over once the old one closes. If the folder can't be locked at all, it says so instead.
+
+**A click never carries on past another copy's crashed restore.** If taking the lock finds one, the old data is put back and the click stops there. The page says so and reloads. For Undo restore, putting the data back is the undo, so the older undo copy stays. If the crashed restore's copy is damaged, the click only shows that message. Until the page has reloaded, later clicks stop too.
 
 **Totals under a folder number stay on the PC.** Older versions saved some totals under a folder's number, such as a date, instead of a Steam account. A backup leaves them out, a restore keeps them, and a backup file that has one is refused.
 

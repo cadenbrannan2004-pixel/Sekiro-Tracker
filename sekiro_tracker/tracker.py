@@ -89,6 +89,9 @@ def run():
 
     while True:
         interval = app_settings.refresh_seconds()
+        if read_again.is_set():
+            read_again.clear()
+            last_version = None
         try:
             current = app_settings.save_path()
             if current != save_path:
@@ -97,9 +100,6 @@ def run():
                 print(f"Watching: {save_path}")
             if save_path is None:
                 raise FileNotFoundError("no Sekiro save was found")
-            if read_again.is_set():
-                read_again.clear()
-                last_version = None
             last_version = update_snapshot(save_path, last_version)
             last_error, failed_reads, save_problem = None, 0, None
         except Exception as exc:
@@ -113,7 +113,7 @@ def run():
                 last_error = str(exc)
                 print(f"Could not update progress, will retry: {exc}")
 
-        time.sleep(interval)
+        read_again.wait(interval)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,8 @@ import hashlib
 import json
 import os
 import re
-from contextlib import suppress
+from collections.abc import Iterator
+from contextlib import contextmanager, suppress
 from datetime import date
 from pathlib import Path
 from secrets import token_hex
@@ -21,33 +22,59 @@ MAX_BYTES, MAX_NUMBER, MAX_TEXT = 5_000_000, 10**9, 200
 KEYS = {"app", "format", "characters", "totals", "settings"}
 UNCHANGED = "Nothing was changed"
 DAMAGED = "A restore didn't finish, and its copy is damaged. Check your names and ticks"
+PUT_BACK = "A restore didn't finish, so your old data was put back"
 
 _chosen: dict | None = None
 _held: dict[Path, BinaryIO] = {}
 _notice = ""
+_put_back = False
 
 
-def owns(folder: Path) -> bool:
-    global _notice
+class PutBackError(StateFileError):
+    pass
+
+
+def on_change() -> None:
+    pass
+
+
+def _take_lock(folder: Path) -> None:
+    unusable = f"The tracker couldn't use its own folder. {UNCHANGED}"
+    try:
+        file = open(folder / LOCK_NAME, "ab")
+    except OSError as exc:
+        raise StateFileError(unusable) from exc
+    try:
+        updater.lock_file(file)
+    except OSError as exc:
+        file.close()
+        in_use = isinstance(exc, (BlockingIOError, PermissionError))
+        raise StateFileError("The tracker is already open. Use that window" if in_use else unusable) from exc
+    _held[folder] = file
+
+
+def _take_over(folder: Path) -> None:
+    global _notice, _put_back
     with STATE_LOCK:
         if folder in _held:
-            return True
+            return
+        _take_lock(folder)
+        found = (folder / UNFINISHED_NAME).exists()
         try:
-            file = open(folder / LOCK_NAME, "ab")
-        except OSError:
-            return False
-        try:
-            updater.lock_file(file)
-        except OSError:
-            file.close()
-            return False
-        _held[folder] = file
-        try:
-            finish(folder)
+            _put_back = finish(folder) or _put_back
         except StateFileError as exc:
             _notice = DAMAGED if str(exc) == DAMAGED else ""
             print(f"Could not finish a restore: {exc}")
-        return True
+    if found:
+        on_change()
+
+
+def owns(folder: Path) -> bool:
+    try:
+        _take_over(folder)
+    except StateFileError:
+        return False
+    return True
 
 
 def take_notice() -> str:
@@ -56,9 +83,30 @@ def take_notice() -> str:
     return notice
 
 
-def _refuse_second_copy(folder: Path) -> None:
-    if not owns(folder):
-        raise StateFileError("The tracker is already open. Use that window")
+def put_back_message() -> str:
+    return PUT_BACK if _put_back else ""
+
+
+def page_opened() -> None:
+    global _put_back
+    _put_back = False
+
+
+def _start(folder: Path) -> None:
+    _take_over(folder)
+    if notice := take_notice():
+        raise StateFileError(notice)
+    if _put_back:
+        raise PutBackError(PUT_BACK)
+
+
+@contextmanager
+def _replacing() -> Iterator[None]:
+    try:
+        with STATE_LOCK:
+            yield
+    finally:
+        on_change()
 
 
 def _paths(folder: Path) -> dict[str, Path]:
@@ -85,7 +133,7 @@ def collect(folder: Path) -> dict:
 
 
 def back_up(folder: Path, window: webview.Window) -> str | None:
-    _refuse_second_copy(folder)
+    _start(folder)
     _own_backup(folder)
     picked = save_picker.ask(
         window,
@@ -155,7 +203,8 @@ def write(folder: Path, path: Path, data: dict) -> str | None:
 
 def choose(folder: Path, window: webview.Window) -> str | None:
     global _chosen
-    _refuse_second_copy(folder)
+    _start(folder)
+    refuse_if_unfinished(folder)
     _chosen = None
     picked = save_picker.ask(window, directory=_documents(), file_types=FILE_TYPES)
     _chosen = read(Path(picked))
@@ -225,12 +274,12 @@ def can_undo(folder: Path) -> bool:
 
 def restore(folder: Path) -> None:
     global _chosen
-    _refuse_second_copy(folder)
+    _start(folder)
     saved, _chosen = _chosen, None
     if saved is None:
         raise StateFileError(f"Choose the backup again. {UNCHANGED}")
     marker = folder / UNFINISHED_NAME
-    with STATE_LOCK:
+    with _replacing():
         refuse_if_unfinished(folder)
         totals = account_materials.with_backup(folder, saved["totals"])
         new = {
@@ -255,8 +304,11 @@ def restore(folder: Path) -> None:
 
 def undo_restore(folder: Path) -> None:
     undo, marker = folder / UNDO_NAME, folder / UNFINISHED_NAME
-    _refuse_second_copy(folder)
-    with STATE_LOCK:
+    try:
+        _start(folder)
+    except PutBackError:
+        return
+    with _replacing():
         if not marker.exists():
             if not undo.exists():
                 raise StateFileError("There's no restore to undo")
@@ -269,11 +321,11 @@ def undo_restore(folder: Path) -> None:
         finish(folder)
 
 
-def finish(folder: Path) -> None:
+def finish(folder: Path) -> bool:
     marker = folder / UNFINISHED_NAME
     with STATE_LOCK:
         if not marker.exists():
-            return
+            return False
         try:
             before = _read_copy(marker)
             if before is None:
@@ -285,6 +337,7 @@ def finish(folder: Path) -> None:
             marker.unlink()
         except OSError as exc:
             raise StateFileError(UNFINISHED) from exc
+        return True
 
 
 def _checksum(files: dict[str, str | None]) -> str:

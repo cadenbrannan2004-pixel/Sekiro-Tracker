@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import struct
 from collections.abc import Callable
 from pathlib import Path
@@ -62,7 +63,7 @@ class Game:
                 raise Stop
             step()
 
-        self.monkeypatch.setattr(tracker.time, "sleep", sleep)
+        self.monkeypatch.setattr(tracker.read_again, "wait", sleep)
         with pytest.raises(Stop):
             tracker.run()
 
@@ -345,3 +346,33 @@ def test_a_restore_makes_the_tracker_read_an_unchanged_save_again(game: Game) ->
         assert not tracker.read_again.is_set()
 
     game.run(ask, check)
+
+
+def test_a_restore_is_noticed_without_waiting_for_the_next_check(
+    game: Game, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[object] = []
+
+    def update(_save: Path, last_version: object) -> str:
+        seen.append(last_version)
+        if len(seen) == 2:
+            raise KeyboardInterrupt
+        tracker.read_again.set()
+        return "read"
+
+    game.write()
+    monkeypatch.setattr(app_settings, "refresh_seconds", lambda: 30)
+    monkeypatch.setattr(tracker, "update_snapshot", update)
+    started = time.monotonic()
+    with pytest.raises(KeyboardInterrupt):
+        tracker.run()
+    assert seen == [None, None] and time.monotonic() - started < 10
+
+
+def test_a_restore_without_a_save_does_not_skip_the_wait(
+    game: Game, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_settings, "save_path", lambda: None)
+    tracker.read_again.set()
+    game.run(lambda: None)
+    assert not tracker.read_again.is_set()

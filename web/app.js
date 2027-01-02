@@ -290,6 +290,7 @@ function showBackupMessage(text = "", cls = "") {
 function showBackupError({ unknown, reason }) {
   showBackupMessage(unknown ? `Couldn't confirm the change. ${reason}` : reason, "error");
   loadSaveInfo();
+  poller.refresh();
 }
 
 async function changeAll(step, done) {
@@ -298,7 +299,11 @@ async function changeAll(step, done) {
     showBackupError(result);
     return;
   }
-  sessionStorage.setItem("backupDone", done);
+  reloadWith(done);
+}
+
+function reloadWith(text) {
+  sessionStorage.setItem("backupDone", text);
   location.reload();
 }
 
@@ -321,6 +326,7 @@ undoButton.addEventListener("click", () => {
 });
 if (sessionStorage.getItem("backupDone")) {
   showBackupMessage(sessionStorage.getItem("backupDone"), "ok");
+  if (location.hash !== "#/settings") showNoticeText(sessionStorage.getItem("backupDone"));
   sessionStorage.removeItem("backupDone");
   firstSaveInfo.then(() => [undoButton, restoreButton, backupMessage].find((el) => el.checkVisibility())?.focus());
 }
@@ -1403,6 +1409,7 @@ async function readState() {
     const res = await fetch("/api/state", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     const body = await (res.ok ? res.json() : res.json().catch(() => ({})));
     if (body.notice) showNoticeText(`${body.notice}.`);
+    if (body.put_back) reloadWith(`${body.put_back}.`);
     return { ok: res.ok, status: res.status, body };
   } catch (err) {
     return null;

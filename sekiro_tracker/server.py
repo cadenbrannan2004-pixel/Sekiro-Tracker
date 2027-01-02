@@ -68,6 +68,7 @@ def file_error(exc):
 
 @app.route("/")
 def index():
+    backup.page_opened()
     attrs = app_settings.html_attrs(app_settings.load())
     page = (WEB_DIR / "index.html").read_text(encoding="utf-8")
     page = page.replace('<html lang="en">', f'<html lang="en" data-version="{updater.VERSION}" data-token="{TOKEN}"{attrs}>', 1)
@@ -77,6 +78,14 @@ def index():
 
 def keep_on_top(on: bool) -> None:
     pass
+
+
+def data_replaced() -> None:
+    read_again.set()
+    keep_on_top(app_settings.load().get("keepOnTop") == "on")
+
+
+backup.on_change = data_replaced
 
 
 @app.route("/api/settings", methods=["GET"])
@@ -123,8 +132,6 @@ def api_restore_post():
     if change is None:
         return jsonify({"error": "expected {step: restore or undo}"}), 400
     change(STATE_PATH.parent)
-    read_again.set()
-    keep_on_top(app_settings.load().get("keepOnTop") == "on")
     return jsonify({"ok": True})
 
 
@@ -301,7 +308,7 @@ def api_state():
     with STATE_LOCK:
         if unfinished.exists():
             error = UNFINISHED
-    state["notice"] = backup.take_notice()
+    state |= {"notice": backup.take_notice(), "put_back": backup.put_back_message()}
     if error:
         state |= {"characters": {}, "characters_error": error}
     state["achievements"] = achievement_list

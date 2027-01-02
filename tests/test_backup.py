@@ -1,3 +1,4 @@
+import errno
 import json
 import os
 import subprocess
@@ -5,6 +6,7 @@ import sys
 from collections.abc import Callable, Iterator
 from copy import deepcopy
 from pathlib import Path
+from typing import Any
 from unittest.mock import Mock
 
 import pytest
@@ -21,6 +23,7 @@ from sekiro_tracker import (
     save_json,
     server,
     tracker,
+    updater,
 )
 
 WOLF, NEWCOMER = "0123456789abcdef", "fedcba9876543210"
@@ -51,6 +54,9 @@ def folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     monkeypatch.setattr(server, "STATE_PATH", data / "achievement_state.json")
     monkeypatch.setattr(app_settings, "SETTINGS_PATH", data / "settings.json")
     monkeypatch.setattr(backup, "_chosen", None)
+    monkeypatch.setattr(backup, "_notice", "")
+    monkeypatch.setattr(backup, "_put_back", False, raising=False)
+    monkeypatch.setattr(server, "default_save_path", lambda: None)
     write(data, "Wolf", 5, {"theme": "dark", "savePath": "here", "window": {"x": 1}})
     yield data
     close(data)
@@ -64,6 +70,7 @@ def close(folder: Path) -> None:
 def restart(folder: Path) -> None:
     close(folder)
     assert backup.owns(folder)
+    assert server.app.test_client().get("/").status_code == 200
 
 
 def write(
@@ -623,6 +630,130 @@ def test_a_crashed_copy_lets_go_and_its_restore_is_taken_back(folder: Path) -> N
     assert (folder / UNFINISHED_NAME).exists() and contents(folder) != before
     restart(folder)
     assert without_leftovers(folder) == before
+
+
+class Window:
+    def __init__(self, folder: Path) -> None:
+        self.opened, self.path = 0, folder.parent / "new backup.json"
+
+    def create_file_dialog(self, **_options: object) -> tuple[str]:
+        self.opened += 1
+        return (str(self.path),)
+
+
+@pytest.fixture
+def refreshed(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[bool]]:
+    on_top: list[bool] = []
+    monkeypatch.setattr(server, "keep_on_top", on_top.append)
+    tracker.read_again.clear()
+    yield on_top
+    tracker.read_again.clear()
+
+
+def crash_another_copy(folder: Path, path: Path) -> dict[str, bytes]:
+    write(folder, "Newest", 9, {"theme": "light", "keepOnTop": "on"})
+    close(folder)
+    before = contents(folder)
+    crashed = other_copy(folder, path, "crash")
+    assert crashed.communicate(timeout=60)[0].split() == ["True"] and crashed.returncode == 1
+    assert (folder / UNFINISHED_NAME).exists() and contents(folder) != before
+    return before
+
+
+@pytest.mark.parametrize("has_older_copy", [True, False])
+def test_undo_after_another_copy_crashed_takes_back_only_that_restore(
+    folder: Path, refreshed: list[bool], has_older_copy: bool
+) -> None:
+    client: FlaskClient = server.app.test_client()
+    path = saved_file(folder)
+    undo = folder / backup.UNDO_NAME
+    if has_older_copy:
+        write(folder, "Oldest", 2, {})
+        restore(folder, path)
+    older = undo.read_bytes() if has_older_copy else None
+    before = crash_another_copy(folder, path)
+    refreshed.clear()
+    tracker.read_again.clear()
+    for _ in range(2):
+        response = client.post("/api/restore", json={"step": "undo"})
+        assert (response.status_code, response.get_json()) == (200, {"ok": True})
+        assert without_leftovers(folder) == before
+        assert (undo.read_bytes() if undo.exists() else None) == older
+    assert tracker.read_again.is_set() and refreshed == [True]
+
+
+@pytest.mark.parametrize("is_damaged", [True, False])
+@pytest.mark.parametrize("what", ["back up", "choose", "restore", "undo"])
+def test_a_click_stops_when_it_finds_another_copys_crashed_restore(
+    folder: Path, refreshed: list[bool], what: str, is_damaged: bool
+) -> None:
+    path = saved_file(folder)
+    before = crash_another_copy(folder, path)
+    if is_damaged:
+        (folder / UNFINISHED_NAME).write_text("{}")
+        before = without_leftovers(folder)
+        before.pop(UNFINISHED_NAME)
+    window: Any = Window(folder)
+    backup._chosen = backup.read(path)
+    act = {
+        "back up": lambda: backup.back_up(folder, window),
+        "choose": lambda: backup.choose(folder, window),
+        "restore": lambda: backup.restore(folder),
+        "undo": lambda: backup.undo_restore(folder),
+    }[what]
+    if what == "undo" and not is_damaged:
+        act()
+    else:
+        with pytest.raises(StateFileError, match="is damaged" if is_damaged else "was put back"):
+            act()
+    assert not window.opened and not window.path.exists()
+    after = without_leftovers(folder)
+    assert len(list(folder.glob("damaged_restore_copy_*.json"))) == is_damaged
+    assert {name: after[name] for name in after if "damaged" not in name} == before
+    assert tracker.read_again.is_set() and len(refreshed) == 1
+    assert not backup.take_notice()
+
+
+def test_the_page_reloads_after_it_finds_another_copys_crashed_restore(
+    folder: Path, refreshed: list[bool]
+) -> None:
+    client: FlaskClient = server.app.test_client()
+    path = saved_file(folder)
+    before = crash_another_copy(folder, path)
+    for _ in range(2):
+        assert client.get("/api/state").get_json()["put_back"] == backup.PUT_BACK
+    assert without_leftovers(folder) == before
+    assert tracker.read_again.is_set() and refreshed == [True]
+    window: Any = Window(folder)
+    with pytest.raises(StateFileError, match="was put back"):
+        backup.back_up(folder, window)
+    assert client.get("/").status_code == 200
+    assert client.get("/api/state").get_json()["put_back"] == ""
+    assert backup.back_up(folder, window) is None and window.path.exists()
+
+
+def test_a_backup_is_not_chosen_while_a_restore_is_unfinished(folder: Path) -> None:
+    restore(folder, saved_file(folder))
+    os.replace(folder / backup.UNDO_NAME, folder / UNFINISHED_NAME)
+    window: Any = Window(folder)
+    with pytest.raises(StateFileError, match="Restart the tracker"):
+        backup.choose(folder, window)
+    assert not window.opened
+
+
+@pytest.mark.parametrize("problem", ["no file", "no lock"])
+def test_a_folder_that_cannot_be_locked_is_not_called_open(
+    folder: Path, monkeypatch: pytest.MonkeyPatch, problem: str
+) -> None:
+    if problem == "no file":
+        (folder / backup.LOCK_NAME).mkdir()
+    else:
+        monkeypatch.setattr(
+            updater, "lock_file", Mock(side_effect=OSError(errno.ENOLCK, "no locks"))
+        )
+    with pytest.raises(StateFileError, match="couldn't use its own folder"):
+        backup.undo_restore(folder)
+    assert not backup.owns(folder)
 
 
 def test_the_copy_started_by_an_update_takes_over_when_the_old_one_closes(folder: Path) -> None:
