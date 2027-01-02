@@ -198,8 +198,8 @@ for (const input of sectionToggles) {
   });
 }
 
-const pathForm = document.getElementById("save-path-form");
 const pathInput = document.getElementById("save-path");
+const pathForm = document.getElementById("save-path-form");
 const chooseButton = document.getElementById("choose-save");
 const findButton = document.getElementById("find-save");
 const saveWhere = document.getElementById("save-where");
