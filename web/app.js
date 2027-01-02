@@ -106,6 +106,11 @@ for (const input of document.querySelectorAll("[data-setting]")) {
     setData(key, value);
     show();
     if (key === "refresh") poller.schedule();
+    if (key === "textSize") {
+      fitWindow();
+      positionPlayer();
+      input.scrollIntoView({ block: "nearest" });
+    }
     if (key === "newHighlight" || key === "hideCollected") renderAll();
   };
   input.addEventListener("change", () => {
@@ -116,17 +121,18 @@ for (const input of document.querySelectorAll("[data-setting]")) {
 const topbar = document.querySelector(".topbar");
 new ResizeObserver(() => root.style.setProperty("--bar", `${topbar.offsetHeight}px`)).observe(topbar);
 
-const narrow = matchMedia("(max-width: 900px)");
+const isNarrow = () => innerWidth <= 9 * setting("textSize", "100");
+let narrow = isNarrow();
 const sidebar = document.getElementById("sidebar");
 const sidebarToggle = document.getElementById("sidebar-toggle");
 
-const sidebarOpen = () => (narrow.matches ? root.classList.contains("nav-open") : setting("sidebar", "open") === "open");
+const sidebarOpen = () => (narrow ? root.classList.contains("nav-open") : setting("sidebar", "open") === "open");
 
 function syncSidebar() {
   const open = sidebarOpen();
   sidebarToggle.setAttribute("aria-expanded", open);
   sidebarToggle.title = open ? "Hide sidebar" : "Show sidebar";
-  document.querySelector(".page").inert = player.inert = open && narrow.matches;
+  document.querySelector(".page").inert = player.inert = open && narrow;
   if (!open && sidebar.contains(document.activeElement)) sidebarToggle.focus();
   positionPlayer();
 }
@@ -141,13 +147,13 @@ applySetting.sidebar = (value) => {
   syncSidebar();
 };
 sidebarToggle.addEventListener("click", () => {
-  if (narrow.matches) openMenu(!sidebarOpen());
+  if (narrow) openMenu(!sidebarOpen());
   else saveSetting("the sidebar choice", "sidebar", sidebarOpen() ? "closed" : "open");
 });
 document.getElementById("scrim").addEventListener("click", () => openMenu(false));
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
-  if (narrow.matches && sidebarOpen()) openMenu(false);
+  if (narrow && sidebarOpen()) openMenu(false);
   else if (openVideoKey) dismissVideo();
 });
 const skipLink = document.getElementById("skip-link");
@@ -158,10 +164,14 @@ skipLink.addEventListener("click", (event) => {
 });
 let lastFocused = null;
 document.addEventListener("focusin", (event) => { lastFocused = event.target; });
-narrow.addEventListener("change", () => {
+function fitWindow() {
+  if (narrow === isNarrow()) return;
+  narrow = !narrow;
+  root.classList.toggle("narrow", narrow);
   openMenu(false);
   if (document.activeElement === document.body && sidebar.contains(lastFocused)) sidebarToggle.focus({ preventScroll: true });
-});
+}
+addEventListener("resize", fitWindow);
 
 for (const id of ["beads-regions", "gourds-list", "tools-list", "texts-list", "ninjutsu-list", "boss-cards", "hidden-boss-cards"]) {
   document.getElementById(id).insertAdjacentHTML("afterend",
@@ -346,8 +356,9 @@ function positionPlayer() {
   const slot = document.querySelector(".video-slot");
   if (!slot) return;
   const r = slot.getBoundingClientRect();
+  const zoom = root.currentCSSZoom ?? 1;
   Object.assign(player.style, {
-    top: `${r.top + scrollY}px`, left: `${r.left + scrollX}px`, width: `${r.width}px`, height: `${slot.scrollHeight}px`,
+    top: `${(r.top + scrollY) / zoom}px`, left: `${(r.left + scrollX) / zoom}px`, width: `${r.width / zoom}px`, height: `${slot.scrollHeight}px`,
   });
 }
 
@@ -1036,7 +1047,7 @@ addEventListener("hashchange", showPage);
 sidebar.addEventListener("click", (event) => {
   const link = event.target.closest("a");
   if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  if (!narrow.matches) {
+  if (!narrow) {
     if (link.hash === `#/${openPage}`) scrollTo(0, 0);
     return;
   }

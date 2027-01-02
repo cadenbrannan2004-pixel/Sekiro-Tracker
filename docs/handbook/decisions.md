@@ -153,6 +153,19 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - If the save is gone, old progress stays only when that exact save was the last one read since the tracker started. If the save was found automatically, it must also belong to the active Steam account, when that is known. Names, answers, and ending ticks can't be changed until the save is found. A name the player already typed is kept and saved then.
 - The warning never shows the save's location or the Steam ID. Settings still shows the location, because the player chooses it there.
 
+**Settings the owner approved on 2027-01-01**, in this order. Each one is its own small PR.
+
+1. Text size: small, normal, large, or extra large. It scales the whole page. Built.
+2. A short message when something new is saved.
+3. A soft sound for the same moment, off by default.
+4. Hide spoilers, off by default. Search must respect it.
+5. Open on This Run or on the last page.
+6. A compact view with tighter rows.
+7. Back up and restore the player's own data. It never touches the game save.
+8. Window transparency, only if the app window supports it properly.
+
+Matching the PC's light or dark theme is not approved. The owner is thinking about custom pictures and moving things around, but nothing is approved there.
+
 **Keep the app's text short.** In the owner's words: "use /pstack:unslop any and all useless or long explanations throughout the whole entire applications. This should only effect the in app wording and descriptions. Remove any long chunky areas and make sure there is no jargon appearing as well in these explanations/descriptions."
 
 - Leave out text that repeats what the page shows. Keep the rest to one short sentence, or two at most, in words a player knows.
