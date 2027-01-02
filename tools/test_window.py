@@ -260,9 +260,17 @@ def check_save_problems(window: webview.Window, folder: Path) -> list[str]:
     tracker.save_problem = save, "missing"
     expect("deleted save: no warning", shown % json.dumps("is missing") + kept)
     expect("deleted save: the controls still work", can_edit % "true")
+    name = "document.querySelector('#slot-names input')"
+    window.evaluate_js(f"{name}.value = 'Half typed'; {name}.dispatchEvent(new Event('change')); renderAll(); null")
+    time.sleep(1)
+    expect("deleted save: a typed name was lost or sent",
+           f"{name}.value === 'Half typed' && document.getElementById('notice').textContent === ''"
+           " && Object.values(lastData.characters)[0].name === ''")
     away.rename(save)
     tracker.save_problem = None
     expect("deleted save: the controls stayed off", can_edit % "false")
+    expect("deleted save: the typed name wasn't saved afterwards",
+           f"{name}.value === 'Half typed' && Object.values(lastData.characters)[0].name === 'Half typed'")
     app_settings.save_path = lambda: folder / "nothing here"
     expect("no save: the page doesn't say so", shown % json.dumps("No Sekiro save was found"))
     app_settings.save_path = lambda: save

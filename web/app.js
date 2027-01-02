@@ -1056,6 +1056,11 @@ function say(el, text) {
 
 async function saveSlotName(id, character, input, savedEl) {
   if (characterIn(id)?.id !== character.id) return;
+  if (!canEdit()) {
+    input.dataset.unsaved = "true";
+    return;
+  }
+  delete input.dataset.unsaved;
   const submitted = input.value;
   const { ok, body } = await save(`the name for ${slotNumber(id)}`, "/api/slot-names", { slot: id, character: character.id, name: submitted });
   const now = characterIn(id);
@@ -1096,10 +1101,12 @@ function renderNameRow(li, id, entry) {
   const { name = "", previous } = character ?? {};
   const input = li.querySelector("input");
   const button = li.querySelector("button");
-  const typing = document.activeElement === input && input.value !== input.dataset.name;
+  const focused = document.activeElement === input;
+  const typing = (focused || input.dataset.unsaved) && input.value !== input.dataset.name;
   if (!typing && input.value !== name) input.value = name;
   input.dataset.name = name;
   input.disabled = !character || Boolean(character.ask) || (!canEdit() && !typing);
+  if (input.dataset.unsaved && canEdit() && !focused) input.dispatchEvent(new Event("change"));
   li.querySelector(".ng").textContent = ngLabel(entry);
   button.hidden = !previous;
   button.disabled = !canEdit();

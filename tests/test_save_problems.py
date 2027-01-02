@@ -241,8 +241,9 @@ def test_a_chosen_save_that_is_gone_at_the_start_says_so_at_once(game: Game) -> 
     assert app_settings.update({"savePath": str(game.save)}) is None
     game.run()
     game.save.unlink()
+    same_progress(game, "")()
     restart(game)
-    assert game.problem() == "missing"
+    assert no_save_shown(game)
 
 
 def test_the_steam_id_inside_a_save_never_reaches_the_page(game: Game) -> None:

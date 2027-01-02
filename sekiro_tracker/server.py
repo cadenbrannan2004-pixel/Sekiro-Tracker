@@ -194,7 +194,7 @@ def _load_snapshot() -> dict:
 def _is_from(state: dict, save_path) -> bool:
     source = state.get("source")
     if save_path is not None:
-        return source == str(save_path)
+        return source == str(save_path) and (_is_located(save_path) or was_read(source))
     folder = default_save_folder()
     return (was_read(source) and may_be_active(state.get("account"))
             and folder is not None and Path(source).is_relative_to(folder))
