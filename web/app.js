@@ -746,11 +746,26 @@ function runHeadline(run) {
   return ["This run", "Can't be read from the save"];
 }
 
+function playTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  return minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60).toLocaleString("en-US")}h ${minutes % 60}m`;
+}
+
+function runStats(stats = {}) {
+  const number = (n) => n.toLocaleString("en-US");
+  return [
+    ["Play time", stats.play_time, playTime],
+    ["Sen", stats.sen, number],
+    ["Unspent skill points", stats.skill_points, number],
+  ].map(([label, value, format]) => `<div><dt>${label}</dt><dd>${value == null ? "Unknown" : format(value)}</dd></div>`).join("");
+}
+
 function renderRun(entry) {
   const run = entry?.report?.playthrough;
   const listEl = document.getElementById("run-list");
   const now = document.getElementById("run-now");
   const count = document.getElementById("run-count");
+  document.getElementById("run-stats").innerHTML = entry ? runStats(entry.stats) : "";
   listEl.innerHTML = "";
   if (!run) {
     count.textContent = "";
