@@ -108,6 +108,41 @@ def test_keep_on_top_only_fails_while_the_window_is_open(
         app_window.keep_on_top(window, True)
 
 
+@pytest.mark.parametrize(
+    ("area", "position"),
+    [
+        ((0, 0, 2560, 1392), (640, 266)),
+        ((60, 0, 1860, 1080), (350, 110)),
+        ((0, 48, 1920, 1032), (320, 134)),
+        ((0, 0, 1280, 680), (0, 0)),
+        ((0, 40, 1024, 728), (0, 40)),
+        ((0, 0, 1706.7, 912), (213, 26)),
+    ],
+    ids=["large", "taskbar-left", "taskbar-top", "short", "small", "scaled"],
+)
+@pytest.mark.parametrize("window", [None, {**PLACE, "x": 90000}], ids=["first", "lost"])
+def test_windows_opens_in_the_center_without_a_usable_place(
+    monkeypatch: pytest.MonkeyPatch, window: dict | None, area: tuple, position: tuple
+) -> None:
+    create = Mock()
+    monkeypatch.setattr(app_window, "WINDOWS", True)
+    monkeypatch.setattr(app_window, "main_work_area", lambda: area)
+    monkeypatch.setattr(app_window.webview, "create_window", create)
+    monkeypatch.setattr(server, "keep_on_top", server.keep_on_top)
+    if window:
+        app_settings.save_window(window)
+    app_window.open_window("")
+    options = create.call_args.kwargs
+    assert (options["x"], options["y"]) == position
+    assert (options["width"], options["height"]) == (1280, 860)
+    assert options["screen"] is None
+
+
+def test_a_mac_centers_the_window_itself(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(app_window, "WINDOWS", False)
+    assert app_window.normal_position() == {}
+
+
 def test_second_mac_screen_is_measured_from_the_top(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.undo()
     monkeypatch.setattr(app_window, "WINDOWS", False)
