@@ -69,6 +69,17 @@ def test_routes_are_sent_in_stage_order_with_short_stage_descriptions() -> None:
     assert all(len(stage.when) <= 45 for stage in STAGES)
 
 
+def test_shorter_route_text_keeps_the_deadline_and_the_doubts() -> None:
+    routes = {route.id: route for route in ROUTES}
+    wax = next(m for m in MATERIALS if m.key == "lump-of-fat-wax").gaps["early"]
+    assert wax.startswith("One player")
+    assert routes["senpou-mid"].first.startswith("Try ")
+    assert "Some guides" in routes["main-hall-mid"].note
+    assert "One wiki" in routes["hidden-forest-mid"].note
+    hirata = routes["hirata-second-late"].first
+    assert "Father's Bell Charm before you beat the Divine Dragon" in hirata
+
+
 def test_route_ids_are_unique_and_stable() -> None:
     ids = [route.id for route in ROUTES]
     assert len(ids) == len(set(ids))
@@ -81,6 +92,7 @@ def test_a_route_is_complete_and_starts_at_a_real_idol(route) -> None:
     assert IDOLS[route.idol] == route.area
     assert route.goals and route.enemies and route.first
     assert route.summary and len(route.summary) <= 200
+    assert len(re.findall(r"[.!?](?= |$)", route.summary.replace("Mt.", "Mt"))) <= 2
     for text in (route.summary, route.first, route.ends, route.note):
         assert len(re.findall(r"[.!?](?= |$)", text.replace("Mt.", "Mt"))) <= 3
     keys = drop_keys(route)

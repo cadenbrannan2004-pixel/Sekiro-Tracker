@@ -105,7 +105,7 @@ MATERIALS = [
         "early": "No guide lists it this early.",
     }),
     Material("lump-of-fat-wax", 40, gaps={
-        "early": "It may not drop until you beat Genichiro on the castle roof.",
+        "early": "One player found none before beating Genichiro on the castle roof.",
     }),
     Material("lump-of-grave-wax", 17, note="Doujun in the Abandoned Dungeon gives you 2 for the Red Carp Eyes.", gaps={
         "early": "A few enemies can drop it, but very rarely.",
@@ -179,7 +179,7 @@ ROUTES = [
         ("yasharikus-sugar",),
         first="Get the Mortal Blade, and play until it's evening in the game. If the ghosts are missing or weaker, beat more main bosses first.",
         xp="620 for each, about 1,240 each run", sen="None", time="20 to 30 seconds",
-        note="Players disagree on what makes the ghosts appear. One wiki says to beat Genichiro, then two of the Folding Screen Monkeys, the Guardian Ape and the Corrupted Monk.",
+        note="Players disagree on what makes the ghosts appear. One wiki says to beat Genichiro, then any two of these bosses: Folding Screen Monkeys, Guardian Ape, Corrupted Monk.",
     ),
     Route(
         "senpou-mid", "mid", "Senpou Temple monks for wax", ("lump-of-fat-wax", "sen"),
@@ -187,7 +187,7 @@ ROUTES = [
         "The route follows the path up through every monk, because the unarmed ones drop the wax. Walk back or use a Homeward Idol to rest.",
         ("Senpou monks",),
         ("lump-of-fat-wax*", "akos-sugar", "ungos-sugar", "black-gunpowder"),
-        first="Beat Genichiro on the castle roof. The wax may not drop before that fight.",
+        first="Try this after beating Genichiro on the castle roof.",
         xp="87 for each monk", sen="About 450 to 1,000, from two players", time="About 2 minutes",
         note="Use Bestowal Ninjutsu or Divine Abduction on the groups.",
     ),
@@ -220,7 +220,7 @@ ROUTES = [
         ("scrap-iron*", "scrap-magnetite*", "adamantite-scrap*", "gokans-sugar", "light-coin-purse", "bulging-coin-purse"),
         first="Beat Genichiro on the castle roof for Bloodsmoke. Use Gachiin's Sugar and crouch before you leave the hall. For Magnetite and Adamantite, ring the Demon Bell and learn Virtuous Deed too.",
         xp="186 for each guard", sen="52 for each guard",
-        note="Players disagree on how often Magnetite and Adamantite drop. Adamantite may not drop until you beat the Guardian Ape.",
+        note="Players disagree on how often Magnetite and Adamantite drop. Some guides suggest waiting until after the Guardian Ape.",
     ),
     Route(
         "gun-fort-mid", "mid", "Gun Fort gunners", ("black-gunpowder", "yellow-gunpowder"),
@@ -277,7 +277,7 @@ ROUTES = [
         "A spear monk walks past the corner behind the idol. Backstab him and go back to rest.",
         ("Blue Spear Monk",),
         ("scrap-iron*", "scrap-magnetite*", "adamantite-scrap*", "gokans-sugar", "bulging-coin-purse"),
-        first="Follow the Purification steps on the Endings page to get the Father's Bell Charm, and visit before you beat the Divine Dragon. Beat Juzou there, unlock this idol, and ring the Demon Bell.",
+        first="Get the Father's Bell Charm before you beat the Divine Dragon, and visit before then too to be safe. The Purification steps on the Endings page show how. Beat Juzou, unlock this idol, and ring the Demon Bell.",
         xp="880 each run", sen="132 each run", time="About 15 seconds",
     ),
     Route(

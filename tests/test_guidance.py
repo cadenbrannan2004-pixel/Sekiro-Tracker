@@ -13,6 +13,7 @@ from sekiro_tracker.idol_map import AREAS
 from sekiro_tracker.material_map import ATTENDANT_NOTE, MATERIALS
 from sekiro_tracker.quantity_targets import QUANTITY_TARGETS, QuantityTarget, get_quantity_state
 from sekiro_tracker.route_warnings import (
+    CHOICE_OPEN,
     OWL_FATHER,
     OWL_FATHER_LATE,
     PURIFICATION_ENDING,
@@ -134,7 +135,28 @@ def test_disputed_tips_say_so() -> None:
             text,
             re.I,
         )
-    assert "achievement" not in BOSSES["great_colored_carp"].tip
+    carp = BOSSES["great_colored_carp"].tip
+    for fact in ("Truly Precious Bait", "Feeding Grounds", "whisker", "Watering Hole"):
+        assert fact in carp
+    assert "achievement" not in carp
+    assert "rest and try again" in steps["purification_kuro"]
+
+
+def test_short_warnings_keep_the_deadlines_and_the_cost() -> None:
+    for warning in (OWL_FATHER, PURIFICATION_ENDING):
+        for fact in ("Father's Bell Charm", "Divine Dragon", "two prayer beads"):
+            assert fact in warning.detail
+    assert "Divine Child's steps before you beat the Divine Dragon" in RETURN_ENDING.detail
+    for fact in (
+        "Fountainhead Palace",
+        "other three endings",
+        "every Lapis Lazuli",
+        "seven boss achievements",
+        "one gourd seed",
+        "eight prayer beads",
+        "miss Emma and Isshin Ashina",
+    ):
+        assert fact in CHOICE_OPEN.detail
 
 
 def test_names_and_places_are_clean_and_consistent() -> None:

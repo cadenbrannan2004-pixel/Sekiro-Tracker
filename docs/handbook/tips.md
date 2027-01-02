@@ -204,7 +204,7 @@ The owner hasn't settled any of these.
 | Fountainhead Palace, on the areas page | Bring Kuro his items, let Emma help with the incense, then pray in the Wedding Cave in Ashina Depths | [Gamepressure][gp-7], [PowerPyx][px-1] |
 | Anything underwater | You can't dive until you beat the Corrupted Monk in Ashina Depths | [PowerPyx][px-5], [Gamepressure][gp-12], [Fandom][fd-17] |
 | Ninjutsu page | Bloodsmoke comes from Genichiro, Puppeteer from the Folding Screen Monkeys, and Bestowal from finishing the Headless Ape with the Mortal Blade | [PowerPyx][px-7], [Samurai Gamers][sg-5] |
-| Mushin Esoteric Text | Learn the last skill in another text, then talk to Isshin or the Tengu at Great Serpent Shrine | [Gamepressure][gp-15], [Fandom][fd-20] |
+| Mushin Esoteric Text | Learn the last skill in another text. Then talk to Isshin, or to the Tengu at Great Serpent Shrine | [Gamepressure][gp-15], [Fandom][fd-20] |
 | Loaded Spear | Its room is blocked once the castle is invaded. The Offering Box may sell it for 2,800 sen after the Divine Dragon | [PowerPyx][px-9], [GameWith][gw-2], [Fandom][fd-21] |
 
 The app adds that guides disagree about Lone Shadow Masanaga's bead moving to the Offering Box, and about the Loaded Spear still being there after the Divine Dragon.
