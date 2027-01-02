@@ -43,7 +43,7 @@ PURIFICATION_ENDING = RouteWarning(
     f"{ONE_ROUTE}, or after a late boss",
     "Side with Owl, or beat the Divine Dragon without the Father's Bell Charm from Emma, and you lose this ending, Owl "
     "(Father) and two prayer beads for the run. Guides disagree on the order, so beat Lady Butterfly before you use the "
-    "bell and Owl (Father) before the dragon.",
+    "bell, and Owl (Father) before the dragon.",
 )
 
 RETURN_ENDING = RouteWarning(
@@ -63,8 +63,8 @@ CHOICE_OPEN = RouteWarning(
     "If you side with Owl on the castle roof, you fight Emma and Isshin Ashina and get the Shura ending. "
     "You'd miss Fountainhead Palace, the other three endings, every Lapis Lazuli, seven boss achievements, "
     "one gourd seed and eight prayer beads until a later run. "
-    "If you refuse, you fight Owl and go on to Fountainhead Palace, but you miss Emma and Isshin Ashina. "
-    "The save only shows your answer once you beat the next boss.",
+    "If you refuse, you fight Owl and go on to Fountainhead Palace, but miss Emma and Isshin Ashina. "
+    "This updates once you beat the next boss.",
 )
 
 OWL_REFUSED = RouteWarning(
