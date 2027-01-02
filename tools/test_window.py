@@ -378,6 +378,71 @@ CHECK_RUN_NUMBERS = """JSON.stringify([
 ].map((html) => [...html.matchAll(/<dd>(.*?)<\\/dd>/g)].map((found) => found[1])))"""
 
 
+CHECK_FINDER_LIST = """((size) => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`search at ${size}%%: ${what}`); };
+  const press = (key) => findInput.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  const option = () => findResults.querySelector('[aria-selected="true"]');
+  const inView = () => {
+    const [item, list, box, bar] = [option(), findResults, findBox, topbar].map((el) => el.getBoundingClientRect());
+    return item.top >= list.top - 1 && item.bottom <= list.bottom + 1 && list.bottom <= innerHeight && box.top >= bar.bottom;
+  };
+  const beads = () => lastData.slots[selectedSlot].report.prayer_beads;
+  const home = lastData;
+  lastData = structuredClone(home);
+  applySetting.textSize(size);
+  location.hash = "#/run";
+  showPage();
+  scrollTo(0, 0);
+  findOpen.focus();
+  findOpen.click();
+  expect("opening it with the keyboard closes it again", !findBox.hidden && document.activeElement === findInput);
+  findInput.value = "ashina";
+  findInput.dispatchEvent(new Event("input"));
+  const steps = 14;
+  let lost = 0;
+  const places = new Set();
+  for (let i = 0; i < steps; i++) { press("ArrowDown"); lost += !inView(); places.add(scrollY); }
+  expect(`${lost} steps put the result or the box out of sight`, !lost);
+  expect("the arrows scroll the page", places.size === 1);
+  const [node, at, id] = [option(), findResults.scrollTop, found[foundAt].id];
+  renderAll();
+  expect("a refresh rebuilds the list", option() === node && findResults.scrollTop === at && at > 0);
+
+  const first = beads().find((bead) => found[0].id.endsWith(`:${bead.name}`));
+  first.collected = !first.collected;
+  renderAll();
+  expect("a changed label loses the selection", found[foundAt].id === id && option().id === `find-${steps}` && inView());
+  lastData.slots[selectedSlot].report.prayer_beads = beads().filter((bead) => bead !== first);
+  renderAll();
+  expect("a shorter list loses the selection", found[foundAt].id === id && option().id === `find-${steps - 1}` && inView());
+  for (const kind of ["required", "hidden"]) lastData.bosses[kind] = lastData.bosses[kind].filter((boss) => id !== `item-bosses:${boss.name}`);
+  expect("the test didn't remove the selected result", !findable().some((item) => item.id === id));
+  renderAll();
+  press("Enter");
+  expect("another result is picked when the selected one is gone",
+    found.length && !option() && !findInput.hasAttribute("aria-activedescendant") && !findBox.hidden && openPage === "run");
+  press("ArrowUp");
+  expect("the arrows don't start again from the end", foundAt === found.length - 1 && inView());
+  press("Escape");
+  lastData = home;
+  applySetting.textSize("100");
+  renderAll();
+  return JSON.stringify(problems);
+})("%s")"""
+
+
+def check_finder_list(window: webview.Window) -> list[str]:
+    window.resize(480, 400)
+    wait_until(lambda: window.evaluate_js("innerWidth") <= 480)
+    problems = []
+    for size in ("100", "130"):
+        problems += json.loads(window.evaluate_js(CHECK_FINDER_LIST % size))
+    window.resize(800, 600)
+    wait_until(lambda: window.evaluate_js("innerWidth") > 700)
+    return problems
+
+
 def check_run_numbers(window: webview.Window) -> list[str]:
     shown = json.loads(window.evaluate_js(CHECK_RUN_NUMBERS))
     expected = [["0m", "0", "0"], ["38h 4m", "1,234,567", "5"], ["Unknown"] * 3]
@@ -528,6 +593,7 @@ def main() -> None:
                     problems += json.loads(window.evaluate_js(CHECK_OPEN_ON))
                     problems += check_item_links(window)
                     problems += check_run_numbers(window)
+                    problems += check_finder_list(window)
                     problems += json.loads(window.evaluate_js(CHECK_FINDER))
                     problems += json.loads(window.evaluate_js(CHECK_SKILLS))
                     problems += check_endings(window, steam, Path(folder))
