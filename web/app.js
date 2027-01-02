@@ -1219,7 +1219,10 @@ function markHere() {
 
 findOpen.addEventListener("click", () => openFinder(true));
 findInput.addEventListener("input", () => renderFinder(true));
-addEventListener("resize", () => fitResults());
+addEventListener("resize", () => {
+  fitResults(true);
+  selectFound();
+});
 addEventListener("scroll", () => fitResults(), { passive: true });
 finder.addEventListener("keydown", (event) => {
   if (findBox.hidden || event.isComposing) return;
