@@ -8,7 +8,9 @@ project. Apache License 2.0, see THIRD_PARTY_NOTICES.txt.
 """
 
 import struct
+from collections import Counter
 from dataclasses import dataclass
+from functools import lru_cache
 
 INVENTORY_START = 0x8F70C
 INVENTORY_LENGTH = 0x7000
@@ -82,34 +84,27 @@ def find_inventory_shift(slot_data: bytes) -> int | None:
     return start - INVENTORY_SECTION_START
 
 
-def parse_inventory(slot_data: bytes) -> list[InventoryRecord] | None:
+@lru_cache(maxsize=1)
+def read_items(slot_data: bytes) -> tuple[Counter[int], frozenset[int]] | None:
     shift = find_inventory_shift(slot_data)
     if shift is None:
         return None
-    return parse_region(slot_data, INVENTORY_START + shift, INVENTORY_LENGTH)
-
-
-def parse_all_goods_regions(slot_data: bytes) -> list[InventoryRecord] | None:
-    shift = find_inventory_shift(slot_data)
-    if shift is None:
-        return None
-    return (
-        parse_region(slot_data, INVENTORY_START + shift, INVENTORY_LENGTH)
-        + parse_region(slot_data, STORAGE_START + shift, STORAGE_LENGTH)
-        + parse_region(slot_data, KEY_ITEMS_START + shift, KEY_ITEMS_LENGTH)
-    )
+    carried = parse_region(slot_data, INVENTORY_START + shift, INVENTORY_LENGTH)
+    stored = parse_region(slot_data, STORAGE_START + shift, STORAGE_LENGTH)
+    key_items = parse_region(slot_data, KEY_ITEMS_START + shift, KEY_ITEMS_LENGTH)
+    goods = Counter()
+    for record in carried + stored + key_items:
+        if record.type_bits == ITEM_TYPE_GOOD:
+            goods[record.clean_item_id] += record.quantity
+    weapons = (r.clean_item_id for r in carried if r.type_bits == ITEM_TYPE_WEAPON)
+    return goods, frozenset(weapons)
 
 
 def get_good_quantity(slot_data: bytes, item_id: int) -> int | None:
-    records = parse_all_goods_regions(slot_data)
-    if records is None:
-        return None
-    return sum(record.quantity for record in records
-               if record.type_bits == ITEM_TYPE_GOOD and record.clean_item_id == item_id)
+    items = read_items(slot_data)
+    return None if items is None else items[0][item_id]
 
 
-def owned_weapon_ids(slot_data: bytes) -> set[int] | None:
-    records = parse_inventory(slot_data)
-    if records is None:
-        return None
-    return {record.clean_item_id for record in records if record.type_bits == ITEM_TYPE_WEAPON}
+def owned_weapon_ids(slot_data: bytes) -> frozenset[int] | None:
+    items = read_items(slot_data)
+    return None if items is None else items[1]

@@ -58,6 +58,13 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 - [x] A [dashboard with a sidebar the player can hide](decisions.md#accepted-direction--2026-12-30), one page per category with its guides, and the current run as the home page. Merged in [PR #31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31).
 - [x] Add [videos and "See pictures" links](guide-links.md) for idols, ending steps, the story choice, bosses, and materials. Merged into `dev` in [PR #39](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/39).
 - [x] Shorter, plainer text in the app. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #48](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/48).
+- [x] Text size in Settings, from small to extra large.
+- [ ] Approved on 2027-01-01. A message when something new is saved, with an optional sound.
+- [ ] Approved on 2027-01-01. Hide spoilers.
+- [ ] Approved on 2027-01-01. Choose the page the tracker opens on.
+- [ ] Approved on 2027-01-01. A compact view.
+- [ ] Approved on 2027-01-01. Back up and restore.
+- [ ] Approved on 2027-01-01. Window transparency, if the app window supports it.
 - [ ] Proposed. Try the [design scenario](decisions.md#proposed-design-test) with a player in the Windows app.
 - [ ] A "Keep on top" setting, and a window that remembers its size and position. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
 - [ ] Play time, sen, and unspent skill points on This Run. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).

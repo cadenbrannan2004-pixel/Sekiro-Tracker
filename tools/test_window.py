@@ -96,6 +96,25 @@ CHECK_LINKS = """(() => {
   const heading = document.querySelector(`[data-page="endings"] h2`);
   const { top, bottom } = heading.getBoundingClientRect();
   expect("focus moves to a heading that is off screen", document.activeElement === heading && top >= 0 && bottom <= innerHeight);
+  for (const size of ["130", "90", "100"]) {
+    applySetting.textSize(size);
+    const big = (what) => `text size ${size}: ${what}`;
+    expect(big("the page didn't scale"), Math.abs(topbar.getBoundingClientRect().height / topbar.offsetHeight - size / 100) < 0.02);
+    expect(big("the sidebar doesn't suit the width"), root.classList.contains("narrow") === innerWidth <= 9 * size);
+    for (const { page } of [...document.querySelectorAll("[data-page]")].map((el) => el.dataset)) {
+      go(page);
+      expect(big(`${page} is wider than the window`), root.scrollWidth <= root.clientWidth);
+    }
+    go("beads");
+    openVideoKey = document.querySelector("[data-page=beads] a[data-video-key]").dataset.videoKey;
+    player.hidden = false;
+    document.querySelector("[data-page=beads] details")?.setAttribute("open", "");
+    placeVideo();
+    const slot = document.querySelector(".video-slot")?.getBoundingClientRect();
+    const over = player.getBoundingClientRect();
+    expect(big("the video isn't in its place"), slot && ["top", "left", "width"].every((side) => Math.abs(slot[side] - over[side]) < 2));
+    closeVideo();
+  }
   document.querySelector(`[id="pictures-page:beads"]`).click();
   return JSON.stringify(problems);
 })()""" % json.dumps(LINKED)
@@ -124,6 +143,34 @@ CHECK_BACK = """JSON.stringify(Object.entries({
     && document.getElementById("farm-sen").getAttribute("aria-pressed") === "true"
     && document.querySelectorAll('#farm-items [aria-pressed="true"]').length === 1,
 }).filter(([, ok]) => !ok).map(([what]) => what))"""
+
+CHECK_OPEN_ON = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`open on: ${what}`); };
+  const sent = [];
+  const realPost = post;
+  post = (_url, body) => { sent.push(body.lastPage); return Promise.resolve({ ok: true }); };
+  const start = (changes) => {
+    for (const key of ["openOn", "lastPage", "hiddenSections"]) delete root.dataset[key];
+    Object.assign(root.dataset, changes);
+    history.replaceState(null, "", location.pathname);
+    openPage = null;
+    showPage();
+    return openPage;
+  };
+  expect("it doesn't start on This Run", start({ lastPage: "beads" }) === "run");
+  expect("it saves the page when that's off", sent.length === 0);
+  expect("the last page doesn't open", start({ openOn: "last", lastPage: "beads" }) === "beads" && location.hash === "#/beads");
+  expect("the first start isn't This Run", start({ openOn: "last" }) === "run");
+  expect("a hidden last page opens", start({ openOn: "last", lastPage: "beads", hiddenSections: "run beads" }) === "gourds");
+  start({ openOn: "last", lastPage: "run" });
+  sent.length = 0;
+  for (const page of ["tools", "settings", "tools"]) { location.hash = `#/${page}`; showPage(); }
+  expect("the page isn't saved once, without Settings", sent.join() === "tools");
+  start({});
+  post = realPost;
+  return JSON.stringify(problems);
+})()"""
 
 ACCOUNT = "76561197960265729"
 
@@ -194,6 +241,19 @@ def wait_until(ready) -> None:
     deadline = time.monotonic() + 20
     while not ready() and time.monotonic() < deadline:
         time.sleep(0.1)
+
+
+CHECK_RUN_NUMBERS = """JSON.stringify([
+  runStats({ play_time: 0, sen: 0, skill_points: 0 }),
+  runStats({ play_time: 137099, sen: 1234567, skill_points: 5 }),
+  runStats({ skill_points: null }),
+].map((html) => [...html.matchAll(/<dd>(.*?)<\\/dd>/g)].map((found) => found[1])))"""
+
+
+def check_run_numbers(window: webview.Window) -> list[str]:
+    shown = json.loads(window.evaluate_js(CHECK_RUN_NUMBERS))
+    expected = [["0m", "0", "0"], ["38h 4m", "1,234,567", "5"], ["Unknown"] * 3]
+    return [] if shown == expected else [f"this run's numbers: {shown}"]
 
 
 def check_endings(window: webview.Window, steam: dict[str, bool], folder: Path) -> list[str]:
@@ -407,7 +467,9 @@ def main() -> None:
                     wait_until(lambda: window.evaluate_js(ready))
                     problems = json.loads(window.evaluate_js(CHECK_LINKS))
                     wait_until(lambda: opened)
+                    problems += json.loads(window.evaluate_js(CHECK_OPEN_ON))
                     problems += check_item_links(window)
+                    problems += check_run_numbers(window)
                     problems += check_endings(window, steam, Path(folder))
                     problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
