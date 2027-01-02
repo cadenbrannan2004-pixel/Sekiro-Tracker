@@ -995,7 +995,7 @@ span.item-picture { display: grid; place-items: center; font-size: 15px; font-we
   .page-total { margin-bottom: 12px; }
   .endings-section { margin-top: 12px; }
   .ending { padding: 12px 14px; }
-  .ending li:not(.video-slot) { padding-block: 3px; }
+  .ending li:not(.video-slot) { min-height: 27px; padding-block: 3px; }
   .boss-card { padding: 8px 12px 10px; }
   .regions, .bead-columns { row-gap: 14px; }
   .region:not(:last-child) { padding-bottom: 14px; }

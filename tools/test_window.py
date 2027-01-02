@@ -138,20 +138,25 @@ CHECK_ITEM = """(() => {
 CHECK_COMPACT = """(() => {
   const problems = [];
   const start = openPage;
-  const measure = () => pages.map(({ dataset: { page } }) => {
+  const textSize = root.dataset.textSize;
+  const measure = (size) => pages.map(({ dataset: { page } }) => {
     location.hash = `#/${page}`;
     showPage();
     const small = [...document.querySelectorAll(".page :is(.checklist li, .ending li, .switch-row, .tab, .farm-pick button), .sidebar a")]
       .filter((el) => el.checkVisibility() && el.getBoundingClientRect().height < 24);
-    if (small.length) problems.push(`compact ${page}: too small to click: ${small[0].textContent}`);
+    if (small.length) problems.push(`compact ${page}: too small to click at ${size}%: ${small[0].textContent}`);
     return [page, root.scrollHeight];
   });
-  const normal = new Map(measure());
-  root.dataset.compact = "on";
-  for (const [page, height] of measure()) {
-    if (height > normal.get(page) || (page === "beads" && height === normal.get(page))) problems.push(`compact ${page}: it isn't shorter`);
+  for (const size of ["100", "90"]) {
+    root.dataset.textSize = size;
+    const normal = new Map(measure(size));
+    root.dataset.compact = "on";
+    for (const [page, height] of measure(size)) {
+      if (height > normal.get(page) || (page === "beads" && height === normal.get(page))) problems.push(`compact ${page}: it isn't shorter at ${size}%`);
+    }
+    delete root.dataset.compact;
   }
-  delete root.dataset.compact;
+  if (textSize) root.dataset.textSize = textSize; else delete root.dataset.textSize;
   location.hash = `#/${start}`;
   showPage();
   return JSON.stringify(problems);
