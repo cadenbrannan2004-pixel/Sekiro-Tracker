@@ -641,9 +641,9 @@ def main() -> None:
                     problems += check_item_links(window)
                     problems += check_run_numbers(window)
                     problems += check_endings(window, steam, Path(folder))
+                    problems += check_backup(window, Path(folder))
                     problems += check_picker(window, Path(folder))
                     problems += check_save_problems(window, Path(folder))
-                    problems += check_backup(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)
             finally:

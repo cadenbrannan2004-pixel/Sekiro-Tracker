@@ -253,6 +253,14 @@ const readPicker = () => fetch("/api/save-picker", { signal: AbortSignal.timeout
   .then(async (res) => ({ ok: res.ok, body: await res.json() }))
   .catch(() => ({ ok: false, unknown: true, reason: "The tracker isn't responding." }));
 
+async function chooseSave() {
+  if (choosingSave) return;
+  choosingSave = true;
+  showSaveMessage();
+  const result = await useFileWindow("/api/save-picker", {});
+  if (!result.ok || result.body.saved) await finishSave(result);
+}
+
 async function useFileWindow(url, payload) {
   choosingSave = true;
   let result = await post(url, payload);
@@ -262,13 +270,6 @@ async function useFileWindow(url, payload) {
   }
   choosingSave = false;
   return result.ok && result.body.error ? { ok: false, reason: `${result.body.error}.` } : result;
-}
-
-async function chooseSave() {
-  if (choosingSave) return;
-  showSaveMessage();
-  const result = await useFileWindow("/api/save-picker", {});
-  if (!result.ok || result.body.saved) await finishSave(result);
 }
 
 const backUpButton = document.getElementById("back-up");
