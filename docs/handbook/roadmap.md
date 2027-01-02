@@ -22,7 +22,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 - [ ] M2.2a · Research [character identity, slot reuse, and NG+ detection](character-identity.md). Research and comparison tool merged in [PR #16](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/16). [Live Windows checks](character-identity.md#live-windows-checks) are pending.
 - [x] M2.2b · Merged into `dev` in [PR #35](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/35), not yet tested on Windows. Separate accounts and characters, including deleted characters and reused slots.
 - [ ] M2.2c · The checklist part was approved on 2026-12-30, and is in `dev` with M2.2b. It copies existing checklists without losing them. Ticks [stay in New Game+](decisions.md#accepted-direction--2026-12-30). Defining playthrough ownership for anything else is still proposed.
-- [ ] Say when the save is missing or can't be read (H13). Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Waits for the owner.
+- [x] Say when the save is missing or can't be read (H13). Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #49](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/49).
 - [ ] M2.3 · H04 to H07 are fixed and merged, in [PR #19](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/19), [PR #21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21), and [PR #23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23). Addressing the remaining findings in the [issue register](issues.md) is proposed.
 
 **Done when** regression tests cover interrupted reads, slot reuse, account switches, concurrent updates, and NG+ behavior.
@@ -57,7 +57,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 - [x] A [dashboard with a sidebar the player can hide](decisions.md#accepted-direction--2026-12-30), one page per category with its guides, and the current run as the home page. Merged in [PR #31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31).
 - [x] Add [videos and "See pictures" links](guide-links.md) for idols, ending steps, the story choice, bosses, and materials. Merged into `dev` in [PR #39](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/39).
-- [ ] Shorter, plainer text in the app. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). [PR #48](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/48) waits for the owner.
+- [x] Shorter, plainer text in the app. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #48](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/48).
 - [ ] Proposed. Try the [design scenario](decisions.md#proposed-design-test) with a player in the Windows app.
 
 **Done when** a player can locate a missing item, use its guide, and confirm collection from that item's page, in a full or compact window.

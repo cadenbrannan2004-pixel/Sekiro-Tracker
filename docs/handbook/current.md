@@ -1,18 +1,16 @@
 # Current handoff
 
-**2027-01-01 · Everything for v2.0.0 is in `dev` · [#47](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/47) to `main` waits for the owner**
+**2027-01-01 · Everything for v2.0.0 is in `dev` · Next is the owner's Windows test, then [#47](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/47) to `main`**
 
 ## Where things stand
 
 | What | State |
 | --- | --- |
 | `main` | The latest release is v1.0.0. `main` also has the dashboard and everything up to [#32](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/32). |
-| `dev` | Everything for v2.0.0, through [#43](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/43) to [#46](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/46). |
-| [#47](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/47) | The release PR from `dev` to `main`. Only the owner merges it. Nothing is tagged or published. |
-| [#48](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/48) | Shorter, plainer text in the app. Open for the owner to look over. |
-| Save messages | Says when the save is [missing or can't be read](issues.md), adds README screenshots, and refreshes this page. Open for the owner to look over. |
+| `dev` | Everything for v2.0.0, through [#49](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/49). |
+| [#47](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/47) | The release PR from `dev` to `main`. Only the owner merges it, after the Windows test. Nothing is tagged or published. |
 
-The newest merges into `dev`:
+The newest features and fixes in `dev`:
 
 | PR | What it does |
 | --- | --- |
@@ -20,12 +18,14 @@ The newest merges into `dev`:
 | [#44](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/44) | Keeps backup folder totals with the right Steam account. |
 | [#45](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/45) | Stops the Endings page from jumping when a step is ticked, and keeps keyboard focus in view. |
 | [#46](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/46) | Writes down the [PR rule](decisions.md#accepted-direction--2027-01-01): short, with screenshots or tables. |
+| [#48](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/48) | Makes the app's text [shorter and plainer](decisions.md#accepted-direction--2027-01-01). |
+| [#49](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/49) | Says when the save is [missing or can't be read](issues.md), and adds README screenshots. |
 
 Earlier work is on the [roadmap](roadmap.md), fixes are in the [issue register](issues.md), and choices are in the [decision log](decisions.md).
 
 ## Next step
 
-The owner looks over the two open PRs and [#47](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/47). Before v2.0.0 is published, test the newest `dev` build on Windows with the game. No results are recorded yet.
+The owner tests the newest `dev` build on Windows with the game, then merges [#47](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/47) themselves. No results are recorded yet.
 
 - Run the [live Windows checks](character-identity.md#live-windows-checks). Checks 4 to 8 matter most, because the tracker uses falling play time to notice a reused slot. Check 10 covers the achievement list with real Steam data.
 - Compare the run's bosses and idols with the owner's own characters, and [check a few scales or Lapis Lazuli](research.md#check-one-scale-or-lapis-lazuli).
