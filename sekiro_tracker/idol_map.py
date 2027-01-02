@@ -62,7 +62,9 @@ AREAS = [
             Idol("Ashina Reservoir", 11120001),
             Idol("Near Secret Passage", 11120000),
         ),
-        note="When the castle is invaded, most idols here stop working for a while.",
+        note="When the castle is invaded, only Abandoned Dungeon Entrance still works here. "
+        "Walk in from there and touch the other idols again. One guide says to beat the bosses first. "
+        "Near Secret Passage may not open before the Divine Dragon.",
     ),
     Area(
         "dungeon",
@@ -125,6 +127,8 @@ AREAS = [
             Idol("Sanctuary", 12500005),
         ),
         needs="great_shinobi_owl",
+        note="To get here, bring Kuro his items, let Emma help with the incense, "
+        "then pray in the Wedding Cave in Ashina Depths.",
     ),
 ]
 BOSS_NAMES = {boss.id: boss.name for boss in REQUIRED_BOSSES}
@@ -174,7 +178,7 @@ def get_areas(slot_data: bytes, playthrough: dict) -> list[dict]:
             if contradiction and status != "found":
                 status = "unknown"
             after = BOSS_NAMES[required] if status == "later" else ""
-            idols.append({"name": idol.name, "status": status, "after": after})
+            idols.append({"id": idol.flag, "name": idol.name, "status": status, "after": after})
         rows.append(
             {
                 "id": area.id,

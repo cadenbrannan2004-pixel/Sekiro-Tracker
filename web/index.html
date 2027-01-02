@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script nomodule>window.onerror = function () { return true; }; location.replace("webview2.html");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sekiro Tracker</title>
   <link rel="icon" href="DeathKanji.ico">
+  <script>document.documentElement.classList.toggle("narrow", innerWidth <= 9 * (document.documentElement.dataset.textSize || 100));</script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,23 +16,29 @@
     <symbol id="icon-beads" viewBox="0 0 24 24"><circle cx="20" cy="5" r="1.6"/><circle cx="18.9" cy="9" r="1.6"/><circle cx="16" cy="11.9" r="1.6"/><circle cx="12" cy="13" r="1.6"/><circle cx="8" cy="11.9" r="1.6"/><circle cx="5.1" cy="9" r="1.6"/><circle cx="4" cy="5" r="1.6"/><path d="M12 14.6v3.4M10.5 22l1.5-4 1.5 4"/></symbol>
     <symbol id="icon-gourds" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><circle cx="12" cy="16" r="5.5"/><path d="M12 4V2M12 2h2"/></symbol>
     <symbol id="icon-tools" viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="icon-skills" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="12" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v9M5 16.5V12h14v4.5"/></symbol>
     <symbol id="icon-materials" viewBox="0 0 24 24"><path d="M3 4h18M3 20h18"/><rect x="5" y="4" width="14" height="16" rx="1"/><path d="M8.5 9h7M8.5 12h7M8.5 15h4"/></symbol>
+    <!-- "route" from Lucide, ISC License, https://lucide.dev/icons/route -->
+    <symbol id="icon-farming" viewBox="0 0 24 24"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></symbol>
     <symbol id="icon-run" viewBox="0 0 24 24"><path d="M12 3c2 3 5.5 5 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.2-4.8 0 2 1 3.3 2.3 3.3 0-3-1.2-5.2 1-8z"/></symbol>
     <symbol id="icon-ninjutsu" viewBox="0 0 24 24"><path d="M12 12a1.5 1.5 0 0 1 3 0 3.5 3.5 0 0 1-7 0 5.5 5.5 0 0 1 11 0 7.5 7.5 0 0 1-15 0"/></symbol>
     <symbol id="icon-endings" viewBox="0 0 24 24"><path d="M2.5 5h19M5 9.5h14M7 5v16M17 5v16M12 5v4.5"/></symbol>
+    <symbol id="icon-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
     <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
   </svg>
 
   <a id="skip-link" class="skip-link button" href="#main">Skip to content</a>
 
   <div id="notice" class="notice" role="alert"></div>
+  <p id="pickup-news" role="status"></p>
 
   <header class="topbar">
     <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="sidebar" aria-label="Sidebar">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
     </button>
     <h1>Sekiro Tracker</h1>
-    <span id="status" class="status">Connecting…</span>
+    <span id="status" class="status" aria-live="polite"><span><span id="status-text">Loading…</span><span id="status-age" aria-live="off"></span></span></span>
+    <span id="pickup" class="pickup" aria-hidden="true"></span>
   </header>
 
   <nav id="sidebar" class="sidebar" aria-label="Categories">
@@ -39,39 +47,71 @@
       <li data-section="beads"><a href="#/beads"><svg class="section-icon" aria-hidden="true"><use href="#icon-beads"/></svg>Prayer Beads</a></li>
       <li data-section="gourds"><a href="#/gourds"><svg class="section-icon" aria-hidden="true"><use href="#icon-gourds"/></svg>Gourd Seeds</a></li>
       <li data-section="tools"><a href="#/tools"><svg class="section-icon" aria-hidden="true"><use href="#icon-tools"/></svg>Prosthetic Tools</a></li>
+      <li data-section="skills"><a href="#/skills"><svg class="section-icon" aria-hidden="true"><use href="#icon-skills"/></svg>Skills</a></li>
       <li data-section="materials"><a href="#/materials"><svg class="section-icon" aria-hidden="true"><use href="#icon-materials"/></svg>Materials &amp; Texts</a></li>
+      <li data-section="farming"><a href="#/farming"><svg class="section-icon" aria-hidden="true"><use href="#icon-farming"/></svg>Farming</a></li>
       <li data-section="bosses"><a href="#/bosses"><svg class="section-icon" aria-hidden="true"><use href="#icon-bosses"/></svg>Bosses</a></li>
       <li><a href="#/achievements"><svg class="section-icon" aria-hidden="true"><use href="#icon-achievements"/></svg>Achievements</a></li>
       <li data-section="endings"><a href="#/endings"><svg class="section-icon" aria-hidden="true"><use href="#icon-endings"/></svg>Endings</a></li>
       <li><a href="#/settings"><svg class="section-icon" aria-hidden="true"><use href="#icon-settings"/></svg>Settings</a></li>
     </ul>
+    <div class="version">
+      <p id="version-text"></p>
+      <button id="check-updates" type="button" class="button plain">Check for updates</button>
+      <p id="check-result" role="status"></p>
+    </div>
   </nav>
   <div id="scrim" class="scrim"></div>
 
   <main id="main" class="page">
-    <div id="update" class="update" hidden>
-      <span class="update-text" aria-live="polite"></span>
-      <button type="button" class="button">Update now</button>
-    </div>
+    <section id="update" class="update" aria-label="Update" hidden>
+      <div class="update-text" role="status"></div>
+      <div class="answers">
+        <button type="button" class="button" data-update="install">Update now</button>
+        <a class="button plain" target="_blank" rel="noopener">What's new</a>
+        <button type="button" class="button plain" data-update="later">Later</button>
+      </div>
+    </section>
+
+    <section id="save-problem" class="question save-problem" aria-label="Save file" hidden>
+      <p role="status"></p>
+      <div class="answers"><button type="button" class="button plain">Choose your save file</button></div>
+      <p class="path-message save-message" role="status"></p>
+    </section>
 
     <div id="slot-tabs" class="slot-tabs" role="group" aria-label="Characters"></div>
 
-    <p id="no-data" class="no-data" hidden>Nothing to show yet. This page fills in once the tracker can read your save.</p>
+    <div id="copied-notice" class="question" role="status"></div>
+    <div id="question" class="question" role="status"></div>
+
+    <p id="no-data" class="no-data" hidden>Nothing to show until the tracker reads your save.</p>
 
     <div data-page="run" hidden>
       <section class="panel">
         <div class="panel-head">
           <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-run"/></svg>This Run</h2>
-          <span id="run-count" class="count"></span>
+          <div class="run-side">
+            <span id="run-count" class="count"></span>
+            <div id="finder" class="finder">
+              <button id="find-open" class="find-open" type="button" aria-label="Find an item" title="Find an item" hidden><svg aria-hidden="true"><use href="#icon-find"/></svg></button>
+              <div class="find-box" hidden>
+                <svg aria-hidden="true"><use href="#icon-find"/></svg>
+                <input id="find-input" type="text" role="combobox" aria-label="Find an item" aria-autocomplete="list" aria-controls="find-results" aria-expanded="false" autocomplete="off" spellcheck="false">
+              </div>
+              <ul id="find-results" class="find-results" role="listbox" aria-label="Items" hidden></ul>
+              <span id="find-count" role="status"></span>
+            </div>
+          </div>
         </div>
         <p id="run-now" class="run-now">This run's bosses can't be read yet.</p>
-        <p class="panel-note">The selected character's current run only. It starts over in New Game+.</p>
+        <dl id="run-stats" class="run-stats"></dl>
+        <p class="panel-note">Bosses and idols start over in New Game+.</p>
       </section>
 
       <div class="stat-groups">
         <section class="stat-group character" aria-labelledby="character-title">
           <h2 id="character-title">This Character</h2>
-          <p class="hint">What the selected character has, not just from this run</p>
+          <p class="hint">What this character has collected</p>
           <div class="summary">
             <a class="stat" href="#/beads" data-section="beads" data-total="beads">
               <span class="stat-label"><svg class="section-icon" aria-hidden="true"><use href="#icon-beads"/></svg>Prayer Beads</span>
@@ -88,19 +128,19 @@
               <span class="stat-value">–</span>
               <span class="bar-track"><span class="bar-fill"></span></span>
             </a>
+            <a class="stat" href="#/endings" data-section="endings" data-total="endings">
+              <span class="stat-label"><svg class="section-icon" aria-hidden="true"><use href="#icon-endings"/></svg>Endings</span>
+              <span class="stat-value">–</span>
+              <span class="bar-track"><span class="bar-fill"></span></span>
+            </a>
           </div>
         </section>
         <section class="stat-group account" aria-labelledby="account-title">
           <h2 id="account-title">Whole Account</h2>
-          <p class="hint">Endings are a checklist you tick yourself</p>
+          <p class="hint">Every character combined</p>
           <div class="summary">
             <a class="stat" href="#/bosses" data-section="bosses" data-total="bosses">
               <span class="stat-label"><svg class="section-icon" aria-hidden="true"><use href="#icon-bosses"/></svg>Bosses</span>
-              <span class="stat-value">–</span>
-              <span class="bar-track"><span class="bar-fill"></span></span>
-            </a>
-            <a class="stat" href="#/endings" data-section="endings" data-total="endings">
-              <span class="stat-label"><svg class="section-icon" aria-hidden="true"><use href="#icon-endings"/></svg>Endings</span>
               <span class="stat-value">–</span>
               <span class="bar-track"><span class="bar-fill"></span></span>
             </a>
@@ -120,7 +160,7 @@
             <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-endings"/></svg>Areas and Idols This Run</h2>
             <span id="areas-count" class="count"></span>
           </div>
-          <p class="panel-note">This shows the idols you have lit in this run. An area with none may still be one you have visited. This isn't progress for Ashina Traveler, because what that achievement checks isn't known.</p>
+          <p class="panel-note">The idols you've lit this run. This doesn't track the Ashina Traveler achievement.</p>
           <ul id="areas-list" class="checklist areas"></ul>
         </section>
       </div>
@@ -140,7 +180,13 @@
         <span class="stat-value">–</span>
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
-      <p class="panel-note">What the selected character has, not just from this run.</p>
+      <p class="panel-note"></p>
+      <details class="warning" data-warning="tip-beads" data-can-miss>
+        <summary id="tip-beads">Missed a miniboss, or need to dive?</summary>
+        <p>If a miniboss has left the castle or outskirts, buy the bead from the Offering Box at the Dilapidated Temple for 1,500 or 2,200 sen. Guides disagree on Lone Shadow Masanaga's bead, so beat him while you can.</p>
+        <p>Shigekichi of the Red Guard only appears in the final invasion, across the bridge from the Old Grave idol.</p>
+        <p>You can't dive until you beat the Corrupted Monk in Ashina Depths.</p>
+      </details>
       <div id="beads-regions" class="bead-columns"></div>
     </section>
 
@@ -152,7 +198,7 @@
         <span class="stat-value">–</span>
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
-      <p class="panel-note">What the selected character has, not just from this run.</p>
+      <p class="panel-note"></p>
       <ul id="gourds-list" class="checklist"></ul>
     </section>
 
@@ -165,8 +211,28 @@
         <span class="stat-value">–</span>
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
-      <p class="panel-note">Tools are tracked once they're fitted to the Shinobi Prosthetic, not when first picked up. The bar shows each tool's upgrades from the Sculptor.</p>
+      <p class="panel-note">A tool counts once it's fitted to your Shinobi Prosthetic, not when you pick it up.</p>
+      <details class="warning" data-warning="tip-tools" data-can-miss>
+        <summary id="tip-tools">Get the Loaded Spear early</summary>
+        <p>Its room is blocked once the castle is invaded. The Offering Box may sell it for 2,800 sen after the Divine Dragon, but guides disagree.</p>
+      </details>
       <ul id="tools-list" class="checklist"></ul>
+    </section>
+
+    <section class="panel" data-page="skills" hidden>
+      <div class="panel-head">
+        <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-skills"/></svg>Skills</h2>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="mark yes"></span>Learned</li>
+          <li><span class="mark no"></span>Not yet</li>
+        </ul>
+      </div>
+      <div class="page-total" data-total="skills">
+        <span class="stat-value">–</span>
+        <div class="bar-track"><div class="bar-fill"></div></div>
+      </div>
+      <p id="skills-note" class="panel-note"></p>
+      <ul id="skills-list" class="checklist areas"></ul>
     </section>
 
     <div class="columns" data-page="materials" hidden>
@@ -176,28 +242,69 @@
         </div>
         <h3 class="list-title">Texts</h3>
         <ul id="texts-list" class="checklist"></ul>
+        <details class="warning" data-warning="tip-mushin">
+          <summary id="tip-mushin">How to get the Mushin text</summary>
+          <p>Learn the last skill in another text. Then talk to Isshin, or to the Tengu at Great Serpent Shrine.</p>
+        </details>
         <h3 class="list-title">Materials</h3>
         <ul id="quantities-list" class="held"></ul>
       </section>
-      <section class="panel">
-        <div class="panel-head">
-          <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-ninjutsu"/></svg>Ninjutsu</h2>
-          <span id="ninjutsu-count" class="count"></span>
-        </div>
-        <ul id="ninjutsu-list" class="checklist"></ul>
-      </section>
+      <div>
+        <section class="panel">
+          <div class="panel-head">
+            <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-ninjutsu"/></svg>Ninjutsu</h2>
+            <span id="ninjutsu-count" class="count"></span>
+          </div>
+          <details class="warning" data-warning="tip-ninjutsu">
+            <summary id="tip-ninjutsu">Where each one comes from</summary>
+            <p>Bloodsmoke comes from Genichiro, Puppeteer from the Folding Screen Monkeys, and Bestowal from finishing the Headless Ape with the Mortal Blade.</p>
+          </details>
+          <ul id="ninjutsu-list" class="checklist"></ul>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2><svg class="section-icon" aria-hidden="true"><use href="#icon-materials"/></svg>One-Time Upgrade Materials</h2>
+          </div>
+          <p id="once-note" class="panel-note">Each one is needed for one tool upgrade. The tracker doesn't check if you have them.</p>
+          <ul id="once-list" class="held"></ul>
+        </section>
+      </div>
     </div>
+
+    <section class="panel" data-page="farming" hidden>
+      <div class="panel-head">
+        <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-farming"/></svg>Farming</h2>
+      </div>
+      <p id="farm-error" class="no-data" role="status"></p>
+      <div class="farm" hidden>
+        <div class="farm-pick">
+          <h3 id="farm-pick-title">What do you need?</h3>
+          <button id="farm-open" type="button" aria-expanded="false" aria-controls="farm-items"></button>
+          <div id="farm-items"></div>
+        </div>
+        <div class="farm-result">
+          <div class="farm-head" role="status"><h3 id="farm-title"></h3><span id="farm-summary" class="count"></span></div>
+          <label class="farm-choice">Route<select id="farm-route" class="setting-select"></select></label>
+          <p id="farm-when"></p>
+          <div id="farm-routes"></div>
+          <details id="farm-boosts" class="warning">
+            <summary>Get more drops and sen</summary>
+            <ul></ul>
+          </details>
+        </div>
+      </div>
+    </section>
 
     <section class="panel" data-page="bosses" hidden>
       <div class="panel-head">
-        <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-bosses"/></svg>Bosses - Man Without Equal</h2>
+        <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-bosses"/></svg>Bosses for Man Without Equal</h2>
         <span id="bosses-count" class="count"></span>
       </div>
       <div class="page-total" data-total="bosses">
         <span class="stat-value">–</span>
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
-      <p class="panel-note">Completion is account-wide, read from the Steam account that owns this save. Bosses without an achievement are read from your save instead, and count if any character in it has beaten them.</p>
+      <p class="panel-note">Read from this save's Steam account. Bosses without an achievement count if any character in the save has beaten them.</p>
       <ul id="boss-cards" class="boss-cards"></ul>
 
       <div class="panel-head sub-head">
@@ -216,20 +323,21 @@
         <span class="stat-value">–</span>
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
-      <p class="panel-note">Completion is account-wide, read from the Steam account that owns this save. Piece counts are for the selected character only.</p>
+      <p class="panel-note">Read from this save's Steam account.</p>
       <ul id="achievements-list" class="checklist regions"></ul>
     </section>
 
     <section class="endings-section" data-page="endings" hidden>
       <div class="section-head">
         <h2 tabindex="-1"><svg class="section-icon" aria-hidden="true"><use href="#icon-endings"/></svg>Endings</h2>
-        <span class="hint">Manual checklist shared by every character, so check each step yourself</span>
+        <span class="hint">For this character. Endings you already have on Steam are filled in</span>
       </div>
       <div class="page-total" data-total="endings">
         <span class="stat-value">–</span>
         <div class="bar-track"><div class="bar-fill"></div></div>
       </div>
       <p id="endings-error" class="no-data" role="status"></p>
+      <p id="endings-note" class="panel-note" role="status"></p>
       <div id="endings" class="endings"></div>
     </section>
 
@@ -241,28 +349,40 @@
         <h3>Appearance</h3>
       </div>
       <label class="switch-row">
+        <span>Text size<small>Makes everything on the page bigger or smaller.</small></span>
+        <select class="setting-select" data-setting="textSize" data-default="100">
+          <option value="90">Small</option>
+          <option value="100">Normal</option>
+          <option value="115">Large</option>
+          <option value="130">Extra large</option>
+        </select>
+      </label>
+      <label class="switch-row">
         <span>Dark mode</span>
         <input id="theme-toggle" class="switch" type="checkbox" role="switch">
       </label>
+      <label class="switch-row">
+        <span>Keep on top<small>Stays above other windows. A full screen game may still cover it.</small></span>
+        <input class="switch" type="checkbox" role="switch" data-setting="keepOnTop" data-default="off">
+      </label>
 
+      <label class="switch-row">
+        <span>Compact view<small>Fits more on a small window.</small></span>
+        <input class="switch" type="checkbox" role="switch" data-setting="compact" data-default="off">
+      </label>
       <div class="panel-head sub-head">
         <h3>Tracking</h3>
       </div>
       <label class="switch-row">
-        <span>Hide collected items<small>Show only what's still missing. Achievements, this run and endings stay visible.</small></span>
+        <span>Hide collected items<small>Achievements, endings and this run still show everything.</small></span>
         <input class="switch" type="checkbox" role="switch" data-setting="hideCollected" data-default="off">
       </label>
       <label class="switch-row">
-        <span>"New this session" highlight</span>
-        <select class="setting-select" data-setting="newHighlight" data-default="seen">
-          <option value="seen">Until hovered</option>
-          <option value="1m">For 1 minute</option>
-          <option value="5m">For 5 minutes</option>
-          <option value="off">Off</option>
-        </select>
+        <span>Hide spoilers<small>Hides bosses, areas and endings you haven't reached. Click one to show it.</small></span>
+        <input class="switch" type="checkbox" role="switch" data-setting="hideSpoilers" data-default="off">
       </label>
       <label class="switch-row">
-        <span>Check the save every<small>Slower uses less CPU while the game runs</small></span>
+        <span>Check the save every<small>Slower is easier on your PC</small></span>
         <select class="setting-select" data-setting="refresh" data-default="3">
           <option value="1">1 second</option>
           <option value="3">3 seconds</option>
@@ -272,16 +392,51 @@
       </label>
 
       <div class="panel-head sub-head">
+        <h3>New Items</h3>
+      </div>
+      <label class="switch-row">
+        <span>"New this session" highlight</span>
+        <select class="setting-select" data-setting="newHighlight" data-default="seen">
+          <option value="seen">Until you point at it</option>
+          <option value="1m">For 1 minute</option>
+          <option value="5m">For 5 minutes</option>
+          <option value="off">Off</option>
+        </select>
+      </label>
+      <label class="switch-row">
+        <span>New item message<small>Says what you just got.</small></span>
+        <input class="switch" type="checkbox" role="switch" data-setting="pickupMessage" data-default="on">
+      </label>
+      <label class="switch-row">
+        <span>New item sound<small>Plays a soft sound when you get something.</small></span>
+        <input id="pickup-sound" class="switch" type="checkbox" role="switch" data-setting="pickupSound" data-default="off">
+      </label>
+
+      <div class="panel-head sub-head">
         <h3>Sections</h3>
       </div>
-      <p class="panel-note">Turning one off hides its page and its sidebar entry.</p>
-      <label class="switch-row"><span>This Run</span><input class="switch" type="checkbox" role="switch" data-section-toggle="run"></label>
-      <label class="switch-row"><span>Prayer Beads</span><input class="switch" type="checkbox" role="switch" data-section-toggle="beads"></label>
-      <label class="switch-row"><span>Gourd Seeds</span><input class="switch" type="checkbox" role="switch" data-section-toggle="gourds"></label>
-      <label class="switch-row"><span>Prosthetic Tools</span><input class="switch" type="checkbox" role="switch" data-section-toggle="tools"></label>
-      <label class="switch-row"><span>Materials &amp; Texts</span><input class="switch" type="checkbox" role="switch" data-section-toggle="materials"></label>
-      <label class="switch-row"><span>Bosses</span><input class="switch" type="checkbox" role="switch" data-section-toggle="bosses"></label>
-      <label class="switch-row"><span>Endings</span><input class="switch" type="checkbox" role="switch" data-section-toggle="endings"></label>
+      <p class="panel-note">Turn off the pages you don't need, and move the others up or down.</p>
+      <ul id="page-list" class="page-list">
+        <li data-page-row="run"><label class="switch-row"><span>This Run</span><input class="switch" type="checkbox" role="switch" data-section-toggle="run"></label></li>
+        <li data-page-row="beads"><label class="switch-row"><span>Prayer Beads</span><input class="switch" type="checkbox" role="switch" data-section-toggle="beads"></label></li>
+        <li data-page-row="gourds"><label class="switch-row"><span>Gourd Seeds</span><input class="switch" type="checkbox" role="switch" data-section-toggle="gourds"></label></li>
+        <li data-page-row="tools"><label class="switch-row"><span>Prosthetic Tools</span><input class="switch" type="checkbox" role="switch" data-section-toggle="tools"></label></li>
+        <li data-page-row="skills"><label class="switch-row"><span>Skills</span><input class="switch" type="checkbox" role="switch" data-section-toggle="skills"></label></li>
+        <li data-page-row="materials"><label class="switch-row"><span>Materials &amp; Texts</span><input class="switch" type="checkbox" role="switch" data-section-toggle="materials"></label></li>
+        <li data-page-row="farming"><label class="switch-row"><span>Farming</span><input class="switch" type="checkbox" role="switch" data-section-toggle="farming"></label></li>
+        <li data-page-row="bosses"><label class="switch-row"><span>Bosses</span><input class="switch" type="checkbox" role="switch" data-section-toggle="bosses"></label></li>
+        <li data-page-row="achievements"><div class="switch-row"><span>Achievements</span><small>Always on</small></div></li>
+        <li data-page-row="endings"><label class="switch-row"><span>Endings</span><input class="switch" type="checkbox" role="switch" data-section-toggle="endings"></label></li>
+      </ul>
+      <button id="normal-order" type="button" class="button plain">Use the normal order</button>
+      <p id="order-status" class="path-message" role="status"></p>
+      <label class="switch-row">
+        <span>Open the tracker on</span>
+        <select id="open-on" class="setting-select" data-setting="openOn" data-default="run">
+          <option value="run">This Run</option>
+          <option value="last">The last page you used</option>
+        </select>
+      </label>
 
       <div class="panel-head sub-head">
         <h3>Videos</h3>
@@ -290,39 +445,72 @@
         <span>Play video guides</span>
         <select class="setting-select" data-setting="videos" data-default="inline">
           <option value="inline">In the page</option>
-          <option value="youtube">On YouTube, in a new tab</option>
+          <option value="youtube">On YouTube</option>
         </select>
       </label>
 
       <div class="panel-head sub-head">
         <h3>Save File</h3>
       </div>
-      <p class="panel-note">Leave blank to find your save automatically. Paste a full path to track a different S0000.sl2, such as another Steam account's or a backup.</p>
-      <form id="save-path-form" class="path-row">
-        <input id="save-path" type="text" autocomplete="off" spellcheck="false" aria-label="Save file location">
-        <button type="submit" class="button">Save</button>
+      <p id="save-used" class="panel-note" role="status"></p>
+      <div class="save-buttons">
+        <button id="choose-save" type="button" class="button" hidden>Choose save file</button>
+        <button id="find-save" type="button" class="button plain" hidden>Find it automatically</button>
+      </div>
+      <form id="save-path-form" class="path-row" hidden>
+        <input id="save-path" type="text" autocomplete="off" spellcheck="false" placeholder="Location of your S0000.sl2 file" aria-label="Save file location">
+        <button type="submit" class="button">Use this save</button>
       </form>
-      <p id="save-path-message" class="path-message" aria-live="polite"></p>
+      <p class="path-message save-message" role="status"></p>
+      <details id="save-where" class="save-where" hidden>
+        <summary>Show where it is</summary>
+        <p class="path-message"></p>
+      </details>
 
       <div class="panel-head sub-head">
         <h3>Save Names</h3>
       </div>
-      <p class="panel-note">Give each save its own name. A name stays until that save is deleted in game. Leave a field blank to go back to "Slot N".</p>
+      <p class="panel-note">Leave a name blank to go back to the slot number.</p>
+      <p id="slot-names-note" class="panel-note" role="status"></p>
+      <p id="brought-back" class="panel-note" role="status"></p>
       <ul id="slot-names" class="name-list"></ul>
+
+      <div class="panel-head sub-head">
+        <h3>Backup</h3>
+      </div>
+      <p class="panel-note">Keeps your names, ending ticks, account totals and settings in one file. It can include your Steam account IDs, so keep it private.</p>
+      <p id="backup-browser" class="panel-note" hidden>Open the tracker's own window to use this.</p>
+      <div class="save-buttons">
+        <button id="back-up" type="button" class="button" hidden>Back up</button>
+        <button id="restore" type="button" class="button plain" hidden>Restore</button>
+        <button id="undo-restore" type="button" class="button plain" hidden>Undo restore</button>
+      </div>
+      <p id="backup-message" class="path-message" role="status" tabindex="-1"></p>
 
       <div class="panel-head sub-head">
         <h3>Reset</h3>
       </div>
-      <p class="panel-note">Puts every setting on this page back to its default. Save names and checklists are kept.</p>
+      <p class="panel-note">Save names and checklists are kept.</p>
       <button id="reset-settings" type="button" class="button danger">Reset all settings</button>
+
+      <div class="panel-head sub-head">
+        <h3>About</h3>
+      </div>
+      <p class="panel-note"><a id="licenses" href="licenses.txt" target="_blank" rel="noopener" title="Opens in your browser">Licenses</a> for the code this app is built with.</p>
     </section>
 
     <footer>
-      <span>Read-only: this tool never writes to your save file.</span>
+      <span>This tool never changes your save file.</span>
       <span>Fan-made tool, not affiliated with FromSoftware or Activision</span>
     </footer>
   </main>
 
+  <script src="page_order.js"></script>
+  <script src="poll.js"></script>
+  <script src="material_text.js"></script>
+  <script src="links.js"></script>
+  <script src="pickups.js"></script>
+  <script src="spoilers.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

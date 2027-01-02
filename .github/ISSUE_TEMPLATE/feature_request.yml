@@ -1,0 +1,35 @@
+name: Suggest a feature
+description: An idea that would help players
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public.** Please never upload your save file or your Steam ID. Check screenshots first, because the save location on the Settings page contains your Steam ID.
+  - type: textarea
+    id: moment
+    attributes:
+      label: What were you trying to do?
+      description: "The moment in your run when the tracker could have helped."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like the tracker to do?
+      description: A rough idea is fine!
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: "Other ways to solve it, or links that explain it."
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Private information
+      options:
+        - label: I didn't include my save file or Steam ID, and I checked my screenshots for them.
+          required: true

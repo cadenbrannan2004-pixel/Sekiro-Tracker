@@ -129,7 +129,7 @@ def test_open_choice_closes_nothing(beaten: list[str]) -> None:
     run = get_playthrough(slot(*beaten))
     assert run["route"] == "open"
     assert run["choice_next"] is (beaten == BEFORE_CHOICE)
-    assert "can't be read" in run["choice"]["detail"]
+    assert "updates once you beat the next boss" in run["choice"]["detail"]
     assert having("choice", *beaten) == LOYAL_ONLY | set(SHURA)
     assert not having("closed", *beaten)
 
@@ -275,8 +275,7 @@ def test_characters_keep_their_own_run(tmp_path: Path, monkeypatch: pytest.Monke
     state = tmp_path / "state.json"
     monkeypatch.setattr(tracker, "OUTPUT_PATH", state)
     monkeypatch.setattr(server, "STATE_PATH", state)
-    monkeypatch.setattr(server, "SLOT_NAMES_PATH", tmp_path / "names.json")
-    monkeypatch.setattr(server.app_settings, "save_path", lambda: None)
+    monkeypatch.setattr(server.app_settings, "save_path", lambda: save)
     tracker.update_snapshot(save, None)
 
     body = server.app.test_client().get("/api/state").get_json()

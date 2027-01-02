@@ -1,9 +1,14 @@
 from collections.abc import Callable
 from pathlib import Path
 
-from . import STATE_LOCK, StateFileError, load_json, save_json
+from . import STATE_LOCK, StateFileError, identical, load_json, save_json
 from .material_map import MATERIALS
+from .steam_achievements import is_steam_id64
 
+PLACES = {
+    name: {str(min(place.flags)): place.total for places in areas.values() for place in places}
+    for name, areas in MATERIALS.items()
+}
 FILE_NAME = "account_materials.json"
 COPY_NAME = "account_materials.backup.json"
 EMPTY = {"total": 0, "at_least": False, "places": {}}
@@ -42,18 +47,77 @@ def _load(path: Path) -> tuple[dict | None, StateFileError | None]:
         records = load_json(path, None)
         if records is None:
             return None, None
-        for account in records.values():
-            if not isinstance(account, dict) or not all(map(_is_entry, account.values())):
-                raise StateFileError(f"{path.name} is damaged or can't be read")
+        if not _is_records(records):
+            raise StateFileError(f"{path.name} is damaged or can't be read")
     except StateFileError as exc:
         return None, exc
     return records, None
 
 
-def _account(save_owner: int | None, slots: dict[str, dict]) -> str | None:
+def _is_records(records) -> bool:
+    return isinstance(records, dict) and all(
+        isinstance(account, dict) and all(map(_is_entry, account.values()))
+        for account in records.values()
+    )
+
+
+def to_back_up(folder: Path) -> dict:
+    record, record_error = _load(folder / FILE_NAME)
+    copy, copy_error = _load(folder / COPY_NAME)
+    if record is None and copy is None and (record_error or copy_error):
+        raise record_error or copy_error
+    return {
+        account: {name: _known_entry(name, entry) for name, entry in rows.items() if name in MATERIALS}
+        for account, rows in _join(record or {}, copy or {}, _join_accounts).items()
+        if not _is_old_folder_number(account)
+    }
+
+
+def _is_old_folder_number(account: str) -> bool:
+    return account.isascii() and account.isdecimal() and not is_steam_id64(int(account))
+
+
+def _known_places(name: str, places: dict[str, int]) -> dict[str, int]:
+    return {id: min(count, PLACES[name][id]) for id, count in places.items() if id in PLACES[name]}
+
+
+def _known_entry(name: str, entry: dict) -> dict:
+    slots = {
+        id: {
+            "amount": slot["amount"],
+            "play_time": slot.get("play_time"),
+            "places": _known_places(name, slot["places"]),
+        }
+        for id, slot in entry.get("slots", {}).items()
+    }
+    return {
+        "total": entry["total"],
+        "at_least": entry["at_least"],
+        "places": _known_places(name, entry["places"]),
+        "slots": slots,
+    }
+
+
+def check_backup(saved: dict) -> dict:
+    if not _is_records(saved) or any(
+        name not in MATERIALS or not identical(entry, _known_entry(name, entry))
+        for rows in saved.values()
+        for name, entry in rows.items()
+    ):
+        raise StateFileError("the account totals have the wrong shape")
+    return saved
+
+
+def with_backup(folder: Path, saved: dict) -> dict:
+    record, _ = _load(folder / FILE_NAME)
+    copy, _ = _load(folder / COPY_NAME)
+    return _join(_join(record or {}, copy or {}, _join_accounts), saved, _join_accounts)
+
+
+def account_of(save_owner: int | None, slots: dict[str, dict]) -> str | None:
     owners = {slot["stats"].get("steam_id") for slot in slots.values()}
     owner = save_owner or (owners.pop() if len(owners) == 1 else None)
-    return str(owner) if owner else None
+    return str(owner) if owner and is_steam_id64(owner) else None
 
 
 def _raise_counts(old: dict[str, int], new: dict[str, int]) -> dict[str, int]:
@@ -179,10 +243,9 @@ def _save(path: Path, records: dict) -> StateFileError | None:
 
 
 def update(
-    path: Path, save_owner: int | None, slots: dict[str, dict]
+    path: Path, account: str | None, slots: dict[str, dict]
 ) -> tuple[dict[str, dict], StateFileError | None]:
     copy_path = path.with_name(COPY_NAME)
-    account = _account(save_owner, slots)
     now = {name: _seen_now(name, slots) for name in MATERIALS}
     with STATE_LOCK:
         record, record_error = _load(path)

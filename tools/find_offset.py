@@ -24,14 +24,14 @@ CLEAN CAPTURE (this matters -- a noisy capture is useless):
   5. uv run python -m tools.find_offset diff before after --flag-id <id> --slot <n>
 
      (event_flag_id values are in bead_map.py: attic chest = 6788,
-      castle map-room hidden wall = 6790, Blazing Bull = 6711, ...)
+      castle map-room hidden wall = 6790, Blazing Bull = 6765, ...)
 
 If one clean pair still looks ambiguous, do a second bead the same way
 with different labels and intersect:
 
   uv run python -m tools.find_offset intersect --slot 2 \
       --pair before after 6790 \
-      --pair before2 after2 6711
+      --pair before2 after2 6765
 
 The offset that survives the intersection is the answer. Hardcode it in
 event_flags.py as FLAG_TABLE_OFFSET.

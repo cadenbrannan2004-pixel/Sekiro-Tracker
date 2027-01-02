@@ -1,0 +1,42 @@
+name: Correct a location or tip
+description: A location, note, warning, or video that is wrong or unclear
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public.** Please never upload your save file or your Steam ID. Check screenshots first, because the save location on the Settings page contains your Steam ID.
+  - type: input
+    id: item
+    attributes:
+      label: Which item, boss, or ending?
+      description: "For example: Gourd Seeds, In Front of the Chanting Monk."
+    validations:
+      required: true
+  - type: textarea
+    id: says
+    attributes:
+      label: What does the tracker say?
+      description: "Copy the text, or say which video and time."
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What is right?
+      description: Please use your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: How do you know?
+      description: "You saw it in your own game (which version?), or a link to a source."
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Private information
+      options:
+        - label: I didn't include my save file or Steam ID, and I checked my screenshots for them.
+          required: true

@@ -47,8 +47,8 @@ ALL_SCALES = [flag for flag in SCALE_FLAGS if flag != 71501070]
 ALL_LAPIS = [52500930, 50002040, 72501021, 50006361]
 OWL, DRAGON, EMMA = 9308, 9310, 9315
 SCALE, LAPIS = "Treasure Carp Scale", "Lapis Lazuli"
-REWARD = "Quest: reward for using a Pot Noble's bait"
-MOB = "Buy from the Exiled Memorial Mob"
+REWARD = "Use a Pot Noble's Truly Precious Bait, then check where his pot was"
+MOB = "Buy from the Exiled Memorial Mob, 500 sen each"
 
 
 def slot(*flags: int, ng: int = 0, scales: int = 0) -> bytes:
@@ -112,6 +112,8 @@ def test_shop_count_is_partial_until_sold_out() -> None:
     assert places(SCALE, 71501070)[MOB] == {
         "id": "71501070",
         "name": MOB,
+        "hint": "",
+        "dive": False,
         "found": 1,
         "total": 2,
         "status": "not_found",
@@ -138,7 +140,7 @@ def test_spending_changes_only_the_held_amount() -> None:
 def test_story_choice_follows_the_boss_view() -> None:
     palace = "Hidden room below Mibu Manor"
     demon = "Defeat the Demon of Hatred"
-    priest = "Quest: give the Head Priest Water of the Palace, reload, then kill him"
+    priest = "Give the Head Priest Water of the Palace, reload, then kill him"
     before, loyal, shura = [], [OWL], [EMMA]
     for route, status in ((before, "choice"), (loyal, "not_found"), (shura, "closed")):
         assert places(SCALE, *route)[palace]["status"] == status
@@ -156,21 +158,29 @@ def test_story_choice_follows_the_boss_view() -> None:
 def test_contradictory_route_makes_no_claim(bosses: list[int]) -> None:
     rows = places(SCALE, 52500440, *bosses)
     assert rows["Lake carp under the Feeding Grounds"]["status"] == "unknown"
-    assert rows["Two carp in the temple pond"]["status"] == "not_found"
+    assert rows["Carp in the temple pond"]["status"] == "not_found"
     assert run(SCALE, 52500440, *bosses)["found"] == 1
 
 
 def test_old_purchase_does_not_look_like_a_contradiction() -> None:
     rows = places(LAPIS, 72501021, ng=1)
-    assert rows["Defeat the Shichimen Warrior"]["status"] == "choice"
+    assert (
+        rows["Defeat the Shichimen Warrior under the waterfall behind the Flower Viewing Stage"][
+            "status"
+        ]
+        == "choice"
+    )
 
 
 def test_notes_say_when_the_total_could_be_wrong() -> None:
-    assert run(SCALE)["notes"] == [material_map.CARP_NOTE]
-    assert run(SCALE, 71501071)["notes"] == [material_map.CARP_NOTE]
+    always = [material_map.CARP_NOTE, material_map.DIVE_NOTE, material_map.ATTENDANT_NOTE]
+    assert run(SCALE)["notes"] == always
+    assert run(SCALE, 71501071)["notes"] == always
     assert material_map.SHOP_NOTE in run(SCALE, 71501071, ng=1)["notes"]
     assert material_map.SHOP_NOTE not in run(SCALE, ng=1)["notes"]
     assert run(LAPIS)["notes"] == [material_map.REWARD_NOTE]
+    assert run(SCALE, EMMA)["notes"] == always[:2]
+    assert run(SCALE, OWL, DRAGON, *ALL_SCALES)["notes"] == always[:1]
     assert run(LAPIS, 50006361)["notes"] == run(LAPIS, EMMA)["notes"] == []
 
 
@@ -219,3 +229,40 @@ def test_characters_and_new_game_plus_are_separate(
         "0": (0, 42),
         "1": (30, 1),
     }
+
+
+def test_new_game_plus_marks_no_place_but_keeps_what_is_held_and_spent() -> None:
+    row = build_report(slot(ng=2, scales=21))["quantity_targets"][SCALE]
+    assert (row["have"], row["run"]["found"]) == (21, 0)
+    assert row["collected"] == {"amount": 21, "at_least": True, "readable": True}
+    assert {p["found"] for area in row["run"]["areas"] for p in area["places"]} == {0}
+
+
+def test_first_run_places_add_up_to_the_count() -> None:
+    row = run(SCALE, 51000280, 11000459, 71501070, 12000690)
+    assert row["found"] == 4
+    assert [sum(p["found"] for p in area["places"]) for area in row["areas"]] == [2, 0, 1, 0, 1, 0]
+
+
+def test_diving_is_a_tag_and_directions_are_kept() -> None:
+    rows = places(SCALE)
+    assert sum(row["dive"] for row in rows.values()) == 10
+    assert not any("diving" in name for name in rows)
+    assert rows["Hidden room below Mibu Manor"]["hint"]
+    assert rows["Give the Head Priest Water of the Palace, reload, then kill him"]["hint"]
+
+
+def test_the_guide_lists_the_same_places_without_a_status() -> None:
+    guide = material_map.get_material_places()
+    for material in (SCALE, LAPIS):
+        names = [p["name"] for area in guide[material] for p in area["places"]]
+        assert sorted(names) == sorted(places(material))
+        assert (
+            sum(p["total"] for a in guide[material] for p in a["places"]) == run(material)["total"]
+        )
+    assert all(
+        place.keys() == {"name", "hint", "dive", "total"}
+        for areas in guide.values()
+        for area in areas
+        for place in area["places"]
+    )

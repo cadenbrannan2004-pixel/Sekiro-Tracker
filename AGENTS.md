@@ -6,6 +6,8 @@ Start with the [project handbook](docs/handbook/README.md) and [current handoff]
 - Design for a player checking one objective during play. Use the [dashboard layout](docs/handbook/decisions.md): a sidebar the player can hide, one page per category with its guides, and the current run as the home page.
 - Treat proposed milestones as options for the owner. A roadmap entry alone does not authorize implementation.
 - Report what you verified and what still needs live Windows or Steam testing.
+- Start every branch from `origin/dev` and open its PR to `dev`. Only releases and urgent fixes go to `main`. See [branches](docs/handbook/releasing.md#branches).
+- Keep every PR short, in everyday words, and show the change. Use before and after screenshots when something looks different, and a table when it doesn't. Screenshots use made-up save data and show no Steam ID. Start with what changes for players, leave out code names, test internals, and long explanations, and still say what wasn't tested.
 - When behavior, decisions, or priorities change, update the relevant handbook page in the same change. Refresh the handoff when the next step changes.
 
 ## Standing project roles

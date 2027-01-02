@@ -67,7 +67,9 @@ def test_each_area_counts_its_idols(area) -> None:
     one = areas(area.idols[0].flag, *owl)
     assert [id for id, row in one.items() if row["status"] == "found"] == [area.id]
     assert one[area.id]["found"] == 1
-    assert one[area.id]["idols"][-1] == {"name": area.idols[0].name, "status": "found", "after": ""}
+    first = area.idols[0]
+    row = {"id": first.flag, "name": first.name, "status": "found", "after": ""}
+    assert one[area.id]["idols"][-1] == row
     every = areas(*flags_in(area.id), *owl)[area.id]
     assert every["found"] == len(area.idols)
     assert set(idols(every).values()) == {"found"}

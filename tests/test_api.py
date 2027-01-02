@@ -10,37 +10,12 @@ from sekiro_tracker import server
 
 @pytest.fixture
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FlaskClient:
-    for key in ("STATE_PATH", "SLOT_NAMES_PATH", "ENDING_STATE_PATH"):
-        monkeypatch.setattr(server, key, tmp_path / getattr(server, key).name)
+    monkeypatch.setattr(server, "STATE_PATH", tmp_path / server.STATE_PATH.name)
     monkeypatch.setattr(server.app_settings, "SETTINGS_PATH", tmp_path / "settings.json")
     monkeypatch.setattr(server.app_settings, "save_path", lambda: None)
     monkeypatch.setattr(server, "read_achievements", Mock(side_effect=RuntimeError("Steam access")))
     monkeypatch.setitem(server.app.config, "TESTING", True)
     return server.app.test_client()
-
-
-def test_slot_names(client: FlaskClient) -> None:
-    assert client.get("/api/state").status_code == 404
-    server.STATE_PATH.write_text('{"slots":{"0":{}}}')
-    url = "/api/slot-names"
-    assert client.post(url, json={"slot": "1", "name": "Wolf"}).status_code == 400
-    assert client.post(url, json={"slot": "0", "name": " Wolf "}).status_code == 200
-    assert client.get("/api/state").get_json()["names"] == {"0": "Wolf"}
-
-
-def test_name_survives_missing_slot(client: FlaskClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    save_json = Mock(wraps=server.save_json)
-    monkeypatch.setattr(server, "save_json", save_json)
-    names = {"0": "Wolf"}
-    server.SLOT_NAMES_PATH.write_text(json.dumps(names))
-    server.STATE_PATH.write_text('{"slots":{}}')
-    assert client.get("/api/state").status_code == 200
-    saved = json.loads(server.SLOT_NAMES_PATH.read_text())
-    server.STATE_PATH.write_text('{"slots":{"0":{}}}')
-    restored = client.get("/api/state")
-    assert restored.status_code == 200
-    save_json.assert_not_called()
-    assert saved == restored.get_json()["names"] == names
 
 
 @pytest.mark.parametrize("choice", ["closed", "open"])
@@ -68,6 +43,14 @@ def test_light_is_the_default_theme(client: FlaskClient) -> None:
     assert "data-theme=" not in html_tag(client)
 
 
+def test_text_size_is_in_the_first_response_and_other_sizes_are_ignored(
+    client: FlaskClient,
+) -> None:
+    for size in ("130", "500"):
+        assert client.post("/api/settings", json={"textSize": size}).status_code == 200
+        assert ' data-text-size="130"' in html_tag(client)
+
+
 @pytest.mark.parametrize("theme", ["dark", "light"])
 def test_saved_theme_is_in_the_first_response_until_reset(client: FlaskClient, theme: str) -> None:
     assert client.post("/api/settings", json={"theme": theme}).status_code == 200
@@ -88,9 +71,58 @@ def test_old_petals_setting_is_ignored(client: FlaskClient, old: str) -> None:
     assert client.get("/api/settings").get_json()["settings"] == {**kept, "sidebar": "closed"}
 
 
+@pytest.mark.parametrize(
+    ("sent", "kept"),
+    [
+        (["endings", "achievements", "run"], ["endings", "achievements", "run"]),
+        (["beads", "settings", "beads", "nonsense", 7, None, {}, "run"], ["beads", "run"]),
+        ([], []),
+    ],
+)
+def test_page_order_keeps_known_names_once(
+    client: FlaskClient, sent: list[object], kept: list[str]
+) -> None:
+    assert client.post("/api/settings", json={"pageOrder": sent}).status_code == 200
+    assert client.get("/api/settings").get_json()["settings"]["pageOrder"] == kept
+    assert f'data-page-order="{" ".join(kept)}"' in html_tag(client)
+    server.app_settings.SETTINGS_PATH.write_text(json.dumps({"pageOrder": sent}))
+    assert client.get("/api/settings").get_json()["settings"]["pageOrder"] == kept
+    client.post("/api/settings/reset", json={})
+    assert "data-page-order" not in html_tag(client)
+
+
+def test_last_page_is_in_the_first_response_and_other_names_are_ignored(
+    client: FlaskClient,
+) -> None:
+    for page in ("achievements", "settings"):
+        assert (
+            client.post("/api/settings", json={"openOn": "last", "lastPage": page}).status_code
+            == 200
+        )
+        assert ' data-open-on="last" data-last-page="achievements"' in html_tag(client)
+
+
 def test_every_section_has_a_switch_a_page_and_a_sidebar_entry(client: FlaskClient) -> None:
     page = client.get("/").get_data(as_text=True)
     for section in server.app_settings.SECTIONS:
         assert f'data-section-toggle="{section}"' in page
         assert f'data-page="{section}"' in page
         assert f'<li data-section="{section}"><a href="#/{section}">' in page
+
+
+def test_the_status_is_announced_without_the_save_age(client: FlaskClient) -> None:
+    page = client.get("/").get_data(as_text=True)
+    assert '<span id="status" class="status" aria-live="polite">' in page
+    assert '<span id="status-age" aria-live="off">' in page
+
+
+def test_an_old_engine_is_sent_to_the_webview2_message_first(client: FlaskClient) -> None:
+    head = client.get("/").get_data(as_text=True).split("<link", 1)[0]
+    assert (
+        '<script nomodule>window.onerror = function () { return true; }; location.replace("webview2.html");</script>'
+        in head
+    )
+    message = client.get("/webview2.html").get_data(as_text=True)
+    assert "WebView2 Runtime" in message
+    assert "<script" not in message
+    assert "<link" not in message

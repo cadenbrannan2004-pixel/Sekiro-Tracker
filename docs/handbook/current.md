@@ -1,50 +1,70 @@
 # Current handoff
 
-**2026-12-30 · Dashboard redesign in review · #25 to #29 merged · M2.2a live Windows checks pending**
+**2027-01-02 · Everything for v2.0.0 is in `dev` · Next is the owner's Windows test, then [#47](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/47) to `main`**
 
-The owner approved the handbook, and [PR #13](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/13) merged it into main. [PR #14](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/14) merged the M1 regression tests, scoped checks, and contributor setup. At the owner's request it also removed explanatory comments and docstrings across the code, keeping only disclaimers, source credit, the save-data warning, runtime help text, and formatter directives. [PR #12](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/12) was closed unmerged and its dashboard branch was deleted. The dashboard redesign below is separate work.
+## Where things stand
 
-[PR #15](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/15) merged M2.1 and fixed [H01 and H02](issues.md). Reading state no longer deletes custom names. The watcher retries failed or incomplete reads and keeps the last valid snapshot until a read succeeds.
+| What | State |
+| --- | --- |
+| `main` | The latest release is v1.0.0. `main` also has the dashboard and everything up to [#32](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/32). |
+| `dev` | Every feature PR is merged, the last one being [#64](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/64). Only [#47](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/47) is open. |
+| [#47](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/47) | The release PR from `dev` to `main`. Only the owner merges it, after the Windows test. The [skills check](research.md#check-your-skills) must pass first. Nothing is tagged or published. |
 
-The owner approved M2.2a only, which is research. [PR #16](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/16) merged [what is known about character identity and NG+](character-identity.md) and a read-only tool that compares two saves. No permanent character ID was found. The tracker's behavior is unchanged. The findings come from other projects' published research and have not been confirmed on a real save.
-
-[PR #17](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/17) merged the last handbook refresh. On 2026-12-29 the owner decided that the tracker should [show what Steam doesn't](decisions.md), while every achievement stays listed and marks itself complete from Steam.
-
-These PRs are also in main.
+The newest features and fixes in `dev`:
 
 | PR | What it does |
 | --- | --- |
-| [#18](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/18) | Always lists all 34 achievements from a [built-in catalog](research.md#achievement-catalog). Steam supplies only the status, and missing values show as unknown. After a Steam account switch the list can briefly mix two accounts, as recorded in [H03](issues.md). |
-| [#19](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/19) | Fixes [H05 and H06](issues.md). Simultaneous edits no longer overwrite each other, a failed edit shows a message and puts the control back, and damaged files are reported instead of replaced. |
-| [#21](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/21) | Fixes [H07](issues.md) by setting every version to 1.1.0, and [builds and smoke-tests the exe](../../CONTRIBUTING.md#windows-builds-and-releases) for each pull request. A pushed version tag would also create a draft release. No tag has been pushed since, so that path is untested. |
-| [#22](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/22) | Records [what every achievement needs](achievement-requirements.md) and what can lock it out. It comes from guides and wikis, not from the game. |
-| [#23](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/23) | Fixes [H04](issues.md) and corrects the boss, ending, and material guidance. Existing ending ticks are kept, but new steps start open, so an ending that was fully ticked is no longer complete. |
-| [#24](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/24) | Reads every main boss from the save and shows the selected character's current run. The old `boss_state.json` stays on disk but is no longer read. |
-| [#25](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/25) | Shows the idols found in each area of the current run. The [idol flags](research.md#idol-flags) are confirmed on public saves from seven people, not yet on the owner's PC. |
-| [#26](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/26) | Records [a flag for every scale and Lapis Lazuli](research.md#scale-and-lapis-lazuli-flags). |
-| [#27](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/27) | Uses those flags to show the scales and Lapis Lazuli found this run. |
-| [#28](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/28) | Fixes [H08](issues.md). Saves from older game versions showed no tools. |
-| [#29](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/29) | Makes the scale and Lapis Lazuli totals [account-wide](decisions.md). |
+| [#43](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/43) | Adds the [Farming page](farming.md), clearer scales and Lapis Lazuli, and [endings that lock once Steam has them](decisions.md#accepted-direction--2027-01-01). |
+| [#44](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/44) | Keeps backup folder totals with the right Steam account. |
+| [#45](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/45) | Stops the Endings page from jumping when a step is ticked, and keeps keyboard focus in view. |
+| [#46](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/46) | Writes down the [PR rule](decisions.md#accepted-direction--2027-01-01): short, with screenshots or tables. |
+| [#48](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/48) | Makes the app's text [shorter and plainer](decisions.md#accepted-direction--2027-01-01). |
+| [#49](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/49) | Says when the save is [missing or can't be read](issues.md), and adds README screenshots. |
+| [#51](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/51) | Remembers the window's place, and can keep it on top. |
+| [#52](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/52) | Shows play time, sen and unspent skill points on This Run. |
+| [#53](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/53) | Reads the save faster. |
+| [#56](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/56) | Adds the search box. |
+| [#57](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/57) | Adds the text size setting. |
+| [#58](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/58) | Shows a message when something new is saved, with an optional sound. |
+| [#59](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/59) | Lets the player choose the page the tracker opens on. |
+| [#60](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/60) | Adds the compact view. |
+| [#61](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/61) | Adds the Skills page. |
+| [#62](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/62) | Lets the player reorder the sidebar. |
+| [#63](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/63) | Lets the player pick the save file in a window. |
+| [#64](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/64) | Backs up and restores names, ticks, totals and settings. |
+| [#65](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/65) | Adds the hide spoilers setting. |
 
-**In review** — The dashboard redesign, on `feature/dashboard-layout`. It adds a sidebar the player can hide and gives each category its own page, with [This Run as the home page](decisions.md#accepted-direction--2026-12-30). It keeps every existing setting, [starts in the light theme](decisions.md#accepted-direction--2026-12-30), and removes the falling petals. It is [PR #31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31), and is not merged.
+Earlier work is on the [roadmap](roadmap.md), fixes are in the [issue register](issues.md), and choices are in the [decision log](decisions.md).
 
-**Next step** — Review the redesign's PR, then ask the owner to try it on Windows. In the same visit, run the [live Windows checks](character-identity.md#live-windows-checks), check the achievement list against a real Steam cache (check 10), check the run's bosses and idols against the owner's own characters, and [check a few scales or Lapis Lazuli](research.md#check-one-scale-or-lapis-lazuli). None of these has been run. Use a fresh clone on the Windows desktop, because main's history was rewritten on 2026-12-29 at the owner's request. Do not merge branches created before then. The other [follow-up cards](achievement-requirements.md#proposed-follow-up-cards), the rest of M3, M2.2b, M2.2c, and the rest of M2.3 on the [roadmap](roadmap.md) still need approval. M2.2b should wait for the live results. Until slot ownership is defined, a character created in a reused slot shows the previous character's custom name.
+## Next step
+
+The owner tests the combined `dev` build on Windows with the game, then merges [#47](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/47) themselves. No Windows results are recorded yet.
+
+- Run the [skills check](research.md#check-your-skills). It must pass before [#47](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/47) is merged, because the Skills page is in `dev`.
+- Run the [live Windows checks](character-identity.md#live-windows-checks). Checks 4 to 8 matter most, because the tracker uses falling play time to notice a reused slot. Check 10 covers the achievement list with real Steam data.
+- Compare the run's bosses and idols with the owner's own characters, and [check a few scales or Lapis Lazuli](research.md#check-one-scale-or-lapis-lazuli).
+- Play a few videos, open a "See pictures" link, and save in the game while the tracker is open to see that no warning flashes.
+- [Try the update button](releasing.md#try-the-update-button-before-publishing). v1.0.0 has no updater, so its players must download v2.0.0 by hand.
+
+Every branch starts from `dev` and its PR goes to `dev`. [How it works](releasing.md#branches). The project is run from the owner's Mac, with [three chats](README.md#project-workflow). Use a fresh clone on the Windows desktop, because history was rewritten on 2026-12-29 at the owner's request. Do not merge branches created before then. The other [follow-up cards](achievement-requirements.md#proposed-follow-up-cards), the rest of M3, the rest of M2.2c, and the rest of M2.3 still need approval.
 
 ## What players have today
 
 | Area | What the code currently measures |
 | --- | --- |
-| Collectibles | 40 prayer bead and 9 gourd seed locations have flag IDs. Gameplay verification is incomplete. |
+| Collectibles | 40 prayer bead and 9 gourd seed locations have flag IDs. Gameplay verification is incomplete. [Five were corrected](research.md#bead-and-gourd-seed-flags) from public data. |
 | Prosthetics | Ownership of 10 base tools and counts of mapped upgrades |
-| Materials and abilities | Lapis Lazuli and scales held now, which fall when spent, plus possession checks for texts and ninjutsu. Also how many scales and Lapis Lazuli the whole account has collected, and which places have been found. |
+| Materials and abilities | Lapis Lazuli and scales held now, which fall when spent, plus possession checks for texts and ninjutsu. Also how many scales and Lapis Lazuli the whole account has collected, and which places this run has found. |
 | Achievements | All 34 are always listed with account-wide status from Steam. Three also show the selected character's beads, seeds, or base tools. |
 | Bosses | Steam account achievements, plus three bosses read from the save, with warnings for those that can be missed |
 | Current run | Which main bosses the selected character has beaten, what is up next, and what a story choice closed. Also which of the 55 idols they have found in each area, with the missing ones named. |
-| Endings | Four manual requirement lists shared across saves, each with a warning |
-| Guidance | Video links attached to individual entries |
+| Endings | Four manual requirement lists for each character, each with a warning. An ending Steam has is [completed and locked](decisions.md#accepted-direction--2027-01-01) for the whole account. |
+| Guidance | Video links attached to individual entries, and [wiki picture links](guide-links.md) for some |
 
-The requirements behind the other achievements are researched but not tracked. Skill tracking, route planning, and progress-aware advice remain future work. The public README has stale status notes about gourd seeds and distribution. Its rewrite is deferred.
+The requirements behind the other achievements are researched but not tracked. The Skills page is in `dev` and still needs the [check on the owner's save](research.md#check-your-skills). Route planning, and progress-aware advice remain future work.
 
 ## Verification boundary
 
-The [PR checks](../../CONTRIBUTING.md) passed on macOS with Python 3.12 and Node 22. All 468 tests passed on the dashboard branch, including the account record, both save layouts, every scale and Lapis Lazuli flag, every idol flag, boss flags, both routes, New Game+, and missing, damaged, and mismatched Steam data and overlapping edits. The list was also viewed in a browser with synthetic state at wide and narrow widths, and failed edits were simulated there for each control. Opened warnings, the run's boss list, and opened areas were checked across refreshes, in both themes, and at 390 px. On 2026-12-30 the dashboard was checked in Chrome with synthetic state, in both themes, at 1280x860, 480x860, and 480x400. That covered every page, keyboard use, refreshes, videos, hidden sections, the saved sidebar and theme choices, and missing or unreadable data. It has not been opened in the Windows app, with a real contrast theme, or with a screen reader. The suite uses synthetic bytes, temporary state, and mocked updates. The achievement list has not been tested on live Windows or with real Steam files. Gameplay accuracy, live Windows and Steam cache behavior, NG+ transitions, the packaged app with a real save, and packaged updates still need testing.
+The [PR checks](../../CONTRIBUTING.md) pass on macOS, and the Windows build passes its smoke test on GitHub. They use made-up saves, temporary files, and faked updates. The pages were checked in Chrome in both themes, at wide and narrow sizes.
+
+Still untested: the packaged app with a real save, real Steam files, New Game+ while the tracker is open, a real update and rollback, a contrast theme, a screen reader, and the tips and routes in the game.

@@ -28,8 +28,12 @@ try {
     if (-not $state.Window) { throw "$name did not open its window" }
 
     $url = "http://127.0.0.1:$($state.Port)"
-    foreach ($file in "app.js", "style.css", "DeathKanji.ico") {
+    foreach ($file in "app.js", "links.js", "material_text.js", "style.css", "DeathKanji.ico") {
         Invoke-WebRequest "$url/$file" -UseBasicParsing -TimeoutSec 15 | Out-Null
+    }
+    $licenses = (Invoke-WebRequest "$url/licenses.txt" -UseBasicParsing -TimeoutSec 15).Content
+    foreach ($text in "Sekiro-Save-Editor", "Microsoft Distributable Code", "pywebview", "OpenSSL") {
+        if ($licenses -notmatch $text) { throw "The licenses page has nothing about $text" }
     }
     $page = (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 15).Content
     if ($page -notmatch "<title>Sekiro Tracker</title>") { throw "Unexpected page" }

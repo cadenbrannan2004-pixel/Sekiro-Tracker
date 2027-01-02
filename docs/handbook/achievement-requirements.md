@@ -236,7 +236,9 @@ Upgrade counts agree across [PowerPyx][px-guide], [Fextralife][fx-tools], [Fando
 | Pine Resin Ember | Okinaga's Flame Vent | A roof in Mibu Village ([Fandom][fd-ember]). |
 | Malcontent's Ring | Malcontent | The Shichimen Warrior in the Guardian Ape's Burrow, once the Headless Ape is severed ([Fandom][fd-ring]). |
 
-These locations come only from Fandom, so confidence is low. PowerPyx lists the same materials without these details. Other materials can be farmed. Fextralife totals 35,700 sen, which matches the sum of PowerPyx's list. Its Scrap Iron total is 88, against 91 from PowerPyx.
+The [farming research](farming.md#one-off-materials) found the same places in two videos and on Fextralife, so confidence is now high. Nobody says any of the three can be missed.
+
+Adding up the 30 upgrades on Fextralife's tool pages gives **91 Scrap Iron**, which matches PowerPyx and Fandom. Fextralife's own summary says 88. The total is 35,700 sen. [Every total, and where sources differ](farming.md#what-the-30-upgrades-need).
 
 ### Lazuline Upgrade
 
@@ -333,7 +335,7 @@ A possible later measure for finding 1 is the Lapis Lazuli still needed, which i
 
 ## Candidate IDs
 
-**Only the Memories and Remnants have been checked, on [public saves](research.md#boss-flags).** The rest are not confirmed on a real save. They come from two public projects, Paramdex and the Sekiro Save Editor. Both take their IDs from the game's files, so agreement between them is not independent proof.
+**Only the [Memories and Remnants](research.md#boss-flags) and the [tree skills](research.md#skills) have been checked, on public saves.** The rest are not confirmed on a real save. They come from two public projects, Paramdex and the Sekiro Save Editor. Both take their IDs from the game's files, so agreement between them is not independent proof.
 
 | Kind | Paramdex | Sekiro Save Editor | What rests on one source |
 | --- | --- | --- | --- |
@@ -358,7 +360,7 @@ Quest items can leave the inventory once used, so a missing one does not prove t
 Follow the [research protocol](research.md#verify-a-candidate-mapping). These all need the Windows desktop.
 
 1. Does buying an upgrade add a new item and keep the old one? Does the Lapis Lazuli count drop by the listed cost?
-2. Does learning a skill add an entry, and does Empowered Mortal Draw vanish in New Game+?
+2. Partly answered on [public saves](research.md#skills). A learned skill is an entry. Still open: does Empowered Mortal Draw vanish in New Game+?
 3. Answered on [public saves](research.md#boss-flags). Remnants survive New Game+ and use matching IDs. Still open: does an unused Memory survive?
 4. Do necklaces appear when beads are used?
 5. Is Spiral Cloud Passage locked without Floating Passage?
