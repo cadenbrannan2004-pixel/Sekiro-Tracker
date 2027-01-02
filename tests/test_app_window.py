@@ -1,4 +1,5 @@
 import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -52,6 +53,11 @@ def test_a_place_counts_only_if_its_title_bar_can_be_reached(
         {**PLACE, "width": 100},
         {**PLACE, "height": 10},
         {**PLACE, "x": 5000},
+        {**PLACE, "x": 2**31},
+        {**PLACE, "y": -(2**31)},
+        {**PLACE, "width": 2**31},
+        {**PLACE, "height": 2**31},
+        {**PLACE, "x": -(2**31), "width": 2**31 + 1000},
     ],
 )
 def test_a_missing_damaged_or_lost_place_is_ignored(saved: object) -> None:
@@ -63,6 +69,30 @@ def test_only_windows_reopens_maximized(monkeypatch: pytest.MonkeyPatch, windows
     monkeypatch.setattr(app_window, "WINDOWS", windows)
     saved = {"window": {**PLACE, "maximized": True}}
     assert app_window.saved_place(saved) == {**PLACE, "maximized": windows}
+
+
+@pytest.mark.parametrize(
+    ("native", "fails"),
+    [
+        (None, False),
+        (SimpleNamespace(IsHandleCreated=False), False),
+        (SimpleNamespace(IsHandleCreated=True), True),
+    ],
+)
+def test_keep_on_top_only_fails_while_the_window_is_open(
+    monkeypatch: pytest.MonkeyPatch, native: SimpleNamespace | None, fails: bool
+) -> None:
+    monkeypatch.setattr(app_window, "WINDOWS", True)
+    winforms = SimpleNamespace(Func={"type": Mock()}, Type="type")
+    monkeypatch.setitem(sys.modules, "webview.platforms.winforms", winforms)
+    if native:
+        native.Invoke = Mock(side_effect=RuntimeError("no window"))
+    window = Mock(native=native)
+    if fails:
+        with pytest.raises(RuntimeError, match="no window"):
+            app_window.keep_on_top(window, True)
+    else:
+        app_window.keep_on_top(window, True)
 
 
 def test_second_mac_screen_is_measured_from_the_top(monkeypatch: pytest.MonkeyPatch) -> None:

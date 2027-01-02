@@ -8,6 +8,7 @@ from . import app_settings, server
 NORMAL = {"width": 1280, "height": 860}
 MIN_SIZE = (480, 400)
 TITLE_BAR = 40
+FARTHEST = 32767
 MAC_FULL_SCREEN = 1 << 14
 
 WINDOWS = sys.platform == "win32"
@@ -39,7 +40,11 @@ def keep_on_top(window: webview.Window, on: bool) -> None:
         return
     from webview.platforms.winforms import Func, Type
 
-    window.native.Invoke(Func[Type](lambda: setattr(window, "on_top", on)))
+    try:
+        window.native.Invoke(Func[Type](lambda: setattr(window, "on_top", on)))
+    except Exception:
+        if getattr(window.native, "IsHandleCreated", False):
+            raise
 
 
 def remember(window: webview.Window) -> None:
@@ -53,7 +58,7 @@ def saved_place(settings: dict) -> dict | None:
     if not isinstance(saved, dict):
         return None
     place = {key: saved.get(key) for key in ("x", "y", "width", "height")}
-    if any(type(value) is not int for value in place.values()):
+    if any(type(value) is not int or abs(value) > FARTHEST for value in place.values()):
         return None
     if place["width"] < MIN_SIZE[0] or place["height"] < MIN_SIZE[1]:
         return None
