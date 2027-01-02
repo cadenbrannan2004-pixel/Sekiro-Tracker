@@ -7,6 +7,8 @@ from . import PROJECT_ROOT, STATE_LOCK, StateFileError, identical, load_json, re
 from .save_reader import NUM_SLOTS, default_save_path, is_sekiro_save
 
 SETTINGS_PATH = PROJECT_ROOT / "settings.json"
+PLACES = ("savePath", "window")
+SLOTS = tuple(str(slot) for slot in range(NUM_SLOTS))
 
 CHOICES = {
     "theme": ("light", "dark"),
@@ -21,8 +23,6 @@ CHOICES = {
 }
 SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "farming", "endings")
 DEFAULT_REFRESH_SECONDS = 3
-PLACES = ("savePath", "window")
-SLOTS = tuple(str(slot) for slot in range(NUM_SLOTS))
 CHOICES["lastPage"] = (*SECTIONS, "achievements")
 
 
@@ -81,8 +81,9 @@ def valid_values(settings: dict) -> dict:
     values = {key: settings[key] for key, allowed in CHOICES.items() if settings.get(key) in allowed}
     if isinstance(settings.get("hiddenSections"), list):
         values["hiddenSections"] = [s for s in SECTIONS if s in settings["hiddenSections"]]
-    if settings.get("selectedSlot") in SLOTS:
-        values["selectedSlot"] = settings["selectedSlot"]
+    if isinstance(settings.get("selectedSlot"), str):
+        if settings["selectedSlot"] in SLOTS:
+            values["selectedSlot"] = settings["selectedSlot"]
     return values
 
 
