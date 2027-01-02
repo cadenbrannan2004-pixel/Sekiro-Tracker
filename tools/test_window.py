@@ -227,6 +227,115 @@ CHECK_UNLOCKED_EDIT = "(() => {" + ENDING + """
   });
 })()"""
 
+CHECK_PICKUPS = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`new items: ${what}`); };
+  const shown = () => pickupEl.textContent;
+  const real = lastData;
+  const realSlot = selectedSlot;
+  const ids = ["first", "second"];
+  const state = (count, { ng = 0, ...changes } = {}) => {
+    const slots = {};
+    const characters = {};
+    for (const id of ids) {
+      slots[id] = structuredClone(real.slots[realSlot]);
+      characters[id] = { ...structuredClone(real.characters[realSlot]), id: `test ${id} %(width)s` };
+      slots[id].stats.ng_plus = ng;
+      slots[id].report.prayer_beads.forEach((bead, i) => { bead.collected = i < count; });
+    }
+    return { ...real, can_edit: true, slots, characters, ...changes };
+  };
+  const found = (count, changes) => { applyState({ ok: true, body: state(count, changes) }); return shown(); };
+  const choose = (id) => { selectedSlot = id; renderAll(); };
+  const quiet = (what, count, changes) => expect(what, found(count, changes) === "");
+  const next = (count, changes) => expect(`${count} beads aren't announced`, found(count, changes) === `Prayer Bead found, ${count} of 40.`);
+  selectedSlot = "first";
+  resetPickups();
+  quiet("a message on the first read", 3);
+  quiet("a message when nothing changed", 3);
+  next(4);
+  expect("the message can't be seen", pickupEl.checkVisibility());
+  expect("a second find loses the first", found(5) === "Prayer Bead found, 5 of 40. And 1 more.");
+  expect("the first find is read out again", pickupNews.textContent === "Prayer Bead found, 5 of 40.");
+  choose("second");
+  expect("the message stays after switching characters", shown() === "" && pickupNews.textContent === "");
+  choose("first");
+  quiet("switching away and back keeps the old start", 7);
+  next(8);
+  clearPickup();
+  quiet("an older save says something", 6);
+  quiet("going back to the newer save repeats a find", 8);
+  next(9);
+  quiet("New Game+ says something", 2, { ng: 1 });
+  next(3, { ng: 1 });
+  quiet("a missing save says something", 4, { ng: 1, can_edit: false });
+  quiet("a save that is back says something", 5, { ng: 1 });
+  next(6, { ng: 1 });
+  applyState(null);
+  expect("the message stays after a failed refresh", shown() === "");
+  quiet("a message right after a failed refresh", 7, { ng: 1 });
+  applyState({ ok: false, body: {} });
+  quiet("a message right after an error", 8, { ng: 1 });
+  next(9, { ng: 1 });
+  choosingSave = true;
+  quiet("a message while choosing a save", 10, { ng: 1 });
+  choosingSave = false;
+  quiet("a message after choosing a save", 11, { ng: 1 });
+  root.dataset.pickupMessage = "off";
+  quiet("a message when it's turned off", 12, { ng: 1 });
+  delete root.dataset.pickupMessage;
+
+  for (const size of ["100", "130"]) {
+    applySetting.textSize(size);
+    resetPickups();
+    const beads = (count) => state(count, { ng: Number(size) });
+    const many = beads(3);
+    applyState({ ok: true, body: beads(1) });
+    const height = topbar.getBoundingClientRect().height;
+    many.slots.first.report.gourd_seeds.forEach((seed) => { seed.collected = true; });
+    many.slots.first.report.playthrough.bosses.forEach((boss) => { boss.status = "beaten"; });
+    applyState({ ok: true, body: many });
+    const [box, bar] = [pickupEl, topbar].map((el) => el.getBoundingClientRect());
+    expect(`no message at ${size}%%`, shown().includes(" more."));
+    expect(`the message leaves the header at ${size}%%`, box.top >= bar.top && box.bottom <= bar.bottom && box.right <= innerWidth && box.left >= sidebarToggle.getBoundingClientRect().right);
+    expect(`the message moves the page at ${size}%%`, bar.height === height);
+    expect(`the message is cut off at ${size}%%`, pickupEl.scrollHeight <= pickupEl.clientHeight + 1);
+  }
+  applySetting.textSize("100");
+  const ready = [...document.querySelectorAll("iframe, [data-src]")].map((el) => el.src || el.dataset.src);
+  expect("a video starts by itself", !ready.some((src) => /autoplay=1/.test(src)));
+  selectedSlot = realSlot;
+  lastData = real;
+  resetPickups();
+  renderAll();
+  return JSON.stringify(problems);
+})()"""
+
+BREAK_SOUND = """(() => {
+  const real = window.AudioContext;
+  window.soundErrors = [];
+  addEventListener("unhandledrejection", (event) => soundErrors.push(String(event.reason)));
+  const fail = () => Promise.reject(new Error("no sound"));
+  const quiet = () => Promise.resolve();
+  const stop = () => { throw new Error("no sound"); };
+  const kinds = [
+    stop,
+    function () { return { state: "suspended", resume: fail, close: fail }; },
+    function () { return { state: "suspended", resume: quiet, close: stop }; },
+    function () { return { state: "running", resume: quiet, close: fail, createGain: stop }; },
+    function () { return { state: "running", resume: stop, close: quiet }; },
+  ];
+  const tries = kinds.map((kind) => { window.AudioContext = kind; return playPickupSound(); });
+  window.AudioContext = undefined;
+  tries.push(playPickupSound());
+  window.AudioContext = real;
+  Promise.allSettled(tries).then((done) => setTimeout(() => {
+    window.soundDone = done.filter(({ status }) => status === "rejected").length + soundErrors.length;
+  }, 100));
+})()"""
+
+START_SOUND = "window.testSound = new AudioContext(); null"
+
 OPEN_LICENSES = 'location.hash = "#/settings"; showPage(); document.getElementById("licenses").click(); null'
 
 
@@ -484,6 +593,9 @@ def main() -> None:
             steam["Shura"] = True
         return {name: value for name, value in steam.items() if name != "fires during an edit"}
 
+    from SekiroApp import allow_sound
+
+    allow_sound({"pickupSound": "on"})
     with tempfile.TemporaryDirectory() as folder:
         save = Path(folder) / "S0000.sl2"
         save.write_bytes(synthetic_save())
@@ -512,6 +624,19 @@ def main() -> None:
                     problems += check_run_numbers(window)
                     problems += check_endings(window, steam, Path(folder))
                     problems += check_picker(window, Path(folder))
+                    for width in (480, 464):
+                        window.resize(width, 400)
+                        wait_until(lambda: window.evaluate_js("innerWidth") <= width)
+                        problems += json.loads(window.evaluate_js(CHECK_PICKUPS % {"width": width}))
+                    window.resize(800, 600)
+                    window.evaluate_js(BREAK_SOUND)
+                    wait_until(lambda: window.evaluate_js("window.soundDone !== undefined"))
+                    if window.evaluate_js("window.soundDone") != 0:
+                        problems.append("the new item sound throws an error")
+                    window.evaluate_js(START_SOUND)
+                    wait_until(lambda: window.evaluate_js("testSound.state === 'running'"))
+                    if not window.evaluate_js("testSound.state === 'running'"):
+                        problems.append("the new item sound needs a click first")
                     problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)

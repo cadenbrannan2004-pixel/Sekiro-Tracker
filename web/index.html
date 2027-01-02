@@ -28,6 +28,7 @@
   <a id="skip-link" class="skip-link button" href="#main">Skip to content</a>
 
   <div id="notice" class="notice" role="alert"></div>
+  <p id="pickup-news" role="status"></p>
 
   <header class="topbar">
     <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="sidebar" aria-label="Sidebar">
@@ -35,6 +36,7 @@
     </button>
     <h1>Sekiro Tracker</h1>
     <span id="status" class="status" aria-live="polite"><span><span id="status-text">Loading…</span><span id="status-age" aria-live="off"></span></span></span>
+    <span id="pickup" class="pickup" aria-hidden="true"></span>
   </header>
 
   <nav id="sidebar" class="sidebar" aria-label="Categories">
@@ -338,6 +340,19 @@
         <input class="switch" type="checkbox" role="switch" data-setting="hideCollected" data-default="off">
       </label>
       <label class="switch-row">
+        <span>Check the save every<small>Slower is easier on your PC</small></span>
+        <select class="setting-select" data-setting="refresh" data-default="3">
+          <option value="1">1 second</option>
+          <option value="3">3 seconds</option>
+          <option value="5">5 seconds</option>
+          <option value="10">10 seconds</option>
+        </select>
+      </label>
+
+      <div class="panel-head sub-head">
+        <h3>New Items</h3>
+      </div>
+      <label class="switch-row">
         <span>"New this session" highlight</span>
         <select class="setting-select" data-setting="newHighlight" data-default="seen">
           <option value="seen">Until you point at it</option>
@@ -347,13 +362,12 @@
         </select>
       </label>
       <label class="switch-row">
-        <span>Check the save every<small>Slower is easier on your PC</small></span>
-        <select class="setting-select" data-setting="refresh" data-default="3">
-          <option value="1">1 second</option>
-          <option value="3">3 seconds</option>
-          <option value="5">5 seconds</option>
-          <option value="10">10 seconds</option>
-        </select>
+        <span>New item message<small>Says what you just got.</small></span>
+        <input class="switch" type="checkbox" role="switch" data-setting="pickupMessage" data-default="on">
+      </label>
+      <label class="switch-row">
+        <span>New item sound<small>Plays a soft sound when you get something.</small></span>
+        <input id="pickup-sound" class="switch" type="checkbox" role="switch" data-setting="pickupSound" data-default="off">
       </label>
 
       <div class="panel-head sub-head">
@@ -434,6 +448,7 @@
   <script src="poll.js"></script>
   <script src="material_text.js"></script>
   <script src="links.js"></script>
+  <script src="pickups.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -147,6 +147,14 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - What changes for players comes first. Code names, test internals, and long explanations stay out. What wasn't tested is still said.
 - The rule is in [AGENTS.md](../../AGENTS.md), [CONTRIBUTING.md](../../CONTRIBUTING.md#what-your-pull-request-needs), and the PR template.
 
+**Say what was just saved.** Approved by the owner on 2027-01-01.
+
+- A short message appears for a few seconds when the selected character gets something new, such as "Prayer Bead found, 12 of 40. And 3 more." It is on by default.
+- It takes the place of the save status in the header, so it never covers a control or moves the page. A screen reader reads only the newest find.
+- It covers Prayer Beads, Gourd Seeds, Prosthetic Tools, Esoteric Texts, Ninjutsu and bosses beaten this run. Idols and materials are left out because they change too often.
+- It says nothing on the first read, after switching characters or saves, when New Game+ begins, or after a failed refresh or a missing save. It never announces the same thing twice for a character while the app is open.
+- A soft sound can play at the same moment. It is off by default, and the page makes the tone itself, so there is no sound file or license.
+
 **Say when the save is missing or can't be read.** Approved by the owner.
 
 - "No save found" and "still reading it" are separate messages. The first has a button to choose the save.

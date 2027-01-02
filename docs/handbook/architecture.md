@@ -16,6 +16,8 @@ The window needs Microsoft's WebView2 Runtime. Without it, or without .NET Frame
 
 The save picker is in [save_picker.py](../../sekiro_tracker/save_picker.py). It waits for the player on its own thread, and the page asks every 400 ms if it has closed, so nothing else has to wait. On Windows it opens on the window's own thread, because Windows file pickers need that. It stays in front of a window that is kept on top.
 
+[pickups.js](../../web/pickups.js) compares two reads of the same character to find what is new, and remembers what each character already had while the app is open. New Game+ counts as a new start. If the sound is on when the app starts, Windows lets the page play it without a click. Otherwise the click that turns it on is enough. The Mac window already allows it.
+
 ## Where state lives
 
 Source runs use the repository root. The packaged executable redirects persistent files to `%APPDATA%\SekiroTracker` and loads bundled web assets from the extraction directory.
