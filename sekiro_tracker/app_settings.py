@@ -8,17 +8,17 @@ from .save_reader import default_save_path
 
 SETTINGS_PATH = PROJECT_ROOT / "settings.json"
 
-SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "farming", "endings")
 CHOICES = {
     "theme": ("light", "dark"),
     "hideCollected": ("on", "off"),
     "newHighlight": ("seen", "1m", "5m", "off"),
     "refresh": ("1", "3", "5", "10"),
     "videos": ("inline", "youtube"),
-    "sidebar": ("open", "closed"),
     "openOn": ("run", "last"),
-    "lastPage": (*SECTIONS, "achievements"),
+    "sidebar": ("open", "closed"),
 }
+SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "farming", "endings")
+CHOICES["lastPage"] = (*SECTIONS, "achievements")
 DEFAULT_REFRESH_SECONDS = 3
 
 
