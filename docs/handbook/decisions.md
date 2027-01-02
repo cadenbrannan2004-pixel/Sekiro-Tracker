@@ -133,18 +133,18 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - If Steam says no, or can't be read, the checklist stays manual. Unknown never locks anything.
 - The lock is worked out on every read and never saved. The player's own ticks stay as they were underneath.
 
+**Item icons have no background.** The owner compared the grey tile, no background, and a parchment tile, and picked no background. In the owner's words: "A is fantastic go with that"
+
+- Each icon sits straight on the page, with a faint dark shadow in the light theme and a pale glow in the dark one, so dark items stay visible. Skill XP is plain text in the heading color.
+- This covers every item icon on the Farming and Materials & Texts pages. It is done in CSS, and the image files are unchanged.
+- Lapis Lazuli's own glow ended in a straight edge, so the page fades it out.
+
 **Say what was just saved.** Approved by the owner on 2027-01-01.
 
 - A short message appears for a few seconds when the selected character gets something new, such as "Prayer Bead found, 12 of 40". Several new things share one message. It is on by default.
 - It covers Prayer Beads, Gourd Seeds, Prosthetic Tools, Esoteric Texts, Ninjutsu and bosses beaten this run. Idols and materials are left out because they change too often.
 - It says nothing on the first read, after switching characters or saves, or after the save was missing.
 - A soft sound can play at the same moment. It is off by default, and the page makes the tone itself, so there is no sound file or license.
-
-**Item icons have no background.** The owner compared the grey tile, no background, and a parchment tile, and picked no background. In the owner's words: "A is fantastic go with that"
-
-- Each icon sits straight on the page, with a faint dark shadow in the light theme and a pale glow in the dark one, so dark items stay visible. Skill XP is plain text in the heading color.
-- This covers every item icon on the Farming and Materials & Texts pages. It is done in CSS, and the image files are unchanged.
-- Lapis Lazuli's own glow ended in a straight edge, so the page fades it out.
 
 **Every PR is short and shows its change.** In the owner's words: "there always needs to be screenshots and/or tables to show the changes. Also PRs should be short and concise with no jargen."
 
