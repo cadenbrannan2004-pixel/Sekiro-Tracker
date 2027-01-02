@@ -1155,6 +1155,7 @@ function selectFound() {
 
 function openFinder(open) {
   findBox.hidden = !open;
+  if (open) findInput.focus();
   findInput.value = "";
   findResults.hidden = true;
   renderFinder(true);
@@ -1181,10 +1182,7 @@ function markHere() {
   target.tabIndex = -1;
 }
 
-findOpen.addEventListener("click", () => {
-  openFinder(true);
-  findInput.focus();
-});
+findOpen.addEventListener("click", () => openFinder(true));
 findInput.addEventListener("input", () => renderFinder(true));
 addEventListener("resize", () => fitResults());
 addEventListener("scroll", () => fitResults(), { passive: true });

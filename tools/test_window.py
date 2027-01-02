@@ -327,7 +327,9 @@ CHECK_FINDER_LIST = """((size) => {
   location.hash = "#/run";
   showPage();
   scrollTo(0, 0);
+  findOpen.focus();
   findOpen.click();
+  expect("opening it with the keyboard closes it again", !findBox.hidden && document.activeElement === findInput);
   findInput.value = "ashina";
   findInput.dispatchEvent(new Event("input"));
   const steps = 14;
@@ -523,8 +525,8 @@ def main() -> None:
                     problems += json.loads(window.evaluate_js(CHECK_OPEN_ON))
                     problems += check_item_links(window)
                     problems += check_run_numbers(window)
-                    problems += json.loads(window.evaluate_js(CHECK_FINDER))
                     problems += check_finder_list(window)
+                    problems += json.loads(window.evaluate_js(CHECK_FINDER))
                     problems += check_endings(window, steam, Path(folder))
                     problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
