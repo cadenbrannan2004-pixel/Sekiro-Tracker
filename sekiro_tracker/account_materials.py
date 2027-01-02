@@ -43,12 +43,38 @@ def _load(path: Path) -> tuple[dict | None, StateFileError | None]:
         records = load_json(path, None)
         if records is None:
             return None, None
-        for account in records.values():
-            if not isinstance(account, dict) or not all(map(_is_entry, account.values())):
-                raise StateFileError(f"{path.name} is damaged or can't be read")
+        if not _is_records(records):
+            raise StateFileError(f"{path.name} is damaged or can't be read")
     except StateFileError as exc:
         return None, exc
     return records, None
+
+
+def _is_records(records) -> bool:
+    return isinstance(records, dict) and all(
+        isinstance(account, dict) and all(map(_is_entry, account.values()))
+        for account in records.values()
+    )
+
+
+def to_back_up(folder: Path) -> dict:
+    record, record_error = _load(folder / FILE_NAME)
+    copy, copy_error = _load(folder / COPY_NAME)
+    if record is None and copy is None and (record_error or copy_error):
+        raise record_error or copy_error
+    return _join(record or {}, copy or {}, _join_accounts)
+
+
+def check_backup(saved: dict) -> dict:
+    if not _is_records(saved):
+        raise StateFileError("the account totals have the wrong shape")
+    return saved
+
+
+def with_backup(folder: Path, saved: dict) -> dict:
+    record, _ = _load(folder / FILE_NAME)
+    copy, _ = _load(folder / COPY_NAME)
+    return _join(_join(record or {}, copy or {}, _join_accounts), saved, _join_accounts)
 
 
 def account_of(save_owner: int | None, slots: dict[str, dict]) -> str | None:

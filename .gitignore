@@ -12,6 +12,8 @@ ending_state.json
 boss_state.json
 account_materials.json
 characters.json
+before_restore.json
+Sekiro Tracker backup*.json
 account_materials.backup.json
 *.tmp
 slot_names.json

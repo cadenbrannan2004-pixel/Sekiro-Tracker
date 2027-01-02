@@ -9,14 +9,14 @@ from pathlib import Path
 from . import PROJECT_ROOT, StateFileError, load_json
 from flask import Flask, Response, jsonify, request, send_file, send_from_directory
 
-from . import app_settings, characters, save_picker, updater
+from . import app_settings, backup, characters, save_picker, updater
 from .achievement_catalog import get_achievement_list
 from .boss_map import get_account_bosses
 from .endings import ENDINGS, completed_endings
 from .farming_map import get_farming
 from .save_reader import default_save_folder, default_save_path, may_be_active, save_owner_steam_id64
 from .steam_achievements import read_achievements
-from .tracker import SNAPSHOT_FORMAT, problem_with, was_read
+from .tracker import SNAPSHOT_FORMAT, problem_with, read_again, was_read
 
 APP_ROOT = PROJECT_ROOT
 STATE_PATH = APP_ROOT / "achievement_state.json"
@@ -89,6 +89,7 @@ def api_settings_get():
         "settings": app_settings.valid_values(settings),
         "detectedSavePath": str(detected) if detected else "",
         "canPickSave": save_picker.available(),
+        "canUndoRestore": backup.can_undo(STATE_PATH.parent),
     })
 
 
@@ -102,6 +103,30 @@ def api_save_picker_post():
     if not save_picker.available():
         return jsonify({"error": "Open the tracker's own window to choose a file"}), 409
     return jsonify(save_picker.start())
+
+
+@app.route("/api/backup", methods=["POST"])
+def api_backup_post():
+    payload = request.get_json(force=True, silent=True) or {}
+    folder = STATE_PATH.parent
+    work = {"save": lambda window: backup.back_up(folder, window), "choose": backup.choose}.get(str(payload.get("step")))
+    if work is None:
+        return jsonify({"error": "expected {step: save or choose}"}), 400
+    if not save_picker.available():
+        return jsonify({"error": "Open the tracker's own window to choose a file"}), 409
+    return jsonify(save_picker.start(work))
+
+
+@app.route("/api/restore", methods=["POST"])
+def api_restore_post():
+    payload = request.get_json(force=True, silent=True) or {}
+    change = {"restore": backup.restore, "undo": backup.undo_restore}.get(str(payload.get("step")))
+    if change is None:
+        return jsonify({"error": "expected {step: restore or undo}"}), 400
+    change(STATE_PATH.parent)
+    read_again.set()
+    keep_on_top(app_settings.load().get("keepOnTop") == "on")
+    return jsonify({"ok": True})
 
 
 @app.route("/api/settings", methods=["POST"])

@@ -1,5 +1,6 @@
 
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -15,6 +16,7 @@ FAILED_READS_BEFORE_WARNING = 3
 
 save_problem: tuple[Path | None, str] | None = None
 last_read: Path | None = None
+read_again = threading.Event()
 
 
 def _file_version(path: Path) -> tuple[int, int]:
@@ -95,6 +97,9 @@ def run():
                 print(f"Watching: {save_path}")
             if save_path is None:
                 raise FileNotFoundError("no Sekiro save was found")
+            if read_again.is_set():
+                read_again.clear()
+                last_version = None
             last_version = update_snapshot(save_path, last_version)
             last_error, failed_reads, save_problem = None, 0, None
         except Exception as exc:

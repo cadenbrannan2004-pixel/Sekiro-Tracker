@@ -223,6 +223,9 @@ function showSaveInfo(info) {
   canPickSave = info.canPickSave;
   chooseButton.hidden = !canPickSave;
   pathForm.hidden = canPickSave;
+  for (const button of [backUpButton, restoreButton]) button.hidden = !canPickSave;
+  undoButton.hidden = !info.canUndoRestore;
+  document.getElementById("backup-browser").hidden = canPickSave;
   const hadFocus = document.activeElement === findButton;
   findButton.hidden = !info.savePath;
   if (hadFocus && findButton.hidden) (canPickSave ? chooseButton : pathInput).focus();
@@ -250,19 +253,68 @@ const readPicker = () => fetch("/api/save-picker", { signal: AbortSignal.timeout
   .then(async (res) => ({ ok: res.ok, body: await res.json() }))
   .catch(() => ({ ok: false, unknown: true, reason: "The tracker isn't responding." }));
 
-async function chooseSave() {
-  if (choosingSave) return;
+async function useFileWindow(url, payload) {
   choosingSave = true;
-  showSaveMessage();
-  let result = await post("/api/save-picker", {});
+  let result = await post(url, payload);
   while (result.ok && result.body.open) {
     await new Promise((resolve) => setTimeout(resolve, pickerWait));
     result = await readPicker();
   }
   choosingSave = false;
-  if (!result.ok || result.body.saved) await finishSave(result);
-  else if (result.body.error) await finishSave({ ok: false, reason: `${result.body.error}.` });
+  return result.ok && result.body.error ? { ok: false, reason: `${result.body.error}.` } : result;
 }
+
+async function chooseSave() {
+  if (choosingSave) return;
+  showSaveMessage();
+  const result = await useFileWindow("/api/save-picker", {});
+  if (!result.ok || result.body.saved) await finishSave(result);
+}
+
+const backUpButton = document.getElementById("back-up");
+const restoreButton = document.getElementById("restore");
+const undoButton = document.getElementById("undo-restore");
+const backupMessage = document.getElementById("backup-message");
+
+function showBackupMessage(text = "", cls = "") {
+  backupMessage.textContent = text;
+  backupMessage.className = `path-message ${cls}`;
+}
+
+function showBackupError({ unknown, reason }) {
+  showBackupMessage(unknown ? `Couldn't confirm the change. ${reason}` : reason, "error");
+  loadSaveInfo();
+}
+
+async function changeAll(step, done) {
+  const result = await post("/api/restore", { step });
+  if (!result.ok) {
+    showBackupError(result);
+    return;
+  }
+  sessionStorage.setItem("backupDone", done);
+  location.reload();
+}
+
+backUpButton.addEventListener("click", async () => {
+  if (choosingSave) return;
+  showBackupMessage();
+  const result = await useFileWindow("/api/backup", { step: "save" });
+  if (!result.ok) showBackupError(result);
+  else if (result.body.saved) showBackupMessage("Backed up.", "ok");
+});
+restoreButton.addEventListener("click", async () => {
+  if (choosingSave) return;
+  showBackupMessage();
+  const result = await useFileWindow("/api/backup", { step: "choose" });
+  if (!result.ok) showBackupError(result);
+  else if (result.body.saved && confirm("Replace your names, ticks and settings?")) await changeAll("restore", "Restored.");
+});
+undoButton.addEventListener("click", () => {
+  if (!choosingSave && confirm("Undo the restore? Anything you changed since then is lost.")) changeAll("undo", "The restore was undone.");
+});
+showBackupMessage(sessionStorage.getItem("backupDone") ?? "", "ok");
+sessionStorage.removeItem("backupDone");
 
 chooseButton.addEventListener("click", chooseSave);
 findButton.addEventListener("click", () => useSave(""));

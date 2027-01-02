@@ -67,6 +67,10 @@ def _read(folder: Path) -> dict:
 
 def _load(folder: Path) -> tuple[dict, dict]:
     read = _read(folder)
+    return read, _checked(read)
+
+
+def _checked(read: dict) -> dict:
     data = deepcopy(read)
     version = data.get("version")
     if type(version) is int and version > VERSION:
@@ -80,7 +84,7 @@ def _load(folder: Path) -> tuple[dict, dict]:
         raise StateFileError(f"{FILE_NAME} is damaged or can't be read")
     if "version" not in data:
         _upgrade(data)
-    return read, data
+    return data
 
 
 def _save_changes(folder: Path, read: dict, data: dict) -> None:
@@ -89,6 +93,38 @@ def _save_changes(folder: Path, read: dict, data: dict) -> None:
     if _read(folder) != read:
         raise StateFileError(CHANGED_FILE)
     save_json(folder / FILE_NAME, data)
+
+
+def _without_old_files(character: dict) -> dict:
+    previous = [row | {"owed": []} for row in character["previous"] if _content(row)]
+    return character | {"id": token_hex(8), "owed": [], "previous": previous}
+
+
+def _only_own_data(accounts: dict) -> dict:
+    return {
+        id: account | {"slots": {slot: _without_old_files(row) for slot, row in account["slots"].items()}}
+        for id, account in accounts.items()
+    }
+
+
+def to_back_up(folder: Path) -> dict:
+    _, data = _load(folder)
+    return {"version": VERSION, "claimed": True, "accounts": _only_own_data(data["accounts"])}
+
+
+def check_backup(saved: dict) -> dict:
+    data = _checked(saved)
+    return data | {"accounts": _only_own_data(data["accounts"])}
+
+
+def with_backup(folder: Path, saved: dict) -> dict:
+    try:
+        _, data = _load(folder)
+    except StateFileError as exc:
+        if str(exc) == NEWER_FILE:
+            raise
+        data = {"version": VERSION, "accounts": {}}
+    return data | {"claimed": True, "accounts": data["accounts"] | saved["accounts"]}
 
 
 def _load_old(folder: Path, name: str) -> dict:

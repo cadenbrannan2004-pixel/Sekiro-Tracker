@@ -83,6 +83,18 @@ def valid_values(settings: dict) -> dict:
     return values
 
 
+def check_backup(saved: dict) -> dict:
+    values = valid_values(saved)
+    lists = {"hiddenSections", "selectedSlot"}
+    if any(key in saved and key not in values for key in {*CHOICES, *lists}):
+        raise StateFileError("the settings have the wrong shape")
+    return values
+
+
+def with_backup(saved: dict) -> dict:
+    return {key: value for key, value in load().items() if key in ("savePath", "window")} | saved
+
+
 def html_attrs(settings: dict) -> str:
     values = valid_values(settings)
     if "hiddenSections" in values:

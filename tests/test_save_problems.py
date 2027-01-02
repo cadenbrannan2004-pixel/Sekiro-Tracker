@@ -331,3 +331,17 @@ def test_a_warning_that_clears_while_it_is_read_is_safe(monkeypatch: pytest.Monk
 
     monkeypatch.setattr(tracker, "save_problem", Clearing((None, "missing")))
     assert tracker.problem_with(None) == "missing"
+
+
+def test_a_restore_makes_the_tracker_read_an_unchanged_save_again(game: Game) -> None:
+    game.write()
+
+    def ask() -> None:
+        tracker.OUTPUT_PATH.unlink()
+        tracker.read_again.set()
+
+    def check() -> None:
+        assert tracker.OUTPUT_PATH.exists()
+        assert not tracker.read_again.is_set()
+
+    game.run(ask, check)

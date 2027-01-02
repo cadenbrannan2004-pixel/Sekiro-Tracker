@@ -407,6 +407,63 @@ def check_picker(window: webview.Window, folder: Path) -> list[str]:
     return problems
 
 
+def check_backup(window: webview.Window, folder: Path) -> list[str]:
+    place = folder / "backups"
+    place.mkdir()
+    path = place / "backup.json"
+    problems: list[str] = []
+    real = window.create_file_dialog
+    windows_dialog = app_window.WINDOWS
+    name = "Object.values(lastData?.characters ?? {})[0]?.name"
+    message = "document.getElementById('backup-message')?.textContent"
+
+    def dialog(**options) -> tuple[str, ...] | None:
+        if options.get("dialog_type") == webview.FileDialog.SAVE:
+            return (str(path),)
+        return real(**options) if windows_dialog else (str(path),)
+
+    def expect(what: str, check: str) -> None:
+        wait_until(lambda: window.evaluate_js(f"Boolean({check})"))
+        if not window.evaluate_js(f"Boolean({check})"):
+            problems.append(f"backup: {what}")
+
+    def rename(to: str) -> None:
+        window.evaluate_js(f"""(() => {{
+          const input = document.querySelector("#slot-names input");
+          input.value = "{to}";
+          input.dispatchEvent(new Event("change"));
+        }})()""")
+        expect(f"the name {to} wasn't saved", f"{name} === '{to}'")
+
+    def press(button: str, answer: bool) -> None:
+        window.evaluate_js(f"window.confirm = (text) => {{ window.asked = text; return {json.dumps(answer)}; }}; {button}.click(); null")
+
+    window.create_file_dialog = dialog
+    window.evaluate_js("location.hash = '#/settings'; showPage(); null")
+    expect("the buttons are missing", "backUpButton.checkVisibility() && restoreButton.checkVisibility() && !undoButton.checkVisibility()")
+    rename("Before")
+    press("backUpButton", True)
+    expect("no backup was made", f"{message} === 'Backed up.'")
+    if not path.is_file():
+        return [*problems, "backup: the file is missing"]
+    rename("After")
+    for answer in (False, True):
+        window.evaluate_js("window.asked = null; null")
+        press("restoreButton", answer)
+        if windows_dialog:
+            pick_in_windows_dialog(window, str(path))
+        if not answer:
+            expect("it doesn't ask first", "window.asked === 'Replace your names, ticks and settings?'")
+            expect("saying no changes something", f"{name} === 'After' && !undoButton.checkVisibility()")
+    expect("the restore didn't work", f"{message} === 'Restored.' && {name} === 'Before' && undoButton.checkVisibility()")
+    press("undoButton", True)
+    expect("the undo didn't work", f"{message} === 'The restore was undone.' && {name} === 'After' && !undoButton.checkVisibility()")
+    expect("the page isn't ready", "document.getElementById('area-castle') && endings.length && farming")
+    rename("")
+    window.create_file_dialog = real
+    return problems
+
+
 def check_save_problems(window: webview.Window, folder: Path) -> list[str]:
     save = app_settings.save_path()
     shown = "saveProblemBox.checkVisibility() && saveProblemBox.textContent.includes(%s)"
@@ -586,6 +643,7 @@ def main() -> None:
                     problems += check_endings(window, steam, Path(folder))
                     problems += check_picker(window, Path(folder))
                     problems += check_save_problems(window, Path(folder))
+                    problems += check_backup(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)
             finally:
