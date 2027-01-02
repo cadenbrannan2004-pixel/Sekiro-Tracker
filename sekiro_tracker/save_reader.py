@@ -15,6 +15,7 @@ HEADER_SIZE = 0x300
 FIRST_SLOT_OFFSET = 0x310
 NUM_SLOTS = 10
 ACTIVE_FLAGS_OFFSET = 0xA00484
+MAX_SAVE_SIZE = 16 * 1024 * 1024
 
 
 def default_save_folder() -> Path | None:
@@ -50,7 +51,9 @@ def save_owner_steam_id64(save_path: Path) -> int | None:
 
 def read_save_file(path: Path) -> bytes:
     with open(path, "rb") as f:
-        return f.read()
+        if os.fstat(f.fileno()).st_size > MAX_SAVE_SIZE:
+            raise ValueError("save file is too big")
+        return f.read(MAX_SAVE_SIZE)
 
 
 def is_sekiro_save(path: Path) -> bool:
@@ -76,4 +79,6 @@ def find_active_slots(full_save_data: bytes) -> list[int]:
     flags = full_save_data[ACTIVE_FLAGS_OFFSET : ACTIVE_FLAGS_OFFSET + NUM_SLOTS]
     if len(flags) != NUM_SLOTS or not any(full_save_data[:HEADER_SIZE]):
         raise ValueError("save file is incomplete")
+    if max(flags) > 1:
+        raise ValueError("save file is damaged")
     return [i for i, flag in enumerate(flags) if flag == 1]

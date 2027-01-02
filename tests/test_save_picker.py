@@ -1,12 +1,15 @@
+import os
 import threading
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import webview
 from flask.testing import FlaskClient
 
 from sekiro_tracker import app_settings, save_picker, server
+from sekiro_tracker.save_reader import MAX_SAVE_SIZE, is_sekiro_save, read_save_file
 
 
 class Window:
@@ -58,7 +61,9 @@ def test_canceling_changes_nothing(window: Window, client: FlaskClient) -> None:
     assert not app_settings.SETTINGS_PATH.exists()
 
 
-@pytest.mark.parametrize("wrong", ["text", "zeros", "cut short", "other game", "folder", "gone"])
+@pytest.mark.parametrize(
+    "wrong", ["text", "zeros", "cut short", "other game", "damaged", "too big", "folder", "gone"]
+)
 def test_a_file_that_is_not_a_sekiro_save_is_refused(
     window: Window, client: FlaskClient, tmp_path: Path, synthetic_save: bytes, wrong: str
 ) -> None:
@@ -70,15 +75,41 @@ def test_a_file_that_is_not_a_sekiro_save_is_refused(
         "zeros": bytes(len(synthetic_save)),
         "cut short": synthetic_save[:0x300000],
         "other game": synthetic_save[:0x48] + bytes(8) + synthetic_save[0x50:],
+        "damaged": synthetic_save[:-10] + b"\xff" * 10,
+        "too big": synthetic_save,
     }
     if wrong in contents:
         other.write_bytes(contents[wrong])
+        if wrong == "too big":
+            os.truncate(other, MAX_SAVE_SIZE + 1)
     elif wrong == "folder":
         other.mkdir()
     window.answer = lambda: (str(other),)
     result = pick(client)
     assert (result["saved"], bool(result["error"])) == (False, True)
+    assert str(tmp_path) not in result["error"]
     assert app_settings.save_path() == good
+
+
+def test_a_huge_file_is_never_loaded(
+    tmp_path: Path, synthetic_save: bytes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    save = tmp_path / "S0000.sl2"
+    save.write_bytes(synthetic_save)
+    os.truncate(save, MAX_SAVE_SIZE * 2)
+    with pytest.raises(ValueError, match="too big"):
+        read_save_file(save)
+    assert not is_sekiro_save(save)
+    small = SimpleNamespace(st_size=len(synthetic_save))
+    monkeypatch.setattr(os, "fstat", lambda _: small)
+    assert len(read_save_file(save)) == MAX_SAVE_SIZE
+
+
+def test_a_missing_file_is_described_without_its_path(
+    client: FlaskClient, window: Window, tmp_path: Path
+) -> None:
+    reply = client.post("/api/settings", json={"savePath": str(tmp_path / "gone.sl2")})
+    assert (reply.status_code, reply.get_json()) == (400, {"error": "That file couldn't be found"})
 
 
 @pytest.mark.parametrize("exists", [True, False])
