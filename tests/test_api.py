@@ -63,6 +63,17 @@ def test_old_petals_setting_is_ignored(client: FlaskClient, old: str) -> None:
     assert client.get("/api/settings").get_json()["settings"] == {**kept, "sidebar": "closed"}
 
 
+def test_last_page_is_in_the_first_response_and_other_names_are_ignored(
+    client: FlaskClient,
+) -> None:
+    for page in ("achievements", "settings"):
+        assert (
+            client.post("/api/settings", json={"openOn": "last", "lastPage": page}).status_code
+            == 200
+        )
+        assert ' data-open-on="last" data-last-page="achievements"' in html_tag(client)
+
+
 def test_every_section_has_a_switch_a_page_and_a_sidebar_entry(client: FlaskClient) -> None:
     page = client.get("/").get_data(as_text=True)
     for section in server.app_settings.SECTIONS:
