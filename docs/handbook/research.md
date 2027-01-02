@@ -307,14 +307,14 @@ The most useful checks are one carp, one pickup, one scale bought from the Exile
 
 **Evidence**
 
-- **The points match exactly in 24 of 26 snapshots.** `0x345A8` counts every skill point earned, and item 1200 is the points not spent yet. Earned minus unspent is exactly the cost of the skills owned in those 24. The other two spent 10 and 20 more. Both have all three parts of the Dancing Dragon Mask, whose attack upgrades cost 5 points each, so upgrades could explain it. Nobody has shown that those two characters bought any.
+- **The points match exactly in 24 of 26 snapshots.** `0x345A8` counts every skill point earned, and item 1200 is the points not spent yet. Earned minus unspent is exactly the cost of the skills owned in those 24. The other two spent 10 and 20 more. Both hold the finished Dancing Dragon Mask, item 5510, whose attack upgrades cost 5 points each. Those upgrades could explain the difference, but nobody has shown that those two characters bought any.
 - Three snapshots own all 42 skills and have spent exactly 125 points, the published total.
 - No snapshot has a skill without its tree's text, or an improved skill without the one before it.
 - Spiral Cloud Passage appears in 4 snapshots, always with Floating Passage. That fits the [hidden requirement](achievement-requirements.md#skills) but doesn't prove it.
 
 **What it can't show** — No snapshot catches the moment New Game+ starts, so it's still unknown if Empowered Mortal Draw disappears until the Mortal Blade is found again. If the inventory can't be read, every skill is unknown.
 
-"Seen in" counts the snapshots that own the skill. Confidence is medium where that is fewer than five.
+All 42 skills were seen in public saves, six of them in fewer than five. "Seen in" counts the snapshots that own the skill. Confidence is medium for those six.
 
 | Tree | Skill | ID | Points | Seen in | Confidence |
 | --- | --- | --- | --- | --- | --- |
@@ -369,7 +369,7 @@ This needs the Windows desktop and about two minutes. Nothing has to be bought.
 
 1. Load a character, look at the skill trees, then quit to the main menu.
 2. Run `uv run --locked python -m tools.check_skills`.
-3. Check that it says "The points add up", and that each tree's missing skills match the game.
+3. Check that each tree's missing skills match the game, and read the line about the points. It says if they match exactly, could be attack upgrades, or are unexplained.
 
 The result holds no Steam ID, so it can be shared. A character in New Game+ is the most useful one.
 
