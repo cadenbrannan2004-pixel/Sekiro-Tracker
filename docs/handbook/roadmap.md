@@ -66,6 +66,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 - [ ] Approved on 2027-01-01. Choose the page the tracker opens on.
 - [ ] Approved on 2027-01-01. A compact view.
 - [ ] Approved on 2027-01-01. Back up and restore.
+- [ ] Approved on 2027-01-01. Window transparency, if the app window supports it.
 - [ ] Proposed. Try the [design scenario](decisions.md#proposed-design-test) with a player in the Windows app.
 
 **Done when** a player can locate a missing item, use its guide, and confirm collection from that item's page, in a full or compact window.
