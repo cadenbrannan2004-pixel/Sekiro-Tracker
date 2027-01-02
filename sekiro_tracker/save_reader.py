@@ -51,21 +51,19 @@ def save_owner_steam_id64(save_path: Path) -> int | None:
 
 def read_save_file(path: Path) -> bytes:
     with open(path, "rb") as f:
-        if os.fstat(f.fileno()).st_size > MAX_SAVE_SIZE:
-            raise ValueError("save file is too big")
-        return f.read(MAX_SAVE_SIZE)
+        data = f.read(MAX_SAVE_SIZE + 1)
+    if len(data) > MAX_SAVE_SIZE:
+        raise ValueError("save file is too big")
+    return data
 
 
 def is_sekiro_save(path: Path) -> bool:
     try:
-        with open(path, "rb") as f:
-            header = f.read(HEADER_SIZE)
-        if header[:4] != b"BND4" or header[0x48:0x50] != SLOT_STRIDE.to_bytes(8, "little"):
-            return False
-        find_active_slots(read_save_file(path))
+        data = read_save_file(path)
+        find_active_slots(data)
     except (OSError, ValueError):
         return False
-    return True
+    return data[:4] == b"BND4" and data[0x48:0x50] == SLOT_STRIDE.to_bytes(8, "little")
 
 
 def extract_slot(full_save_data: bytes, slot_index: int) -> bytes:

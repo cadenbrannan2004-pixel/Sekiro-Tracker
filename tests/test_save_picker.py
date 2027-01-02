@@ -2,13 +2,13 @@ import os
 import threading
 from collections.abc import Callable
 from pathlib import Path
-from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 import webview
 from flask.testing import FlaskClient
 
-from sekiro_tracker import app_settings, save_picker, server
+from sekiro_tracker import app_settings, save_picker, save_reader, server
 from sekiro_tracker.save_reader import MAX_SAVE_SIZE, is_sekiro_save, read_save_file
 
 
@@ -91,7 +91,7 @@ def test_a_file_that_is_not_a_sekiro_save_is_refused(
     assert app_settings.save_path() == good
 
 
-def test_a_huge_file_is_never_loaded(
+def test_a_chosen_file_is_read_once_and_only_up_to_the_limit(
     tmp_path: Path, synthetic_save: bytes, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     save = tmp_path / "S0000.sl2"
@@ -100,9 +100,11 @@ def test_a_huge_file_is_never_loaded(
     with pytest.raises(ValueError, match="too big"):
         read_save_file(save)
     assert not is_sekiro_save(save)
-    small = SimpleNamespace(st_size=len(synthetic_save))
-    monkeypatch.setattr(os, "fstat", lambda _: small)
-    assert len(read_save_file(save)) == MAX_SAVE_SIZE
+    os.truncate(save, MAX_SAVE_SIZE)
+    opened = Mock(wraps=open)
+    monkeypatch.setattr(save_reader, "open", opened, raising=False)
+    assert is_sekiro_save(save)
+    opened.assert_called_once()
 
 
 def test_a_missing_file_is_described_without_its_path(
