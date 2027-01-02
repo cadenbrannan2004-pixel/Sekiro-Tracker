@@ -18,8 +18,8 @@ CHOICES = {
     "sidebar": ("open", "closed"),
 }
 SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "farming", "endings")
-CHOICES["lastPage"] = (*SECTIONS, "achievements")
 DEFAULT_REFRESH_SECONDS = 3
+CHOICES["lastPage"] = (*SECTIONS, "achievements")
 
 
 def load() -> dict:
