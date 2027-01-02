@@ -128,7 +128,7 @@ CHECK_SPOILERS = """(() => {
   const report = Object.values(saved.slots)[0].report;
   const open = (page) => { location.hash = `#/${page}`; showPage(); };
   const pageText = () => [...document.querySelectorAll(".page :not(script, footer, footer *)")]
-    .filter((el) => !el.closest("[data-shown]") && (el.checkVisibility() || el.closest("select")?.checkVisibility()))
+    .filter((el) => !el.closest("[data-shown]") && !el.closest(".ending")?.querySelector("h3 [data-shown]") && (el.checkVisibility() || el.closest("select")?.checkVisibility()))
     .flatMap((el) => [...[...el.childNodes].filter((node) => node.nodeType === 3).map((node) => node.data), el.title, el.ariaLabel, el.label].filter((text) => typeof text === "string"));
   const leaks = () => {
     for (const details of document.querySelectorAll(".page details")) details.open = true;
@@ -167,8 +167,11 @@ CHECK_SPOILERS = """(() => {
   const totals = document.querySelector('[data-page="bosses"] .stat-value').textContent;
   document.querySelector('#boss-cards [data-spoiler="boss:genichiro"]').click();
   expect("a click doesn't show the boss", document.querySelectorAll("#boss-cards h3")[2].textContent === "Genichiro Ashina");
-  expect("the focus is lost", document.activeElement.dataset.shown === "boss:genichiro");
-  expect("a click shows more than one boss", document.querySelectorAll("#boss-cards .spoiler").length === saved.bosses.required.length - 1);
+  for (const when of ["", " after a refresh", " after two refreshes"]) {
+    expect(`the focus is lost${when}`, document.activeElement.dataset.shown === "boss:genichiro" && document.activeElement.checkVisibility());
+    renderAll();
+  }
+  expect("a click shows more than one boss", document.querySelectorAll("#boss-cards h3 .spoiler").length === saved.bosses.required.length - 1);
   expect("a shown boss can't be searched", findItems("Genichiro").length === 1);
   expect("the total changed", document.querySelector('[data-page="bosses"] .stat-value').textContent === totals);
   open("endings");
@@ -192,8 +195,30 @@ CHECK_SPOILERS = """(() => {
   expect("New Game+ still hides bosses and areas", !document.querySelector('[data-spoiler^="boss:"], [data-spoiler^="area:"]'));
   expect("New Game+ shows the endings", hiddenOn("endings") === endings.length);
 
-  applySetting.hideSpoilers(undefined);
   lastData = data;
+  renderAll();
+  for (const [page, selector] of [["bosses", "h3 [data-spoiler^='boss:']"], ["endings", "h3 [data-spoiler^='ending:']"]]) {
+    open(page);
+    for (let next; (next = document.querySelector(`[data-page="${page}"] ${selector}`));) {
+      if (page === "endings") expect("an ending doesn't say its steps name things", next.title.endsWith("Its steps name bosses and areas."));
+      next.click();
+      renderAll();
+      expect(`${next.dataset.spoiler} loses the focus`, document.activeElement.dataset.shown === next.dataset.spoiler);
+    }
+  }
+  readAll("every boss and ending shown");
+  expect("a shown boss can't be searched without its area", findItems("Divine Dragon").length === 1 && !findItems("Divine Dragon")[0].place);
+  expect("a shown boss gives away its area in search", !findItems("Fountainhead").length);
+  open("bosses");
+  const warnings = [...document.querySelectorAll('#boss-cards .warning .spoiler')];
+  expect("a hidden warning looks like a tip", warnings.length && warnings.every((el) => el.textContent === "Hidden warning" && el.title.startsWith("You could miss something.")));
+  open("beads");
+  expect("a page warning looks like a tip", document.querySelector('[data-page="tools"] .spoiler.warning')?.textContent === "Hidden warning");
+  open("bosses");
+  document.querySelector("#boss-cards [data-spoiler='area:fountainhead']")?.click();
+  expect("a shown area can't be searched", findItems("Fountainhead").length > 1);
+
+  applySetting.hideSpoilers(undefined);
   farmItem = startItem;
   open(start);
   renderAll();

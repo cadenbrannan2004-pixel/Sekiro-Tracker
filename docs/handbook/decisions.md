@@ -66,6 +66,9 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - In New Game+ every boss and area is reached. Endings keep their own rule.
 - Anything that can't be read stays hidden.
 - A tip, skill, text or route is covered when it names something not reached. Prosthetic tool names always show. Totals never change.
+- Showing a boss doesn't show its area. The area has its own cover, and search only matches text the player can see.
+- Showing an ending also shows its steps, because they are the point of opening it. Its help text says "Click to show it. Its steps name bosses and areas." Those names stay covered everywhere else.
+- A covered warning about missing something says "Hidden warning", looks like the other warnings, and has the help text "You could miss something. Click to show it." Other tips say "Hidden tip".
 - Search leaves hidden things out. The new item message only names bosses that were just beaten.
 
 **Light is the default theme.** In the owner's words: "the light mode should be the default mode when on first download and load up of the application." The app starts in light whatever the system uses, and Reset all settings goes back to light. A saved choice always wins. This replaces following the system theme.

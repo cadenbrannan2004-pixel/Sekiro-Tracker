@@ -309,12 +309,17 @@ function markFor(value) {
 const spoilers = createSpoilers();
 const { isHidden } = spoilers;
 
-function cover(key, label, html) {
-  if (isHidden(key)) return `<button type="button" class="spoiler" data-spoiler="${esc(key)}" title="Click to show it">${label}</button>`;
+const SHOW_IT = "Click to show it";
+const SHOW_ENDING = `${SHOW_IT}. Its steps name bosses and areas.`;
+const HIDDEN_WARNING = { label: "Hidden warning", help: `You could miss something. ${SHOW_IT}.` };
+
+function cover(key, label, html, help = SHOW_IT) {
+  if (isHidden(key)) return `<button type="button" class="spoiler" data-spoiler="${esc(key)}" title="${help}">${label}</button>`;
   return spoilers.wasShown(key) ? `<span data-shown="${esc(key)}" tabindex="-1">${html}</span>` : html;
 }
 
 const shownMark = (key) => spoilers.wasShown(key) ? ` data-shown="${esc(key)}"` : "";
+const coverArea = (name) => cover(areaKey(name), "Hidden area", esc(name));
 const coverText = (text, label = "Hidden tip") => cover(`text:${text}`, label, esc(text));
 
 function readSpoilers() {
@@ -327,7 +332,9 @@ function readSpoilers() {
 
 const pageTips = [...document.querySelectorAll('.page details[data-warning^="tip-"]')].map((tip) => {
   const button = document.createElement("button");
-  Object.assign(button, { type: "button", className: "spoiler", title: "Click to show it", textContent: "Hidden tip" });
+  const { label, help } = "canMiss" in tip.dataset ? HIDDEN_WARNING : { label: "Hidden tip", help: SHOW_IT };
+  Object.assign(button, { type: "button", className: "spoiler", title: help, textContent: label });
+  button.classList.toggle("warning", "canMiss" in tip.dataset);
   button.dataset.spoiler = `text:${tip.textContent}`;
   tip.before(button);
   return { tip, button };
@@ -344,10 +351,11 @@ function coverPageTips() {
 
 function nameSpoilers() {
   const counts = {};
-  for (const button of document.querySelectorAll(".spoiler")) {
-    const name = `spoiler-${button.closest("[data-page]").dataset.page}-${button.dataset.spoiler}`;
+  for (const el of document.querySelectorAll(".spoiler, span[data-shown]")) {
+    const { spoiler, shown } = el.dataset;
+    const name = `${spoiler ? "spoiler" : "shown"}-${el.closest("[data-page]").dataset.page}-${spoiler ?? shown}`;
     counts[name] = (counts[name] ?? 0) + 1;
-    button.id = `${name}-${counts[name]}`;
+    el.id = `${name}-${counts[name]}`;
   }
 }
 
@@ -641,7 +649,7 @@ function renderRegions(container, beads) {
     above += size(region);
     const block = document.createElement("div");
     block.className = "region";
-    block.innerHTML = `<h3><span>${cover(areaKey(region), "Hidden area", esc(region))}</span><span class="count"></span></h3><ul class="checklist"></ul>`;
+    block.innerHTML = `<h3><span>${coverArea(region)}</span><span class="count"></span></h3><ul class="checklist"></ul>`;
     column.appendChild(block);
     const regionDone = isHidden(areaKey(region)) ? 0 : renderChecklist(block.querySelector("ul"), rows, { kind: "bead", tag: "source", videos: true, group: `beads:${region}` });
     block.querySelector(".count").textContent = countText(rows);
@@ -757,10 +765,12 @@ function statusItem(name, { label, mark, id, noun }, kind, links = "") {
          `<span>${noun && mark !== "yes" ? coverText(name, `Hidden ${noun}`) : esc(name)}</span> <span class="region-tag">${esc(label)}</span>${links}</li>`;
 }
 
-function warningDetails(key, name, warning, links = "") {
+function warningDetails(key, name, warning, links = "", canMiss = true) {
   if (!warning) return "";
   const spoiler = `text:${warning.summary} ${warning.detail}`;
-  if (isHidden(spoiler)) return cover(spoiler, "Hidden tip");
+  if (isHidden(spoiler)) {
+    return canMiss ? `<div class="warning">${cover(spoiler, HIDDEN_WARNING.label, "", HIDDEN_WARNING.help)}</div>` : cover(spoiler, "Hidden tip");
+  }
   return `<details class="warning" data-warning="${esc(key)}"${shownMark(spoiler)}>` +
          `<summary id="${esc(`warning-${key}`)}" aria-label="${esc(`${warning.summary}: ${name}`)}">${esc(warning.summary)}</summary>` +
          `<p>${esc(warning.detail)}</p>${links && `<div class="opened-links">${links}</div>`}</details>`;
@@ -806,10 +816,10 @@ function renderBossCards(listEl, bosses) {
     const links = guideLinks(key, boss.name, boss.warning ? "Watch video" : "");
     li.innerHTML = isHidden(key) ? `<div class="boss-top">${status}</div><h3>${cover(key, "Hidden boss")}</h3>` : `<div class="boss-top">${status}${boss.warning ? "" : links}</div>` +
                    `<h3>${cover(key, "", esc(boss.name))}</h3>` +
-                   `<span class="region-tag">${esc(boss.region)}</span>` +
+                   `<span class="region-tag">${coverArea(boss.region)}</span>` +
                    achievementLine(boss.achievement) +
                    (boss.note ? `<span class="boss-note">${coverText(boss.note)}</span>` : "") +
-                   warningDetails(`tip-${boss.id}`, boss.name, boss.tip && { summary: "How to get it", detail: boss.tip }) +
+                   warningDetails(`tip-${boss.id}`, boss.name, boss.tip && { summary: "How to get it", detail: boss.tip }, "", false) +
                    warningDetails(`boss-${boss.id}`, boss.name, boss.warning, links);
     listEl.appendChild(li);
     markNew(li, `bosses:${boss.name}`, boss.defeated);
@@ -908,7 +918,7 @@ function renderRun(entry) {
     li.className = boss.status;
     li.innerHTML = `<span class="mark ${mark}" aria-hidden="true"></span>` +
                    `<div class="item-name">${cover(key, "Hidden boss", esc(boss.name))}` +
-                   (boss.status === "next" && !isHidden(key) ? `<small>${esc(boss.region)}</small>` : "") +
+                   (boss.status === "next" && !isHidden(key) ? `<small>${coverArea(boss.region)}</small>` : "") +
                    (isHidden(key) ? "" : warningDetails(`run-${boss.id}`, boss.name, boss.warning)) +
                    `</div><span class="region-tag">${label}</span>`;
     listEl.appendChild(li);
@@ -1255,7 +1265,8 @@ function findable() {
       const mark = markFor(b.defeated);
       return { ...row("bosses", "Boss, whole account", b, b.region, `bosses:${b.name}`, mark, BOSS_MARK_LABELS[mark]), spoilers: [`boss:${b.id}`] };
     }),
-  ].filter(({ page, mark, spoilers: keys }) => !setting("hiddenSections", "").split(" ").includes(page) && (mark === "yes" || !keys.some(isHidden)));
+  ].filter(({ page, mark, spoilers: keys }) => !setting("hiddenSections", "").split(" ").includes(page) && (mark === "yes" || !keys.some(isHidden)))
+    .map((item) => isHidden(areaKey(item.place)) ? { ...item, place: "" } : item);
 }
 
 const plain = (text) => text.toLowerCase().replace(/[^a-z0-9 ]/g, "");
@@ -1276,7 +1287,7 @@ function renderFinder(fresh = false) {
   found = findItems(findInput.value);
   foundAt = fresh ? 0 : found.findIndex(({ id }) => id === selected);
   const options = found.map((item, i) =>
-    `<li id="find-${i}" role="option"><span>${esc(item.name)}<small>${esc(item.kind)} · ${esc(item.place)}</small></span>` +
+    `<li id="find-${i}" role="option"><span>${esc(item.name)}<small>${esc([item.kind, item.place].filter(Boolean).join(" · "))}</small></span>` +
     `<span class="find-status">${esc(item.label)}</span></li>`).join("") ||
     `<li role="option" aria-disabled="true" aria-selected="false">Nothing found</li>`;
   findResults.hidden = !searching;
@@ -1853,7 +1864,7 @@ function drawEndings(container) {
       : "";
     const key = `ending:${ending.id}`;
     if (isHidden(key)) {
-      block.innerHTML = `<h3><span>${cover(key, `Ending ${endings.indexOf(ending) + 1}`)}</span>${progress}</h3>`;
+      block.innerHTML = `<h3><span>${cover(key, `Ending ${endings.indexOf(ending) + 1}`, "", SHOW_ENDING)}</span>${progress}</h3>`;
       container.appendChild(block);
       continue;
     }
