@@ -1,0 +1,106 @@
+import ctypes
+import sys
+
+import webview
+
+from . import app_settings, server
+
+NORMAL = {"width": 1280, "height": 860}
+MIN_SIZE = (480, 400)
+TITLE_BAR = 40
+MAC_FULL_SCREEN = 1 << 14
+
+WINDOWS = sys.platform == "win32"
+
+
+def open_window(url: str) -> webview.Window:
+    settings = app_settings.load()
+    place = saved_place(settings) or NORMAL
+    window = webview.create_window(
+        "Sekiro Tracker",
+        url,
+        min_size=MIN_SIZE,
+        background_color="#0D1015" if settings.get("theme") == "dark" else "#F2EFE8",
+        on_top=settings.get("keepOnTop") == "on",
+        screen=webview.screens[0] if "x" in place and not WINDOWS else None,
+        **place,
+    )
+    window.events.closing += lambda: remember(window)
+    server.keep_on_top = lambda on: keep_on_top(window, on)
+    return window
+
+
+def keep_on_top(window: webview.Window, on: bool) -> None:
+    if not WINDOWS:
+        window.on_top = on
+        return
+    from webview.platforms.winforms import Func, Type
+
+    window.native.Invoke(Func[Type](lambda: setattr(window, "on_top", on)))
+
+
+def remember(window: webview.Window) -> None:
+    place = read_place(window)
+    if place:
+        app_settings.save_window(place)
+
+
+def saved_place(settings: dict) -> dict | None:
+    saved = settings.get("window")
+    if not isinstance(saved, dict):
+        return None
+    place = {key: saved.get(key) for key in ("x", "y", "width", "height")}
+    if any(type(value) is not int for value in place.values()):
+        return None
+    if place["width"] < MIN_SIZE[0] or place["height"] < MIN_SIZE[1]:
+        return None
+    if not on_a_screen(place, screen_areas()):
+        return None
+    return {**place, "maximized": WINDOWS and saved.get("maximized") is True}
+
+
+def on_a_screen(place: dict, areas: list[tuple[float, float, float, float]]) -> bool:
+    return any(
+        min(place["x"] + place["width"], left + width) - max(place["x"], left) >= 2 * TITLE_BAR
+        and -TITLE_BAR / 2 <= place["y"] - top <= height - TITLE_BAR
+        for left, top, width, height in areas
+    )
+
+
+def screen_areas() -> list[tuple[float, float, float, float]]:
+    if WINDOWS:
+        ctypes.windll.user32.SetProcessDPIAware()
+        scale = windows_scale()
+        return [(s.x / scale, s.y / scale, s.width / scale, s.height / scale) for s in webview.screens]
+    main = webview.screens[0]
+    return [(s.x, main.height - s.y - s.height, s.width, s.height) for s in webview.screens]
+
+
+def windows_scale() -> float:
+    return ctypes.windll.user32.GetDpiForSystem() / 96
+
+
+def read_place(window: webview.Window) -> dict | None:
+    native = window.native
+    if WINDOWS:
+        from webview.platforms.winforms import WinForms
+
+        states = WinForms.FormWindowState
+        normal = native.WindowState == states.Normal
+        bounds = native.Bounds if normal else native.RestoreBounds
+        scale = windows_scale()
+        place = {
+            "x": bounds.X / scale,
+            "y": bounds.Y / scale,
+            "width": bounds.Width / scale,
+            "height": bounds.Height / scale,
+        }
+        maximized = native.WindowState == states.Maximized
+    else:
+        if native.styleMask() & MAC_FULL_SCREEN:
+            return None
+        (x, bottom), (width, height) = native.frame()
+        top = webview.screens[0].height - bottom - height
+        place = {"x": x, "y": top, "width": width, "height": height}
+        maximized = False
+    return {**{key: round(value) for key, value in place.items()}, "maximized": maximized}

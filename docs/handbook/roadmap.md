@@ -59,6 +59,11 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 - [x] Add [videos and "See pictures" links](guide-links.md) for idols, ending steps, the story choice, bosses, and materials. Merged into `dev` in [PR #39](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/39).
 - [x] Shorter, plainer text in the app. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #48](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/48).
 - [ ] Proposed. Try the [design scenario](decisions.md#proposed-design-test) with a player in the Windows app.
+- [ ] A "Keep on top" setting, and a window that remembers its size and position. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
+- [ ] Play time, sen, and unspent skill points on This Run. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
+- [ ] One search box for beads, gourd seeds, idols, and bosses. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
+- [ ] Faster save reading with the same results. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
+- [ ] Research how the 42 skills show up in a save. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). The page itself is not.
 
 **Done when** a player can locate a missing item, use its guide, and confirm collection from that item's page, in a full or compact window.
 

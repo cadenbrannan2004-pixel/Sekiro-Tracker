@@ -12,6 +12,8 @@ The current target is Windows with Steam. The source uses Python 3.12+, Flask, p
 
 The sidebar choice is a normal setting. The server writes it into the first HTML it sends, like the theme, so nothing flashes on load. Without a saved theme the page is light, and the window behind it starts in the same color. The video player sits outside the pages, because a refresh rebuilds the lists and would restart it. The page positions it over a gap below the item and handles Tab so that keyboard order matches. The Farming page has its own video inside the page instead, because it isn't rebuilt on a refresh. The video is added when that page opens and removed when the player leaves it or picks another item or route, so YouTube isn't contacted from other pages. The newer [video and picture links](guide-links.md) are in [links.js](../../web/links.js), keyed by stable IDs. The app window sends links that open a new window to the normal browser, which is pywebview's default.
 
+**The window opens where it was closed.** [app_window.py](../../sekiro_tracker/app_window.py) saves the size and position when the window closes, and uses them only if the title bar would be on a screen. Otherwise the window opens at its normal size in the center. A minimized window reopens at its last normal size. Windows also reopens it maximized. A Mac window closed in full screen keeps the place saved before that. Keep on top changes on the window's own thread on Windows, because changing it from the server's thread could freeze the app.
+
 The window needs Microsoft's WebView2 Runtime. Without it, or without .NET Framework 4.6.2, pywebview falls back to the old Internet Explorer engine, which can't run the page's scripts. That engine ignores `nomodule`, so the first script in [index.html](../../web/index.html) sends it to [webview2.html](../../web/webview2.html), which says what to install. WebView2 skips the script. Keep both to plain markup and very old JavaScript. The Windows workflow opens the page in the old engine with [test_old_engine.py](../../tools/test_old_engine.py). It forces that engine, so a PC that really has no WebView2 is still untested.
 
 ## Where state lives
@@ -27,7 +29,7 @@ Source runs use the repository root. The packaged executable redirects persisten
 | `slot_names.json` | Old names by slot number. Copied once into `characters.json`, then left on disk so v1.0.0 still works. |
 | `boss_state.json` | Old manual checks per Steam account. No longer read or written, and left on disk. |
 | `ending_state.json` | Old ending ticks shared by every save. Copied once in the same way. |
-| `settings.json` | Application preferences and optional save path |
+| `settings.json` | Application preferences, optional save path, and the window's last size and position |
 
 ### Which character is it
 

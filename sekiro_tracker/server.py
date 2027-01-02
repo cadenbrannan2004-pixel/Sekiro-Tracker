@@ -76,6 +76,10 @@ def index():
     return Response(page, mimetype="text/html", headers=headers)
 
 
+def keep_on_top(on: bool) -> None:
+    pass
+
+
 @app.route("/api/settings", methods=["GET"])
 def api_settings_get():
     settings = app_settings.load()
@@ -93,12 +97,15 @@ def api_settings_post():
     error = app_settings.update(payload)
     if error:
         return jsonify({"error": error}), 400
+    if payload.get("keepOnTop") in ("on", "off"):
+        keep_on_top(payload["keepOnTop"] == "on")
     return jsonify({"ok": True})
 
 
 @app.route("/api/settings/reset", methods=["POST"])
 def api_settings_reset():
     app_settings.reset()
+    keep_on_top(False)
     return jsonify({"ok": True})
 
 
