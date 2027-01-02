@@ -433,6 +433,7 @@ def check_picker(window: webview.Window, folder: Path) -> list[str]:
     expect("no warning", "saveProblemBox.checkVisibility()")
     pick("saveProblemBox.querySelector('button')", None)
     tracker.save_problem = None
+    expect("the warning stayed", "!saveProblemBox.checkVisibility()")
     keep_on_top(window, False)
     window.create_file_dialog = real
     return problems
