@@ -32,6 +32,7 @@ Source runs use the repository root. The packaged executable redirects persisten
 | `boss_state.json` | Old manual checks per Steam account. No longer read or written, and left on disk. |
 | `ending_state.json` | Old ending ticks shared by every save. Copied once in the same way. |
 | `settings.json` | Application preferences, optional save path, and the window's last size and position |
+| `before_restore.json` | The four files a restore replaces, as they were just before it. Undo restore puts them back and deletes this file. [backup.py](../../sekiro_tracker/backup.py) writes it. |
 
 ### Which character is it
 
