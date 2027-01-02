@@ -6,22 +6,21 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-from . import PROJECT_ROOT, StateFileError, load_json
+from . import PROJECT_ROOT, STATE_LOCK, UNFINISHED, UNFINISHED_NAME, StateFileError, load_json
 from flask import Flask, Response, jsonify, request, send_file, send_from_directory
 
-from . import app_settings, characters, save_picker, updater
+from . import app_settings, backup, characters, save_picker, updater
 from .achievement_catalog import get_achievement_list
 from .boss_map import get_account_bosses
 from .endings import ENDINGS, completed_endings
 from .farming_map import get_farming
 from .save_reader import default_save_folder, default_save_path, may_be_active, save_owner_steam_id64
 from .steam_achievements import read_achievements
-from .tracker import SNAPSHOT_FORMAT, problem_with, was_read
+from .tracker import SNAPSHOT_FORMAT, problem_with, read_again, was_read
 
 APP_ROOT = PROJECT_ROOT
 STATE_PATH = APP_ROOT / "achievement_state.json"
 WEB_DIR = APP_ROOT / "web"
-MAX_NAME_LENGTH = 32
 TOKEN = secrets.token_urlsafe(32)
 
 app = Flask(__name__, static_folder=None)
@@ -69,15 +68,24 @@ def file_error(exc):
 
 @app.route("/")
 def index():
+    recovery = backup.recovery()["recovery"]
     attrs = app_settings.html_attrs(app_settings.load())
     page = (WEB_DIR / "index.html").read_text(encoding="utf-8")
-    page = page.replace('<html lang="en">', f'<html lang="en" data-version="{updater.VERSION}" data-token="{TOKEN}"{attrs}>', 1)
+    page = page.replace('<html lang="en">', f'<html lang="en" data-version="{updater.VERSION}" data-token="{TOKEN}" data-recovery="{recovery}"{attrs}>', 1)
     headers = {"Cache-Control": "no-store", "X-Frame-Options": "DENY"}
     return Response(page, mimetype="text/html", headers=headers)
 
 
 def keep_on_top(on: bool) -> None:
     pass
+
+
+def data_replaced() -> None:
+    read_again.set()
+    keep_on_top(app_settings.load().get("keepOnTop") == "on")
+
+
+backup.on_change = data_replaced
 
 
 @app.route("/api/settings", methods=["GET"])
@@ -89,6 +97,7 @@ def api_settings_get():
         "settings": app_settings.valid_values(settings),
         "detectedSavePath": str(detected) if detected else "",
         "canPickSave": save_picker.available(),
+        "canUndoRestore": backup.can_undo(STATE_PATH.parent),
     })
 
 
@@ -102,6 +111,30 @@ def api_save_picker_post():
     if not save_picker.available():
         return jsonify({"error": "Open the tracker's own window to choose a file"}), 409
     return jsonify(save_picker.start())
+
+
+@app.route("/api/backup", methods=["POST"])
+def api_backup_post():
+    payload = request.get_json(force=True, silent=True) or {}
+    folder = STATE_PATH.parent
+    work = {"save": backup.back_up, "choose": backup.choose}.get(str(payload.get("step")))
+    page = payload.get("recovery")
+    if work is None or type(page) is not int:
+        return jsonify({"error": "expected {step: save or choose, recovery: <number>}"}), 400
+    if not save_picker.available():
+        return jsonify({"error": "Open the tracker's own window to choose a file"}), 409
+    return jsonify(save_picker.start(lambda window: work(folder, window, page)))
+
+
+@app.route("/api/restore", methods=["POST"])
+def api_restore_post():
+    payload = request.get_json(force=True, silent=True) or {}
+    change = {"restore": backup.restore, "undo": backup.undo_restore}.get(str(payload.get("step")))
+    page = payload.get("recovery")
+    if change is None or type(page) is not int:
+        return jsonify({"error": "expected {step: restore or undo, recovery: <number>}"}), 400
+    change(STATE_PATH.parent, page)
+    return jsonify({"ok": True})
 
 
 @app.route("/api/settings", methods=["POST"])
@@ -270,7 +303,14 @@ def api_state():
     account = state.pop("account", None)
     error = state.pop("characters_error", "")
     slots = state.get("slots", {})
+    unfinished = STATE_PATH.parent / UNFINISHED_NAME
+    if unfinished.exists():
+        backup.owns(STATE_PATH.parent)
     state |= characters.show(STATE_PATH.parent, account, slots)
+    with STATE_LOCK:
+        if unfinished.exists():
+            error = UNFINISHED
+    state |= {"notice": backup.take_notice()} | backup.recovery()
     if error:
         state |= {"characters": {}, "characters_error": error}
     state["achievements"] = achievement_list
@@ -299,7 +339,7 @@ def api_slot_names_post():
     if not _names_character(payload) or not isinstance(name, str):
         return jsonify({"error": "expected {slot, character, name: <string>}"}), 400
 
-    name = name.strip()[:MAX_NAME_LENGTH]
+    name = name.strip()[:characters.MAX_NAME_LENGTH]
     _edit_character(_editable_snapshot(), payload, characters.rename(name))
     return jsonify({"ok": True, "name": name})
 

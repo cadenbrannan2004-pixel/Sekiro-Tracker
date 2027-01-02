@@ -1,5 +1,6 @@
 import sys
 import threading
+from collections.abc import Callable
 from pathlib import Path
 
 import webview
@@ -21,37 +22,49 @@ def status() -> dict:
     return _status
 
 
-def start() -> dict:
+def start(work: Callable[[webview.Window], str | None] | None = None) -> dict:
     global _status
     with _lock:
         if not _status["open"]:
             _status = {"open": True, "saved": False, "error": ""}
-            threading.Thread(target=_choose, daemon=True).start()
+            threading.Thread(target=_choose, args=(work or _choose_save,), daemon=True).start()
         return _status
 
 
-def _choose() -> None:
+class Canceled(Exception):
+    pass
+
+
+def _choose(work: Callable[[webview.Window], str | None]) -> None:
     global _status
-    path = None
+    saved = False
     try:
-        path = _ask(webview.windows[0])
-        error = app_settings.update({"savePath": path}) if path else None
+        error = work(webview.windows[0])
+        saved = not error
+    except Canceled:
+        error = None
     except StateFileError as exc:
         error = str(exc)
     except Exception as exc:
-        print(f"Could not choose a save: {exc}")
+        print(f"Could not use the chosen file: {exc}")
         error = "The tracker couldn't open or save your choice"
-    _status = {"open": False, "saved": bool(path) and not error, "error": error or ""}
+    _status = {"open": False, "saved": saved, "error": error or ""}
 
 
-def _ask(window: webview.Window) -> str | None:
+def _choose_save(window: webview.Window) -> str | None:
     folder = default_save_folder()
     if folder is None or not folder.is_dir():
         folder = Path.home()
+    path = ask(window, directory=str(folder), file_types=FILE_TYPES)
+    return app_settings.update({"savePath": path})
+
+
+def ask(window: webview.Window, **options) -> str:
     picked: list[str] = []
 
     def show() -> None:
-        picked.extend(window.create_file_dialog(directory=str(folder), file_types=FILE_TYPES) or ())
+        found = window.create_file_dialog(**options) or ()
+        picked.extend([found] if isinstance(found, str) else found)
 
     if sys.platform == "win32":
         from webview.platforms.winforms import Func, Type
@@ -59,4 +72,6 @@ def _ask(window: webview.Window) -> str | None:
         window.native.Invoke(Func[Type](show))
     else:
         show()
-    return picked[0] if picked else None
+    if not picked:
+        raise Canceled
+    return picked[0]

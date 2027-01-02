@@ -11,6 +11,7 @@ import urllib.request
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path
+from typing import BinaryIO
 
 if sys.platform == "win32":
     import msvcrt
@@ -97,15 +98,19 @@ def check() -> dict:
         return {"status": "failed"}
 
 
+def lock_file(file: BinaryIO) -> None:
+    file.seek(0)
+    if sys.platform == "win32":
+        msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
+    else:
+        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
 @contextmanager
 def _only_one(exe: Path) -> Iterator[None]:
     with open(exe.with_name(exe.name + ".lock"), "ab") as file:
-        file.seek(0)
         try:
-            if sys.platform == "win32":
-                msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            lock_file(file)
         except OSError as exc:
             raise AlreadyRunning("An update is already running in another copy of the app") from exc
         yield

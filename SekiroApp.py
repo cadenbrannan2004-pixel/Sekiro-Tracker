@@ -51,4 +51,5 @@ def main():
 
 
 if __name__ == "__main__":
+    server.backup.owns(server.STATE_PATH.parent)
     main()

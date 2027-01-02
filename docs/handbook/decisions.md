@@ -185,6 +185,17 @@ The bosses and idols in This Run stay per run, as the owner asked.
 | Faster save reading | The same results with less work, if the code stays easy to follow. |
 | Skill tracker | Research only. The page needs its own approval. |
 
+**Back up and restore in one file.** Approved by the owner on 2027-01-01.
+
+- The file has names, ending ticks, account totals and settings. It leaves out the game save, the save location and the window's place, because those belong to one PC.
+- The page says that the file can include Steam account IDs and should be kept private.
+- The tracker checks the whole file before it changes anything. It refuses a damaged file or one from a newer version.
+- It asks "Replace your names, ticks and settings?" before a restore. Steam accounts that aren't in the file are left alone. The higher account total wins.
+- It copies the current data first, in its own folder. If it can't, it doesn't restore. If a restore fails partway, it puts the old data back, at the next start if it has to. A damaged copy is kept but never used, and the tracker says so once.
+- Only the first open copy of the app can back up, restore or undo.
+- If a slot has another character than the backup, it asks the usual Same or New question. On a new PC it asks about every character.
+- **Undo restore** brings the old data back once. Anything changed since the restore is lost, except the save location and the window's place.
+
 **Every PR is short and shows its change.** In the owner's words: "there always needs to be screenshots and/or tables to show the changes. Also PRs should be short and concise with no jargen."
 
 - Before and after screenshots when something looks different, a table when it doesn't, or both. Screenshots use made-up save data and show no Steam ID.

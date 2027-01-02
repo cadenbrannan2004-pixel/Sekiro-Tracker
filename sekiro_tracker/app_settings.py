@@ -3,10 +3,12 @@ import html
 import re
 from pathlib import Path
 
-from . import PROJECT_ROOT, STATE_LOCK, StateFileError, load_json, save_json
-from .save_reader import default_save_path, is_sekiro_save
+from . import PROJECT_ROOT, STATE_LOCK, StateFileError, identical, load_json, refuse_if_unfinished, save_json
+from .save_reader import NUM_SLOTS, default_save_path, is_sekiro_save
 
 SETTINGS_PATH = PROJECT_ROOT / "settings.json"
+PLACES = ("savePath", "window")
+SLOTS = tuple(str(slot) for slot in range(NUM_SLOTS))
 
 CHOICES = {
     "theme": ("light", "dark"),
@@ -38,6 +40,7 @@ def load() -> dict:
 
 def reset() -> None:
     with STATE_LOCK:
+        refuse_if_unfinished(SETTINGS_PATH.parent)
         SETTINGS_PATH.unlink(missing_ok=True)
 
 
@@ -70,8 +73,8 @@ def update(payload: dict) -> str | None:
         for key, allowed in CHOICES.items():
             if payload.get(key) in allowed:
                 settings[key] = payload[key]
-        if isinstance(payload.get("selectedSlot"), str):
-            settings["selectedSlot"] = payload["selectedSlot"][:8]
+        if payload.get("selectedSlot") in SLOTS:
+            settings["selectedSlot"] = payload["selectedSlot"]
         if isinstance(payload.get("hiddenSections"), list):
             settings["hiddenSections"] = [s for s in SECTIONS if s in payload["hiddenSections"]]
         if isinstance(payload.get("pageOrder"), list):
@@ -92,8 +95,19 @@ def valid_values(settings: dict) -> dict:
     if isinstance(settings.get("pageOrder"), list):
         values["pageOrder"] = known_pages(settings["pageOrder"])
     if isinstance(settings.get("selectedSlot"), str):
-        values["selectedSlot"] = settings["selectedSlot"]
+        if settings["selectedSlot"] in SLOTS:
+            values["selectedSlot"] = settings["selectedSlot"]
     return values
+
+
+def check_backup(saved: dict) -> dict:
+    if not identical(saved, valid_values(saved)):
+        raise StateFileError("the settings have the wrong shape")
+    return saved
+
+
+def with_backup(saved: dict) -> dict:
+    return {key: value for key, value in load().items() if key in PLACES} | saved
 
 
 def html_attrs(settings: dict) -> str:

@@ -25,7 +25,12 @@ function showNotice(label, { unknown, reason }) {
   const text = unknown
     ? `Couldn't confirm that ${label} was saved. ${reason} Check it before trying again.`
     : `Couldn't save ${label}. ${reason} Try again.`;
+  showNoticeText(text);
   noticeLabel = label;
+}
+
+function showNoticeText(text) {
+  noticeLabel = null;
   noticeEl.innerHTML = `<div class="status error"><span>${esc(text)}</span>` +
                        `<button type="button" class="video-close" aria-label="Dismiss message">×</button></div>`;
   noticeEl.querySelector("button").addEventListener("click", () => {
@@ -288,6 +293,9 @@ function showSaveInfo(info) {
   canPickSave = info.canPickSave;
   chooseButton.hidden = !canPickSave;
   pathForm.hidden = canPickSave;
+  for (const button of [backUpButton, restoreButton]) button.hidden = !canPickSave;
+  undoButton.hidden = !info.canUndoRestore;
+  document.getElementById("backup-browser").hidden = canPickSave;
   const hadFocus = document.activeElement === findButton;
   findButton.hidden = !info.savePath;
   if (hadFocus && findButton.hidden) (canPickSave ? chooseButton : pathInput).focus();
@@ -295,7 +303,7 @@ function showSaveInfo(info) {
 
 const loadSaveInfo = () => fetch("/api/settings").then((res) => res.json()).then(showSaveInfo).catch(() => {});
 
-loadSaveInfo();
+const firstSaveInfo = loadSaveInfo();
 
 async function finishSave({ ok, unknown, reason }) {
   resetPickups();
@@ -322,14 +330,74 @@ async function chooseSave() {
   choosingSave = true;
   resetPickups();
   showSaveMessage();
-  let result = await post("/api/save-picker", {});
+  const result = await useFileWindow("/api/save-picker", {});
+  if (!result.ok || result.body.saved) await finishSave(result);
+}
+
+async function useFileWindow(url, payload) {
+  choosingSave = true;
+  let result = await post(url, payload);
   while (result.ok && result.body.open) {
     await new Promise((resolve) => setTimeout(resolve, pickerWait));
     result = await readPicker();
   }
   choosingSave = false;
-  if (!result.ok || result.body.saved) await finishSave(result);
-  else if (result.body.error) await finishSave({ ok: false, reason: `${result.body.error}.` });
+  return result.ok && result.body.error ? { ok: false, reason: `${result.body.error}.` } : result;
+}
+
+const recovery = Number(root.dataset.recovery);
+const backUpButton = document.getElementById("back-up");
+const restoreButton = document.getElementById("restore");
+const undoButton = document.getElementById("undo-restore");
+const backupMessage = document.getElementById("backup-message");
+
+function showBackupMessage(text = "", cls = "") {
+  backupMessage.textContent = text;
+  backupMessage.className = `path-message ${cls}`;
+}
+
+function showBackupError({ unknown, reason }) {
+  showBackupMessage(unknown ? `Couldn't confirm the change. ${reason}` : reason, "error");
+  loadSaveInfo();
+  poller.refresh();
+}
+
+async function changeAll(step, done) {
+  const result = await post("/api/restore", { step, recovery });
+  if (!result.ok) {
+    showBackupError(result);
+    return;
+  }
+  reloadWith(done);
+}
+
+function reloadWith(text) {
+  sessionStorage.setItem("backupDone", text);
+  location.reload();
+}
+
+backUpButton.addEventListener("click", async () => {
+  if (choosingSave) return;
+  showBackupMessage();
+  const result = await useFileWindow("/api/backup", { step: "save", recovery });
+  if (!result.ok) showBackupError(result);
+  else if (result.body.saved) showBackupMessage("Backed up.", "ok");
+});
+restoreButton.addEventListener("click", async () => {
+  if (choosingSave) return;
+  showBackupMessage();
+  const result = await useFileWindow("/api/backup", { step: "choose", recovery });
+  if (!result.ok) showBackupError(result);
+  else if (result.body.saved && confirm("Replace your names, ticks and settings?")) await changeAll("restore", "Restored.");
+});
+undoButton.addEventListener("click", () => {
+  if (!choosingSave && confirm("Undo the restore? Anything you changed since then is lost.")) changeAll("undo", "The restore was undone.");
+});
+if (sessionStorage.getItem("backupDone")) {
+  showBackupMessage(sessionStorage.getItem("backupDone"), "ok");
+  if (location.hash !== "#/settings") showNoticeText(sessionStorage.getItem("backupDone"));
+  sessionStorage.removeItem("backupDone");
+  firstSaveInfo.then(() => [undoButton, restoreButton, backupMessage].find((el) => el.checkVisibility())?.focus());
 }
 
 chooseButton.addEventListener("click", chooseSave);
@@ -1149,10 +1217,11 @@ function renderQuestion(slots) {
   questionId = id;
   questionEl.innerHTML = "";
   if (!character) return;
-  const { name } = character.ask;
+  const { name, instead } = character.ask;
   questionEl.innerHTML =
     `<p><strong>${esc(name ? `Is ${slotNumber(slot)} still “${name}”?` : `Is ${slotNumber(slot)} still the same character?`)}</strong> ` +
-    `“Same” keeps ${esc(keptText(character.ask))}, and is right after restoring a backup too. “New” starts blank, and you can undo it in Settings.</p>` +
+    (instead ? `“Same” uses ${esc(keptText(character.ask))} from your backup. “New” keeps ${esc(keptText(instead))}.`
+      : `“Same” keeps ${esc(keptText(character.ask))}, and is right after restoring a backup too. “New” starts blank, and you can undo it in Settings.`) + `</p>` +
     `<div class="answers"><button type="button" class="button plain" id="${esc(controlId("same", slot, character))}" data-answer="same">Same character</button>` +
     `<button type="button" class="button plain" id="${esc(controlId("new", slot, character))}" data-answer="new">New character</button></div>`;
   for (const button of questionEl.querySelectorAll("button")) {
@@ -1784,7 +1853,10 @@ document.getElementById("pickup-sound").addEventListener("change", (event) => {
 async function readState() {
   try {
     const res = await fetch("/api/state", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-    return { ok: res.ok, status: res.status, body: await (res.ok ? res.json() : res.json().catch(() => ({}))) };
+    const body = await (res.ok ? res.json() : res.json().catch(() => ({})));
+    if (res.ok && body.recovery !== recovery) reloadWith(`${body.outcome}.`);
+    else if (body.notice) showNoticeText(`${body.notice}.`);
+    return { ok: res.ok, status: res.status, body };
   } catch (err) {
     return null;
   }

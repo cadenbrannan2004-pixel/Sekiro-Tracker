@@ -269,7 +269,7 @@ def test_other_web_pages_cannot_change_anything(
     client.get("/api/update")
     outside = FlaskClient(server.app, server.app.response_class)
     urls = [rule.rule for rule in server.app.url_map.iter_rules() if "POST" in (rule.methods or ())]
-    assert len(urls) == 8
+    assert len(urls) == 10
     sent = {"Content-Type": "application/json"} | headers
     for url in urls:
         response = outside.post(url, data=json.dumps({"version": NEWER}), headers=sent)

@@ -1,5 +1,6 @@
 
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -15,6 +16,7 @@ FAILED_READS_BEFORE_WARNING = 3
 
 save_problem: tuple[Path | None, str] | None = None
 last_read: Path | None = None
+read_again = threading.Event()
 
 
 def _file_version(path: Path) -> tuple[int, int]:
@@ -87,6 +89,9 @@ def run():
 
     while True:
         interval = app_settings.refresh_seconds()
+        if read_again.is_set():
+            read_again.clear()
+            last_version = None
         try:
             current = app_settings.save_path()
             if current != save_path:
@@ -108,7 +113,7 @@ def run():
                 last_error = str(exc)
                 print(f"Could not update progress, will retry: {exc}")
 
-        time.sleep(interval)
+        read_again.wait(interval)
 
 
 if __name__ == "__main__":
