@@ -14,6 +14,8 @@ account_materials.json
 characters.json
 before_restore.json
 restore_in_progress.json
+damaged_restore_copy_*.json
+tracker.lock
 Sekiro Tracker backup*.json
 account_materials.backup.json
 *.tmp

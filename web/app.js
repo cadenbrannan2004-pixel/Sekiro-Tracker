@@ -25,7 +25,12 @@ function showNotice(label, { unknown, reason }) {
   const text = unknown
     ? `Couldn't confirm that ${label} was saved. ${reason} Check it before trying again.`
     : `Couldn't save ${label}. ${reason} Try again.`;
+  showNoticeText(text);
   noticeLabel = label;
+}
+
+function showNoticeText(text) {
+  noticeLabel = null;
   noticeEl.innerHTML = `<div class="status error"><span>${esc(text)}</span>` +
                        `<button type="button" class="video-close" aria-label="Dismiss message">×</button></div>`;
   noticeEl.querySelector("button").addEventListener("click", () => {
@@ -1396,7 +1401,9 @@ function renderConnected() {
 async function readState() {
   try {
     const res = await fetch("/api/state", { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-    return { ok: res.ok, status: res.status, body: await (res.ok ? res.json() : res.json().catch(() => ({}))) };
+    const body = await (res.ok ? res.json() : res.json().catch(() => ({})));
+    if (body.notice) showNoticeText(`${body.notice}.`);
+    return { ok: res.ok, status: res.status, body };
   } catch (err) {
     return null;
   }

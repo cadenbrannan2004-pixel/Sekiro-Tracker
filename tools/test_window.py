@@ -474,6 +474,11 @@ def check_backup(window: webview.Window, folder: Path) -> list[str]:
     expect("New doesn't keep the slot's own name", f"{name} === 'After' && !questionEl.textContent")
     expect("the page isn't ready", "document.getElementById('area-castle') && endings.length && farming")
     rename("")
+    server.backup._notice = server.backup.DAMAGED
+    window.evaluate_js("poller.refresh(); null")
+    expect("it doesn't say that a copy is damaged", "noticeEl.checkVisibility() && noticeEl.textContent.includes('its copy is damaged')")
+    window.evaluate_js("noticeEl.querySelector('button')?.click(); poller.refresh(); null")
+    expect("the message can't be dismissed", "!noticeEl.textContent")
     window.create_file_dialog = real
     return problems
 
@@ -665,6 +670,8 @@ def main() -> None:
 
         webview.start(use_the_page)
         httpd.shutdown()
+        for file in server.backup._held.values():
+            file.close()
         assert app_settings.load() == {"theme": "dark"}, "the app window can't save a change"
     assert not problems, problems
     assert len(opened) == 2, f"opened in the browser: {opened}"

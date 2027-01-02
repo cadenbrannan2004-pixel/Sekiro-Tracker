@@ -1,13 +1,17 @@
 import json
 import os
-from collections.abc import Callable
+import subprocess
+import sys
+from collections.abc import Callable, Iterator
 from copy import deepcopy
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 from flask.testing import FlaskClient
 
 from sekiro_tracker import (
+    PROJECT_ROOT,
     UNFINISHED_NAME,
     StateFileError,
     account_materials,
@@ -41,14 +45,25 @@ def totals(count: int) -> dict:
 
 
 @pytest.fixture
-def folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+def folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     data = tmp_path / "data"
     data.mkdir()
     monkeypatch.setattr(server, "STATE_PATH", data / "achievement_state.json")
     monkeypatch.setattr(app_settings, "SETTINGS_PATH", data / "settings.json")
     monkeypatch.setattr(backup, "_chosen", None)
     write(data, "Wolf", 5, {"theme": "dark", "savePath": "here", "window": {"x": 1}})
-    return data
+    yield data
+    close(data)
+
+
+def close(folder: Path) -> None:
+    if folder in backup._held:
+        backup._held.pop(folder).close()
+
+
+def restart(folder: Path) -> None:
+    close(folder)
+    assert backup.owns(folder)
 
 
 def write(
@@ -64,7 +79,9 @@ def write(
 
 def contents(folder: Path) -> dict[str, bytes]:
     return {
-        path.name: path.read_bytes() for path in folder.iterdir() if path.name != backup.UNDO_NAME
+        path.name: path.read_bytes()
+        for path in folder.iterdir()
+        if path.name not in (backup.UNDO_NAME, backup.LOCK_NAME)
     }
 
 
@@ -394,8 +411,9 @@ def test_a_failure_at_any_step_never_mixes_old_and_new(
     assert started != finished
     steps = 0
     while True:
-        for file in folder.iterdir():
-            file.unlink()
+        for name in contents(folder):
+            (folder / name).unlink()
+        (folder / backup.UNDO_NAME).unlink(missing_ok=True)
         for name, data in {**started, backup.UNDO_NAME: undo_copy}.items():
             (folder / name).write_bytes(data)
         error = PowerCut if failure == "power cut" else OSError
@@ -414,7 +432,7 @@ def test_a_failure_at_any_step_never_mixes_old_and_new(
                     characters.edit(folder, ME, "0", slot(folder)["id"], characters.rename("x"))
         if failed and not unfinished:
             assert without_leftovers(folder) in (started, finished)
-        backup.finish_at_launch(folder)
+        restart(folder)
         after = without_leftovers(folder)
         assert after in (started, finished), steps
         assert not (folder / UNFINISHED_NAME).exists()
@@ -428,7 +446,9 @@ def test_a_failure_at_any_step_never_mixes_old_and_new(
 
 def test_nothing_is_written_while_a_restore_is_unfinished(folder: Path) -> None:
     client: FlaskClient = server.app.test_client()
-    (folder / UNFINISHED_NAME).write_text("broken")
+    path = saved_file(folder)
+    restore(folder, path)
+    os.replace(folder / backup.UNDO_NAME, folder / UNFINISHED_NAME)
     before = contents(folder)
     assert client.post("/api/settings", json={"theme": "light"}).status_code == 500
     assert client.post("/api/settings/reset", json={}).status_code == 500
@@ -436,14 +456,155 @@ def test_nothing_is_written_while_a_restore_is_unfinished(folder: Path) -> None:
         lambda: characters.edit(folder, ME, "0", WOLF, characters.rename("x")),
         lambda: app_settings.save_window({"x": 5}),
         lambda: save_json(folder / "achievement_state.json", {}),
-        lambda: restore(folder, saved_file(folder)),
+        lambda: restore(folder, path),
+        lambda: backup.collect(folder),
     ):
         with pytest.raises(StateFileError, match="Restart the tracker"):
             act()
     state = client.get("/api/state").get_json()
     assert state["characters"] == {} and "Restart the tracker" in state["characters_error"]
-    backup.finish_at_launch(folder)
     assert contents(folder) == before
+    restart(folder)
+    assert not (folder / UNFINISHED_NAME).exists()
+
+
+@pytest.mark.parametrize("damage", ["a name", "a missing file", "cut short", "not a copy"])
+def test_a_damaged_copy_is_kept_but_never_used(folder: Path, damage: str) -> None:
+    client: FlaskClient = server.app.test_client()
+    (folder / "account_materials.backup.json").unlink()
+    restore(folder, saved_file(folder))
+    undo = folder / backup.UNDO_NAME
+    copy = json.loads(undo.read_text())
+    if damage == "a name":
+        copy["files"]["characters.json"] = copy["files"]["characters.json"].replace("Wolf", "Woof")
+    elif damage == "a missing file":
+        assert copy["files"]["account_materials.backup.json"] is None
+        copy["files"]["characters.json"] = None
+    broken = {"cut short": undo.read_text()[:-9], "not a copy": "[]"}.get(damage, json.dumps(copy))
+    undo.write_text(broken)
+    before = contents(folder)
+    with pytest.raises(StateFileError, match="damaged. Nothing was changed"):
+        backup.undo_restore(folder)
+    assert contents(folder) == before and undo.read_text() == broken
+
+    os.replace(undo, folder / UNFINISHED_NAME)
+    restart(folder)
+    [kept] = folder.glob("damaged_restore_copy_*.json")
+    assert kept.read_text() == broken
+    assert contents(folder) == before | {kept.name: broken.encode()}
+    assert client.get("/api/state").get_json()["notice"] == backup.DAMAGED
+    assert client.get("/api/state").get_json()["notice"] == ""
+    assert client.post("/api/settings", json={"theme": "light"}).status_code == 200
+
+
+def test_a_copy_that_cannot_be_read_right_now_is_not_called_damaged(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    restore(folder, saved_file(folder))
+    os.replace(folder / backup.UNDO_NAME, folder / UNFINISHED_NAME)
+    with monkeypatch.context() as locked:
+        locked.setattr(Path, "read_bytes", Mock(side_effect=PermissionError))
+        restart(folder)
+    assert (folder / UNFINISHED_NAME).exists() and not backup.take_notice()
+    restart(folder)
+    assert not (folder / UNFINISHED_NAME).exists()
+
+
+OTHER_COPY = """
+import os, sys
+from pathlib import Path
+from sekiro_tracker import app_settings, backup, StateFileError
+
+folder, path = Path(sys.argv[1]), Path(sys.argv[2])
+app_settings.SETTINGS_PATH = folder / "settings.json"
+say = lambda text: print(text, flush=True)
+
+
+def refused(act):
+    try:
+        act()
+    except StateFileError as exc:
+        return str(exc).startswith("The tracker is already open")
+    return False
+
+
+say(backup.owns(folder))
+if sys.argv[3] == "crash":
+    backup._chosen = backup.read(path)
+    replace, count = os.replace, 0
+
+    def stop(*names):
+        global count
+        count += 1
+        if count == 3:
+            os._exit(1)
+        replace(*names)
+
+    os.replace = stop
+    backup.restore(folder)
+say(all(map(refused, (
+    lambda: backup.back_up(folder, None),
+    lambda: backup.choose(folder, None),
+    lambda: backup.restore(folder),
+    lambda: backup.undo_restore(folder),
+))))
+input()
+say(backup.owns(folder))
+"""
+
+
+def other_copy(folder: Path, path: Path, what: str = "") -> subprocess.Popen[str]:
+    return subprocess.Popen(
+        [sys.executable, "-c", OTHER_COPY, str(folder), str(path), what],
+        cwd=PROJECT_ROOT,
+        text=True,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+    )
+
+
+def test_a_second_copy_never_touches_a_running_restore(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = saved_file(folder)
+    write(folder, "Renamed", 9, {"theme": "light"})
+    real, moves, answers = os.replace, [], []
+
+    def replace(*names) -> None:
+        real(*names)
+        moves.append(names)
+        if len(moves) == 3:
+            answers.append(other_copy(folder, path).communicate("\n", timeout=60)[0].split())
+
+    restart(folder)
+    with monkeypatch.context() as slow:
+        slow.setattr(os, "replace", replace)
+        restore(folder, path)
+    assert answers == [["False", "True", "False"]]
+    assert names(folder) == {ME: "Wolf"} and app_settings.load() == {"theme": "dark"}
+    backup.undo_restore(folder)
+    assert names(folder) == {ME: "Renamed"} and app_settings.load() == {"theme": "light"}
+
+
+def test_a_crashed_copy_lets_go_and_its_restore_is_taken_back(folder: Path) -> None:
+    path = saved_file(folder)
+    write(folder, "Renamed", 9, {"theme": "light"})
+    before = contents(folder)
+    crashed = other_copy(folder, path, "crash")
+    assert crashed.communicate(timeout=60)[0].split() == ["True"] and crashed.returncode == 1
+    assert (folder / UNFINISHED_NAME).exists() and contents(folder) != before
+    restart(folder)
+    assert without_leftovers(folder) == before
+
+
+def test_the_copy_started_by_an_update_takes_over_when_the_old_one_closes(folder: Path) -> None:
+    path = saved_file(folder)
+    restart(folder)
+    new = other_copy(folder, path)
+    assert new.stdin and new.stdout
+    assert [new.stdout.readline().strip() for _ in range(2)] == ["False", "True"]
+    close(folder)
+    assert new.communicate("\n", timeout=60)[0].strip() == "True"
 
 
 @pytest.mark.parametrize("link", [False, "hard", "symbolic"])

@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import re
@@ -5,21 +6,59 @@ from contextlib import suppress
 from datetime import date
 from pathlib import Path
 from secrets import token_hex
+from typing import BinaryIO
 
 import webview
 
 from . import STATE_LOCK, UNFINISHED, UNFINISHED_NAME, StateFileError, load_json, refuse_if_unfinished
-from . import account_materials, app_settings, characters, save_picker
+from . import account_materials, app_settings, characters, save_picker, updater
 from .steam_achievements import is_steam_id64
 
 APP, FORMAT = "Sekiro Tracker", 1
-UNDO_NAME = "before_restore.json"
+UNDO_NAME, LOCK_NAME = "before_restore.json", "tracker.lock"
 FILE_TYPES = ("Sekiro Tracker backups (*.json)",)
 MAX_BYTES, MAX_NUMBER, MAX_TEXT = 5_000_000, 10**9, 200
 KEYS = {"app", "format", "characters", "totals", "settings"}
 UNCHANGED = "Nothing was changed"
+DAMAGED = "A restore didn't finish, and its copy is damaged. Check your names and ticks"
 
 _chosen: dict | None = None
+_held: dict[Path, BinaryIO] = {}
+_notice = ""
+
+
+def owns(folder: Path) -> bool:
+    global _notice
+    with STATE_LOCK:
+        if folder in _held:
+            return True
+        try:
+            file = open(folder / LOCK_NAME, "ab")
+        except OSError:
+            return False
+        try:
+            updater.lock_file(file)
+        except OSError:
+            file.close()
+            return False
+        _held[folder] = file
+        try:
+            finish(folder)
+        except StateFileError as exc:
+            _notice = DAMAGED if str(exc) == DAMAGED else ""
+            print(f"Could not finish a restore: {exc}")
+        return True
+
+
+def take_notice() -> str:
+    global _notice
+    notice, _notice = _notice, ""
+    return notice
+
+
+def _refuse_second_copy(folder: Path) -> None:
+    if not owns(folder):
+        raise StateFileError("The tracker is already open. Use that window")
 
 
 def _paths(folder: Path) -> dict[str, Path]:
@@ -34,6 +73,7 @@ def _documents() -> str:
 
 def collect(folder: Path) -> dict:
     with STATE_LOCK:
+        refuse_if_unfinished(folder)
         settings = load_json(app_settings.SETTINGS_PATH, {})
         return {
             "app": APP,
@@ -45,6 +85,7 @@ def collect(folder: Path) -> dict:
 
 
 def back_up(folder: Path, window: webview.Window) -> str | None:
+    _refuse_second_copy(folder)
     _own_backup(folder)
     picked = save_picker.ask(
         window,
@@ -112,8 +153,9 @@ def write(folder: Path, path: Path, data: dict) -> str | None:
     return None
 
 
-def choose(window: webview.Window) -> str | None:
+def choose(folder: Path, window: webview.Window) -> str | None:
     global _chosen
+    _refuse_second_copy(folder)
     _chosen = None
     picked = save_picker.ask(window, directory=_documents(), file_types=FILE_TYPES)
     _chosen = read(Path(picked))
@@ -183,6 +225,7 @@ def can_undo(folder: Path) -> bool:
 
 def restore(folder: Path) -> None:
     global _chosen
+    _refuse_second_copy(folder)
     saved, _chosen = _chosen, None
     if saved is None:
         raise StateFileError(f"Choose the backup again. {UNCHANGED}")
@@ -198,7 +241,7 @@ def restore(folder: Path) -> None:
         }
         try:
             before = {name: _content(path) for name, path in _paths(folder).items()}
-            _write(marker, json.dumps(before))
+            _write(marker, json.dumps({"files": before, "sha256": _checksum(before)}))
         except OSError as exc:
             raise StateFileError(f"Your current data couldn't be copied first. {UNCHANGED}") from exc
         try:
@@ -212,12 +255,14 @@ def restore(folder: Path) -> None:
 
 def undo_restore(folder: Path) -> None:
     undo, marker = folder / UNDO_NAME, folder / UNFINISHED_NAME
+    _refuse_second_copy(folder)
     with STATE_LOCK:
         if not marker.exists():
             if not undo.exists():
                 raise StateFileError("There's no restore to undo")
-            _read_copy(undo)
             try:
+                if _read_copy(undo) is None:
+                    raise StateFileError(f"The copy of your old data is damaged. {UNCHANGED}")
                 os.replace(undo, marker)
             except OSError as exc:
                 raise StateFileError(f"The undo didn't work. {UNCHANGED}") from exc
@@ -229,8 +274,11 @@ def finish(folder: Path) -> None:
     with STATE_LOCK:
         if not marker.exists():
             return
-        before = _read_copy(marker)
         try:
+            before = _read_copy(marker)
+            if before is None:
+                os.replace(marker, folder / f"damaged_restore_copy_{token_hex(4)}.json")
+                raise StateFileError(DAMAGED)
             before["settings.json"] = _with_current_places(before["settings.json"])
             for name, path in _paths(folder).items():
                 _write(path, before[name])
@@ -239,20 +287,19 @@ def finish(folder: Path) -> None:
             raise StateFileError(UNFINISHED) from exc
 
 
-def finish_at_launch(folder: Path) -> None:
+def _checksum(files: dict[str, str | None]) -> str:
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+
+def _read_copy(path: Path) -> dict | None:
+    content = path.read_bytes()
     try:
-        finish(folder)
-    except StateFileError as exc:
-        print(f"Could not finish a restore: {exc}")
-
-
-def _read_copy(path: Path) -> dict:
-    copy = load_json(path, {})
-    if copy.keys() != _paths(path.parent).keys() or not all(
-        text is None or isinstance(text, str) and max(map(ord, text), default=0) < 256 for text in copy.values()
-    ):
-        raise StateFileError(f"{path.name} is damaged or can't be read")
-    return copy
+        copy = json.loads(content)
+        files = copy["files"]
+        is_whole = copy["sha256"] == _checksum(files) and files.keys() == _paths(path.parent).keys()
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        return None
+    return files if is_whole else None
 
 
 def _with_current_places(before: str | None) -> str | None:

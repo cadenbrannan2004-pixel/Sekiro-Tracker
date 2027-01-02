@@ -108,12 +108,12 @@ def api_save_picker_post():
 def api_backup_post():
     payload = request.get_json(force=True, silent=True) or {}
     folder = STATE_PATH.parent
-    work = {"save": lambda window: backup.back_up(folder, window), "choose": backup.choose}.get(str(payload.get("step")))
+    work = {"save": backup.back_up, "choose": backup.choose}.get(str(payload.get("step")))
     if work is None:
         return jsonify({"error": "expected {step: save or choose}"}), 400
     if not save_picker.available():
         return jsonify({"error": "Open the tracker's own window to choose a file"}), 409
-    return jsonify(save_picker.start(work))
+    return jsonify(save_picker.start(lambda window: work(folder, window)))
 
 
 @app.route("/api/restore", methods=["POST"])
@@ -294,10 +294,14 @@ def api_state():
     account = state.pop("account", None)
     error = state.pop("characters_error", "")
     slots = state.get("slots", {})
+    unfinished = STATE_PATH.parent / UNFINISHED_NAME
+    if unfinished.exists():
+        backup.owns(STATE_PATH.parent)
     state |= characters.show(STATE_PATH.parent, account, slots)
     with STATE_LOCK:
-        if (STATE_PATH.parent / UNFINISHED_NAME).exists():
+        if unfinished.exists():
             error = UNFINISHED
+    state["notice"] = backup.take_notice()
     if error:
         state |= {"characters": {}, "characters_error": error}
     state["achievements"] = achievement_list
