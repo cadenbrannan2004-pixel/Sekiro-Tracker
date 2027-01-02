@@ -55,7 +55,7 @@ Checked on 26 public snapshots, in both layouts. Nothing here is confirmed on th
 
 **`0x345B4` is not skill points.** The tracker used to call it that, but never showed it. Its source labels it that way too. It appears to be the XP collected toward the next point. It goes up to 20,001 in the snapshots, far more than the points anyone could hold. The sum below never uses it, so the sum doesn't confirm what it is.
 
-**The sum behind item 1200** — `0x345A8` counts every skill point ever earned. In 24 of the 26 snapshots, points earned minus item 1200 is exactly the cost of the tree skills the character owns. The other two are 10 and 20 points over. Attack upgrades from the Dancing Dragon Mask cost 5 each, so they could explain both. Nobody has shown that those two characters bought any.
+**The sum behind item 1200** — `0x345A8` counts every skill point ever earned. In 24 of the 26 snapshots, points earned minus item 1200 is exactly the cost of the tree skills the character owns. The other two are 10 and 20 points over. Both characters hold the finished Dancing Dragon Mask, item 5510, whose attack upgrades cost 5 each. Those upgrades could explain both, but nobody has shown that either character bought any.
 
 A character with no points left has no item 1200, so that is a real 0. If the inventory can't be read, the number is unknown.
 
