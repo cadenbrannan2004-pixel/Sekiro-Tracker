@@ -327,7 +327,7 @@ def reopen(folder: str, step: str) -> None:
             if not window.events.loaded.wait(60):
                 return
             problems.clear()
-            if is_on_top(window) != (step not in ("first", "lost")):
+            if is_on_top(window) != (step not in ("fresh", "first", "lost")):
                 problems.append(f"{step}: keep on top started wrong")
             if step == "first":
                 window.resize(900, 620)
@@ -358,6 +358,8 @@ def check_reopening() -> None:
             subprocess.run(command, check=True, timeout=120)
             return json.loads(settings.read_text())["window"]
 
+        fresh = run("fresh")
+        settings.unlink()
         first = run("first")
         assert (first["width"], first["height"], first["maximized"]) == (900, 620, False), first
         assert run("again") == first
@@ -368,8 +370,7 @@ def check_reopening() -> None:
                 assert place == {**first, "maximized": True}, (step, place)
         settings.write_text(json.dumps({"window": {**first, "x": 90000}}))
         lost = run("lost")
-        assert (lost["width"], lost["height"]) == (1280, 860), lost
-        assert lost["x"] < 9000, lost
+        assert lost == fresh, (lost, fresh)
 
 
 def main() -> None:
