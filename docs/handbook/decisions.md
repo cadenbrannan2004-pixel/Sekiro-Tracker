@@ -183,7 +183,7 @@ The bosses and idols in This Run stay per run, as the owner asked.
 | This Run numbers | Play time, sen, and unspent skill points for the selected character, in one small row. A number that can't be read is never shown as 0. |
 | Search | One box that finds beads, gourd seeds, idols, and bosses, and opens the item. It reveals no more than the pages do. |
 | Faster save reading | The same results with less work, if the code stays easy to follow. |
-| Skill tracker | Research only. The page needs its own approval. |
+| Skill tracker | Research only. The page was approved later. |
 
 **Back up and restore in one file.** Approved by the owner on 2027-01-01.
 
@@ -226,9 +226,9 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - The button in the missing save message opens the same picker.
 - A normal browser can't open the picker, so without an app window Settings keeps a text box.
 
-**Settings the owner approved on 2027-01-01**, in this order. Each one is its own small PR.
+**Settings the owner approved on 2027-01-01**, in this order. Each one is its own small PR. Items 1 to 7 are in `dev`.
 
-1. Text size: small, normal, large, or extra large. It scales the whole page. Built.
+1. Text size: small, normal, large, or extra large. It scales the whole page.
 2. A short message when something new is saved.
 3. A soft sound for the same moment, off by default.
 4. Hide spoilers, off by default. Search must respect it.
@@ -237,7 +237,7 @@ The bosses and idols in This Run stay per run, as the owner asked.
 7. Back up and restore the player's own data. It never touches the game save.
 8. Window transparency. The owner declined it later the same day, so it won't be built.
 
-Matching the PC's light or dark theme is not approved. The owner is thinking about custom pictures and moving things around, but nothing is approved there.
+Matching the PC's light or dark theme is not approved. The owner later approved [reordering the sidebar](#accepted-direction--2026-12-30) and turned down custom pictures.
 
 **Keep the app's text short.** In the owner's words: "use /pstack:unslop any and all useless or long explanations throughout the whole entire applications. This should only effect the in app wording and descriptions. Remove any long chunky areas and make sure there is no jargon appearing as well in these explanations/descriptions."
 

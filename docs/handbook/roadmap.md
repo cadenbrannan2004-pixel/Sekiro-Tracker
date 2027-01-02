@@ -39,7 +39,7 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 - [x] Read tools, ninjutsu, and held goods from saves made by older game versions ([H08](issues.md)). Merged in [PR #28](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/28).
 - [x] Make scale and Lapis Lazuli progress [account-wide](decisions.md), so it never drops in a new run. Merged in [PR #29](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/29). Not yet confirmed on the owner's PC.
 - [ ] Proposed. Show missing-piece details for the remaining achievements from the selected character's save, as set out in the [accepted direction](decisions.md).
-- [ ] Show learned skills by tree on a Skills page. [Approved on 2027-01-01](decisions.md). Built, but not to be released until it is checked on the owner's own save.
+- [x] Show learned skills by tree on a Skills page. [Approved on 2027-01-01](decisions.md). Merged into `dev` in [PR #61](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/61). It must not be released until it is [checked on the owner's own save](research.md#check-your-skills).
 - [ ] Proposed. Investigate upgrade paths, minibosses, and ending prerequisites using the [research protocol](research.md).
 
 **Done when** every achievement has a verified tracking method or a clearly labeled fallback. Unavailable evidence must remain distinguishable from incomplete progress.
@@ -54,25 +54,26 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 
 **Done when** the owner can publish a new guide without changing the save parser or UI code.
 
-## M5 · Companion interface — Dashboard merged, video and picture links in dev, rest proposed
+## M5 · Companion interface — Dashboard merged, approved settings in dev, design test proposed
 
 - [x] A [dashboard with a sidebar the player can hide](decisions.md#accepted-direction--2026-12-30), one page per category with its guides, and the current run as the home page. Merged in [PR #31](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/31).
-- [ ] Approved on 2027-01-01. Let the player [reorder the sidebar pages](decisions.md#accepted-direction--2026-12-30) in Settings. Built, waiting for the owner's review. Background images and GIFs, accent colors, moving cards, and character pictures were turned down.
+- [x] Approved on 2027-01-01. Let the player [reorder the sidebar pages](decisions.md#accepted-direction--2026-12-30) in Settings. Merged into `dev` in [PR #62](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/62). Background images and GIFs, accent colors, moving cards, and character pictures were turned down.
 - [x] Add [videos and "See pictures" links](guide-links.md) for idols, ending steps, the story choice, bosses, and materials. Merged into `dev` in [PR #39](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/39).
-- [ ] Approved on 2027-01-01. [Pick the save file](decisions.md#accepted-direction--2027-01-01) instead of typing its location. Built, waiting for the owner's review.
+- [x] Approved on 2027-01-01. [Pick the save file](decisions.md#accepted-direction--2027-01-01) instead of typing its location. Merged into `dev` in [PR #63](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/63).
 - [x] Shorter, plainer text in the app. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #48](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/48).
-- [x] Text size in Settings, from small to extra large.
-- [ ] Approved on 2027-01-01. A message when something new is saved, with an optional sound.
-- [ ] Approved on 2027-01-01. [Hide spoilers](decisions.md#accepted-direction--2027-01-01). Built, waiting for the owner's review.
-- [ ] Approved on 2027-01-01. Choose the page the tracker opens on.
-- [ ] Approved on 2027-01-01. A compact view.
-- [ ] Approved on 2027-01-01. [Back up and restore](decisions.md#accepted-direction--2027-01-01). Built, waiting for the owner's review.
+- [x] Text size in Settings, from small to extra large. Merged into `dev` in [PR #57](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/57).
+- [x] Approved on 2027-01-01. A message when something new is saved, with an optional sound. Merged into `dev` in [PR #58](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/58).
+- [x] Approved on 2027-01-01. [Hide spoilers](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #65](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/65).
+- [x] Approved on 2027-01-01. Choose the page the tracker opens on. Merged into `dev` in [PR #59](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/59).
+- [x] Approved on 2027-01-01. A compact view. Merged into `dev` in [PR #60](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/60).
+- [x] Approved on 2027-01-01. [Back up and restore](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #64](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/64).
+- Window transparency was [declined](decisions.md#accepted-direction--2027-01-01) on 2027-01-01. It won't be built.
 - [ ] Proposed. Try the [design scenario](decisions.md#proposed-design-test) with a player in the Windows app.
-- [ ] A "Keep on top" setting, and a window that remembers its size and position. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
-- [ ] Play time, sen, and unspent skill points on This Run. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
-- [ ] One search box for beads, gourd seeds, idols, and bosses. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
-- [ ] Faster save reading with the same results. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01).
-- [ ] Research how the 42 skills show up in a save. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). The page itself is not.
+- [x] A "Keep on top" setting, and a window that remembers its size and position. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #51](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/51).
+- [x] Play time, sen, and unspent skill points on This Run. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #52](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/52).
+- [x] One search box for beads, gourd seeds, idols, and bosses. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #56](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/56).
+- [x] Faster save reading with the same results. Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #53](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/53).
+- [x] Research [how the 42 skills show up in a save](research.md#skills). Approved on [2027-01-01](decisions.md#accepted-direction--2027-01-01). Merged into `dev` in [PR #54](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/54).
 
 **Done when** a player can locate a missing item, use its guide, and confirm collection from that item's page, in a full or compact window.
 
