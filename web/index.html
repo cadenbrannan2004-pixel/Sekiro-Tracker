@@ -70,7 +70,8 @@
 
     <section id="save-problem" class="question save-problem" aria-label="Save file" hidden>
       <p role="status"></p>
-      <div class="answers"><a class="button plain" href="#/settings">Choose your save file</a></div>
+      <div class="answers"><button type="button" class="button plain">Choose your save file</button></div>
+      <p class="path-message save-message" role="status"></p>
     </section>
 
     <div id="slot-tabs" class="slot-tabs" role="group" aria-label="Characters"></div>
@@ -389,12 +390,20 @@
       <div class="panel-head sub-head">
         <h3>Save File</h3>
       </div>
-      <p class="panel-note">Leave this blank to find your save automatically. To use another save, paste the full location of its S0000.sl2 file.</p>
-      <form id="save-path-form" class="path-row">
-        <input id="save-path" type="text" autocomplete="off" spellcheck="false" aria-label="Save file location">
-        <button type="submit" class="button">Save</button>
+      <p id="save-used" class="panel-note" role="status"></p>
+      <div class="save-buttons">
+        <button id="choose-save" type="button" class="button" hidden>Choose save file</button>
+        <button id="find-save" type="button" class="button plain" hidden>Find it automatically</button>
+      </div>
+      <form id="save-path-form" class="path-row" hidden>
+        <input id="save-path" type="text" autocomplete="off" spellcheck="false" placeholder="Location of your S0000.sl2 file" aria-label="Save file location">
+        <button type="submit" class="button">Use this save</button>
       </form>
-      <p id="save-path-message" class="path-message" aria-live="polite"></p>
+      <p class="path-message save-message" role="status"></p>
+      <details id="save-where" class="save-where" hidden>
+        <summary>Show where it is</summary>
+        <p class="path-message"></p>
+      </details>
 
       <div class="panel-head sub-head">
         <h3>Save Names</h3>
