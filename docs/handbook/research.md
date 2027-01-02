@@ -299,6 +299,80 @@ This needs the Windows desktop and takes one pickup.
 
 The most useful checks are one carp, one pickup, one scale bought from the Exiled Memorial Mob, one Lapis Lazuli bought from a Pot Noble, and Koremori's reward if a run uses his bait.
 
+## Skills
+
+**All 42 tree skills can be read from the save.** A learned skill is an entry in the carried inventory, stored the same way as a prosthetic tool. This was checked on 26 public snapshots from seven people, in both layouts. It is not confirmed on the owner's PC yet, and the app doesn't show skills.
+
+**Sources** — The IDs are in [published game data](https://github.com/soulsmods/Paramdex/blob/ff7245e524329bc3eab00036723d2bd53384cedf/SDT/Names/EquipParamWeapon.txt), which describes each effect, and in the [Sekiro Save Editor](https://github.com/alfizari/Sekiro-Save-Editor/blob/b9b80e41bd94efe08cf6fc2613a6aae6e590720d/weapons.json), which has the in-game names. The two agree on all 42. Costs and trees come from [PowerPyx](https://www.powerpyx.com/sekiro-shadows-die-twice-all-combat-styles-skills-locations/).
+
+**Evidence**
+
+- **The points match exactly in 24 of 26 snapshots.** `0x345A8` counts every skill point earned, and item 1200 is the points not spent yet. Earned minus unspent is exactly the cost of the skills owned in those 24. The other two spent 10 and 20 more. Both have all three parts of the Dancing Dragon Mask, whose attack upgrades cost 5 points each, so upgrades could explain it. Nobody has shown that those two characters bought any.
+- Three snapshots own all 42 skills and have spent exactly 125 points, the published total.
+- No snapshot has a skill without its tree's text, or an improved skill without the one before it.
+- Spiral Cloud Passage appears in 4 snapshots, always with Floating Passage. That fits the [hidden requirement](achievement-requirements.md#skills) but doesn't prove it.
+
+**What it can't show** — No snapshot catches the moment New Game+ starts, so it's still unknown if Empowered Mortal Draw disappears until the Mortal Blade is found again. If the inventory can't be read, every skill is unknown.
+
+"Seen in" counts the snapshots that own the skill. Confidence is medium where that is fewer than five.
+
+| Tree | Skill | ID | Points | Seen in | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| Shinobi Arts | Whirlwind Slash | 210000 | 1 | 22 | High |
+| Shinobi Arts | Mid-air Deflection | 200100 | 1 | 20 | High |
+| Shinobi Arts | A Shinobi's Karma: Body | 650000 | 2 | 19 | High |
+| Shinobi Arts | Mid-air Combat Arts | 200500 | 3 | 8 | High |
+| Shinobi Arts | A Shinobi's Karma: Mind | 650100 | 3 | 13 | High |
+| Shinobi Arts | Breath of Life: Light | 660000 | 5 | 10 | High |
+| Shinobi Arts | Mikiri Counter | 200300 | 2 | 22 | High |
+| Shinobi Arts | Run and Slide | 200400 | 1 | 19 | High |
+| Shinobi Arts | Suppress Presence | 620000 | 2 | 19 | High |
+| Shinobi Arts | Shinobi Eyes | 660400 | 3 | 17 | High |
+| Shinobi Arts | Suppress Sound | 620100 | 3 | 11 | High |
+| Shinobi Arts | Vault Over | 200600 | 2 | 12 | High |
+| Shinobi Arts | Shadowrush | 211000 | 6 | 6 | High |
+| Prosthetic Arts | Chasing Slice | 301000 | 1 | 17 | High |
+| Prosthetic Arts | Fang and Blade | 301100 | 2 | 9 | High |
+| Prosthetic Arts | Mid-air Prosthetic Tool | 200200 | 3 | 9 | High |
+| Prosthetic Arts | Sculptor's Karma: Blood | 650200 | 2 | 7 | High |
+| Prosthetic Arts | Sculptor's Karma: Scars | 650300 | 3 | 6 | High |
+| Prosthetic Arts | Projected Force | 301200 | 1 | 8 | High |
+| Prosthetic Arts | Grappling Hook Attack | 200000 | 1 | 16 | High |
+| Prosthetic Arts | Nightjar Slash | 310000 | 2 | 8 | High |
+| Prosthetic Arts | Emma's Medicine: Potency | 640000 | 4 | 15 | High |
+| Prosthetic Arts | Nightjar Slash Reversal | 310100 | 3 | 8 | High |
+| Prosthetic Arts | Emma's Medicine: Aroma | 640100 | 5 | 12 | High |
+| Prosthetic Arts | Living Force | 301300 | 4 | 8 | High |
+| Ashina Arts | Ichimonji | 410000 | 2 | 17 | High |
+| Ashina Arts | Ascending Carp | 660600 | 2 | 17 | High |
+| Ashina Arts | Descending Carp | 660700 | 1 | 17 | High |
+| Ashina Arts | Breath of Nature: Light | 660200 | 2 | 12 | High |
+| Ashina Arts | Flowing Water | 660800 | 3 | 8 | High |
+| Ashina Arts | Ichimonji: Double | 410100 | 3 | 10 | High |
+| Ashina Arts | Ashina Cross | 411000 | 5 | 8 | High |
+| Temple Arts | Praying Strikes | 510000 | 2 | 13 | High |
+| Temple Arts | Virtuous Deed | 630000 | 3 | 7 | High |
+| Temple Arts | Praying Strikes - Exorcism | 510100 | 3 | 5 | High |
+| Temple Arts | Most Virtuous Deed | 630100 | 4 | 4 | Medium |
+| Temple Arts | Senpou Leaping Kicks | 511000 | 3 | 4 | Medium |
+| Temple Arts | Devotion | 660500 | 3 | 3 | Medium |
+| Temple Arts | High Monk | 511100 | 4 | 4 | Medium |
+| Mushin Arts | Shadowfall | 610100 | 6 | 3 | Medium |
+| Mushin Arts | Spiral Cloud Passage | 611100 | 9 | 4 | Medium |
+| Mushin Arts | Empowered Mortal Draw | 612100 | 5 | 5 | High |
+
+Skills outside the trees are stored the same way but cost no points and don't count: Shinobi Medicine ranks 1 to 3, A Beast's Karma, Breath of Life: Shadow, Breath of Nature: Shadow, and the skills from bosses and shops.
+
+### Check your skills
+
+This needs the Windows desktop and about two minutes. Nothing has to be bought.
+
+1. Load a character, look at the skill trees, then quit to the main menu.
+2. Run `uv run --locked python -m tools.check_skills`.
+3. Check that it says "The points add up", and that each tree's missing skills match the game.
+
+The result holds no Steam ID, so it can be shared. A character in New Game+ is the most useful one.
+
 ## Verify a candidate mapping
 
 1. Record the game build, NG cycle, slot index, objective, and expected change. Keep identifying information private.
