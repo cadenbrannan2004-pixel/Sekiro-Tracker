@@ -353,11 +353,170 @@ def wait_until(ready) -> None:
         time.sleep(0.1)
 
 
+CHECK_FINDER = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`search: ${what}`); };
+  const press = (key) => findInput.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  const names = () => found.map((item) => item.name);
+  const start = (text) => {
+    location.hash = "#/run";
+    showPage();
+    findOpen.click();
+    findInput.value = text;
+    findInput.dispatchEvent(new Event("input"));
+  };
+  const home = lastData;
+  lastData = structuredClone(home);
+  for (const bead of lastData.slots[selectedSlot].report.prayer_beads) bead.collected = true;
+  setData("hideCollected", "on");
+  renderAll();
+
+  start("");
+  expect("results show before typing", !findResults.checkVisibility());
+  press("Escape");
+  expect("Esc leaves the box open", !findBox.checkVisibility() && document.activeElement === findOpen);
+
+  for (const [text, page, id] of [
+    ["ORIN water", "beads", "item-beads:Ashina Depths:O'Rin of the Water"],
+    ["glowing", "gourds", "item-gourds-list:Glowing Tree in the Middle of Mibu Village"],
+    ["dilapidated", "run", "item-idol:11100000"],
+    ["lady butterfly", "bosses", "item-bosses:Lady Butterfly"],
+  ]) {
+    start(text);
+    const at = found.findIndex((item) => item.id === id);
+    expect(`${text} isn't found`, at >= 0);
+    for (let i = 0; i < at; i++) press("ArrowDown");
+    press("Enter");
+    for (const moment of ["at once", "after a refresh"]) {
+      const target = document.getElementById(id);
+      expect(`${text} isn't shown ${moment}`, openPage === page && target?.checkVisibility() && target.matches(".here"));
+      expect(`${text} isn't focused ${moment}`, document.activeElement === target);
+      renderAll();
+    }
+    expect(`${text} leaves the box open`, findBox.hidden);
+  }
+  start("beads-of-nothing");
+  expect("no result isn't explained", findResults.textContent === "Nothing found");
+  press("Enter");
+  expect("Enter on no result leaves the page", openPage === "run" && !findBox.hidden);
+  press("Escape");
+
+  const missing = findable().filter((item) => !document.getElementById(item.id)).map((item) => item.id);
+  expect(`no row for ${missing}`, !missing.length);
+  expect("items are missing", findable().length > 110);
+  expect("it tells the story choice", !/choice|cut off/i.test(JSON.stringify(findable())));
+  showSections(["beads"]);
+  start("water");
+  expect("a hidden page is searched", !names().includes("O'Rin of the Water"));
+  press("Escape");
+  showSections();
+  setData("hideCollected");
+  lastData = home;
+  renderAll();
+  return JSON.stringify(problems);
+})()"""
+
 CHECK_RUN_NUMBERS = """JSON.stringify([
   runStats({ play_time: 0, sen: 0, skill_points: 0 }),
   runStats({ play_time: 137099, sen: 1234567, skill_points: 5 }),
   runStats({ skill_points: null }),
 ].map((html) => [...html.matchAll(/<dd>(.*?)<\\/dd>/g)].map((found) => found[1])))"""
+
+
+CHECK_FINDER_LIST = """((size) => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`search at ${size}%%: ${what}`); };
+  const press = (key) => findInput.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  const option = () => findResults.querySelector('[aria-selected="true"]');
+  const inView = () => {
+    const [item, list, box, bar] = [option(), findResults, findBox, topbar].map((el) => el.getBoundingClientRect());
+    return item.top >= list.top - 1 && item.bottom <= list.bottom + 1 && list.bottom <= innerHeight && box.top >= bar.bottom;
+  };
+  const beads = () => lastData.slots[selectedSlot].report.prayer_beads;
+  const home = lastData;
+  lastData = structuredClone(home);
+  applySetting.textSize(size);
+  location.hash = "#/run";
+  showPage();
+  scrollTo(0, 0);
+  findOpen.focus();
+  findOpen.click();
+  expect("opening it with the keyboard closes it again", !findBox.hidden && document.activeElement === findInput);
+  findInput.value = "ashina";
+  findInput.dispatchEvent(new Event("input"));
+  const steps = 14;
+  let lost = 0;
+  const places = new Set();
+  for (let i = 0; i < steps; i++) { press("ArrowDown"); lost += !inView(); places.add(scrollY); }
+  expect(`${lost} steps put the result or the box out of sight`, !lost);
+  expect("the arrows scroll the page", places.size === 1);
+  const [node, at, id] = [option(), findResults.scrollTop, found[foundAt].id];
+  renderAll();
+  expect("a refresh rebuilds the list", option() === node && findResults.scrollTop === at && at > 0);
+
+  const first = beads().find((bead) => found[0].id.endsWith(`:${bead.name}`));
+  first.collected = !first.collected;
+  renderAll();
+  expect("a changed label loses the selection", found[foundAt].id === id && option().id === `find-${steps}` && inView());
+  lastData.slots[selectedSlot].report.prayer_beads = beads().filter((bead) => bead !== first);
+  renderAll();
+  expect("a shorter list loses the selection", found[foundAt].id === id && option().id === `find-${steps - 1}` && inView());
+  for (const kind of ["required", "hidden"]) lastData.bosses[kind] = lastData.bosses[kind].filter((boss) => id !== `item-bosses:${boss.name}`);
+  expect("the test didn't remove the selected result", !findable().some((item) => item.id === id));
+  renderAll();
+  press("Enter");
+  expect("another result is picked when the selected one is gone",
+    found.length && !option() && !findInput.hasAttribute("aria-activedescendant") && !findBox.hidden && openPage === "run");
+  press("ArrowUp");
+  expect("the arrows don't start again from the end", foundAt === found.length - 1 && inView());
+  press("Escape");
+  lastData = home;
+  applySetting.textSize("100");
+  renderAll();
+  return JSON.stringify(problems);
+})("%s")"""
+
+
+SEARCH_BEFORE_RESIZE = """(() => {
+  applySetting.textSize("%s");
+  location.hash = "#/run";
+  showPage();
+  scrollTo(0, 0);
+  findOpen.click();
+  findInput.value = "ashina";
+  findInput.dispatchEvent(new Event("input"));
+  for (let i = 0; i < 14; i++) findInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+  return null;
+})()"""
+
+SEARCH_AFTER_RESIZE = """(() => {
+  const option = findResults.querySelector('[aria-selected="true"]');
+  const [item, list, box, bar] = [option, findResults, findBox, topbar].map((el) => el.getBoundingClientRect());
+  return option.id === "find-14" && item.top >= list.top - 1 && item.bottom <= list.bottom + 1 && list.bottom <= innerHeight && box.top >= bar.bottom;
+})()"""
+
+
+def check_finder_resize(window: webview.Window, size: str) -> list[str]:
+    window.resize(480, 700)
+    wait_until(lambda: window.evaluate_js("innerWidth <= 480 && innerHeight > 500"))
+    window.evaluate_js(SEARCH_BEFORE_RESIZE % size)
+    window.resize(480, 400)
+    wait_until(lambda: window.evaluate_js("innerHeight <= 400"))
+    wait_until(lambda: window.evaluate_js(SEARCH_AFTER_RESIZE))
+    fits = window.evaluate_js(SEARCH_AFTER_RESIZE)
+    window.evaluate_js('openFinder(false); applySetting.textSize("100"); null')
+    return [] if fits else [f"search at {size}%: a smaller window puts the result or the box out of sight"]
+
+
+def check_finder_list(window: webview.Window) -> list[str]:
+    problems = []
+    for size in ("100", "130"):
+        problems += check_finder_resize(window, size)
+    for size in ("100", "130"):
+        problems += json.loads(window.evaluate_js(CHECK_FINDER_LIST % size))
+    window.resize(800, 600)
+    wait_until(lambda: window.evaluate_js("innerWidth") > 700)
+    return problems
 
 
 def check_run_numbers(window: webview.Window) -> list[str]:
@@ -622,6 +781,8 @@ def main() -> None:
                     problems += json.loads(window.evaluate_js(CHECK_OPEN_ON))
                     problems += check_item_links(window)
                     problems += check_run_numbers(window)
+                    problems += check_finder_list(window)
+                    problems += json.loads(window.evaluate_js(CHECK_FINDER))
                     problems += check_endings(window, steam, Path(folder))
                     problems += check_picker(window, Path(folder))
                     for width in (480, 464):
