@@ -145,6 +145,8 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - What changes for players comes first. Code names, test internals, and long explanations stay out. What wasn't tested is still said.
 - The rule is in [AGENTS.md](../../AGENTS.md), [CONTRIBUTING.md](../../CONTRIBUTING.md#what-your-pull-request-needs), and the PR template.
 
+**The tracker can open on the last page.** Approved by the owner on 2027-01-01. It opens on This Run unless the player picks the last page they used. Settings never counts as the last page. If the last page has been turned off since, the first page that is still on opens.
+
 **Say when the save is missing or can't be read.** Approved by the owner.
 
 - "No save found" and "still reading it" are separate messages. The first links to the save location in Settings.

@@ -179,6 +179,34 @@ CHECK_UNLOCKED_EDIT = "(() => {" + ENDING + """
   });
 })()"""
 
+CHECK_OPEN_ON = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`open on: ${what}`); };
+  const sent = [];
+  const realPost = post;
+  post = (_url, body) => { sent.push(body.lastPage); return Promise.resolve({ ok: true }); };
+  const start = (changes) => {
+    for (const key of ["openOn", "lastPage", "hiddenSections"]) delete root.dataset[key];
+    Object.assign(root.dataset, changes);
+    history.replaceState(null, "", location.pathname);
+    openPage = null;
+    showPage();
+    return openPage;
+  };
+  expect("it doesn't start on This Run", start({ lastPage: "beads" }) === "run");
+  expect("it saves the page when that's off", sent.length === 0);
+  expect("the last page doesn't open", start({ openOn: "last", lastPage: "beads" }) === "beads" && location.hash === "#/beads");
+  expect("the first start isn't This Run", start({ openOn: "last" }) === "run");
+  expect("a hidden last page opens", start({ openOn: "last", lastPage: "beads", hiddenSections: "run beads" }) === "gourds");
+  start({ openOn: "last", lastPage: "run" });
+  sent.length = 0;
+  for (const page of ["tools", "settings", "tools"]) { location.hash = `#/${page}`; showPage(); }
+  expect("the page isn't saved once, without Settings", sent.join() === "tools");
+  start({});
+  post = realPost;
+  return JSON.stringify(problems);
+})()"""
+
 OPEN_LICENSES = 'location.hash = "#/settings"; showPage(); document.getElementById("licenses").click(); null'
 
 
@@ -336,6 +364,7 @@ def main() -> None:
                     wait_until(lambda: opened)
                     problems += check_item_links(window)
                     problems += check_endings(window, steam, Path(folder))
+                    problems += json.loads(window.evaluate_js(CHECK_OPEN_ON))
                     problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)

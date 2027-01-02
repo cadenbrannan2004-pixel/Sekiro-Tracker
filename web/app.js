@@ -942,6 +942,7 @@ function renderTabs(slots) {
 }
 
 let openPage = null;
+let lastPage = null;
 let stateChecked = false;
 let shownHash = null;
 let jump = null;
@@ -952,9 +953,10 @@ const CHARACTER_PAGES = ["beads", "gourds", "tools", "materials"];
 function showPage() {
   const hidden = setting("hiddenSections", "").split(" ");
   const names = pages.map((page) => page.dataset.page).filter((name) => !hidden.includes(name));
-  const [wanted, item = ""] = location.hash.slice(2).split("/");
+  const start = !openPage && !location.hash && setting("openOn", "run") === "last" ? setting("lastPage", "") : "";
+  const [wanted, item = ""] = start ? [start] : location.hash.slice(2).split("/");
   const name = names.includes(wanted) || (wanted === "materials" && item) ? wanted : names[0];
-  if (name !== wanted) history.replaceState(null, "", `#/${name}`);
+  if (start || name !== wanted) history.replaceState(null, "", `#/${name}`);
   if (location.hash !== shownHash) {
     shownHash = location.hash;
     jump = name === wanted && item ? { item, top: null } : null;
@@ -972,9 +974,19 @@ function showPage() {
   showTarget();
 }
 
+function rememberPage() {
+  if (setting("openOn", "run") !== "last" || !lastPage || lastPage === root.dataset.lastPage) return;
+  root.dataset.lastPage = lastPage;
+  post("/api/settings", { lastPage });
+}
+
+document.getElementById("open-on").addEventListener("change", rememberPage);
+
 function switchPage(name) {
   const focusInPage = pages.some((page) => page.contains(document.activeElement));
   openPage = name;
+  if (name !== "settings") lastPage = name;
+  rememberPage();
   openMenu(false);
   for (const page of pages) page.hidden = page.dataset.page !== name;
   for (const link of sidebar.querySelectorAll("a")) {
