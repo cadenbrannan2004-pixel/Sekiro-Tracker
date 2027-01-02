@@ -74,6 +74,8 @@ Each file is written to a temporary `.tmp` file first. Git ignores both, because
 
 **Only the first copy of the app can back up, restore or undo.** It holds a lock on `tracker.lock` for as long as it runs. The system lets go of the lock when the app closes or crashes. Another copy leaves an unfinished restore alone and says "The tracker is already open. Use that window." It tries the lock again each time, so the copy started by an update takes over once the old one closes.
 
+**Totals under a folder number stay on the PC.** Older versions saved some totals under a folder's number, such as a date, instead of a Steam account. A backup leaves them out, a restore keeps them, and a backup file that has one is refused.
+
 **Characters keep their random ID in a backup.** When the slot has the same ID, the names and ticks come back without a question. Any other character gets the Same or New question. "Same" uses the backup and sets aside what the slot had. "New" keeps what the slot had and sets the backup's aside. A slot used since the backup was made, and not in it, is left alone.
 
 **A backup is never written over a game save.** The tracker compares the files themselves, so another name or a link to the save is noticed. It also refuses any file that starts like a Sekiro save, and its own folder. It checks again right before it replaces a file.

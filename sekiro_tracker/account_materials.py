@@ -69,7 +69,12 @@ def to_back_up(folder: Path) -> dict:
     return {
         account: {name: _known_entry(name, entry) for name, entry in rows.items() if name in MATERIALS}
         for account, rows in _join(record or {}, copy or {}, _join_accounts).items()
+        if not _is_old_folder_number(account)
     }
+
+
+def _is_old_folder_number(account: str) -> bool:
+    return account.isascii() and account.isdecimal() and not is_steam_id64(int(account))
 
 
 def _known_places(name: str, places: dict[str, int]) -> dict[str, int]:

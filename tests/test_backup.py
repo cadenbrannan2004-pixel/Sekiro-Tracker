@@ -129,6 +129,34 @@ def test_an_old_total_is_raised_and_other_accounts_are_left_alone(folder: Path) 
     assert counts == {ME: 5, OTHER: 2}
 
 
+@pytest.mark.parametrize("number", ["20270101", "0", "202701010000000000"])
+def test_old_totals_under_a_folder_number_stay_here(folder: Path, number: str) -> None:
+    for file in FILES[1:]:
+        (folder / file).write_text(json.dumps({number: totals(9), ME: totals(5)}))
+    before = contents(folder)
+    path = folder.parent / "my backup.json"
+    assert backup.write(folder, path, backup._own_backup(folder)) is None
+    assert contents(folder) == before
+    saved = json.loads(path.read_text())
+    assert saved["totals"] == {ME: totals(5)}
+
+    restore(folder, path)
+    for file in FILES[1:]:
+        assert json.loads((folder / file).read_text()) == {number: totals(9), ME: totals(5)}
+
+    path.write_text(json.dumps(saved | {"totals": {number: totals(9), ME: totals(5)}}))
+    with pytest.raises(StateFileError, match="damaged"):
+        backup.read(path)
+
+
+@pytest.mark.parametrize("key", ["someone", "", "-5", "٢٠٢٧"])
+def test_totals_under_anything_else_still_stop_a_backup(folder: Path, key: str) -> None:
+    for file in FILES[1:]:
+        (folder / file).write_text(json.dumps({key: totals(9), ME: totals(5)}))
+    with pytest.raises(StateFileError, match="damaged"):
+        backup._own_backup(folder)
+
+
 def test_undo_keeps_the_save_location_and_window_chosen_since(folder: Path) -> None:
     restore(folder, saved_file(folder))
     settings = app_settings.load() | {"savePath": "new", "window": {"x": 2}}
