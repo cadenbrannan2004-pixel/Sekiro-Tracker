@@ -1,6 +1,5 @@
 import ctypes
 import json
-import sys
 import tempfile
 import threading
 import time
@@ -12,7 +11,6 @@ from flask import request
 from werkzeug.serving import make_server
 
 from sekiro_tracker import app_settings, server, tracker
-from sekiro_tracker.save_reader import SLOT_STRIDE
 
 LINKED = ["lapis-lazuli", "phantom-kunai", "pine-resin-ember", "malcontents-ring"]
 
@@ -235,7 +233,7 @@ OPEN_LICENSES = 'location.hash = "#/settings"; showPage(); document.getElementBy
 def synthetic_save() -> bytes:
     data = bytearray(0xA00484 + 10)
     data[:4] = b"BND4"
-    data[0x48:0x50] = SLOT_STRIDE.to_bytes(8, "little")
+    data[0x48:0x50] = (0x100010).to_bytes(8, "little")
     data[0xA00484] = 1
     return bytes(data)
 
@@ -320,8 +318,11 @@ def pick_in_windows_dialog(window: webview.Window, answer: str | None) -> None:
     user32.PostMessageW(dialog, 0x111, 1 if answer is not None else 2, None)
 
 
+WINDOWS = hasattr(ctypes, "windll")
+
+
 def keep_on_top(window: webview.Window, on: bool) -> None:
-    if sys.platform == "win32":
+    if WINDOWS:
         from webview.platforms.winforms import Func, Type
 
         window.native.Invoke(Func[Type](lambda: setattr(window, "on_top", on)))
@@ -343,7 +344,7 @@ def check_picker(window: webview.Window, folder: Path) -> list[str]:
 
     def dialog(**options) -> tuple[str, ...] | None:
         asked.append(options)
-        if sys.platform == "win32":
+        if WINDOWS:
             return real(**options)
         release.wait(20)
         return (answers[-1],) if answers[-1] else None
@@ -360,7 +361,7 @@ def check_picker(window: webview.Window, folder: Path) -> list[str]:
         window.evaluate_js(f"{button}.click(); {button}.click(); null")
         wait_until(lambda: asked)
         window.evaluate_js("post('/api/save-picker', {}); null")
-        if sys.platform == "win32":
+        if WINDOWS:
             pick_in_windows_dialog(window, answer)
         else:
             time.sleep(0.5)
