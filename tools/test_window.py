@@ -555,6 +555,21 @@ def is_on_top(window: webview.Window) -> bool:
     return window.native.TopMost if app_window.WINDOWS else window.native.level() > 0
 
 
+def off_center(window: webview.Window) -> list[str]:
+    from webview.platforms.winforms import WinForms
+
+    bounds, area = window.native.Bounds, WinForms.Screen.PrimaryScreen.WorkingArea
+    problems = []
+    for side, start, size, area_start, area_size in (
+        ("across", bounds.X, bounds.Width, area.X, area.Width),
+        ("down", bounds.Y, bounds.Height, area.Y, area.Height),
+    ):
+        before, after = start - area_start, area_start + area_size - start - size
+        if abs(before - after if size <= area_size else before) > 3:
+            problems.append(f"not centered {side}: {before} before, {after} after")
+    return problems
+
+
 def reopen(folder: str, step: str) -> None:
     app_settings.SETTINGS_PATH = Path(folder) / "settings.json"
     app_settings.save_path = lambda: None
@@ -578,6 +593,8 @@ def reopen(folder: str, step: str) -> None:
             problems.clear()
             if is_on_top(window) != (step not in ("fresh", "first", "lost")):
                 problems.append(f"{step}: keep on top started wrong")
+            if app_window.WINDOWS and step in ("fresh", "lost"):
+                problems.extend(f"{step}: {problem}" for problem in off_center(window))
             if step == "first":
                 window.resize(900, 620)
                 window.move(70, 60)

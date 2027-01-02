@@ -1,5 +1,6 @@
 import ctypes
 import sys
+from ctypes import wintypes
 
 import webview
 
@@ -8,6 +9,7 @@ from . import app_settings, server
 NORMAL = {"width": 1280, "height": 860}
 MIN_SIZE = (480, 400)
 TITLE_BAR = 40
+GET_WORK_AREA = 48
 MAC_FULL_SCREEN = 1 << 14
 
 WINDOWS = sys.platform == "win32"
@@ -15,7 +17,7 @@ WINDOWS = sys.platform == "win32"
 
 def open_window(url: str) -> webview.Window:
     settings = app_settings.load()
-    place = saved_place(settings) or {**NORMAL, "maximized": False}
+    place = saved_place(settings) or {**NORMAL, **normal_position(), "maximized": False}
     maximized = place.pop("maximized")
     window = webview.create_window(
         "Sekiro Tracker",
@@ -67,6 +69,24 @@ def saved_place(settings: dict) -> dict | None:
     return {**place, "maximized": WINDOWS and saved.get("maximized") is True}
 
 
+def normal_position() -> dict[str, int]:
+    if not WINDOWS:
+        return {}
+    left, top, across, down = main_work_area()
+    return {
+        "x": round(left + max(0, across - NORMAL["width"]) / 2),
+        "y": round(top + max(0, down - NORMAL["height"]) / 2),
+    }
+
+
+def main_work_area() -> tuple[float, float, float, float]:
+    scale = windows_scale()
+    area = wintypes.RECT()
+    if not ctypes.windll.user32.SystemParametersInfoW(GET_WORK_AREA, 0, ctypes.byref(area), 0):
+        raise ctypes.WinError()
+    return area.left / scale, area.top / scale, (area.right - area.left) / scale, (area.bottom - area.top) / scale
+
+
 def half_visible(x: int, y: int, width: int, height: int, screens: list[tuple[int, int, int, int]]) -> bool:
     visible = sum(
         max(0, min(x + width, left + across) - max(x, left)) * max(0, min(y + height, top + down) - max(y, top))
@@ -77,7 +97,6 @@ def half_visible(x: int, y: int, width: int, height: int, screens: list[tuple[in
 
 def screen_areas() -> list[tuple[int, int, int, int]]:
     if WINDOWS:
-        ctypes.windll.user32.SetProcessDPIAware()
         scale = windows_scale()
         areas = [(s.x / scale, s.y / scale, s.width / scale, s.height / scale) for s in webview.screens]
     else:
@@ -87,6 +106,7 @@ def screen_areas() -> list[tuple[int, int, int, int]]:
 
 
 def windows_scale() -> float:
+    ctypes.windll.user32.SetProcessDPIAware()
     return ctypes.windll.user32.GetDpiForSystem() / 96
 
 
