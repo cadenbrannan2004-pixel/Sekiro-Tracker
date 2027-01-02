@@ -9,7 +9,7 @@ from pathlib import Path
 from . import PROJECT_ROOT, StateFileError, load_json
 from flask import Flask, Response, jsonify, request, send_file, send_from_directory
 
-from . import app_settings, characters, updater
+from . import app_settings, characters, save_picker, updater
 from .achievement_catalog import get_achievement_list
 from .boss_map import get_account_bosses
 from .endings import ENDINGS, completed_endings
@@ -84,7 +84,20 @@ def api_settings_get():
         "savePath": settings.get("savePath", ""),
         "settings": app_settings.valid_values(settings),
         "detectedSavePath": str(detected) if detected else "",
+        "canPickSave": save_picker.available(),
     })
+
+
+@app.route("/api/save-picker", methods=["GET"])
+def api_save_picker_get():
+    return jsonify(save_picker.status())
+
+
+@app.route("/api/save-picker", methods=["POST"])
+def api_save_picker_post():
+    if not save_picker.available():
+        return jsonify({"error": "Open the tracker's own window to choose a file"}), 409
+    return jsonify(save_picker.start())
 
 
 @app.route("/api/settings", methods=["POST"])

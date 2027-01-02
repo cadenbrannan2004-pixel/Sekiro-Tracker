@@ -20,7 +20,7 @@ Tell me:
 - what the game shows, and what the tracker shows
 - what you did just before, if you remember
 
-**Issues are public, so please never upload your save file, your Steam ID, or a screenshot you haven't checked.** Your save has your Steam ID inside it, and the save location on the Settings page shows it too. Crop or cover anything private first.
+**Issues are public, so please never upload your save file, your Steam ID, or a screenshot you haven't checked.** Your save has your Steam ID inside it, and the save location on the Settings page shows it too if you open it. Crop or cover anything private first.
 
 ## Change the code
 
