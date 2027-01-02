@@ -141,6 +141,16 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - This covers every item icon on the Farming and Materials & Texts pages. It is done in CSS, and the image files are unchanged.
 - Lapis Lazuli's own glow ended in a straight edge, so the page fades it out.
 
+**The next round of improvements is approved.** Each part is its own PR, so the owner can take some for v2.0.0 and leave others.
+
+| Part | What was approved |
+| --- | --- |
+| Window | A "Keep on top" setting, off at first. The window remembers its size and position. |
+| This Run numbers | Play time, sen, and unspent skill points for the selected character, in one small row. A number that can't be read is never shown as 0. |
+| Search | One box that finds beads, gourd seeds, idols, and bosses, and opens the item. It reveals no more than the pages do. |
+| Faster save reading | The same results with less work, if the code stays easy to follow. |
+| Skill tracker | Research only. The page needs its own approval. |
+
 **Every PR is short and shows its change.** In the owner's words: "there always needs to be screenshots and/or tables to show the changes. Also PRs should be short and concise with no jargen."
 
 - Before and after screenshots when something looks different, a table when it doesn't, or both. Screenshots use made-up save data and show no Steam ID.

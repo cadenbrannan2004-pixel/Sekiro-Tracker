@@ -17,6 +17,7 @@ CHOICES = {
     "videos": ("inline", "youtube"),
     "openOn": ("run", "last"),
     "sidebar": ("open", "closed"),
+    "keepOnTop": ("on", "off"),
 }
 SECTIONS = ("run", "bosses", "beads", "gourds", "tools", "materials", "farming", "endings")
 DEFAULT_REFRESH_SECONDS = 3
@@ -33,6 +34,11 @@ def load() -> dict:
 def reset() -> None:
     with STATE_LOCK:
         SETTINGS_PATH.unlink(missing_ok=True)
+
+
+def save_window(place: dict) -> None:
+    with STATE_LOCK:
+        save_json(SETTINGS_PATH, {**load_json(SETTINGS_PATH, {}), "window": place})
 
 
 def update(payload: dict) -> str | None:
