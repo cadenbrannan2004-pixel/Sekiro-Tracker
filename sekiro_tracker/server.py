@@ -14,9 +14,9 @@ from .achievement_catalog import get_achievement_list
 from .boss_map import get_account_bosses
 from .endings import ENDINGS, completed_endings
 from .farming_map import get_farming
-from .save_reader import default_save_folder, default_save_path, save_owner_steam_id64
+from .save_reader import default_save_folder, default_save_path, may_be_active, save_owner_steam_id64
 from .steam_achievements import read_achievements
-from .tracker import SNAPSHOT_FORMAT, problem_with
+from .tracker import SNAPSHOT_FORMAT, problem_with, was_read
 
 APP_ROOT = PROJECT_ROOT
 STATE_PATH = APP_ROOT / "achievement_state.json"
@@ -174,28 +174,53 @@ def static_files(filename):
     return send_from_directory(WEB_DIR, filename)
 
 
-def _is_from(source: str, save_path) -> bool:
+def _is_located(save_path) -> bool:
+    return save_path is not None and os.path.exists(save_path)
+
+
+def _load_snapshot() -> dict:
+    state = load_json(STATE_PATH, {})
+    if state.get("format") != SNAPSHOT_FORMAT:
+        return {}
+    slots, account = state.get("slots"), state.get("account")
+    if not (isinstance(slots, dict)
+            and all(isinstance(slot, dict) and isinstance(slot.get("stats", {}), dict)
+                    and isinstance(slot.get("report", {}), dict) for slot in slots.values())
+            and (account is None or isinstance(account, str) and account.isdecimal())):
+        raise StateFileError("the saved progress has the wrong shape")
+    return state
+
+
+def _is_from(state: dict, save_path) -> bool:
+    source = state.get("source")
     if save_path is not None:
         return source == str(save_path)
     folder = default_save_folder()
-    return folder is not None and Path(source).is_relative_to(folder)
+    return (was_read(source) and may_be_active(state.get("account"))
+            and folder is not None and Path(source).is_relative_to(folder))
 
 
 def _read_snapshot(save_path) -> dict:
-    state = load_json(STATE_PATH, {})
-    if state.get("format") == SNAPSHOT_FORMAT and _is_from(state.get("source", ""), save_path):
-        return state
-    return {"waiting": save_path is not None, "slots": {}}
+    try:
+        state = _load_snapshot()
+    except StateFileError as exc:
+        if _is_located(save_path) and was_read(str(save_path)) and not problem_with(save_path):
+            raise StateFileError("The tracker can't read its saved progress. Restart the tracker") from exc
+        state = {}
+    return state if _is_from(state, save_path) else {"waiting": save_path is not None, "slots": {}}
 
 
 def _save_problem(state: dict, save_path) -> str:
-    if "waiting" in state and (save_path is None or not os.path.exists(save_path)):
+    if not _is_located(save_path) and not was_read(state.get("source")):
         return "missing"
     return problem_with(save_path)
 
 
 def _editable_snapshot() -> dict:
-    state = _read_snapshot(app_settings.save_path())
+    save_path = app_settings.save_path()
+    if not _is_located(save_path):
+        raise characters.ChangedError("Your save file wasn't found, so nothing can be changed")
+    state = _read_snapshot(save_path)
     if not state.get("slots"):
         raise characters.ChangedError("The tracker hasn't read this save yet")
     if state.get("characters_error"):
@@ -219,6 +244,7 @@ def api_state():
     achievement_list = get_achievement_list(achievements)
 
     state["save_problem"] = _save_problem(state, save_path)
+    state["can_edit"] = _is_located(save_path)
     state.pop("source", None)
     state.pop("format", None)
     account = state.pop("account", None)
@@ -231,6 +257,8 @@ def api_state():
     state["endings_completed"] = completed_endings(achievements)
     kills = [slot.get("report", {}).get("boss_kills", {}) for slot in slots.values()]
     state["bosses"] = get_account_bosses(achievements, kills)
+    for slot in slots.values():
+        slot.get("stats", {}).pop("steam_id", None)
     return jsonify(state)
 
 

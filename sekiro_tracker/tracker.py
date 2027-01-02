@@ -14,6 +14,7 @@ SNAPSHOT_FORMAT = 2
 FAILED_READS_BEFORE_WARNING = 3
 
 save_problem: tuple[Path | None, str] | None = None
+last_read: Path | None = None
 
 
 def _file_version(path: Path) -> tuple[int, int]:
@@ -22,9 +23,13 @@ def _file_version(path: Path) -> tuple[int, int]:
 
 
 def update_snapshot(save_path: Path, last_version: tuple[int, int] | None) -> tuple[int, int]:
+    global last_read
     version = _file_version(save_path)
     if version == last_version:
-        characters.retry_old_files(OUTPUT_PATH.parent)
+        try:
+            characters.retry_old_files(OUTPUT_PATH.parent)
+        except OSError as exc:
+            raise StateFileError(f"{characters.FILE_NAME} can't be saved") from exc
         return version
 
     data = read_save_file(save_path)
@@ -49,6 +54,7 @@ def update_snapshot(save_path: Path, last_version: tuple[int, int] | None) -> tu
     save_json(OUTPUT_PATH, {"format": SNAPSHOT_FORMAT, "updated": time.time(), "save_file": save_path.name, "slots": slots,
                             "account_materials": materials, "source": str(save_path), "account": account,
                             "characters_error": str(characters_error or "")})
+    last_read = save_path
     if record_error or characters_error:
         raise record_error or characters_error
 
@@ -64,7 +70,12 @@ def update_snapshot(save_path: Path, last_version: tuple[int, int] | None) -> tu
 
 
 def problem_with(save_path: Path | None) -> str:
-    return save_problem[1] if save_problem and save_problem[0] == save_path else ""
+    problem = save_problem
+    return problem[1] if problem and problem[0] == save_path else ""
+
+
+def was_read(source: str | None) -> bool:
+    return last_read is not None and str(last_read) == source
 
 
 def run():
@@ -80,6 +91,7 @@ def run():
             current = app_settings.save_path()
             if current != save_path:
                 save_path, last_version, last_error, failed_reads = current, None, None, 0
+                save_problem = None
                 print(f"Watching: {save_path}")
             if save_path is None:
                 raise FileNotFoundError("no Sekiro save was found")

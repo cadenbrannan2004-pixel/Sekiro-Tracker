@@ -252,6 +252,17 @@ def check_save_problems(window: webview.Window, folder: Path) -> list[str]:
                "openPage === 'settings' && document.activeElement === pathInput")
         tracker.save_problem = None
         expect(f"{kind}: the warning stayed", "!saveProblemBox.checkVisibility()" + kept)
+    controls = "[...document.querySelectorAll('#slot-names input, #endings .ending:not(.locked) input')]"
+    can_edit = controls + ".length > 1 && " + controls + ".every((el) => el.disabled === %s)"
+    away = save.with_suffix(".away")
+    window.evaluate_js("location.hash = '#/settings'; showPage(); null")
+    save.rename(away)
+    tracker.save_problem = save, "missing"
+    expect("deleted save: no warning", shown % json.dumps("is missing") + kept)
+    expect("deleted save: the controls still work", can_edit % "true")
+    away.rename(save)
+    tracker.save_problem = None
+    expect("deleted save: the controls stayed off", can_edit % "false")
     app_settings.save_path = lambda: folder / "nothing here"
     expect("no save: the page doesn't say so", shown % json.dumps("No Sekiro save was found"))
     app_settings.save_path = lambda: save

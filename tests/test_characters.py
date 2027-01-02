@@ -727,10 +727,7 @@ def test_the_page_never_gets_account_ids_or_paths_from_the_record(app: App) -> N
     app.play(100)
     app.fill()
     app.play(5)
-    state = app.state()
-    for slot in state["slots"].values():
-        slot["stats"].pop("steam_id")
-    text = json.dumps(state)
+    text = json.dumps(app.state())
     assert str(ACCOUNT) not in text
     assert str(app.root) not in text
     for url in (f"/{app.file.name}", f"/..%2f{app.file.name}"):

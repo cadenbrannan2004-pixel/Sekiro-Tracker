@@ -37,6 +37,11 @@ def default_save_path() -> Path | None:
     return max(saves, key=lambda p: p.stat().st_mtime, default=None)
 
 
+def may_be_active(account: str | None) -> bool:
+    active = active_steam_id64()
+    return active is None or str(active) == account
+
+
 def save_owner_steam_id64(save_path: Path) -> int | None:
     name = save_path.parent.name
     owner = int(name) if name.isdecimal() else 0

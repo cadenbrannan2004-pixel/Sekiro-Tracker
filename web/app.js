@@ -859,6 +859,8 @@ function ngLabel(entry) {
 }
 
 const slotNumber = (id) => `Slot ${Number(id) + 1}`;
+const canEdit = () => lastData?.can_edit !== false;
+const readOnlyNote = () => canEdit() ? "" : "You can't change this until your save file is found.";
 const characterIn = (id) => lastData?.characters?.[id];
 const slotLabel = (id) => characterIn(id)?.name || slotNumber(id);
 
@@ -1081,7 +1083,6 @@ function newNameRow(id, character) {
                  `<button id="${esc(controlId("undo", id, character))}" type="button" class="button plain" hidden></button>`;
   const input = li.querySelector("input");
   const button = li.querySelector("button");
-  input.disabled = !character || Boolean(character.ask);
   input.addEventListener("keydown", (event) => { if (event.key === "Enter") input.blur(); });
   input.addEventListener("change", () => saveSlotName(id, character, input, li.querySelector(".saved")));
   button.addEventListener("click", () => {
@@ -1091,14 +1092,17 @@ function newNameRow(id, character) {
 }
 
 function renderNameRow(li, id, entry) {
-  const { name = "", previous } = characterIn(id) ?? {};
+  const character = characterIn(id);
+  const { name = "", previous } = character ?? {};
   const input = li.querySelector("input");
   const button = li.querySelector("button");
   const typing = document.activeElement === input && input.value !== input.dataset.name;
   if (!typing && input.value !== name) input.value = name;
   input.dataset.name = name;
+  input.disabled = !character || Boolean(character.ask) || (!canEdit() && !typing);
   li.querySelector(".ng").textContent = ngLabel(entry);
   button.hidden = !previous;
+  button.disabled = !canEdit();
   button.textContent = previous ? `Bring back ${keptText(previous)}` : "";
 }
 
@@ -1145,8 +1149,9 @@ function renderView() {
   renderTabs(slots);
   renderQuestion(slots);
   renderCopiedNotice();
+  for (const button of document.querySelectorAll("#question button, #copied-notice button")) button.disabled = !canEdit();
 
-  setText("slot-names-note", ids.length && lastData.characters_error ? `${lastData.characters_error}.` : "");
+  setText("slot-names-note", ids.length && lastData.characters_error ? `${lastData.characters_error}.` : ids.length ? readOnlyNote() : "");
   if (openPage === "settings") renderSettings(slots);
   slotHistory = ids.length ? (historyBySlot[characterIn(selectedSlot)?.id ?? selectedSlot] ??= newHistory()) : newHistory();
   if (endings.length) renderEndings();
@@ -1272,7 +1277,7 @@ function applyState(result) {
     renderConnected();
     renderAll();
   } else {
-    setStatus(result.body.error || "The tracker had a problem. Close it and open it again.", "error");
+    setStatus(result.body.error ? `${result.body.error}.` : "The tracker had a problem. Close it and open it again.", "error");
   }
   stateChecked = true;
   showPage();
@@ -1367,9 +1372,9 @@ function setText(id, text) {
 function renderEndings() {
   const container = document.getElementById("endings");
   const character = characterIn(selectedSlot);
-  setText("endings-note", endingsNote(character));
+  setText("endings-note", endingsNote(character) || (character && !endings.every(isLocked) ? readOnlyNote() : ""));
   if (endings.some((ending) => isLocked(ending) && ending.requirements.some((req) => stepLabel(ending, req) === noticeLabel))) clearNotice();
-  const key = JSON.stringify([character?.id, character?.endings, character?.ask, lastData?.endings_completed]);
+  const key = JSON.stringify([character?.id, character?.endings, character?.ask, lastData?.endings_completed, canEdit()]);
   if (key === endingsKey) return;
   endingsKey = key;
   keepOpenAndFocused(container, () => drawEndings(container));
@@ -1406,7 +1411,7 @@ function drawEndings(container) {
       const li = document.createElement("li");
       const checkboxId = controlId(`req-${req.id}`, selectedSlot, character);
       const state = locked ? `checked aria-disabled="true" aria-describedby="${esc(`locked-${ending.id}`)}"`
-        : `${ticked.has(req.id) ? "checked" : ""} ${usable ? "" : "disabled"}`;
+        : `${ticked.has(req.id) ? "checked" : ""} ${usable && canEdit() ? "" : "disabled"}`;
       li.innerHTML = `<input type="checkbox" id="${esc(checkboxId)}" ${state}>` +
                       `<label for="${esc(checkboxId)}">${esc(req.text)}</label>${guideLinks(`step:${req.id}`, req.text)}`;
       ul.appendChild(li);

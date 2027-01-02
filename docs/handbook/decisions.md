@@ -150,7 +150,8 @@ The bosses and idols in This Run stay per run, as the owner asked.
 - "No save found" and "still reading it" are separate messages. The first links to the save location in Settings.
 - If the save stops being readable, a warning says progress may be out of date, and the last good progress stays on the page. It clears on the next good read.
 - It appears only after three failed reads in a row, because the game may be in the middle of saving.
-- The page is never told the save's location or the Steam ID.
+- If the save is gone, old progress stays only when this session read it and it belongs to the active Steam account. Names, answers, and ending ticks can't be changed until the save is found.
+- The warning never shows the save's location or the Steam ID. Settings still shows the location, because the player chooses it there.
 
 **Keep the app's text short.** In the owner's words: "use /pstack:unslop any and all useless or long explanations throughout the whole entire applications. This should only effect the in app wording and descriptions. Remove any long chunky areas and make sure there is no jargon appearing as well in these explanations/descriptions."
 
