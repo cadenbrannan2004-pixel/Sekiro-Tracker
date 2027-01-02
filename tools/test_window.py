@@ -209,6 +209,7 @@ CHECK_FINDER = """(() => {
   const home = lastData;
   lastData = structuredClone(home);
   for (const bead of lastData.slots[selectedSlot].report.prayer_beads) bead.collected = true;
+  for (const { skills } of lastData.slots[selectedSlot].report.skills) for (const skill of skills) skill.collected = false;
   setData("hideCollected", "on");
   renderAll();
 
@@ -222,6 +223,7 @@ CHECK_FINDER = """(() => {
     ["glowing", "gourds", "item-gourds-list:Glowing Tree in the Middle of Mibu Village"],
     ["dilapidated", "run", "item-idol:11100000"],
     ["lady butterfly", "bosses", "item-bosses:Lady Butterfly"],
+    ["ichimonji double", "skills", "item-skills:Ichimonji: Double"],
   ]) {
     start(text);
     const at = found.findIndex((item) => item.id === id);
@@ -253,6 +255,37 @@ CHECK_FINDER = """(() => {
   showSections();
   setData("hideCollected");
   lastData = home;
+  renderAll();
+  return JSON.stringify(problems);
+})()"""
+
+CHECK_SKILLS = """(() => {
+  const problems = [];
+  const expect = (what, ok) => { if (!ok) problems.push(`skills: ${what}`); };
+  const trees = structuredClone(lastData.slots[selectedSlot].report.skills);
+  const all = trees.flatMap((tree) => tree.skills);
+  const learn = (count) => all.forEach((skill, i) => { skill.collected = count === null ? null : i < count; });
+  const note = (count, unspent) => { learn(count); renderSkills(trees, unspent); return document.getElementById("skills-note").textContent; };
+  const rows = () => [...document.querySelectorAll("#skills-list > li")];
+  const total = () => document.querySelector('[data-page="skills"] .stat-value').textContent.replace(/\\s+/g, " ").trim();
+  location.hash = "#/skills";
+  showPage();
+  expect("unspent points aren't taken off", note(0, 3) === "3 unspent points. 122 more needed for the rest." && total().startsWith("0 / 42"));
+  expect("one point reads wrong", note(0, 1) === "1 unspent point. 124 more needed for the rest.");
+  expect("extra points go below zero", note(41, 9) === "9 unspent points. That's enough for the rest.");
+  expect("a finished list asks for more", note(42, 2) === "2 unspent points." && total().startsWith("42 / 42"));
+  setData("hideCollected", "on");
+  note(13, 0);
+  expect("a tree that was just finished is hidden", rows()[0].checkVisibility());
+  slotHistory = newHistory();
+  note(13, 0);
+  expect("a finished tree isn't hidden", !rows()[0].checkVisibility() && rows()[1].checkVisibility());
+  slotHistory = newHistory();
+  note(42, 0);
+  expect("nothing says everything is hidden", document.querySelector("#skills-list + .hidden-note").checkVisibility());
+  setData("hideCollected");
+  expect("unreadable skills look missing", note(null, null) === "Your skills can't be read from this save." && !rows().length && total().startsWith("–"));
+  historyBySlot[characterIn(selectedSlot)?.id ?? selectedSlot] = newHistory();
   renderAll();
   return JSON.stringify(problems);
 })()"""
@@ -413,6 +446,7 @@ def main() -> None:
                     problems += check_item_links(window)
                     problems += check_run_numbers(window)
                     problems += json.loads(window.evaluate_js(CHECK_FINDER))
+                    problems += json.loads(window.evaluate_js(CHECK_SKILLS))
                     problems += check_endings(window, steam, Path(folder))
                     problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)

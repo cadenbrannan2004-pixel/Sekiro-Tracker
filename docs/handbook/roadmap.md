@@ -39,7 +39,8 @@ M0, M1, M2.1, M2.2a, the first piece of M3, the M3 guidance corrections, the M3 
 - [x] Read tools, ninjutsu, and held goods from saves made by older game versions ([H08](issues.md)). Merged in [PR #28](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/28).
 - [x] Make scale and Lapis Lazuli progress [account-wide](decisions.md), so it never drops in a new run. Merged in [PR #29](https://github.com/cadenbrannan2004-pixel/Sekiro-Tracker/pull/29). Not yet confirmed on the owner's PC.
 - [ ] Proposed. Show missing-piece details for the remaining achievements from the selected character's save, as set out in the [accepted direction](decisions.md).
-- [ ] Proposed. Investigate skills, upgrade paths, minibosses, and ending prerequisites using the [research protocol](research.md).
+- [ ] Show learned skills by tree on a Skills page. [Approved on 2027-01-01](decisions.md). Built, but not to be released until it is checked on the owner's own save.
+- [ ] Proposed. Investigate upgrade paths, minibosses, and ending prerequisites using the [research protocol](research.md).
 
 **Done when** every achievement has a verified tracking method or a clearly labeled fallback. Unavailable evidence must remain distinguishable from incomplete progress.
 

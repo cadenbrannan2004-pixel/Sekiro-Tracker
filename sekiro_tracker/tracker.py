@@ -10,7 +10,7 @@ from .achievements import build_report
 from .stats_reader import read_stats
 
 OUTPUT_PATH = PROJECT_ROOT / "achievement_state.json"
-SNAPSHOT_FORMAT = 3
+SNAPSHOT_FORMAT = 4
 FAILED_READS_BEFORE_WARNING = 3
 
 save_problem: tuple[Path | None, str] | None = None

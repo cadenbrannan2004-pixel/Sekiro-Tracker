@@ -301,7 +301,7 @@ The most useful checks are one carp, one pickup, one scale bought from the Exile
 
 ## Skills
 
-**All 42 tree skills can be read from the save.** A learned skill is an entry in the carried inventory, stored the same way as a prosthetic tool. This was checked on 26 public snapshots from seven people, in both layouts. It is not confirmed on the owner's PC yet, and the app doesn't show skills.
+**All 42 tree skills can be read from the save.** A learned skill is an entry in the carried inventory, stored the same way as a prosthetic tool. This was checked on 26 public snapshots from seven people, in both layouts. It is not confirmed on the owner's PC yet. The Skills page and the command below share [one list](../../sekiro_tracker/skill_map.py).
 
 **Sources** — The IDs are in [published game data](https://github.com/soulsmods/Paramdex/blob/ff7245e524329bc3eab00036723d2bd53384cedf/SDT/Names/EquipParamWeapon.txt), which describes each effect, and in the [Sekiro Save Editor](https://github.com/alfizari/Sekiro-Save-Editor/blob/b9b80e41bd94efe08cf6fc2613a6aae6e590720d/weapons.json), which has the in-game names. The two agree on all 42. Costs and trees come from [PowerPyx](https://www.powerpyx.com/sekiro-shadows-die-twice-all-combat-styles-skills-locations/).
 

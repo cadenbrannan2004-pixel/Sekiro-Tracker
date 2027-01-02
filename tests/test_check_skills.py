@@ -1,9 +1,10 @@
 import struct
 
 import pytest
-from save_layout import CARRIED, GOOD, WEAPON, blank_slot, put_item
+from save_layout import CARRIED, GOOD, WEAPON, Layout, blank_slot, put_item
 
-from tools.check_skills import POINTS_EARNED_OFFSET, SKILLS, describe
+from sekiro_tracker.skill_map import SKILLS, get_skills
+from tools.check_skills import POINTS_EARNED_OFFSET, describe
 
 
 def learned(*skills: int, earned: int, unspent: int = 0, mask: bool = False) -> str:
@@ -46,6 +47,21 @@ def test_points_are_checked_against_the_skills(save: dict, fits: bool) -> None:
     assert ("The points add up." in report) is fits
     assert "Shinobi Arts: 1 of 13\n  Learned: Whirlwind Slash\n" in report
     assert "Mushin Arts: 0 of 3\n  Learned: none" in report
+
+
+@pytest.mark.parametrize("layout", ["old", "new"])
+def test_learned_skills_are_read_in_both_layouts(layout: Layout) -> None:
+    data = blank_slot(layout)
+    put_item(data, CARRIED[layout], WEAPON, 410000)
+    trees = {tree["name"]: tree["skills"] for tree in get_skills(bytes(data))}
+    assert sum(skill["collected"] for skills in trees.values() for skill in skills) == 1
+    assert trees["Ashina Arts"][0] == {"name": "Ichimonji", "points": 2, "collected": True}
+
+
+def test_unreadable_skills_are_unknown_and_not_missing() -> None:
+    skills = [skill for tree in get_skills(bytes(0x100000)) for skill in tree["skills"]]
+    assert len(skills) == 42
+    assert all(skill["collected"] is None for skill in skills)
 
 
 def test_an_unreadable_slot_says_so() -> None:
