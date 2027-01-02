@@ -53,6 +53,18 @@ def read_save_file(path: Path) -> bytes:
         return f.read()
 
 
+def is_sekiro_save(path: Path) -> bool:
+    try:
+        with open(path, "rb") as f:
+            header = f.read(HEADER_SIZE)
+        if header[:4] != b"BND4" or header[0x48:0x50] != SLOT_STRIDE.to_bytes(8, "little"):
+            return False
+        find_active_slots(read_save_file(path))
+    except (OSError, ValueError):
+        return False
+    return True
+
+
 def extract_slot(full_save_data: bytes, slot_index: int) -> bytes:
     if not (0 <= slot_index < NUM_SLOTS):
         raise ValueError(f"slot_index must be 0-{NUM_SLOTS - 1}")

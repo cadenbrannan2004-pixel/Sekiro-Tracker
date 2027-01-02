@@ -1,4 +1,6 @@
+import ctypes
 import json
+import sys
 import tempfile
 import threading
 import time
@@ -10,6 +12,7 @@ from flask import request
 from werkzeug.serving import make_server
 
 from sekiro_tracker import app_settings, server, tracker
+from sekiro_tracker.save_reader import SLOT_STRIDE
 
 LINKED = ["lapis-lazuli", "phantom-kunai", "pine-resin-ember", "malcontents-ring"]
 
@@ -231,7 +234,9 @@ OPEN_LICENSES = 'location.hash = "#/settings"; showPage(); document.getElementBy
 
 def synthetic_save() -> bytes:
     data = bytearray(0xA00484 + 10)
-    data[0] = data[0xA00484] = 1
+    data[:4] = b"BND4"
+    data[0x48:0x50] = SLOT_STRIDE.to_bytes(8, "little")
+    data[0xA00484] = 1
     return bytes(data)
 
 
@@ -293,6 +298,111 @@ def check_endings(window: webview.Window, steam: dict[str, bool], folder: Path) 
     return problems
 
 
+def pick_in_windows_dialog(window: webview.Window, answer: str | None) -> None:
+    user32 = ctypes.windll.user32
+    user32.GetWindow.restype = user32.SendDlgItemMessageW.restype = ctypes.c_void_p
+    owner = ctypes.c_void_p(window.native.Handle.ToInt64())
+    dialogs: list[int] = []
+
+    def opened() -> bool:
+        found = user32.GetWindow(owner, 6)
+        if found and found != owner.value and user32.IsWindowVisible(ctypes.c_void_p(found)):
+            dialogs.append(found)
+        return bool(dialogs)
+
+    wait_until(opened)
+    assert dialogs, "the file picker never opened"
+    dialog = ctypes.c_void_p(dialogs[0])
+    assert window.evaluate_js("1 + 1") == 2, "the page froze while the picker was open"
+    time.sleep(1)
+    if answer is not None:
+        user32.SetDlgItemTextW(dialog, 0x47C, answer)
+    user32.PostMessageW(dialog, 0x111, 1 if answer is not None else 2, None)
+
+
+def keep_on_top(window: webview.Window, on: bool) -> None:
+    if sys.platform == "win32":
+        from webview.platforms.winforms import Func, Type
+
+        window.native.Invoke(Func[Type](lambda: setattr(window, "on_top", on)))
+    else:
+        window.on_top = on
+
+
+def check_picker(window: webview.Window, folder: Path) -> list[str]:
+    save = folder / "picked.sl2"
+    save.write_bytes(synthetic_save())
+    wrong = folder / "wrong.sl2"
+    wrong.write_bytes(b"not a save")
+    before = save.read_bytes()
+    problems: list[str] = []
+    asked: list[dict] = []
+    answers: list[str | None] = []
+    release = threading.Event()
+    real = window.create_file_dialog
+
+    def dialog(**options) -> tuple[str, ...] | None:
+        asked.append(options)
+        if sys.platform == "win32":
+            return real(**options)
+        release.wait(20)
+        return (answers[-1],) if answers[-1] else None
+
+    def expect(what: str, check: str) -> None:
+        wait_until(lambda: window.evaluate_js(f"Boolean({check})"))
+        if not window.evaluate_js(f"Boolean({check})"):
+            problems.append(f"save picker: {what}")
+
+    def pick(button: str, answer: str | None) -> None:
+        asked.clear()
+        answers.append(answer)
+        release.clear()
+        window.evaluate_js(f"{button}.click(); {button}.click(); null")
+        wait_until(lambda: asked)
+        window.evaluate_js("post('/api/save-picker', {}); null")
+        if sys.platform == "win32":
+            pick_in_windows_dialog(window, answer)
+        else:
+            time.sleep(0.5)
+            release.set()
+        expect("it never closed", "!choosingSave")
+        if len(asked) != 1:
+            problems.append(f"save picker: it opened {len(asked)} times")
+
+    def chosen() -> str:
+        return app_settings.load().get("savePath", "")
+
+    window.create_file_dialog = dialog
+    keep_on_top(window, True)
+    message = "document.querySelector('[data-page=settings] .save-message').textContent"
+    used = "document.getElementById('save-used').textContent"
+    window.evaluate_js("location.hash = '#/settings'; showPage(); null")
+    expect("the text box shows in the app", "chooseButton.checkVisibility() && !pathForm.checkVisibility()")
+    pick("chooseButton", None)
+    if chosen() or window.evaluate_js(message):
+        problems.append("save picker: canceling changed something")
+    pick("chooseButton", str(save))
+    expect("a good save isn't used", f"{used} === 'Using the save you chose.' && {message}.startsWith('Saved.')")
+    if not chosen() or not Path(chosen()).samefile(save) or save.read_bytes() != before:
+        problems.append("save picker: the wrong save is in use, or it changed")
+    kept = chosen()
+    pick("chooseButton", str(wrong))
+    expect("a wrong file isn't refused", f"{message}.endsWith('Nothing was changed.')")
+    if chosen() != kept:
+        problems.append("save picker: a wrong file replaced the save")
+    window.evaluate_js("findButton.focus(); findButton.click(); null")
+    expect("it can't go back to finding the save", "!findButton.checkVisibility() && document.activeElement === chooseButton")
+    if chosen():
+        problems.append("save picker: the chosen save is still in use")
+    tracker.save_problem = app_settings.save_path(), "unreadable"
+    expect("no warning", "saveProblemBox.checkVisibility()")
+    pick("saveProblemBox.querySelector('button')", None)
+    tracker.save_problem = None
+    keep_on_top(window, False)
+    window.create_file_dialog = real
+    return problems
+
+
 def check_save_problems(window: webview.Window, folder: Path) -> list[str]:
     save = app_settings.save_path()
     shown = "saveProblemBox.checkVisibility() && saveProblemBox.textContent.includes(%s)"
@@ -307,9 +417,10 @@ def check_save_problems(window: webview.Window, folder: Path) -> list[str]:
     for kind, text in (("unreadable", "can't read your save"), ("missing", "is missing")):
         tracker.save_problem = save, kind
         expect(f"{kind}: no warning, or the progress is gone", shown % json.dumps(text) + kept)
-        window.evaluate_js("saveProblemBox.querySelector('a').click(); null")
-        expect(f"{kind}: the link didn't open the save location",
+        window.evaluate_js("showSaveInfo({ canPickSave: false }); saveProblemBox.querySelector('button').click(); null")
+        expect(f"{kind}: the button didn't open the save location without an app window",
                "openPage === 'settings' && document.activeElement === pathInput")
+        window.evaluate_js("loadSaveInfo(); null")
         tracker.save_problem = None
         expect(f"{kind}: the warning stayed", "!saveProblemBox.checkVisibility()" + kept)
     controls = "[...document.querySelectorAll('#slot-names input, #endings .ending:not(.locked) input')]"
@@ -398,6 +509,7 @@ def main() -> None:
                     problems += check_item_links(window)
                     problems += check_run_numbers(window)
                     problems += check_endings(window, steam, Path(folder))
+                    problems += check_picker(window, Path(folder))
                     problems += check_save_problems(window, Path(folder))
                     window.evaluate_js(OPEN_LICENSES)
                     wait_until(lambda: len(opened) > 1)

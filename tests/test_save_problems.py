@@ -292,7 +292,7 @@ def test_going_back_to_a_save_does_not_bring_back_its_old_warning(game: Game) ->
     game.cut_short()
     other = game.root / "other" / "S0000.sl2"
     other.parent.mkdir()
-    other.write_bytes(game.good[:0x300000])
+    other.write_bytes(game.good)
 
     def choose(path: str) -> None:
         assert app_settings.update({"savePath": path}) is None
@@ -300,6 +300,7 @@ def test_going_back_to_a_save_does_not_bring_back_its_old_warning(game: Game) ->
     def warned() -> None:
         assert game.problem() == "unreadable"
         choose(str(other))
+        other.write_bytes(game.good[:0x300000])
 
     def back() -> None:
         choose("")

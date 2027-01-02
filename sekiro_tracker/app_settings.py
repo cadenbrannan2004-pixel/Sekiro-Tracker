@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 from . import PROJECT_ROOT, STATE_LOCK, StateFileError, load_json, save_json
-from .save_reader import default_save_path
+from .save_reader import default_save_path, is_sekiro_save
 
 SETTINGS_PATH = PROJECT_ROOT / "settings.json"
 
@@ -43,6 +43,8 @@ def update(payload: dict) -> str | None:
         path = path.strip().strip('"')
         if path and not Path(path).is_file():
             return f"No file found at {path}"
+        if path and not is_sekiro_save(Path(path)):
+            return "That file isn't a Sekiro save the tracker can read"
 
     with STATE_LOCK:
         try:

@@ -248,7 +248,12 @@ h2:focus-visible { outline-offset: 4px; border-radius: 4px; }
 }
 .setting-select:hover, .path-row input:hover { border-color: var(--text); }
 
-.path-row { display: flex; gap: 8px; max-width: 640px; }
+.save-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.save-where { max-width: 640px; margin-top: 6px; font-size: 12px; color: var(--dim); }
+.save-where summary { width: fit-content; padding: 4px 0; border-radius: 4px; cursor: pointer; }
+.path-message:empty { min-height: 0; margin: 0; }
+.question .path-message:not(:empty) { margin: 8px 0 0; }
+.path-row:not([hidden]) { display: flex; gap: 8px; max-width: 640px; }
 .path-row input { flex: 1; min-width: 0; cursor: text; }
 .path-message { overflow-wrap: anywhere; min-height: 18px; margin: 6px 0 0; font-size: 12px; color: var(--dim); }
 .path-message.ok { color: var(--heading); }
