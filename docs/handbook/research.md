@@ -288,7 +288,7 @@ The most useful checks are one carp, one pickup, one scale bought from the Exile
 
 **Evidence**
 
-- **The points add up in all 26 snapshots.** `0x345A8` counts every skill point earned, and item 1200 is the points not spent yet. Earned minus unspent is exactly the cost of the skills owned in 24. The other two spent 10 and 20 more. Both have all three parts of the Dancing Dragon Mask, whose attack upgrades cost 5 points each.
+- **The points match exactly in 24 of 26 snapshots.** `0x345A8` counts every skill point earned, and item 1200 is the points not spent yet. Earned minus unspent is exactly the cost of the skills owned in those 24. The other two spent 10 and 20 more. Both have all three parts of the Dancing Dragon Mask, whose attack upgrades cost 5 points each, so upgrades could explain it. Nobody has shown that those two characters bought any.
 - Three snapshots own all 42 skills and have spent exactly 125 points, the published total.
 - No snapshot has a skill without its tree's text, or an improved skill without the one before it.
 - Spiral Cloud Passage appears in 4 snapshots, always with Floating Passage. That fits the [hidden requirement](achievement-requirements.md#skills) but doesn't prove it.
